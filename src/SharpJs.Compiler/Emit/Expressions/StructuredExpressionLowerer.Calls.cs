@@ -172,7 +172,7 @@ public static partial class JsEmitter
             if (call.ElementTag is { } tag)
             {
                 if (operation == RuntimeOp.MemoryRvaPointer)
-                    return imports.RuntimeCall(operation, Literal(tag), Integer(tag.Length));
+                    return imports.RuntimeCall(operation, Literal(tag));
                 if (operation is RuntimeOp.MemoryLoad or RuntimeOp.MemoryStore or RuntimeOp.MemoryReference
                     or RuntimeOp.MemorySpanFromPointer or RuntimeOp.MemoryLocAllocSpan)
                     return MemoryAccess(instruction, operation, PrimitiveStorage.FromTag(tag));

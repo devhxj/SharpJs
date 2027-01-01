@@ -108,19 +108,17 @@ internal sealed partial class ILAstTranslation
 
         protected override ILInstruction VisitDefaultValue(IL.DefaultValue inst, List<StLoc> prefix)
         {
-            var origin = owner.Origin(inst);
-            var site = owner.Site(inst);
-            if (site.Length == 0 && inst is { ILRangeIsEmpty: true, Parent: IL.StLoc store })
-                site = owner.Site(store);
+            var (source, site) = ConstructionSite(inst, owner.Site(inst));
+            var origin = owner.Origin(source);
             if (site.LastOrDefault() is BoundInitObj init)
                 return Operation(init with { IsRefCell = false }, origin);
             // 闭合泛型的 default(T) 可在验证时确定为标量零值或 null。ILSpy 仍将 T 标为 VT。
             if (site is [BoundLoadConst literal, BoundStoreIndirect])
                 return Operation(literal, origin);
             // ILSpy 内联 default 后只保留值。复用验证过的整段构造过程（包括嵌套默认值），
-            // 仅移除已消去的写回。若构造仍依赖外部操作数，Expand 会拒绝该变换。
-            if (owner.Projection(inst).StoresFactoryResult(site))
-                return Expand(inst, site[..^1], [], prefix);
+            // 仅移除已消去的写回。若构造仍依赖外部操作数，展开时会拒绝该变换。
+            if (site is [_, .., BoundStoreIndirect])
+                return StoredFactory(source, site, [], prefix);
             return inst.ResultType switch
             {
                 IL.StackType.I4 => Constant(0, StackType.Int32, origin),

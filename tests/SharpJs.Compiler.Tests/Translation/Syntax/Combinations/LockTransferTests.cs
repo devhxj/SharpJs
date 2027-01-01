@@ -90,56 +90,34 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (x < 0) {
                   return x;
                 }
-                const value3 = value;
-                value3.sum = value3.sum + i | 0;
+                sum = sum + i | 0;
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -285,56 +263,34 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
                 }
-                const value3 = value;
-                value3.sum = value3.sum + i | 0;
+                sum = sum + i | 0;
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -479,55 +435,33 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (x !== i) {
-                  const value3 = value;
-                  value3.sum = value3.sum + i | 0;
+                  sum = sum + i | 0;
                 }
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -674,56 +608,34 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
                 }
-                const value3 = value;
-                value3.sum = value3.sum + i | 0;
+                sum = sum + i | 0;
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -885,60 +797,37 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value5 = Read(value$ref);
-              MonitorAcquire(value5);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 try {
-                  const value4 = value;
-                  value4.sum = value4.sum + DivideInt32(12, x) | 0;
+                  sum = sum + DivideInt32(12, x) | 0;
                 } catch ($caught) {
-                  const value3 = value;
-                  value3.sum = value3.sum + 1 | 0;
+                  sum = sum + 1 | 0;
                   throw $caught;
                 }
               } finally {
-                MonitorExit(value5);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -1097,59 +986,36 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
-                const gate = value.gate;
                 MonitorAcquire(gate);
                 try {
-                  const value3 = value;
-                  value3.sum = value3.sum + (x + i) | 0;
+                  sum = sum + (x + i) | 0;
                 } finally {
                   MonitorExit(gate);
                 }
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -1295,55 +1161,33 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (x >= 0 && i === 1) {
-                  const value3 = value;
-                  value3.sum = value3.sum + x | 0;
+                  sum = sum + x | 0;
                 }
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -1496,53 +1340,31 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
-                const value3 = value;
-                value3.sum = value3.sum + x | 0;
+                sum = sum + x | 0;
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -1703,57 +1525,34 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value5 = Read(value$ref);
-              MonitorAcquire(value5);
+              const value = Read();
+              MonitorAcquire(value);
               try {
                 if (!x) {
-                  const value4 = value;
-                  value4.sum = value4.sum + i | 0;
+                  sum = sum + i | 0;
                 }
-                const value3 = value;
-                value3.sum = value3.sum + 1 | 0;
+                sum = sum + 1 | 0;
               } finally {
-                MonitorExit(value5);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,
@@ -1899,54 +1698,32 @@ public sealed class LockTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateObject, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          gate = null;
-          sum = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.gate = $source.gate;
-            $c.sum = $source.sum;
-            return $c;
-          }
-        }
+        import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Read(arg0) {
-            const sum = arg0.get().sum;
-            arg0.get().sum = sum + 1 | 0;
-            return arg0.get().gate;
+          function Read() {
+            sum = sum + 1 | 0;
+            return gate;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.sum = 0;
-          value.gate = CreateObject();
+          let sum = 0;
+          const gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(value$ref);
-              MonitorAcquire(value4);
+              const value = Read();
+              MonitorAcquire(value);
               try {
-                const value3 = value;
-                value3.sum = AddCheckedInt32(value3.sum, x);
+                sum = AddCheckedInt32(sum, x);
               } finally {
-                MonitorExit(value4);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
-            const value2 = value;
-            value2.sum = value2.sum - 11 | 0;
+            sum = sum - 11 | 0;
           }
-          return value.sum;
+          return sum;
         }
 
         """u8,

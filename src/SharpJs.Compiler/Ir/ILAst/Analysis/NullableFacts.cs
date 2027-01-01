@@ -15,7 +15,11 @@ internal static class NullableFacts
     internal static bool Both(ILInstruction test) => test is Instruction
     {
         Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.And }, Children: [var left, var right]
-    } && Tested(left) is { Variable.AddressCount: 0 } && Tested(right) is { Variable.AddressCount: 0 };
+    } && PureTest(left) && PureTest(right);
+
+    private static bool PureTest(ILInstruction test) => Tested(test) is { Variable.AddressCount: 0 } ||
+        test is Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.NullableHasValue, DispatchSlot: null },
+            Children: [Instruction { Operation: BoundCapture { Access: CaptureAccess.Load, ReadOnly: true, StackType: StackType.Object } }] };
 
     internal static bool CanDefer(ILInstruction fallback) =>
         fallback.ResultType != StackType.ManagedRef && SemanticHelper.IsPure(fallback.Flags);

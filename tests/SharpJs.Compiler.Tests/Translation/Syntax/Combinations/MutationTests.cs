@@ -948,14 +948,11 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
+          const value = array[0];
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -963,9 +960,7 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value = value2 + merged | 0;
-          reference.set(value);
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = value + merged | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1729,14 +1724,11 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
+          const value = array[0];
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -1744,9 +1736,7 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value = value2 + merged | 0;
-          reference.set(value);
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = value + merged | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,

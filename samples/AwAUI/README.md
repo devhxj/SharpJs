@@ -26,16 +26,17 @@ dotnet run --file samples/AwAUI/serve.cs -c Release
 
 ## 构建与按需加载
 
-[Browser.targets](Browser.targets) 导入本地 SDK 生成的 [SharpJs.targets](../../src/SharpJs.Sdk/build/SharpJs.targets)。`SharpJsEmit` 将原始模块写入每个项目的 `bin/Release/modules/`。分包只读取本次 `SharpJsOutput` 清单中的模块，在临时目录处理导入，保留原始输出可供检查。
+[Browser.targets](Browser.targets) 导入本地 SDK 生成的 [SharpJs.targets](../../src/SharpJs.Sdk/build/SharpJs.targets) 和[站点分包目标](BrowserBundle.targets)。`SharpJsEmit` 将原始模块写入每个项目的 `bin/Release/modules/`。分包只读取本次 `SharpJsOutput` 清单中的模块，在临时目录处理导入，保留原始输出可供检查。
 
 上游 `GalleryImages` 的 `CallerFilePath` 参数会在 C# 编译时写入程序集。[示例构建配置](Directory.Build.props)用 `PathMap` 将仓库目录统一映射到 `/_/`，让不同工作目录产生相同的 JS 路径字面量。宿主、应用和框架的直接引用与传递引用使用相同的映射，仓库共用的 `SharpJs.Web` 保留原构建配置。
 
 1. [BrowserPages.cs](interop/BrowserPages.cs) 在构建机读取 Gallery 应用程序集中的 `GalleryCatalog.Pages`。Installation 随首屏加载，其他页面各有独立的动态导入。工作区启动时显示 Dashboard，Projects、Schedule 和 Settings 分开加载。
 2. [GalleryResources.cs](interop/GalleryResources.cs) 保留资源清单的名称和顺序，按使用方加载内嵌源码和图片。共享图片只初始化一次。同步读取未载入的资源会抛错。
-3. [bundle.cs](bundle.cs) 以 Acornima 1.9.7 读取 ESM 语法，保留原始模块的 URL 身份，再用 ESBuild.MSBuild 0.28.1 提供的 esbuild 切分共享块。构建会验证首屏依赖没有提前包含延迟页面、组件或资源，且所有延迟入口均可访问。
-4. [pages.js](interop/pages.js) 在宿主提交渲染帧前读取已选页，首次导航等待该页加载。过时的请求失败不会打断新的选页。当前页加载失败时可以通过 Reload 重新启动。
+3. [bundle.cs](bundle.cs) 以 Acornima 1.9.7 读取 ESM 语法，保留原始模块的 URL 身份，再用 ESBuild.MSBuild 0.28.1 提供的 esbuild 切分共享块。[BrowserMembers.cs](interop/BrowserMembers.cs) 汇总所有入口中的类成员、宿主标识符、对象键和字符串，在同一次分包中缩短内部名称。原始模块和类型声明不受影响。
+4. [BrowserGraph.cs](interop/BrowserGraph.cs) 从最终输出追踪首屏入口、宿主回调及其静态依赖。发现提前引入的延迟页面、组件或资源会中止构建。每页额外需要的共享块按文件去重，将索引写进 HTML。浏览器打开首屏时只请求 HTML、`main.mjs` 和 8 个 JS 文件。
+5. [pages.js](interop/pages.js) 在宿主提交渲染帧前读取已选页。第一次选页才解析索引，同一帧用 `import()` 加载入口、用 `modulepreload` 并行请求该页的共享块。浏览器按 ESM 依赖顺序执行。切页不必等待上一个请求，重复访问复用在途或已加载的模块。过时的失败不会打断新页面。当前页加载失败时可用 Reload 重新启动，清除本次文档缓存的模块错误。
 
-在示例工程的 `obj/Release/net11.0-browser/` 下，`browser.modules` 是输入清单，`browser.files.json` 是分包依赖图，`browser.files` 记录站点产物。预览服务从 `bin/Release/wwwroot/` 提供页面，支持 Brotli 内容协商。发布时只需部署发布目录下的 `sharpjs/` 子目录。
+在示例工程的 `obj/Release/net11.0-browser/` 下，`browser.modules` 是输入清单，`browser.files.json` 是分包依赖图，`browser.files` 记录站点产物。预览服务从 `bin/Release/wwwroot/` 提供页面，支持 Brotli 内容协商。构建时以质量 9 预压缩 JS，只有支持该协商的服务才会发送 `.js.br`。GitHub Pages 的部署目录只带普通 ES 模块。独立发布示例时只需部署发布目录下的 `sharpjs/` 子目录。
 
 ```sh
 dotnet publish samples/AwAUI/ShadcnGallery -c Release --no-build
@@ -50,18 +51,22 @@ dotnet publish samples/AwAUI/WorkspaceApp -c Release --no-build
 dotnet run --file samples/AwAUI/check-browser.cs -c Release -- "$CHROME"
 dotnet run --file samples/AwAUI/check-browser.cs -c Release -- "$CHROME" --catalog
 dotnet run --file samples/AwAUI/check-browser.cs -c Release -- "$CHROME" --measure
+dotnet run --file samples/AwAUI/check-browser.cs -c Release -- "$CHROME" --network
 ```
 
 | 检查 | 覆盖范围 |
 | --- | --- |
-| 默认 | WebGL2 与 Canvas 2D 的首屏、项目筛选、日程、设置、图表源码、折叠组件、主题、头像和重复访问。另检查切页中断、请求失败和重试 |
-| `--catalog` | 从官方程序集读取页面顺序，点击画布中的下一页和 Copy Page。逐页核对标题、延迟入口、浏览器错误和完整 Markdown，确认复制时没有新增请求 |
+| 默认 | WebGL2 与 Canvas 2D 的首屏、项目筛选、日程、设置、图表源码、折叠组件、主题、头像和重复访问。另验证跨页成员名、入口被阻塞时继续导航、入口和共享块分别失败后的重试 |
+| `--catalog` | 从官方程序集读取页面顺序，点击画布中的下一页和 Copy Page。逐页核对标题、延迟入口、共享块、浏览器错误和完整 Markdown，确认复制时没有新增请求 |
 | `--measure` | 1366 × 768，在同一个 Chromium 进程中交替创建独立浏览器上下文，各测三轮 WebGL2 启动，报告首屏 JS 下载完成、首帧和加载层移除的中位数 |
+| `--network` | 相同启动检查，另通过 Chromium 模拟 10 Mbit/s 下行、5 Mbit/s 上行和 140 ms 延迟。首次进入 Projects 或 Charts，检查所有共享块在入口响应结束之前发起请求 |
 | `--compare` | 使用独立的官方 .NET WebAssembly 发布目录，在相同 Chromium 中对照桌面与触控视口的 Canvas 2D 截图。准备方法见下节 |
 
 三项时间都从导航开始计算。脚本下载完成取首屏 `.js` 的最晚 `responseEnd`。首帧取第一个带标签的无障碍节点出现后第二次 `requestAnimationFrame` 回调。加载层移除由 `MutationObserver` 记录，工作区可能在首帧之前就移除提示，组件库还会等待淡出动画。
 
-`--measure` 用浏览器资源计时记录统计首屏实际请求的 `.js` 响应体在解压前后的字节数，不包括 HTML、`main.mjs` 和响应头。检查要求三轮的文件数和字节数一致，将结果与每轮耗时写入 `browser/timings.json`。计时用于本机相同条件下复测，受 CPU 负载和软件渲染影响。首帧不等于所有页面已经加载。
+两种计时模式均要求三轮的首屏文件数和字节数一致。`DecodedBytes` 和 `BrotliBytes` 只统计 `.js` 响应体，`TotalBytes` 还包括 HTML 内的选页索引和 `main.mjs`，均不计响应头。每轮结果分别写入 `browser/timings.json` 和 `browser/network.json`。计时受 CPU 负载和软件渲染影响，适合在同机相同条件下比较。
+
+`--network` 的 `Navigation.DownloadMs` 从该次选页的首个 JS 请求发起，到最后一份 JS 响应收完。`SpreadMs` 记录首末请求的发起间隔。`FrameMs` 从画布的 `pointerdown` 到目标无障碍节点出现后的第二次动画帧回调，包含下载、执行和渲染。所有浏览器检查都会按实际分包图核对 SharpJs 首屏及首次选页的请求，重访时不得再次获取已加载的块。
 
 目录检查在独立的无头 Chromium 中授权读写剪贴板。预期内容取自原版 `GalleryPage.Markdown()` 在 CoreCLR 上的结果，包含页面实际引用的示例和变体源码。比较前只将剪贴板中的 CRLF 与程序集结果统一为 LF。
 

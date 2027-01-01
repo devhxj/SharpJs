@@ -1923,15 +1923,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
           const array = [x >= 0 ? x : null, x ? 2 : null];
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
+          const value = array[0];
           const result = (value ?? null) === null ? null : value + 1 | 0;
-          reference.set(result);
+          array[0] = result;
           return (value ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
@@ -2931,16 +2928,13 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
           const array = [x >= 0 ? x : null, x ? 2 : null];
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
+          const value = array[0];
           const value2 = array[1];
           const result = (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
-          reference.set(result);
+          array[0] = result;
           return (result ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
@@ -3276,17 +3270,14 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
           let merged;
           const array = [x >= 0 ? x : null, x ? 2 : null];
-          const reference = GetArrayElementReference(array, 0, false);
-          let result = reference.get();
+          let result = array[0];
           const value3 = result;
           const result2 = (value3 ?? null) === null ? null : value3 + 1 | 0;
-          reference.set(result2);
+          array[0] = result2;
           const value = result;
           const value2 = array[1];
           if ((value ?? null) === null || (value2 ?? null) === null) {

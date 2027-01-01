@@ -9,6 +9,37 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class MetadataIdentityTests
 {
+    [Fact]
+    public void PrimaryConstructorStorageKeepsTheParameterName()
+    {
+        Assert.True(CompilerGeneratedName.TryDecodeField("<amount>P", out var field));
+        Assert.Equal(CompilerGeneratedFieldKind.PrimaryParameter, field.Kind);
+        Assert.Equal("amount", GeneratedNames.Field("<amount>P"));
+        Assert.Equal("<amount>Property", GeneratedNames.Field("<amount>Property"));
+        Assert.Equal("<>P", GeneratedNames.Field("<>P"));
+        Assert.Equal("_3Camount_3EP", GeneratedNames.Field("_3Camount_3EP"));
+    }
+
+    [Fact]
+    public void QueryNamesLeaveUserParametersAndCachedLocalMethodsIntact()
+    {
+        const string transparent = "<>h__TransparentIdentifier12";
+        Assert.True(CompilerGeneratedName.IsTransparentIdentifier(transparent));
+        Assert.False(CompilerGeneratedName.IsTransparentIdentifier("TransparentIdentifier12"));
+        Assert.False(CompilerGeneratedName.IsTransparentIdentifier("<>h__TransparentIdentifier"));
+        Assert.False(CompilerGeneratedName.IsTransparentIdentifier("<>h__TransparentIdentifierX"));
+        Assert.Equal("get_row", GeneratedNames.Method("get_" + transparent));
+        Assert.Equal("row", GeneratedNames.Field("<" + transparent + ">i__Field"));
+        Assert.Equal("get_TransparentIdentifier12", GeneratedNames.Method("get_TransparentIdentifier12"));
+        Assert.Equal(["row$2", "row", "row$1"], JsNaming.AllocateParameters([transparent, "row", "row$1"], new JsNameScope()));
+        Assert.True(CompilerGeneratedName.TryDecodeField("<0>__<Run>g__Read|0_0", out var cached));
+        Assert.Equal(CompilerGeneratedFieldKind.CachedDelegate, cached.Kind);
+        Assert.Equal("<Run>g__Read|0_0", cached.Name);
+        Assert.True(CompilerGeneratedName.TryDecodeType("<>f__AnonymousType2`3", out var anonymous));
+        Assert.Equal("AnonymousType2", JsNaming.GeneratedTypeName(anonymous));
+        Assert.False(CompilerGeneratedName.TryDecodeType("<>f__AnonymousType2x`3", out _));
+    }
+
     [Theory]
     [InlineData("System.Private.CoreLib", true)]
     [InlineData("System.Private.Uri", false)]

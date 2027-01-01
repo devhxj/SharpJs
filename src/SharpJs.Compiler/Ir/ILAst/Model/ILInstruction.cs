@@ -138,14 +138,23 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     /// <remarks>直接调用与方法指针共用此投影。调用方决定中间值保存在哪个词法作用域。
     /// ILSpy 变换改变原始实参时返回空值，由调用方拒绝本次恢复。</remarks>
     internal static ILInstruction? ExpandStep(BoundOperation operation, ReadOnlySpan<int> indices,
-        ReadOnlySpan<ILInstruction> inputs, ReadOnlySpan<ILInstruction> previous, SourcePosition? origin)
+        ReadOnlySpan<ILInstruction> inputs, ReadOnlySpan<ILInstruction> previous, SourcePosition? origin, int inputStart = 0)
     {
         var arguments = new ILInstruction[indices.Length];
         for (int i = 0; i < indices.Length; i++)
         {
             var index = indices[i];
-            if (index >= inputs.Length || index < 0 && ~index >= previous.Length) return null;
-            arguments[i] = index < 0 ? previous[~index] : inputs[index];
+            // 只有原始参数受已消去的接收者影响。负索引始终指向同一展开中的前序操作。
+            if (index < 0)
+            {
+                if (~index >= previous.Length) return null;
+                arguments[i] = previous[~index];
+            }
+            else
+            {
+                if ((uint)(index - inputStart) >= (uint)inputs.Length) return null;
+                arguments[i] = inputs[index - inputStart];
+            }
         }
         return operation is BoundCopy ? arguments[0] : new Instruction(operation, operation.Representation, arguments, origin);
     }

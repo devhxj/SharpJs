@@ -253,7 +253,7 @@ public sealed class StackWindowTests
             method.Body = new Operations(block);
             method.Temporaries.AddRange([Pointer, view.Variable!]);
             new VariableAnalysis(method).Recount();
-            return new(method, new(method));
+            return new(method, new(method), LocalLists.Analyze(method));
         }
     }
 }

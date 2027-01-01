@@ -90,20 +90,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
             return this.N = this.N + v | 0;
@@ -112,11 +99,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.N = x;
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C;
+          a.N = x;
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.N | 0;
         }
 
         """u8,
@@ -153,27 +139,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
             return this.N = this.N + v | 0;
@@ -182,20 +148,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          c.N = value.x | 0;
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C;
+          a.N = x;
+          return (Call() + Call()) * 10 + a.N | 0;
         }
 
         """u8,
@@ -1583,20 +1541,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -1613,11 +1558,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.set_N(x);
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -1655,27 +1599,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -1692,21 +1616,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          const x2 = value.x;
-          c.set_N(x2);
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          return (Call() + Call()) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -3258,20 +3173,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -3288,11 +3190,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.set_N(x);
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -3330,27 +3231,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -3367,21 +3248,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          const x2 = value.x;
-          c.set_N(x2);
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          return (Call() + Call()) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4935,20 +4807,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
             return this.value + 1 | 0;
@@ -4965,11 +4824,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.set_N(x);
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5008,27 +4866,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
             return this.value + 1 | 0;
@@ -5045,21 +4883,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          const x2 = value.x;
-          c.set_N(x2);
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          return (Call() + Call()) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5707,19 +5536,8 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
           constructor(seed) {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
             this.N = seed | 0;
           }
           N = 0;
@@ -5730,11 +5548,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C(2);
-          c.N = x;
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C(2);
+          a.N = x;
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.N | 0;
         }
 
         """u8,
@@ -5771,26 +5588,8 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
           constructor(seed) {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
             this.N = seed | 0;
           }
           N = 0;
@@ -5801,20 +5600,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C(2);
-          c.N = value.x | 0;
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C(2);
+          a.N = x;
+          return (Call() + Call()) * 10 + a.N | 0;
         }
 
         """u8,
@@ -6408,20 +6199,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -6438,11 +6216,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.set_N(x);
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6480,27 +6257,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -6517,21 +6274,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          const x2 = value.x;
-          c.set_N(x2);
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          const a = new C;
+          a.set_N(x);
+          return (Call() + Call()) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7172,20 +6920,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          a = null;
-          $lambda$Run$0(v) {
-            return EnsureNotNull(this.a).Next(v);
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
@@ -7195,11 +6930,10 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure2_0;
-          const c = new C;
-          c.N = x;
-          value.a = c;
-          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C;
+          a.N = x;
+          const callback = v => a.Next(v);
+          return (callback(1) * 10 + callback(2)) * 10 + a.N | 0;
         }
 
         """u8,
@@ -7237,27 +6971,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
@@ -7267,20 +6981,12 @@ public sealed class ReceiverStorageTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Call(arg0) {
-            const a = arg0.get().a;
-            const x = arg0.get().x;
-            return EnsureNotNull(a).Next(x);
+          function Call() {
+            return a.Next(x);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          const c = new C;
-          c.N = value.x | 0;
-          value.a = c;
-          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
+          const a = new C;
+          a.N = x;
+          return (Call() + Call()) * 10 + a.N | 0;
         }
 
         """u8,

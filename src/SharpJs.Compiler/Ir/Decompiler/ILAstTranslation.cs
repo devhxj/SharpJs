@@ -176,9 +176,7 @@ internal sealed partial class ILAstTranslation
         // 初始化器的无地址临时量只在当前表达式内存活，与求值栈槽一样没有 MoveNext 局部签名。
         if (recovery != null && original.Kind != IL.VariableKind.StackSlot &&
             original is not { Kind: IL.VariableKind.InitializerTarget, AddressCount: 0, StoreCount: 1 } &&
-            (original.Kind != IL.VariableKind.Parameter ||
-            original.Index is not int position || (uint)(position + (Method.IsInstance ? 1 : 0)) >= target.Parameters.Length ||
-            position == -1 && original.StateMachineField == null))
+            recovery.ParameterIndex(original) == null)
             throw new Rejected(source.Function!, "unverified recovered variable");
         if (original.Kind == IL.VariableKind.Parameter)
             variable = target.Parameters[original.Index!.Value + (Method.IsInstance ? 1 : 0)];

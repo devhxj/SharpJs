@@ -163,6 +163,37 @@ public sealed class ModuleNamingTests : TranslationTest
     }
 
     [Fact]
+    public Task PrimaryParametersOnTwoLevelsHaveSeparateStorage() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            class Parent(int amount)
+            {
+                public int Read() => amount;
+            }
+            sealed class Child(int amount) : Parent(amount + 1)
+            {
+                public int Next() => ++amount;
+            }
+            public static int Run(int x)
+            {
+                var child = new Child(x);
+                return child.Next() + child.Next() * 10 + child.Read() * 100;
+            }
+        }
+        """, [int.MinValue, -1, 0, 27, int.MaxValue], module =>
+        {
+            string Field(string name)
+            {
+                var type = Assert.Single(module.Body.OfType<ClassDeclaration>(), c => c.Id!.Name == name);
+                var field = Assert.Single(type.Body.Body.OfType<PropertyDefinition>());
+                return Assert.IsType<Identifier>(field.Key).Name;
+            }
+            Assert.Equal("amount", Field("Parent"));
+            Assert.StartsWith("amount$", Field("Child"), StringComparison.Ordinal);
+        });
+
+    [Fact]
     public async Task DistinctFieldsAndMethodsKeepTheirOwnStorageAcrossThePrototypeChain()
     {
         var result = Compile("""

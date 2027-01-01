@@ -35,34 +35,12 @@ public static partial class JsEmitter
 
             var declared = bindings.Entries.Where(e => e.SelfHosted != null)
                 .ToLookup(e => (e.SelfHosted!.Assembly, e.SelfHosted.Handle));
-            // 原生 JS await 的恢复点不能在进入和离开 MoveNext 时切换托管环境。
-            // 从可达的实现定义识别写入。自举模块既能经框架绑定进入，也能直接调用同一实现。
-            bool Reaches(RuntimeOp operation) => bindings.Operations.TryGetValue(operation, out var implementation) &&
-                reachability.Methods.Any(method => method.Assembly == implementation.Assembly && method.Handle == implementation.Handle);
-            bool ambient = Reaches(RuntimeOp.SetAsyncLocal) || Reaches(RuntimeOp.SetSynchronizationContext) ||
-                Reaches(RuntimeOp.SuppressExecutionFlow);
-            frontend.Bindings.Runtime!.RequiresContext = ambient;
-            requirements.Workers = Reaches(RuntimeOp.DispatchWorker);
-            frontend.Bindings.Runtime.ComparesAddresses = Reaches(RuntimeOp.SameStorage);
-            // 只有实际构造一次性源时，导出的 ValueTask 才可能需要主动转换为 Promise。
-            // 先分配所有托管入口，避免跨文件调用按模块访问顺序看到不同的名字。
-            frontend.UsesTaskSources = reachability.BoundReferences.Any(r => r.Binding.ExtraArguments.Payload == ImportPayload.ValueTaskSource);
-            if (frontend.UsesTaskSources)
-                foreach (var file in catalog.Files.Where(f => !bindings.IsProducer(f[0].Assembly)))
-                {
-                    var assembly = file[0].Assembly;
-                    file[0].Symbols.DeclareManagedEntries(file.SelectMany(m => m.Exports.Keys)
-                        .Where(h => h.Kind == HandleKind.MethodDefinition).Select(h => (MethodDefinitionHandle)h)
-                        .Where(h => SuspensionShape.Classify(assembly.Metadata.GetMethodDefinition(h)
-                            .DecodeSignature(formatter, Instantiation.Empty).ReturnType) is { Kind: StateMachineKind.Async, IsTask: false }
-                            && (assembly.Metadata.GetMethodDefinition(h).ImplAttributes & MethodImplAttributes.Async) == 0
-                            && StateMachineDeclaration.Read(assembly, h, formatter) == null));
-                }
             List<ModuleEmitPlan> plans;
             List<InternalTypePlan> types;
             do
             {
                 var graphView = reachability;
+                ObserveRuntime();
                 // 新发现的入站布局可能增加数组变体目标。保留方法 IR，只重算依赖目标集合的标签。
                 requirements.TypeTests = graphView.TypeTests;
                 requirements.VectorTags.Clear();
@@ -102,14 +80,19 @@ public static partial class JsEmitter
                 foreach (var plan in plans)
                     foreach (var (method, export) in plan.Methods)
                     {
-                        if (export && !ambient && method.StateMachine?.Kind == StateMachineKind.Async &&
-                            frontend.PrepareAsync(method, formatter, NewScope(), lowered) is { } candidate)
+                        if (method.StateMachine?.Kind == StateMachineKind.Async &&
+                            frontend.PrepareAsync(method, export && plan.IsEntry, formatter, NewScope(), lowered) is { } candidate)
                             plan.Imports.CollectStateMachine(method, candidate);
                         plan.Imports.CollectIterator(method, export);
                     }
                 foreach (var type in types)
                     foreach (var (method, _, _) in type.Methods)
+                    {
+                        if (method.StateMachine?.Kind == StateMachineKind.Async &&
+                            frontend.PrepareAsync(method, false, formatter, NewScope(), lowered) is { } candidate)
+                            type.Imports.CollectStateMachine(method, candidate);
                         type.Imports.CollectIterator(method, false);
+                    }
             } while (!diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) && graph.Include(
                 requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));
 
@@ -124,6 +107,34 @@ public static partial class JsEmitter
                         frontend.Bindings.Observe(entry, ir);
                 }
             return (plans, types);
+        }
+
+        /// <summary>每次闭包扩张后重查可达的运行时实现。原生 await 无法切换托管环境，
+        /// 写入既可能经框架绑定进入，也可能由后发现的自举方法直接调用。</summary>
+        private void ObserveRuntime()
+        {
+            bool Reaches(RuntimeOp operation) => bindings.Operations.TryGetValue(operation, out var implementation) &&
+                reachability.Methods.Any(method => method.Assembly == implementation.Assembly && method.Handle == implementation.Handle);
+            frontend.Bindings.Runtime!.RequiresContext = Reaches(RuntimeOp.SetAsyncLocal) ||
+                Reaches(RuntimeOp.SetSynchronizationContext) || Reaches(RuntimeOp.SuppressExecutionFlow);
+            requirements.Workers = Reaches(RuntimeOp.DispatchWorker);
+            frontend.Bindings.Runtime.ComparesAddresses = Reaches(RuntimeOp.SameStorage);
+
+            // 只有实际构造一次性源时，导出的 ValueTask 才可能需要主动转换为 Promise。
+            // 先分配所有托管入口，避免跨文件调用按模块访问顺序看到不同的名字。
+            if (frontend.UsesTaskSources ||
+                !reachability.BoundReferences.Any(r => r.Binding.ExtraArguments.Payload == ImportPayload.ValueTaskSource)) return;
+            frontend.UsesTaskSources = true;
+            foreach (var file in catalog.Files.Where(f => !bindings.IsProducer(f[0].Assembly)))
+            {
+                var assembly = file[0].Assembly;
+                file[0].Symbols.DeclareManagedEntries(file.SelectMany(m => m.Exports.Keys)
+                    .Where(h => h.Kind == HandleKind.MethodDefinition).Select(h => (MethodDefinitionHandle)h)
+                    .Where(h => SuspensionShape.Classify(assembly.Metadata.GetMethodDefinition(h)
+                        .DecodeSignature(formatter, Instantiation.Empty).ReturnType) is { Kind: StateMachineKind.Async, IsTask: false }
+                        && (assembly.Metadata.GetMethodDefinition(h).ImplAttributes & MethodImplAttributes.Async) == 0
+                        && StateMachineDeclaration.Read(assembly, h, formatter) == null));
+            }
         }
 
         private ModuleEmitPlan? PlanModule(ModuleRecord[] file, bool entryModule, bool hasTopLevelAwait,

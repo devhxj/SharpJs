@@ -46,14 +46,29 @@ internal sealed partial class SourceSymbols
                 documents.Add(MetadataTokens.DocumentHandle(row));
             }
         }
-        foreach (var method in assembly.Metadata.GetTypeDefinition(type).GetMethods())
+        var definition = assembly.Metadata.GetTypeDefinition(type);
+        foreach (var method in definition.GetMethods()) Include(pdb.GetMethodDebugInformation(method));
+        // C# 把 async 和迭代器的序列点放在嵌套状态机上。只采纳 PDB 明确关联到本类型
+        // 入口的恢复体，普通嵌套类的独立文档不能左右外层类型的 partial 文件选择。
+        if (pdb.GetTableRowCount(TableIndex.StateMachineMethod) != 0)
         {
-            var info = pdb.GetMethodDebugInformation(method);
+            foreach (var nested in definition.GetNestedTypes())
+            foreach (var method in assembly.Metadata.GetTypeDefinition(nested).GetMethods())
+            {
+                var info = pdb.GetMethodDebugInformation(method);
+                var kickoff = info.GetStateMachineKickoffMethod();
+                if (!kickoff.IsNil && assembly.Metadata.GetMethodDefinition(kickoff).GetDeclaringType() == type)
+                    Include(info);
+            }
+        }
+        foreach (var handle in documents) yield return pdb.GetString(pdb.GetDocument(handle).Name);
+
+        void Include(MethodDebugInformation info)
+        {
             if (!info.Document.IsNil) documents.Add(info.Document);
             else if (!info.SequencePointsBlob.IsNil)
                 foreach (var point in info.GetSequencePoints())
                     if (!point.IsHidden && !point.Document.IsNil) documents.Add(point.Document);
         }
-        foreach (var handle in documents) yield return pdb.GetString(pdb.GetDocument(handle).Name);
     }
 }

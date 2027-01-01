@@ -7,7 +7,7 @@ namespace SharpJs.Compiler.Ir;
 /// <remarks>验证器按指令查，泛型数学与表达式树按目标原语查，运行时依赖和发射按 IR 查。
 /// 原生整数使用 SharpJs 的 64 位目标。所有边界都以整数保存，避免经过 double 丢失精度。</remarks>
 internal sealed record NumericConversion(IrConvKind Kind, StackType Stack, bool Overflow = false,
-    bool UnsignedSource = false, BigInteger Minimum = default, BigInteger Maximum = default)
+    bool UnsignedSource = false, BigInteger Minimum = default, BigInteger Maximum = default, int BitWidth = 0)
 {
     private static readonly Dictionary<(PrimitiveTypeCode, bool, bool), IrConvKind> Targets = [];
     private static readonly Dictionary<IrConvKind, NumericConversion> Operations = [];
@@ -32,9 +32,10 @@ internal sealed record NumericConversion(IrConvKind Kind, StackType Stack, bool 
     private static void Integral(PrimitiveTypeCode type, IrConvKind plain, IrConvKind check,
         IrConvKind unsigned, BigInteger min, BigInteger max, StackType stack = StackType.Int32)
     {
-        Register(new(plain, stack, false, false, min, max));
-        Register(new(check, stack, true, false, min, max));
-        Register(new(unsigned, stack, true, true, min, max));
+        var width = PrimitiveStorage.FromCode(type).BitWidth;
+        Register(new(plain, stack, false, false, min, max, width));
+        Register(new(check, stack, true, false, min, max, width));
+        Register(new(unsigned, stack, true, true, min, max, width));
         Targets.Add((type, false, false), plain);
         Targets.Add((type, true, false), check);
         Targets.Add((type, true, true), unsigned);

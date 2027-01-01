@@ -8,6 +8,97 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ScalarBoundaryTests : TranslationTest
 {
     [Fact]
+    public async Task FirstBitOperationConsumesTheIntegerInputOnce()
+    {
+        var result = Compile("""
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                static int count;
+                static int Mark() => ++count;
+                public static int Count() => count;
+                public static int Low(int x) => x & 255;
+                public static int Identity(int x) => x;
+                public static int Signed(uint x) => unchecked((int)x);
+                public static long SignedWide(ulong x) => unchecked((long)x);
+                public static float Single(float x) => x;
+                public static double Widen(float x) => x;
+                public static byte Octet(int x) => (byte)x;
+                public static uint Word(int x) => unchecked((uint)x);
+                public static ulong Echo(ulong x) => x;
+                public static int Narrow(ulong x) => unchecked((int)x);
+                public static bool Test(ulong bits, int bit) => (bits & 1UL << bit) != 0;
+                public static int Shift(int x, int n) => x >> n;
+                public static int Limited(int x, int n) => x << (n & 7);
+                public static int CharShift(char x, int n) => x << n;
+                public static ulong Wide(ulong x) => x >> 1;
+                public static int Invert(int x) => ~x;
+                public static int Twice(int x) => (x & 3) + (x >> 4);
+                public static int Earlier(int x) => Mark() + (x & 15);
+                public static int Skipped(bool skip, int x) => skip ? 1 : x & 15;
+                public static int Pair(int x, int y) => (x & 15) + (y & 31);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = Functions(Parse(result, "probe.js"));
+        foreach (var name in new[] { "Low", "Octet", "Word", "Echo", "Narrow", "Identity", "Signed",
+            "SignedWide", "Single", "Widen" })
+            Assert.IsType<ReturnStatement>(Assert.Single(methods[name].Body.Body));
+        Assert.Single(MemberCalls(methods["Single"], "fround"));
+        Assert.Single(MemberCalls(methods["Widen"], "fround"));
+        Assert.Single(MemberCalls(methods["SignedWide"], "asIntN"));
+        foreach (var name in new[] { "Shift", "Limited", "Test" })
+            Assert.Single(Nodes(methods[name]).OfType<AssignmentExpression>());
+        Assert.Single(MemberCalls(methods["Echo"], "asUintN"));
+        Assert.Single(MemberCalls(methods["Narrow"], "asIntN"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                for (const x of [-2147483649, -1.75, -0, 1, 2147483648, 4294967297, NaN, Infinity, "31"]) {
+                    assert.equal(p.Low(x), x & 255);
+                    assert.equal(p.Identity(x), x | 0);
+                    assert.equal(p.Signed(x), x | 0);
+                    assert.equal(p.Single(x), Math.fround(x));
+                    assert.equal(p.Widen(x), Math.fround(x));
+                    assert.equal(p.Octet(x), x & 255);
+                    assert.equal(p.Word(x), x >>> 0);
+                    assert.equal(p.Test(1n << 63n, x), (x & 63) === 63);
+                    assert.equal(p.Shift(-42, x), -42 >> x);
+                    assert.equal(p.Limited(5, x), 5 << (x & 7));
+                }
+                for (const x of [-1n, 0n, 1n << 63n, (1n << 80n) + 7n]) {
+                    assert.equal(p.Echo(x), BigInt.asUintN(64, x));
+                    assert.equal(p.SignedWide(x), BigInt.asIntN(64, x));
+                    assert.equal(p.Narrow(x), Number(BigInt.asIntN(32, x)));
+                    assert.equal(p.Wide(x), BigInt.asUintN(64, x) >> 1n);
+                }
+                assert.throws(() => p.Low(1n), TypeError);
+                assert.throws(() => p.SignedWide(1), TypeError);
+                assert.throws(() => p.Identity(1n), TypeError);
+                assert.throws(() => p.Single(1n), TypeError);
+                assert.throws(() => p.Invert(1n), TypeError);
+                assert.throws(() => p.Echo(1), TypeError);
+                assert.throws(() => p.Narrow(1), TypeError);
+                assert.throws(() => p.Shift(1n, 2n), TypeError);
+                assert.throws(() => p.CharShift(1n, 2n), TypeError);
+                assert.throws(() => p.Earlier(1n), TypeError);
+                assert.equal(p.Count(), 0);
+                assert.throws(() => p.Skipped(true, 1n), TypeError);
+                const order = [];
+                const input = n => ({ valueOf() { order.push(n); return n; } });
+                assert.equal(p.Twice(input(34)), 4);
+                assert.equal(p.Pair(input(17), input(34)), 3);
+                assert.equal(p.Shift(input(9), input(2)), 2);
+                assert.deepEqual(order, [34, 17, 34, 9, 2]);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task Int32CopiesAreNumbersAndOnlyTheVectorSharesStorage()
     {
         var result = Compile("""

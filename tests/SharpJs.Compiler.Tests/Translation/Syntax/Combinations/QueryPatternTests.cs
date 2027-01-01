@@ -50,22 +50,22 @@ public sealed class QueryPatternTests : SyntaxTest
         class Single {
           constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_Value() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           Join(other, left, right, result) {
-            const value5 = this._3Cn_3EP;
-            const value3 = EnsureNotNull(left)(value5);
-            const value4 = EnsureNotNull(other).get_Value();
-            if ((value3 | 0) !== (EnsureNotNull(right)(value4) | 0)) {
+            const n2 = this.n;
+            const value2 = EnsureNotNull(left)(n2);
+            const value3 = EnsureNotNull(other).get_Value();
+            if ((value2 | 0) !== (EnsureNotNull(right)(value3) | 0)) {
               return -1;
             }
-            const value2 = this._3Cn_3EP;
+            const n = this.n;
             const value = EnsureNotNull(other).get_Value();
-            return EnsureNotNull(result)(value2, value);
+            return EnsureNotNull(result)(n, value);
           }
         }
 
@@ -124,24 +124,24 @@ public sealed class QueryPatternTests : SyntaxTest
         class Single {
           constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_Value() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           GroupJoin(other, left, right, result) {
             let merged;
-            const value4 = this._3Cn_3EP;
-            const value3 = this._3Cn_3EP;
-            const value = EnsureNotNull(left)(value3);
+            const n2 = this.n;
+            const n = this.n;
+            const value = EnsureNotNull(left)(n);
             const value2 = EnsureNotNull(other).get_Value();
             if ((value | 0) === (EnsureNotNull(right)(value2) | 0)) {
               merged = CreateArray(Int32Array, 1, "System.Int32", [EnsureNotNull(other).get_Value()]);
             } else {
               merged = Empty("System.Int32[]", $array$int32);
             }
-            return EnsureNotNull(result)(value4, merged);
+            return EnsureNotNull(result)(n2, merged);
           }
         }
 
@@ -201,17 +201,17 @@ public sealed class QueryPatternTests : SyntaxTest
         class Single {
           constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_Value() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           SelectMany(get, result) {
-            const value3 = this._3Cn_3EP;
-            const value2 = this._3Cn_3EP;
-            const value = EnsureNotNull(EnsureNotNull(get)(value2)).get_Value();
-            return EnsureNotNull(result)(value3, value);
+            const n2 = this.n;
+            const n = this.n;
+            const value = EnsureNotNull(EnsureNotNull(get)(n)).get_Value();
+            return EnsureNotNull(result)(n2, value);
           }
         }
 

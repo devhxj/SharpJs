@@ -16,15 +16,13 @@ public sealed class CollectionExpressionTests : SyntaxTest
         }
         """,
         """
-        import { Add, Count, Create } from "./bcl/ListT1Module.js";
-
         export function Run(x) {
           x |= 0;
-          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          const array = [];
           if (x > 0) {
-            Add(value, x);
+            array.push(x);
           }
-          return Count(value);
+          return array.length;
         }
 
         """u8,
@@ -100,15 +98,9 @@ public sealed class CollectionExpressionTests : SyntaxTest
         }
         """,
         """
-        import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
-
         export function Run(x) {
           x |= 0;
-          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value, x);
-          Add(value, 2);
-          Add(value, 3);
-          return GetItem(value, 0) + Count(value) | 0;
+          return x + 3 | 0;
         }
 
         """u8,

@@ -206,6 +206,14 @@ internal enum RuntimeOp
     CollectionDefault = 1109,
     /// <summary>自举实现擦除 IEnumerable&lt;T&gt; 形参时，按闭合接口槽向它提供惰性迭代器。</summary>
     ManagedSequence = 1110,
+    // 局部列表必须同时核实分配、全部读取与写入，才能省去载体登记和版本检查。
+    ListCreate = 1111,
+    ListWithCapacity = 1112,
+    ListAdd = 1113,
+    ListCount = 1114,
+    ListItem = 1115,
+    ListSetCount = 1116,
+    ListAsSpan = 1117,
 
     TupleCreate = 1300,
     TupleGet = 1301,

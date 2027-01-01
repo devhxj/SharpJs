@@ -63,7 +63,6 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 

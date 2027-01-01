@@ -24,37 +24,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return arg1.get().x + y | 0;
+          function F(y) {
+            return x + y | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -80,22 +60,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x + item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -124,22 +95,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x + item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -166,22 +128,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + (x + item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -416,37 +369,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return y <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + (arg1.get().x + y) | 0;
+          function F(y) {
+            return y <= 0 ? x : F(y - 1 | 0) + (x + y) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -561,24 +494,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -607,24 +534,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -651,24 +572,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1044,22 +959,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (const item of [value.x & 3, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+          for (const item of [x & 3, 1, 2]) {
+            total = total * 5 + (x = Math.imul(x, item)) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1088,22 +994,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (const item of [value.x & 3, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+          for (const item of [x & 3, 1, 2]) {
+            total = total * 5 + (x = Math.imul(x, item)) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1130,22 +1027,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (const item of [value.x & 3, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+          for (const item of [x & 3, 1, 2]) {
+            total = total * 5 + (x = Math.imul(x, item)) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1516,22 +1404,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x = x + (item + 1) | 0) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1560,22 +1439,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x = x + (item + 1) | 0) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -1602,22 +1472,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + (x = x + (item + 1) | 0) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -3666,37 +3527,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return Math.imul(arg1.get().x + y, arg1.get().x - y);
+          function F(y) {
+            return Math.imul(x + y, x - y);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -3722,22 +3563,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + Math.imul(x + item, x - item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -3766,22 +3598,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + Math.imul(x + item, x - item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -3808,22 +3631,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + Math.imul(x + item, x - item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4058,37 +3872,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return y <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + Math.imul(arg1.get().x + y, arg1.get().x - y) | 0;
+          function F(y) {
+            return y <= 0 ? x : F(y - 1 | 0) + Math.imul(x + y, x - y) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4165,37 +3959,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return ((arg1.get().x | 0) >= 0 ? arg1.get().x : null) ?? y;
+          function F(y) {
+            return ((x | 0) >= 0 ? x : null) ?? y;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4557,40 +4331,20 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
+          function F(y) {
             if (y <= 0) {
-              return arg1.get().x;
+              return x;
             }
-            return F(y - 1 | 0, arg1) + (((arg1.get().x | 0) >= 0 ? arg1.get().x : null) ?? y) | 0;
+            return F(y - 1 | 0) + (((x | 0) >= 0 ? x : null) ?? y) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4714,24 +4468,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4760,24 +4508,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -4804,24 +4546,18 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5161,37 +4897,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return arg1.get().x << y ^ arg1.get().x;
+          function F(y) {
+            return x << y ^ x;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5217,22 +4933,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x << item ^ x) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5261,22 +4968,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + (x << item ^ x) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5303,22 +5001,13 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + (x << item ^ x) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5553,37 +5242,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return y <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + (arg1.get().x << y ^ arg1.get().x) | 0;
+          function F(y) {
+            return y <= 0 ? x : F(y - 1 | 0) + (x << y ^ x) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5660,37 +5329,17 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return (arg1.get().x | 0) < 0 || (arg1.get().x | 0) >= 3 ? arg1.get().x : y;
+          function F(y) {
+            return (x | 0) < 0 || (x | 0) >= 3 ? x : y;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5716,22 +5365,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => x < 0 || x >= 3 ? x : y;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5760,22 +5401,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => x < 0 || x >= 3 ? x : y;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -5802,22 +5435,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => x < 0 || x >= 3 ? x : y;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6052,40 +5677,20 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
+          function F(y) {
             if (y <= 0) {
-              return arg1.get().x;
+              return x;
             }
-            return F(y - 1 | 0, arg1) + ((arg1.get().x | 0) >= 0 && (arg1.get().x | 0) < 3 ? y : arg1.get().x) | 0;
+            return F(y - 1 | 0) + ((x | 0) >= 0 && (x | 0) < 3 ? y : x) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6202,26 +5807,20 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6250,26 +5849,20 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6296,26 +5889,20 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6668,38 +6255,19 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
-            return y ? DivideInt32(arg1.get().x, y) : arg1.get().x;
+          function F(y) {
+            return y ? DivideInt32(x, y) : x;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6727,22 +6295,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => y ? DivideInt32(x, y) : x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6773,22 +6333,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => y ? DivideInt32(x, y) : x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$lambda$Run$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -6817,22 +6369,14 @@ public sealed class ClosureLoopTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
+          const callback = y => y ? DivideInt32(x, y) : x;
           let total = 0;
           for (const item of [0, 1, 2]) {
-            total = total * 5 + value.$local$Run$Next$0(item) | 0;
+            total = total * 5 + callback(item) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,
@@ -7073,41 +6617,22 @@ public sealed class ClosureLoopTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function F(y, arg1) {
+          function F(y) {
             if (y <= 0) {
-              return arg1.get().x;
+              return x;
             }
-            return F(y - 1 | 0, arg1) + (y ? DivideInt32(arg1.get().x, y) : arg1.get().x) | 0;
+            return F(y - 1 | 0) + (y ? DivideInt32(x, y) : x) | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], value$ref) | 0;
+            total = total * 5 + F(array[i]) | 0;
           }
-          return total + value.x | 0;
+          return total + x | 0;
         }
 
         """u8,

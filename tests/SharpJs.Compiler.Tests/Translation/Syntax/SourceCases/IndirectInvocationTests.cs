@@ -160,10 +160,9 @@ public sealed class IndirectInvocationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const reference = CreateReference(() => x, $v => {
+          $local$Run$Inc$2_0(CreateReference(() => x, $v => {
             x = $v | 0;
-          });
-          $local$Run$Inc$2_0(reference);
+          }));
           return x;
         }
 

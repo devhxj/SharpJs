@@ -110,52 +110,29 @@ public sealed class QueryExpressionTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, Sum, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(n, square) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cn_3Ei__Field = n | 0;
-            this._3Csquare_3Ei__Field = square | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.n = n | 0;
+            this.square = square | 0;
           }
-          _3Cn_3Ei__Field = 0;
-          _3Csquare_3Ei__Field = 0;
+          n = 0;
+          square = 0;
           get_n() {
-            return this._3Cn_3Ei__Field;
+            return this.n;
           }
           get_square() {
-            return this._3Csquare_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(n) {
-            return new _3C_3Ef__AnonymousType0(n, Math.imul(n, n));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_square() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_square() + _3C_3Eh__TransparentIdentifier0.get_n() | 0;
+            return this.square;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          return Sum(Select(Where(Select(Int32Array.of(x, 2, 3), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)));
+          return Sum(Select(Where(Select(Int32Array.of(x, 2, 3), n => new AnonymousType0(n, Math.imul(n, n))), row => (EnsureNotNull(row).get_square() | 0) > 1), row => EnsureNotNull(row).get_square() + EnsureNotNull(row).get_n() | 0));
         }
 
         """u8,
@@ -241,31 +218,11 @@ public sealed class QueryExpressionTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GetGroupingKey, GroupBy, Select, Sum } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(n) {
-            return n & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return Math.imul(Count(g), GetGroupingKey(g) + 1);
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          return Sum(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]), n => n & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)));
+          return Sum(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]), n => n & 1, "System.Int32"), g => Math.imul(Count(g), GetGroupingKey(g) + 1)));
         }
 
         """u8,

@@ -63,7 +63,7 @@ dotnet run --file tests/conformance/awaui/check-browser.cs -c Release -- "$CHROM
 
 ## 本机展示
 
-完成上面的 SDK 构建和互操作准备后执行。脚本只在 `artifacts/awaui/preview-build/` 复制的 `MainPage.awaui` 中替换唯一的平台徽标，然后重新运行官方组件生成器和 SharpJs。展示检查独立验证徽标、两种渲染器和七步交互，截图与正式对照分开存放。
+完成上面的 SDK 构建和互操作准备后执行。脚本只在 `artifacts/awaui/preview-build/` 复制的 `MainPage.awaui` 中替换唯一的平台徽标，然后重新运行官方组件生成器和 SharpJs。展示版通过 [Preview.targets](Preview.targets) 使用与多页示例相同的[分包目标](../../../samples/AwAUI/BrowserBundle.targets)。原始 ESM 保留在展示工程的 `bin/Release/modules/`，预览只读取 `bin/Release/site/`。单页应用没有延迟路由，HTML 只加启动模块的预加载提示。正式对照仍使用原始 ESM 和未经修改的官方 HTML。
 
 ```sh
 dotnet run --file tests/conformance/awaui/prepare-preview.cs -c Release
@@ -72,7 +72,20 @@ dotnet run --file tests/conformance/awaui/check-browser.cs -c Release -- "$CHROM
 dotnet run --file tests/conformance/awaui/serve-preview.cs -c Release
 ```
 
-在本机打开 [WebGL2](http://127.0.0.1:8127/) 或 [Canvas 2D](http://127.0.0.1:8127/?renderer=software)。服务只监听本机回环地址，按 Ctrl+C 停止。
+在本机打开 [WebGL2](http://127.0.0.1:8127/) 或 [Canvas 2D](http://127.0.0.1:8127/?renderer=software)。服务只监听本机回环地址，按 Ctrl+C 停止。端口占用时可在启动命令末尾加 `-- --port 8129`。
+
+展示检查独立验证徽标、两种渲染器和七步交互，截图与正式对照分开存放。首屏和刷新分别按分包图核对请求，点击与调整尺寸不应触发新下载。检查脚本逐文件拦截请求，计时包含 Playwright 的开销。[首屏对照](../../../docs/AwAUI.md#计数器展示版首屏)使用本机 HTTP 服务测量。
+
+### 分包前后的冷启动对照
+
+构建展示版后，可以独立运行[测量脚本](measure-preview.cs)。脚本根据 `browser.modules` 还原原始模块目录，在本机临时端口同时提供原始和分包页面。两边使用同一次生成的带 `SharpJs` 徽标的应用，不读取正式对照的运行时文件。
+
+```sh
+dotnet run --file tests/conformance/awaui/measure-preview.cs -c Release -- "$CHROME"
+dotnet run --file tests/conformance/awaui/measure-preview.cs -c Release -- "$CHROME" --network
+```
+
+默认测 8 轮。加 `--network` 后测 4 轮，使用与[多页示例](../../../samples/AwAUI/README.md#浏览器验证)相同的 Chromium 限速和首帧时点。每轮交换启动顺序，每次使用全新的浏览器上下文和 800 × 600 视口。原始模块数较多，限速时完成 4 轮可能需要数分钟。传输量按磁盘文件核对，包含 HTML 和 `main.js`。各轮记录保存到 `artifacts/awaui/browser/preview/timings.json` 和 `network.json`。
 
 ## 宿主改动
 

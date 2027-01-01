@@ -228,13 +228,14 @@ public static partial class JsEmitter
             return statements;
         }
 
-        private ArrowFunctionExpression CallbackBody(Node[] names, List<Statement> statements, Expression result, WebSignature? boundary)
+        private ArrowFunctionExpression CallbackBody(Node[] names, List<Statement> statements, Expression result, WebSignature? boundary,
+            bool async = false)
         {
             var parameters = NodeList.From<Node>(names);
             if (boundary != null) result = imports.WrapOutbound(result, boundary.Result);
-            if (statements.Count == 0) return new ArrowFunctionExpression(parameters, result, true, false);
+            if (statements.Count == 0) return new ArrowFunctionExpression(parameters, result, true, async);
             statements.Add(new ReturnStatement(result));
-            return new ArrowFunctionExpression(parameters, BodyOf(statements), false, false);
+            return new ArrowFunctionExpression(parameters, BodyOf(statements), false, async);
         }
 
         // 仅实例指针携带接收者标记。动态构造委托时必须忽略 Object.prototype 上的同名属性。

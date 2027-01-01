@@ -1,3 +1,4 @@
+using System.Reflection;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 
@@ -64,6 +65,7 @@ public static partial class JsEmitter
             var locations = PlaceTypes(modules, emitted, paths);
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return;
             var plans = modules.ToDictionary(m => m.ModulePath, ModuleOutputPath.Comparer);
+            frontend.Bindings.Components.BeginPlan();
             foreach (var type in emitted)
             {
                 var owner = locations[type.Key];
@@ -72,14 +74,37 @@ public static partial class JsEmitter
                         RegisterDynamicType: false, DynamicMembers: null, Bridges.Count: 0 })
                     frontend.Bindings.Lambdas.RegisterCache(type.Type.Assembly, type.Type.Handle, type.Key,
                         type.Methods.Single(m => m.IsCctor).Method, type.StaticFields.Select(f => (f.Handle, f.JsName)));
+                else if (type is { Initializer: Initialization.None, BaseKey: null, InstanceFields.Count: 0,
+                        StaticFields.Count: > 0, Methods.Count: 0, RegisterDynamicType: false, DynamicMembers: null, Bridges.Count: 0 })
+                    frontend.Bindings.MethodGroups.Register(type.Type.Assembly, type.Type.Handle, type.Key,
+                        type.StaticFields.Select(f => (f.Handle, f.JsName)));
                 else if (type is { Initializer: Initialization.None, BaseKey: null, StaticFields.Count: 0,
                          InstanceFields.Count: > 0, IsStruct: false, RegisterDynamicType: false, DynamicMembers: null,
-                         Bridges.Count: 0 } && type.Methods.Count(m => m.Factory != null) == 1 &&
-                    type.CanAllocateDuringDeclaration(type.Methods.Single(m => m.Factory != null).Factory!))
-                    frontend.Bindings.Lambdas.RegisterFrame(type.Type.Assembly, type.Type.Handle, type.Key,
-                        type.InstanceFields.Select(f => (f.Handle, f.JsName)));
+                         Bridges.Count: 0 } && type.Methods.Count(m => m.Factory != null) == 1)
+                {
+                    var (constructor, _, factory) = type.Methods.Single(m => m.Factory != null);
+                    if (type.CanAllocateDuringDeclaration(factory!))
+                        frontend.Bindings.Lambdas.RegisterFrame(type.Type.Assembly, type.Type.Handle, type.Key,
+                            type.InstanceFields.Select(f => (f.Handle, f.JsName)));
+                    else if (CanSplit(type))
+                        frontend.Bindings.Components.Register(type.Key, factory!, constructor, type.InstanceFields.Count,
+                            type.Methods.Select(m => m.Method));
+                }
                 owner.Imports.Include(type.Imports);
                 owner.Imports.Reserve(type.Name);
+            }
+            frontend.VerifyMethodGroupCaches();
+
+            // 只读、密封且直接继承 object 才能把已验证的读取绑定到构造时的确切槽。
+            bool CanSplit(InternalTypePlan type)
+            {
+                var image = type.Type.Assembly;
+                var definition = image.Metadata.GetTypeDefinition(type.Type.Handle);
+                return !type.ArrayValue && !type.PrivateSlot && (definition.Attributes & TypeAttributes.Sealed) != 0 &&
+                    type.InstanceFields.TrueForAll(f => !f.RequiresConstruction && !f.IsStruct &&
+                        (image.Metadata.GetFieldDefinition(f.Handle).Attributes & FieldAttributes.InitOnly) != 0) &&
+                    !definition.BaseType.IsNil && FrameworkTypeInfo.IsObject(set, image,
+                        TokenResolver.TypeOf(image, definition.BaseType, formatter, new(type.Type.TypeArgs, [])));
             }
 
             // 只有被别的文件读取的类需要导出。同一文件内的其他声明不进入 ESM 导出面。

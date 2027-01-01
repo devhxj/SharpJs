@@ -87,7 +87,7 @@ internal sealed partial class LocalSpanAccess
     }
 
     private ILInstruction Definition(ILInstruction node) =>
-        node is LdLoc { IsAddress: false, Variable: { DeclareAtStore: true, IsSingleDefinition: true,
+        node is LdLoc { IsAddress: false, Variable: { DeclareAtStore: true, IsSingleDefinition: true, WrittenByCapture: false,
             Definitions: [var store] } } ? Result(store.Value) : Result(node);
 
     // 仅沿纯加减和单次定义取值。区间恰好为单点仍可能来自有副作用的表达式，例如 Call() & 0。
@@ -106,8 +106,10 @@ internal sealed partial class LocalSpanAccess
 
     private ILInstruction Shift(ILInstruction index, int start, Instruction site)
     {
-        if (start == 0) return index;
+        // 窗口长度可能刚刚被替换为常量。即使窗口从零开始，也要先消去这次读取，
+        // 才能把已验证的下标安全地带过右值的副作用。
         if (Constant(index) is { } offset) return Instruction.Int32(start + offset, site);
+        if (start == 0) return index;
         if (index is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Sub },
             Children: [Instruction { Operation: BoundLoadConst { Value: int length } }, var amount] })
             return Difference(unchecked(start + length), amount, site);

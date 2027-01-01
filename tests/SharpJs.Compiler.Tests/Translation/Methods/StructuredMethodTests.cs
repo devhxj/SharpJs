@@ -252,6 +252,10 @@ public sealed class StructuredMethodTests : TranslationTest
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        // 字段位置只需要引用自身的私有槽。普通局部变量和字段不能再分别占用完整对象布局。
+        var cells = Functions(Parse(result, "bcl/RuntimeModule.js"));
+        Assert.Empty(Calls(cells["CreateStorageReference"], "Define"));
+        Assert.Empty(Calls(cells["ReferenceCell"], "Define"));
         var dir = Directory.CreateTempSubdirectory();
         try
         {

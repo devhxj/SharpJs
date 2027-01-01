@@ -68,18 +68,9 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure1_0 {
-          x = 0;
-          $lambda$Run$0(n) {
-            return this.x + n | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure1_0;
-          value.x = x;
-          return value.$lambda$Run$0(2);
+          return x + 2 | 0;
         }
 
         """u8,
@@ -388,26 +379,9 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$1_0(n) {
-            return n + 1 | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          return (Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "Probe/Map<System.Int32>", 2, 1, null, true))(x);
+          return x + 1 | 0;
         }
 
         """u8,
@@ -818,7 +792,6 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >> 1;
         }
 

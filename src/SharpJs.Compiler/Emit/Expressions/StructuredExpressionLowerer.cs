@@ -54,15 +54,20 @@ public static partial class JsEmitter
         {
             var child = Child(tree.Parameters);
             var creation = tree.Creation;
-            var arity = Integer(creation.InvokeArity);
             var names = tree.Parameters.Select(p => (Node)child.Binding(p.Key)).ToArray();
-            var statements = CallbackInputs(names, creation.InvokeArity, creation.Boundary);
-            var result = tree.Locals.Count != 0 ? child.LambdaBody(tree, statements) :
-                creation.Boundary?.Result.Kind == ValueKind.Boolean ? child.LowerBoolean(tree.Body) : child.Lower(tree.Body);
-            var lambda = CallbackBody(names, statements, result, creation.Boundary);
+            var statements = CallbackInputs(names, creation?.InvokeArity ?? names.Length, creation?.Boundary);
+            var result = tree.Locals.Count != 0 || tree.IsAsync ? child.LambdaBody(tree, statements) :
+                creation?.Boundary?.Result.Kind == ValueKind.Boolean ? child.LowerBoolean(tree.Body) : child.Lower(tree.Body);
+            if (tree is { Kind: LambdaKind.Callback, Body.ResultType: null })
+            {
+                statements.Add(new NonSpecialExpressionStatement(result));
+                return new ArrowFunctionExpression(NodeList.From(names), BodyOf(statements), false, false);
+            }
+            var lambda = CallbackBody(names, statements, result, creation?.Boundary, tree.IsAsync);
             if (tree.Kind == LambdaKind.Callback) return lambda;
             // 每次 Compile 都有自己的目标身份。普通委托的调用列表和类型测试也适用于恢复的 lambda。
-            var callback = CreateDelegate(creation, new ObjectExpression(NodeList.Empty<Node>()), lambda, Literal(""), arity);
+            ArgumentNullException.ThrowIfNull(creation);
+            var callback = CreateDelegate(creation, new ObjectExpression(NodeList.Empty<Node>()), lambda, Literal(""), Integer(creation.InvokeArity));
             return tree.Kind == LambdaKind.Delegate ? callback : new ArrowFunctionExpression(NodeList.Empty<Node>(), callback, true, false);
         }
 
@@ -138,10 +143,12 @@ public static partial class JsEmitter
                     ExprBoolean(read.RefInput), ExprBoolean(read.RefOutput), ExprBoolean(read.ResultType == StackType.ValueType),
                     writer.Temporary("$nullExit")), read),
                 CapturedValue capture => new TranslatedExpression(Binding(capture.Name), capture),
-                IterationValues values => new TranslatedExpression(new ArrayExpression(
+                ArrayValues values => new TranslatedExpression(new ArrayExpression(
                     NodeList.From<Expression?>(values.Children.Select(value => Lower(value)).ToArray())), values),
+                ArraySpread spread => new TranslatedExpression(new SpreadElement(Lower(spread.Children[0])), spread),
                 InterpolatedStringValue text => new TranslatedExpression(Template(text), text),
                 ExpressionFactoryValue tree => new TranslatedExpression(ExpressionFactory(tree), tree),
+                NativeAwait awaited => new TranslatedExpression(new AwaitExpression(Lower(awaited.Children[0])), awaited),
                 LdLoc load => new TranslatedExpression(ReadElement(Variable(load.Variable), load.Variable.IterationCoercion), instruction),
                 // 条件可直接使用字符串等具有真值的表达式。仅在布尔边界补足 Boolean 规范化。
                 ComparisonValue comparison => new TranslatedExpression(
@@ -224,12 +231,8 @@ public static partial class JsEmitter
             }
             if (instruction.Operation is BoundConv { SourceType: StackType.Int32, Kind:
                     IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 } conversion &&
-                Int32Range.Of(instruction.Children[0]) is { } range)
-            {
-                var bounds = NumericConversion.For(conversion.Kind);
-                if (range.Min >= bounds.Minimum && range.Max <= bounds.Maximum)
-                    return new(Lower(instruction.Children[0]), instruction);
-            }
+                Int32Range.Of(instruction.Children[0]) is { } range && range.Fits(NumericConversion.For(conversion.Kind)))
+                return new(Lower(instruction.Children[0]), instruction);
             if (instruction.Operation is BoundBinary { ComparisonKind: { } kind } comparison)
             {
                 var test = new Transfer(new Comparison(comparison.Type, kind), instruction.Children, instruction.Origin);
@@ -332,7 +335,7 @@ public static partial class JsEmitter
         {
             // 这些 CIL 操作本身只读低位。检查算术、除法和余数必须看到已回绕的有符号值。
             if (instruction.Operation is BoundBinary { Type: StackType.Int32, RequiredHelper: null, ComparisonKind: null } binary)
-                return [LowInt32Bits(instruction.Children[0]), LowInt32Bits(ShiftCount(binary, instruction.Children[1]))];
+                return [LowInt32Bits(instruction.Children[0]), LowInt32Bits(IntegerWidth.ShiftCount(binary, instruction.Children[1]))];
             if (instruction.Operation is BoundBinary { Type: StackType.Int64 or StackType.NativeInt,
                 Op: IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn } shift)
                 return [Lower(instruction.Children[0]), WideShiftCount(shift, instruction.Children[1])];
@@ -566,13 +569,23 @@ public static partial class JsEmitter
 
         private HashSet<ILVariable>? signedIterations;
 
-        /// <summary>每一行的同一列都提供规范 i4 时，解构后的只读变量无需重复转换。
+        /// <summary>每个元素或每一行的同一列都提供规范 i4 时，循环变量无需重复转换。
         /// 此时已知导出参数的实际表示，不能仅凭 CIL 栈类型把 bool 当成 0 或 1。</summary>
-        internal void ObserveIteration(IterationValues source, ILVariable[] variables)
+        internal void ObserveIteration(ArrayValues source, ILVariable[] variables)
         {
+            if (variables is [var item])
+            {
+                if (item.StackType == StackType.Int32 && source.Children.All(SignedElement))
+                    (signedIterations ??= []).Add(item);
+                return;
+            }
             for (int i = 0; i < variables.Length; i++)
                 if (variables[i].StackType == StackType.Int32 && source.Children.All(row => IsSignedValue(row.Children[i])))
                     (signedIterations ??= []).Add(variables[i]);
+
+            bool SignedElement(ILInstruction value) => value is ArraySpread
+                { Children: [LdLoc { Variable.Definitions: [{ Value: ArrayValues values }] }] }
+                    ? values.Children.All(IsSignedValue) : IsSignedValue(value);
         }
 
         private Int32Representation Integers => new(function, isExport, signedIterations,

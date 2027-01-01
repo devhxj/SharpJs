@@ -97,7 +97,7 @@ public sealed class UnionValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         class Choice {
           constructor() {
@@ -142,7 +142,7 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          return Read(Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"))) * 10 + Read(Clone(x >= 0 ? Choice.$new$c7516dbac5e79600("next") : Choice.$new$fef4babf65c6f40b(x))) | 0;
+          return Read(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left")) * 10 + Read(x >= 0 ? Choice.$new$c7516dbac5e79600("next") : Choice.$new$fef4babf65c6f40b(x)) | 0;
         }
 
         """u8,
@@ -170,7 +170,7 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         class Choice {
           constructor() {
@@ -215,7 +215,7 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const choice = Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"));
+          const choice = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
           const array = CreateArray(null, 3, "Probe/Choice", () => new Choice);
           SetArrayElement(array, 0, choice, true);
           SetArrayElement(array, 1, Choice.$new$fef4babf65c6f40b(x), true);
@@ -293,7 +293,7 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = TupleCreate("System.ValueTuple<Probe/Choice, System.Int32>", 1, [Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left")), x]);
+          const value = TupleCreate("System.ValueTuple<Probe/Choice, System.Int32>", 1, [x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"), x]);
           return Read(Clone(TupleGet(value, 1))) + TupleGet(value, 2) | 0;
         }
 
@@ -525,8 +525,8 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const choice = Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"));
-          const value = Clone(Clone(x ? Clone(choice) : Choice.$new$c7516dbac5e79600(null)));
+          const choice = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
+          const value = Clone(Clone(x ? choice : Choice.$new$c7516dbac5e79600(null)));
           return (value ?? null) === null ? 9 : Read(Clone(value));
         }
 
@@ -630,7 +630,7 @@ public sealed class UnionValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         class Choice {
           constructor() {
@@ -675,9 +675,9 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export async function Run(x) {
           x |= 0;
-          const v = Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"));
+          const v = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
           await 0;
-          return Read(Clone(v));
+          return Read(v);
         }
 
         """u8,
@@ -851,10 +851,9 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const choice = Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"));
+          const choice = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
           const box = new Box;
-          const value = Clone(choice);
-          box.Item = Clone(value, box.Item);
+          box.Item = Clone(choice, box.Item);
           return Read(Clone(box.Item));
         }
 
@@ -942,11 +941,10 @@ public sealed class UnionValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const choice = Clone(x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left"));
+          const choice = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
           const box = new Box;
-          const value = Clone(choice);
-          box.set_Item(value);
-          return Read(Clone(box.get_Item()));
+          box.set_Item(choice);
+          return Read(box.get_Item());
         }
 
         """u8,

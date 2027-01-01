@@ -45,83 +45,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 
@@ -214,83 +156,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 
@@ -371,83 +255,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 
@@ -529,83 +355,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 
@@ -693,83 +461,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 
@@ -852,86 +562,28 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
+                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              }
+              this.Dispose();
+            });
           }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
           }
         }
 
@@ -1016,83 +668,25 @@ public sealed class AsyncDisposalTests : SyntaxTest
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CompleteAsyncBuilder, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, StartAsync } from "./bcl/TaskModule.js";
 
         class Lease {
           constructor(id) {
             RegisterType(this, ["Probe/Lease", "System.IAsyncDisposable", "System.IDisposable", "System.Object"], Lease.prototype, null);
-            this._3Cid_3EP = id | 0;
+            this.id = id | 0;
           }
-          _3Cid_3EP = 0;
+          id = 0;
           Dispose() {
-            trace = trace * 10 + EnsureNotNull(this)._3Cid_3EP | 0;
+            trace = trace * 10 + EnsureNotNull(this).id | 0;
           }
           DisposeAsync() {
-            let value = new Probe_2FLease$DisposeAsync$State3;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return GetAsyncTask(value.$builder);
-          }
-        }
-
-        class Probe_2FLease$DisposeAsync$State3 {
-          constructor() {
-            RegisterType(this, ["Probe/Lease/<DisposeAsync>d__3", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe_2FLease$DisposeAsync$State3.prototype, Probe_2FLease$DisposeAsync$State3.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe_2FLease$DisposeAsync$State3;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              if ((EnsureNotNull(value2)._3Cid_3EP | 0) < 0) {
+            return StartAsync(() => {
+              if ((this.id | 0) < 0) {
                 throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
               }
-              Lease.prototype.Dispose.call(value2);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            CompleteAsyncBuilder(CreateReference(() => this.$builder, $v => {
-              this.$builder = $v;
-            }));
+              this.Dispose();
+            });
           }
         }
 

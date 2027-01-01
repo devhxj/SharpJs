@@ -2086,7 +2086,6 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return 5 - (x & 3);
         }
 

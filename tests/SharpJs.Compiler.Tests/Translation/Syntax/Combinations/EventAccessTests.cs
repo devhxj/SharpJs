@@ -1910,9 +1910,6 @@ public sealed class EventAccessTests : SyntaxTest
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2994,9 +2991,6 @@ public sealed class EventAccessTests : SyntaxTest
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {

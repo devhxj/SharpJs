@@ -27,6 +27,11 @@ internal readonly record struct Int32Range(int Min, int Max)
         return new((int)bounds.Minimum, (int)bounds.Maximum);
     }
 
+    internal bool Fits(NumericConversion target) => Min >= target.Minimum && Max <= target.Maximum;
+
+    /// <summary>二进制单精度只有 24 个有效位。区间内每个整数都必须能精确表示，包括两个端点。</summary>
+    internal bool FitsSingle => Min >= -(1 << 24) && Max <= 1 << 24;
+
     /// <summary>i4 除余只有在排除零除和有符号最小值除以 -1 后才可用原生运算。</summary>
     internal static bool CanDivide(IrBinaryOp operation, ILInstruction left, ILInstruction right) =>
         Of(right) is { } divisor && (divisor.Min > 0 || divisor.Max < 0) &&

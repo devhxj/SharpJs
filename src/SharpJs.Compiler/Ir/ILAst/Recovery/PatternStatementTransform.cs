@@ -67,7 +67,7 @@ internal static partial class LoopRecovery
             definition = store.Value;
         if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, Layout: { TypedArrayCtor: not null } layout } }) return null;
 
-        var first = FlowSequence.First(loop.Body);
+        var first = FlowSequence.Entry(loop.Body);
         if (first is not Operations { Block.Statements: [var statement, ..] } ||
             FindElement(statement) is not { } location) return null;
 
@@ -124,14 +124,19 @@ internal static partial class LoopRecovery
         stores.RemoveAt(allocation);
         source.LoadCount = source.StoreCount = 0;
         function.Rewrites++;
-        // 整字 i4 写入再读取的结果与有符号栈槽相同，包括 uint 的高位。
-        // 窄元素、浮点和重解释读取仍由原来的 TypedArray 承担转换。
-        if (literal.Operation is not BoundNewArray { InitializerCount: > 0,
-                Layout.Storage: { TruncatesInt32: true, IsNarrowInteger: false } storage } ||
-            load.Type != StackType.Int32 || load.CoerceKind != storage.LoadCoercion ||
-            !literal.Children.All(v => v.ResultType == StackType.Int32)) return literal;
+        return IterationSource(literal, item, load.CoerceKind);
+    }
+
+    /// <summary>数组循环和一次性查询共享原地初始化的元素列表。整字 i4 写入再读取的结果与
+    /// 有符号栈槽相同，包括 uint 的高位。窄元素、浮点、共享向量和重解释读取保留原存储。</summary>
+    internal static ILInstruction IterationSource(ILInstruction source, ILVariable item, string? coercion)
+    {
+        if (source is not Instruction { Operation: BoundNewArray { Rank: 1, InitializerCount: > 0,
+                Layout.Storage: { TruncatesInt32: true, IsNarrowInteger: false } storage } } literal ||
+            item.StackType != StackType.Int32 || coercion != storage.LoadCoercion ||
+            !literal.Children.All(v => v.ResultType == StackType.Int32)) return source;
         item.IterationCoercion = null;
-        return new IterationValues(Array.ConvertAll(literal.Children, Int32Representation.StoreValue), literal.Origin);
+        return new ArrayValues(Array.ConvertAll(literal.Children, Int32Representation.StoreValue), literal.Origin);
     }
 
     // An enumerator loop stays an explicit while loop: MoveNext, Current and

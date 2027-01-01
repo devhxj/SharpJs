@@ -14,7 +14,7 @@ internal static class ValueTupleModule
     public static unsafe object TupleCreate(string tag, int layout, object? items)
     {
         var tuple = JsRuntime.NewObject();
-        var metadata = MetadataModule.Define(tuple);
+        var metadata = MetadataModule.RegisterNew(tuple);
         metadata.TypeName = tag;
         metadata.Tuple = true;
         metadata.Copy = JsRuntime.Function(&CopyTuple);

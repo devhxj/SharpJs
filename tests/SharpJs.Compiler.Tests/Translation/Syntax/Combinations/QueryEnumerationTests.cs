@@ -24,7 +24,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          for (const item of Int32Array.of(x, 1, 2, x + 1)) {
+          for (const item of [x, 1, 2, x + 1 | 0]) {
             if (item > x) {
               total = total * 7 + item | 0;
             }
@@ -54,9 +54,8 @@ public sealed class QueryEnumerationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          for (const v of Int32Array.of(x, 1, 2, x + 1)) {
-            const item = Math.imul(v, x);
-            total = total * 7 + item | 0;
+          for (const v of [x, 1, 2, x + 1 | 0]) {
+            total = total * 7 + Math.imul(v, x) | 0;
           }
           return total;
         }
@@ -82,55 +81,14 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { Select, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class _3C_3Ef__AnonymousType0 {
-          constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
-          }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
-          get_v() {
-            return this._3Cv_3Ei__Field;
-          }
-          get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 1, 2, x + 1 | 0]) {
+            const b = Math.imul(v, v);
+            if (b > 1) {
+              total = total * 7 + (v + b) | 0;
+            }
           }
           return total;
         }
@@ -222,31 +180,11 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GetGroupingKey, GroupBy, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return GetGroupingKey(g) * 10 + Count(g) | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(GroupBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1, "System.Int32"), g => GetGroupingKey(g) * 10 + Count(g) | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -275,14 +213,14 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { Select, Where } from "./bcl/EnumerableModule.js";
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Int32Array.of(x, 1, 2, x + 1), v => v * 2 | 0), u => (u | 0) > x), u => u + 1 | 0);
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 1, 2, x + 1 | 0]) {
+            const u = v * 2 | 0;
+            if (u > x) {
+              total = total * 7 + (u + 1) | 0;
+            }
           }
           return total;
         }
@@ -334,31 +272,13 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { BindDelegate } from "./bcl/DelegateModule.js";
-        import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const array = Int32Array.of(value.x, 1, 2, value.x + 1);
-          const value2 = Select(array, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
           let total = 0;
-          for (const item of value2) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 1, 2, x + 1 | 0]) {
+            const value = x;
+            x = value + 1 | 0;
+            total = total * 7 + (v + value) | 0;
           }
           return total;
         }
@@ -389,51 +309,12 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class _3C_3Ef__AnonymousType0 {
-          constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
-          }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
-          get_N() {
-            return this._3CN_3Ei__Field;
-          }
-          get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 1, 2, x + 1 | 0]) {
+            const Next = v + 1 | 0;
+            total = total * 7 + (v + Next) | 0;
           }
           return total;
         }
@@ -552,47 +433,24 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.v = v | 0;
+            this.b = b | 0;
           }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
+          b = 0;
+          v = 0;
           get_v() {
-            return this._3Cv_3Ei__Field;
+            return this.v;
           }
           get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
+            return this.b;
           }
         }
 
@@ -603,7 +461,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const value = Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Where(Select(value2, v => new AnonymousType0(v, Math.imul(v, v))), row => (EnsureNotNull(row).get_b() | 0) > 1), row => EnsureNotNull(row).get_v() + EnsureNotNull(row).get_b() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -725,28 +583,8 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GetGroupingKey, GroupBy, Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return GetGroupingKey(g) * 10 + Count(g) | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
@@ -755,7 +593,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const value = Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(value2, v => v & 1, "System.Int32"), g => GetGroupingKey(g) * 10 + Count(g) | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -872,33 +710,21 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value2, value.x);
+          Add(value2, x);
           Add(value2, 1);
           Add(value2, 2);
-          Add(value2, value.x + 1 | 0);
-          const value3 = Select(value2, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
+          Add(value2, x + 1 | 0);
+          const value3 = Select(value2, v => {
+            const value = x;
+            x = value + 1 | 0;
+            return v + value | 0;
+          });
           let total = 0;
           for (const item of value3) {
             total = total * 7 + item | 0;
@@ -938,43 +764,24 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.N = N | 0;
+            this.Next = Next | 0;
           }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
+          N = 0;
+          Next = 0;
           get_N() {
-            return this._3CN_3Ei__Field;
+            return this.N;
           }
           get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
+            return this.Next;
           }
         }
 
@@ -985,7 +792,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const value = Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Select(value2, v => new AnonymousType0(v, v + 1 | 0)), b => EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1115,46 +922,23 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { IteratorCursor } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.v = v | 0;
+            this.b = b | 0;
           }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
+          b = 0;
+          v = 0;
           get_v() {
-            return this._3Cv_3Ei__Field;
+            return this.v;
           }
           get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $callback1_1 = null;
-          static $callback1_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$1_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$1_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$1_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
+            return this.b;
           }
         }
 
@@ -1167,7 +951,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$1_1(...$a)), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_2(...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Where(Select(Items(x), v => new AnonymousType0(v, Math.imul(v, v))), row => (EnsureNotNull(row).get_b() | 0) > 1), row => EnsureNotNull(row).get_v() + EnsureNotNull(row).get_b() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1297,27 +1081,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { IteratorCursor } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupBy, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $callback1_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$1_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$1_1(g) {
-            return Count(g);
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -1328,7 +1092,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = Select(GroupBy(Items(x), v => v & 1, "System.Int32"), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(Items(x), v => v & 1, "System.Int32"), g => Count(g));
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1453,21 +1217,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { IteratorCursor } from "./bcl/CollectionModule.js";
-        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -1478,9 +1228,11 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure1_0;
-          value.x = x;
-          const value2 = Select(Items(value.x), BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
+          const value2 = Select(Items(x), v => {
+            const value = x;
+            x = value + 1 | 0;
+            return v + value | 0;
+          });
           let total = 0;
           for (const item of value2) {
             total = total * 7 + item | 0;
@@ -1522,42 +1274,23 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { IteratorCursor } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.N = N | 0;
+            this.Next = Next | 0;
           }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
+          N = 0;
+          Next = 0;
           get_N() {
-            return this._3CN_3Ei__Field;
+            return this.N;
           }
           get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $callback1_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$1_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$1_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
+            return this.Next;
           }
         }
 
@@ -1570,7 +1303,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = Select(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Select(Items(x), v => new AnonymousType0(v, v + 1 | 0)), b => EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1685,52 +1418,29 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.v = v | 0;
+            this.b = b | 0;
           }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
+          b = 0;
+          v = 0;
           get_v() {
-            return this._3Cv_3Ei__Field;
+            return this.v;
           }
           get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
+            return this.b;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Where(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => new AnonymousType0(v, Math.imul(v, v))), row => (EnsureNotNull(row).get_b() | 0) > 1), row => EnsureNotNull(row).get_v() + EnsureNotNull(row).get_b() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1837,31 +1547,11 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupBy, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return Count(g);
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(GroupBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1, "System.Int32"), g => Count(g));
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -1969,34 +1659,21 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          if ((value.x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
-            merged = array;
+          if (x >= 0) {
+            merged = CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]);
           } else {
             merged = Empty("System.Int32[]", $array$int32);
           }
-          const value2 = Select(merged, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
+          const value2 = Select(merged, v => {
+            const value = x;
+            x = value + 1 | 0;
+            return v + value | 0;
+          });
           let total = 0;
           for (const item of value2) {
             total = total * 7 + item | 0;
@@ -2035,48 +1712,29 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.N = N | 0;
+            this.Next = Next | 0;
           }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
+          N = 0;
+          Next = 0;
           get_N() {
-            return this._3CN_3Ei__Field;
+            return this.N;
           }
           get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
+            return this.Next;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => new AnonymousType0(v, v + 1 | 0)), b => EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -2202,47 +1860,24 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.v = v | 0;
+            this.b = b | 0;
           }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
+          b = 0;
+          v = 0;
           get_v() {
-            return this._3Cv_3Ei__Field;
+            return this.v;
           }
           get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
+            return this.b;
           }
         }
 
@@ -2253,7 +1888,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const value = Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Where(Select(value2, v => new AnonymousType0(v, Math.imul(v, v))), row => (EnsureNotNull(row).get_b() | 0) > 1), row => EnsureNotNull(row).get_v() + EnsureNotNull(row).get_b() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -2375,28 +2010,8 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupBy, Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return Count(g);
-          }
-        }
 
         export function Run(x) {
           x |= 0;
@@ -2405,7 +2020,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const value = Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(value2, v => v & 1, "System.Int32"), g => Count(g));
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -2522,33 +2137,21 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value2, value.x, "System.Int32");
+          Add(value2, x, "System.Int32");
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
-          Add(value2, value.x + 1 | 0, "System.Int32");
-          const value3 = Select(value2, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
+          Add(value2, x + 1 | 0, "System.Int32");
+          const value3 = Select(value2, v => {
+            const value = x;
+            x = value + 1 | 0;
+            return v + value | 0;
+          });
           let total = 0;
           for (const item of value3) {
             total = total * 7 + item | 0;
@@ -2588,43 +2191,24 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.N = N | 0;
+            this.Next = Next | 0;
           }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
+          N = 0;
+          Next = 0;
           get_N() {
-            return this._3CN_3Ei__Field;
+            return this.N;
           }
           get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
+            return this.Next;
           }
         }
 
@@ -2635,7 +2219,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const value = Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Select(value2, v => new AnonymousType0(v, v + 1 | 0)), b => EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -2745,52 +2329,29 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Reverse, Select, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.v = v | 0;
+            this.b = b | 0;
           }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
+          b = 0;
+          v = 0;
           get_v() {
-            return this._3Cv_3Ei__Field;
+            return this.v;
           }
           get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
+            return this.b;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Where(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => new AnonymousType0(v, Math.imul(v, v))), row => (EnsureNotNull(row).get_b() | 0) > 1), row => EnsureNotNull(row).get_v() + EnsureNotNull(row).get_b() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -2900,31 +2461,11 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupBy, Reverse, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return Count(g);
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(GroupBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1, "System.Int32"), g => Count(g));
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -3029,28 +2570,15 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Reverse, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
-          const value2 = Select(Reverse(array), BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
+          const value2 = Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => {
+            const value = x;
+            x = value + 1 | 0;
+            return v + value | 0;
+          });
           let total = 0;
           for (const item of value2) {
             total = total * 7 + item | 0;
@@ -3090,48 +2618,29 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Reverse, Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class _3C_3Ef__AnonymousType0 {
+        class AnonymousType0 {
           constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
+            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this.N = N | 0;
+            this.Next = Next | 0;
           }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
+          N = 0;
+          Next = 0;
           get_N() {
-            return this._3CN_3Ei__Field;
+            return this.N;
           }
           get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
+            return this.Next;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => new AnonymousType0(v, v + 1 | 0)), b => EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -3167,7 +2676,7 @@ public sealed class QueryEnumerationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          for (const item of Int32Array.of(x, 2, 1)) {
+          for (const item of [x, 2, 1]) {
             if (item > x) {
               total = total * 7 + item | 0;
             }
@@ -3202,9 +2711,8 @@ public sealed class QueryEnumerationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          for (const v of Int32Array.of(x, 2, 1)) {
-            const item = Math.imul(v, x);
-            total = total * 7 + item | 0;
+          for (const v of [x, 2, 1]) {
+            total = total * 7 + Math.imul(v, x) | 0;
           }
           return total;
         }
@@ -3235,55 +2743,14 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { Select, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class _3C_3Ef__AnonymousType0 {
-          constructor(v, b) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3Cv_3Ei__Field = v | 0;
-            this._3Cb_3Ei__Field = b | 0;
-          }
-          _3Cb_3Ei__Field = 0;
-          _3Cv_3Ei__Field = 0;
-          get_v() {
-            return this._3Cv_3Ei__Field;
-          }
-          get_b() {
-            return this._3Cb_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, Math.imul(v, v));
-          }
-          $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
-            return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
-          }
-          $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 2, 1]) {
+            const b = Math.imul(v, v);
+            if (b > 1) {
+              total = total * 7 + (v + b) | 0;
+            }
           }
           return total;
         }
@@ -3390,31 +2857,11 @@ public sealed class QueryEnumerationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GetGroupingKey, GroupBy, Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return v & 1;
-          }
-          $lambda$Run$0_1(g) {
-            return GetGroupingKey(g) * 10 + Count(g) | 0;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          const value = Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
+          const value = Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1, "System.Int32"), g => GetGroupingKey(g) * 10 + Count(g) | 0);
           let total = 0;
           for (const item of value) {
             total = total * 7 + item | 0;
@@ -3448,14 +2895,14 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { Select, Where } from "./bcl/EnumerableModule.js";
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Where(Select(Int32Array.of(x, 2, 1), v => v * 2 | 0), u => (u | 0) > x), u => u + 1 | 0);
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 2, 1]) {
+            const u = v * 2 | 0;
+            if (u > x) {
+              total = total * 7 + (u + 1) | 0;
+            }
           }
           return total;
         }
@@ -3517,31 +2964,13 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { BindDelegate } from "./bcl/DelegateModule.js";
-        import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(v) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return v + x | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const array = Int32Array.of(value.x, 2, 1);
-          const value2 = Select(array, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"));
           let total = 0;
-          for (const item of value2) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 2, 1]) {
+            const value = x;
+            x = value + 1 | 0;
+            total = total * 7 + (v + value) | 0;
           }
           return total;
         }
@@ -3577,51 +3006,12 @@ public sealed class QueryEnumerationTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { Select } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class _3C_3Ef__AnonymousType0 {
-          constructor(N, Next) {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
-            this._3CN_3Ei__Field = N | 0;
-            this._3CNext_3Ei__Field = Next | 0;
-          }
-          _3CN_3Ei__Field = 0;
-          _3CNext_3Ei__Field = 0;
-          get_N() {
-            return this._3CN_3Ei__Field;
-          }
-          get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(v) {
-            return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
-          }
-          $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = Select(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true));
           let total = 0;
-          for (const item of value) {
-            total = total * 7 + item | 0;
+          for (const v of [x, 2, 1]) {
+            const Next = v + 1 | 0;
+            total = total * 7 + (v + Next) | 0;
           }
           return total;
         }

@@ -23,10 +23,17 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>只在一次局部枚举中使用的顺序值列表。行和各分量在进入循环前求值，均不暴露 CLR 对象身份。</summary>
-internal sealed class IterationValues(ILInstruction[] values, SourcePosition? origin) : ILInstruction(StackType.Object, origin)
+/// <summary>已证明无需 CLR 类型登记的局部数组。按从左到右的顺序求值，保留每次创建的独立身份。</summary>
+internal sealed class ArrayValues(ILInstruction[] values, SourcePosition? origin) : ILInstruction(StackType.Object, origin)
 {
     public override ILInstruction[] Children { get; } = values;
+    public override InstructionFlags DirectFlags => InstructionFlags.None;
+}
+
+/// <summary>把仅由编译器持有的数值数组展开到外围字面量。重复展开共享同一次初始化的结果。</summary>
+internal sealed class ArraySpread(LdLoc source) : ILInstruction(StackType.Object, source.Origin)
+{
+    public override ILInstruction[] Children { get; } = [source];
     public override InstructionFlags DirectFlags => InstructionFlags.None;
 }
 
@@ -69,6 +76,8 @@ internal sealed class InterpolatedStringValue(string[] literals, InterpolationFo
 internal sealed class CapturedValue(string name, SourcePosition? origin, StackType type = StackType.Int32) : ILInstruction(type, origin)
 {
     public string Name { get; } = name;
+    /// <summary>已恢复回调的零基形参位置。代入实参和绑定向量范围都用位置，避免依赖生成的 JS 名。</summary>
+    internal int? CallbackIndex { get; init; }
     // 回调形参的范围取决于实际提供值的视图，不能从被擦除的委托签名推断。
     internal Int32Range? InputRange { get; set; }
     public override InstructionFlags DirectFlags => InstructionFlags.MayReadLocals;
@@ -78,17 +87,51 @@ internal sealed class CapturedValue(string name, SourcePosition? origin, StackTy
 internal enum LambdaKind { Factory, Delegate, Callback }
 
 /// <summary>表达式工厂的参数由独立作用域绑定，不能把函数体内的转换提前到构造时执行。</summary>
-internal sealed class ExpressionFactoryValue(BoundNewDelegate creation, (string Key, string Name)[] parameters,
+internal sealed class ExpressionFactoryValue(BoundNewDelegate? creation, (string Key, string Name)[] parameters,
     ILInstruction body, SourcePosition? origin)
     : ILInstruction(StackType.Object, origin)
 {
-    public BoundNewDelegate Creation { get; } = creation;
+    /// <summary>直接调用的词法函数没有委托构造点，也没有对外参数转换。</summary>
+    public BoundNewDelegate? Creation { get; } = creation;
+    internal string? LocalName { get; init; }
+    internal bool IsAsync { get; init; }
     public (string Key, string Name)[] Parameters { get; } = parameters;
     public LambdaKind Kind { get; init; }
     public List<ILVariable> Locals { get; } = [];
     public override ILInstruction[] Children { get; } = [body];
     public ILInstruction Body => Children[0];
     public override InstructionFlags DirectFlags => InstructionFlags.SideEffect;
+
+    /// <summary>按位置替换本次调用独占的回调实参。调用方须证明实参可重复读，
+    /// 并给出原调用点用于接管正文的局部声明，保留旧值和写入的相对顺序。</summary>
+    internal ILInstruction SubstituteInputs(Func<int, SourcePosition?, ILInstruction> input,
+        List<StLoc>? statements = null, int position = 0)
+    {
+        var result = Substitute(Body);
+        if (result is not OrderedValue ordered) return result;
+        ArgumentNullException.ThrowIfNull(statements);
+        foreach (var local in Locals) local.LambdaScoped = false;
+        foreach (var step in ordered.Children.AsSpan(..^1))
+            statements.Insert(position++, step is AssignmentResult assignment ? assignment.Store : new(null, step, step.Origin));
+        return ordered.Children[^1];
+
+        ILInstruction Substitute(ILInstruction node)
+        {
+            if (node is CapturedValue { CallbackIndex: { } index }) return input(index, node.Origin);
+            for (int i = 0; i < node.Children.Length; i++)
+                node.Children[i] = Substitute(node.Children[i]);
+            return node;
+        }
+    }
+}
+
+/// <summary>仅用于已证明必经挂起、无需托管完成记录的原生等待。
+/// 恢复后可能观察到捕获写入或抛出异常，不能越过相邻求值或移入可跳过的分支。</summary>
+internal sealed class NativeAwait(ILInstruction promise, StackType? type, SourcePosition? origin) : ILInstruction(type, origin)
+{
+    public override ILInstruction[] Children { get; } = [promise];
+    public override InstructionFlags DirectFlags => InstructionFlags.SideEffect | InstructionFlags.ControlFlow |
+        InstructionFlags.MayThrow | InstructionFlags.MayReadLocals | InstructionFlags.MayWriteLocals;
 }
 
 /// <summary>取址与构造可合并时省去中间指针对象。仍保留两端的完整调用约定。</summary>

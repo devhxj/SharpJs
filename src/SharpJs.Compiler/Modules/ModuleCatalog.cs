@@ -20,8 +20,8 @@ internal sealed class ModuleCatalog(AssemblySet set)
     /// <summary>IR 中的闭合类型键在归属确定后才映射到 ESM 声明。不能仅凭短名反查类型或文件。</summary>
     internal Dictionary<string, ModuleSymbol> TypeOwners { get; } = new(StringComparer.Ordinal);
 
-    internal IReadOnlySet<(ModuleSymbol Owner, string Method)> EmittedMembers(IReadOnlySet<(string Owner, string Method)> methods) =>
-        methods.Where(m => TypeOwners.ContainsKey(m.Owner)).Select(m => (TypeOwners[m.Owner], m.Method)).ToHashSet();
+    internal IReadOnlySet<(ModuleSymbol Owner, string Member)> EmittedMembers(IEnumerable<(string Owner, string Member)> members) =>
+        members.Where(m => TypeOwners.ContainsKey(m.Owner)).Select(m => (TypeOwners[m.Owner], m.Member)).ToHashSet();
 
     /// <summary>实现按生产映像和声明类型定位。输出路径在实际发射时才参与冲突检查。</summary>
     public string LocalName(SelfHostedBinding binding) => ByType[(set.IndexOf(binding.Assembly),

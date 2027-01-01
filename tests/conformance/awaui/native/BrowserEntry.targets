@@ -1,0 +1,10 @@
+<Project>
+  <!-- 正式对照检查原始 SharpJs 模块和完整的官方 HTML。展示版在自己的副本中导入 Preview.targets。 -->
+  <PropertyGroup>
+    <SharpJsEmitOutDir>bin/$(Configuration)/wwwroot</SharpJsEmitOutDir>
+  </PropertyGroup>
+  <Target Name="CopyBrowserEntry" AfterTargets="SharpJsEmit">
+    <Copy SourceFiles="../official/wwwroot/index.html;main.js;../obj/interop/js/awaui-browser.js;../obj/interop/js/awaui-webgl.js"
+          DestinationFolder="$(SharpJsEmitOutDir)" />
+  </Target>
+</Project>

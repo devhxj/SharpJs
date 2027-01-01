@@ -71,20 +71,28 @@ internal static partial class MethodStructurer
         var delegates = new LocalDelegateCalls(function);
         bool callsChanged = delegates.Run();
         if (callsChanged) variables.Recount();
-        if (delegates.ProjectedFrame)
+        if (delegates.NeedsInlining)
         {
             VectorInitializer.Complete(function, local: false);
             InlineComponents(_ => false);
         }
-        bool loopsChanged = function.Bindings != null && new EnumeratorRecovery(function).Run();
-        if (loopsChanged) variables.Recount();
+        if (function.Locals.Exists(static v => v is { StackType: StackType.ValueType, StoreCount: > 1 }) &&
+            new LocalVersions(function).SplitCursors()) variables.Recount();
+        var loops = function.Bindings == null ? null : new EnumeratorRecovery(function);
+        bool loopsChanged = loops?.Run() == true;
+        if (loops?.ListsChanged == true) InlineComponents(_ => false);
+        else if (loopsChanged) variables.Recount();
         if ((loopsChanged || callsChanged) && new StableAliases(function).Run()) variables.Recount();
+        // 委托 Invoke 还原为直接调用后，才能把同一帧上立即等待的局部函数放入入口作用域。
+        if (AwaitedCallbacks.Run(function)) InlineComponents(_ => false);
+        if (CompletedAwait.Reuse(function)) InlineComponents(_ => false);
         if (new IntegerLocals(function).Run()) InlineComponents(_ => false);
         copies.Run();
         if (copies.HasComponents || copies.HasVectorView || copies.FoldedStores) variables.Recount();
-        if (copies.HasComponents && new ComponentProjection(function).Run() || copies.FoldedStores)
+        if (copies.HasComponents && ComponentProjection.Run(function) || copies.FoldedStores)
             InlineComponents(_ => false);
         var arrays = new LocalArrayAccess(function);
+        LocalSpanAccess? spans = null;
         if (copies.HasVectorView)
         {
             // 即时解引用已经消除了部分 ldloca，仍被借出的地址必须排除在局部视图之外。
@@ -93,13 +101,19 @@ internal static partial class MethodStructurer
             if (split) variables.Recount();
             // 消除即时取址也会使 Index 或 Range 的末尾副本成为只读别名。
             if (new StableAliases(function).Run()) variables.Recount();
-            var spans = new LocalSpanAccess(function, arrays);
+            spans = new LocalSpanAccess(function, arrays, loops?.Lists);
             // 拆开的最后一次自增可能没有读者，即使原窗口因逃逸而不能展开也要消除这次写入。
             // Neighbors 会保留可能抛异常或产生副作用的右值。
             if (spans.Run()) InlineComponents(spans.CanDiscard);
-            else if (split) InlineComponents(_ => false);
+            else
+            {
+                spans = null;
+                if (split) InlineComponents(_ => false);
+            }
         }
         arrays.Run();
+        loops?.FoldSources(spans);
+        AwaitPattern.ExtractInitialYield(function);
         function.Merges.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         function.Temporaries.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         foreach (var temporary in function.Temporaries)

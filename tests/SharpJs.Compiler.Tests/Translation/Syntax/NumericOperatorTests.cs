@@ -151,7 +151,6 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return 3 << x;
         }
 
@@ -165,7 +164,6 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return -7 >> x;
         }
 
@@ -179,7 +177,6 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return -7 >>> x | 0;
         }
 
@@ -207,7 +204,6 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asIntN(64, 1n << BigInt(x & 63)) >> 32n));
         }
 
@@ -235,7 +231,6 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >> 31 >>> 29;
         }
 

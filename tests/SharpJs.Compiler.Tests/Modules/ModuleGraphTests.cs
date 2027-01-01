@@ -250,6 +250,33 @@ public sealed class ModuleGraphTests
         Assert.Equal(effect, body.Any(n => n is Acornima.Ast.VariableDeclaration));
     }
 
+    [Theory]
+    [InlineData("new Item()", false)]
+    [InlineData("new Item(), new Second()", true)]
+    [InlineData("new First(), new Item()", true)]
+    public void RegistrationRequiresEveryObservingClassToDisappear(string usage, bool observable)
+    {
+        var parser = new Acornima.Parser();
+        var program = parser.ParseModule($$"""
+            class Item { constructor() { register(this); } }
+            class First {}
+            class Second {}
+            export function run() { return {{usage}}; }
+            """);
+        var documents = new List<ModuleDocument> { new("app.js", program, false, null) };
+        var item = Assert.IsType<Acornima.Ast.ClassDeclaration>(program.Body[0]);
+        var constructor = Assert.IsType<Acornima.Ast.MethodDefinition>(Assert.Single(item.Body.Body));
+        var observers = new ModuleSymbol[] { new("app.js", "First"), new("app.js", "Second") };
+        var owners = observers.Append(new("app.js", "Item")).ToHashSet();
+        ModulePruning.PruneTypes(documents, owners, new HashSet<(ModuleSymbol, string)>(),
+            registrations: new Dictionary<Acornima.Ast.MethodDefinition, ModulePruning.Registration>
+            {
+                [constructor] = new(observers, null)
+            });
+        var result = Assert.IsType<Acornima.Ast.ClassDeclaration>(documents[0].Program.Body[0]);
+        Assert.Equal(observable, result.Body.Body.Contains(constructor));
+    }
+
     [Fact]
     public void InternalTypeClosureFollowsAliasesAndStaticUsesWithoutRetainingUnusedCycles()
     {
@@ -281,6 +308,38 @@ public sealed class ModuleGraphTests
         var method = Assert.IsType<Acornima.Ast.MethodDefinition>(Assert.Single(type.Body.Body));
         Assert.Equal("run", Assert.IsType<Acornima.Ast.Identifier>(method.Key).Name);
         Assert.Equal("Value", Assert.IsType<Acornima.Ast.ClassDeclaration>(body[1]).Id!.Name);
+    }
+
+    [Theory]
+    [InlineData("Local.live", "live,effect,unrelated")]
+    [InlineData("Local['live']", "live,effect,unrelated")]
+    [InlineData("Local[key]", "dead,live,effect,unrelated")]
+    public void CachePruningFollowsImportAliasesAndPreservesObservableInitializers(string read, string expected)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule($$"""
+                import { Cache as Local } from './shared.js';
+                export function run(key) { return {{read}}; }
+                """), false, null),
+            new("shared.js", parser.ParseModule("""
+                export class Cache {
+                    static dead = null;
+                    static live;
+                    static effect = init();
+                    static unrelated = null;
+                }
+                """), false, null)
+        };
+        var cache = new ModuleSymbol("shared.js", "Cache");
+        ModulePruning.PruneTypes(documents, new HashSet<ModuleSymbol> { cache },
+            new HashSet<(ModuleSymbol, string)> { (cache, "dead"), (cache, "live"), (cache, "effect") });
+
+        var export = Assert.IsType<Acornima.Ast.ExportNamedDeclaration>(Assert.Single(documents[1].Program.Body));
+        var type = Assert.IsType<Acornima.Ast.ClassDeclaration>(export.Declaration);
+        Assert.Equal(expected.Split(','), type.Body.Body.Select(member =>
+            Assert.IsType<Acornima.Ast.Identifier>(Assert.IsType<Acornima.Ast.PropertyDefinition>(member).Key).Name));
     }
 
     [Theory]

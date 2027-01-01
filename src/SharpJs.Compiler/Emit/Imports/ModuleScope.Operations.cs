@@ -60,8 +60,13 @@ public static partial class JsEmitter
                 if (instruction is Instruction { Operation: BoundLoadConst { Value: ReflectionInput data } })
                     module.UseReflection(data, parent);
                 if (!visited.Add(instruction)) return;
-                if (!module.UsesWorkers && instruction is DelegateValue { FixedMethod: not null })
-                    module.UseHelper(RuntimeOp.DelegateBindInstance);
+                if (instruction is DelegateValue binding)
+                {
+                    // 合并取址和构造后，方法指针不再是 Children 的一项。保留其实际调用目标。
+                    module.CollectOperation(binding.Method, observeCall: false);
+                    if (!module.UsesWorkers && binding.FixedMethod != null)
+                        module.UseHelper(RuntimeOp.DelegateBindInstance);
+                }
                 if (instruction is Instruction node)
                 {
                     module.CollectOperation(node.Operation, observeCall: false);
@@ -92,7 +97,12 @@ public static partial class JsEmitter
         public void CollectStateMachine(IrMethod ir, StateMachineBindings body)
         {
             using var scope = EnterMethod(ir);
-            if (body.Awaits.Count != 0) UseHelper(RuntimeOp.AwaiterPromise);
+            if (body.ManagedAsync)
+            {
+                UseHelper(RuntimeOp.StartAsync);
+                if (ir.ReturnMarshal.PromiseResult is { } result) CollectProjection(result);
+            }
+            else if (body.Awaits.Count != 0) UseHelper(RuntimeOp.AwaiterPromise);
             CollectBody(ir, body.Operations, body.Body.Dependencies.Helpers(new(set, ir.Instantiation)), body.Locals, body);
         }
 
@@ -212,8 +222,8 @@ public static partial class JsEmitter
                 _imports.AddExternal(source, imported);
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
                 CollectModuleCall(referenced, addressTaken, observeCall);
-            if (addressTaken && observeCall && op is BoundCall { Target: IrInternalStaticCallTarget pointer })
-                Frontend.ObservePointer(pointer.Assembly, pointer.Handle);
+            if (observeCall && op is BoundCall { Target: IrInternalStaticCallTarget local })
+                Frontend.ObserveCall(local, addressTaken);
             // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
             // Shape 的 callvirt 判空与宿主实参投影相互独立，内部存储访问同样需要判空。
             if (op is BoundDispatchCall { DispatchSlot: not null } or
@@ -340,6 +350,7 @@ public static partial class JsEmitter
                     UseType(tj);
                     break;
                 case BoundCall { Target: IrInstanceCallTarget inst }:
+                    if (!observeCall) Frontend.Bindings.Lambdas.ObserveUse(inst);
                     if (inst.HasManagedOwner && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) UseType(inst.DeclaringTypeKey);
                     if (inst.ConstrainedNeedsBox) UseHelper(RuntimeOp.Box);
                     else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);

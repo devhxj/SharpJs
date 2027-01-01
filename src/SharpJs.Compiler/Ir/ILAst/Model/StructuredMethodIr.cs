@@ -45,8 +45,12 @@ internal sealed class StructuredMethodIr(MethodSignature method, CancellationTok
     public BindingFacts? Bindings { get; init; }
     public MethodSignature Method { get; } = method;
     internal StateMachineKind? Suspension { get; set; }
-    /// <summary>用同步生成器保存直接异步方法的栈帧。调用方可立即查询任务，恢复时还原逻辑上下文。</summary>
+    /// <summary>调用方可以查询任务状态，或需要恢复逻辑上下文。由运行时持有独立的完成记录。</summary>
     internal bool ManagedAsync { get; init; }
+    /// <summary>局部复制分析遇到按值返回的托管调用。跨方法证明收敛后只需复查这些调用方。</summary>
+    internal bool HasValueCalls { get; set; }
+    /// <summary>唯一的挂起发生在首条指令。StartAsync 负责投递剩余正文，词法回调则在这里恢复原生等待。</summary>
+    internal Instruction? InitialYield { get; set; }
     internal string[] TranslatedNodes { get; set; } = [];
     public ILVariable[] Parameters { get; } = method.Parameters.Select(p =>
         new ILVariable(VariableKind.Parameter, p.StackType, p.Index) { Name = p.Name }).ToArray();
@@ -67,6 +71,8 @@ internal sealed class StructuredMethodIr(MethodSignature method, CancellationTok
     public int? CapturedLocal;
     /// <summary>结构恢复阶段实际消去的帧所引入的词法名称。与改写后的调用一起跨模块规划轮次保留。</summary>
     internal string[]? CapturedNames;
+    /// <summary>由原帧字段恢复的局部声明。读写均用 BoundCapture，命名时与其他局部共用作用域。</summary>
+    internal List<ILVariable>? LambdaLocals;
     public MethodStructurer.Flow? Body;
     public string? Fallback;
     public int? FallbackOffset;

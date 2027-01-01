@@ -424,28 +424,14 @@ public sealed class LoopTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, 1);
-          Add(value3, x);
-          Add(value3, 3);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if (!value2) {
-                break;
-              }
-              total = total + value2 | 0;
+          for (const item of [1, x, 3]) {
+            if (!item) {
+              break;
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total + item | 0;
           }
           return total;
         }

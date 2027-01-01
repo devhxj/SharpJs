@@ -1,0 +1,14 @@
+<Project>
+  <!-- 仅在展示副本中使用。单页宿主没有路由模块，共用示例的分包图、预加载和预压缩。 -->
+  <PropertyGroup>
+    <SampleName>AwAUIBrowserApp</SampleName>
+    <BrowserRoot>$(MSBuildProjectDirectory)/bin/$(Configuration)/site</BrowserRoot>
+    <BrowserIndex>$(MSBuildProjectDirectory)/../official/wwwroot/index.html</BrowserIndex>
+  </PropertyGroup>
+  <ItemGroup>
+    <BrowserTool Include="$(MSBuildThisFileFullPath)" />
+    <BrowserInterop Include="../obj/interop/js/awaui-browser.js;../obj/interop/js/awaui-webgl.js;main.js" />
+    <BrowserAsset Include="main.js" />
+  </ItemGroup>
+  <Import Project="../../../../samples/AwAUI/BrowserBundle.targets" />
+</Project>

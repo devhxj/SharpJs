@@ -653,12 +653,27 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         var script = Parse(result, "data.js");
         Assert.Single(Calls(script, "MemoryMark"));
         Assert.Single(Calls(script, "MemoryRelease"));
+        Assert.Single(Assert.Single(Calls(script, "RvaPointer")).Arguments);
+        var rva = Functions(Parse(result, "bcl/MemoryModule.js"))["RvaPointer"];
+        Assert.Empty(Calls(rva, "HostValue"));
         var dir = Directory.CreateTempSubdirectory();
         try
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import { Read } from "./data.js";
+                import { MemoryMark, MemoryRelease, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
+                // 两个同时有效的地址和释放后重新取得的窗口都不能改到解码缓存。
+                const mark = MemoryMark();
+                const open = () => RvaPointer("\xff\x01\x00\xfe\x80");
+                const view = p => SpanFromPointer(p, 5, 1, "Uint8", Uint8Array).$arr;
+                const a = open();
+                const b = open();
+                assert.notEqual(a, b);
+                view(a)[0] = 0;
+                assert.equal(view(a)[0], 0);
+                assert.equal(view(b)[0], 255);
+                MemoryRelease(mark);
                 assert.deepEqual([0, 1, 2, 3, 4].map(Read), [0xff41, 0x0100, 0x00e4, 0xfeb8, 0x80ad]);
                 """);
         }

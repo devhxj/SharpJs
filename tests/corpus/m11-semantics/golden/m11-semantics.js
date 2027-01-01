@@ -289,25 +289,6 @@ class Semantics$Lambdas {
   }
 }
 
-class Semantics$Closure35_0 {
-  constructor() {
-    RegisterType(this, ["Semantics/<>c__DisplayClass35_0", "System.ValueType", "System.Object"], Semantics$Closure35_0.prototype, Semantics$Closure35_0.$copy);
-  }
-  total = 0;
-  static $copy($source, $c) {
-    $c ??= new Semantics$Closure35_0;
-    $c.total = $source.total;
-    return $c;
-  }
-}
-
-class Semantics$Closure36_0 {
-  total = 0;
-  $lambda$MutableClosureCombination$0(value) {
-    return this.total = this.total + value | 0;
-  }
-}
-
 class Semantics$Closure37_0 {
   constructor() {
     RegisterType(this, ["Semantics/<>c__DisplayClass37_0", "System.Object"], Semantics$Closure37_0.prototype, null);
@@ -738,19 +719,13 @@ export function InterfaceMatrix(form) {
 export function LocalFunctionCombination(seed, delta) {
   seed |= 0;
   delta |= 0;
-  function Step(value, arg1) {
-    const total = arg1.get().total;
-    arg1.get().total = total + value | 0;
+  function Step(value) {
+    seed = seed + value | 0;
     Trace.Record(value);
-    return arg1.get().total;
+    return seed;
   }
-  const value$ref = CreateReference(() => value, $v => {
-    value = Clone($v, value);
-  });
-  let value = new Semantics$Closure35_0;
   Trace.Reset();
-  value.total = seed;
-  return Step(delta, value$ref) * 1000 + Step(delta + 1 | 0, value$ref) * 10 + value.total | 0;
+  return Step(delta) * 1000 + Step(delta + 1 | 0) * 10 + seed | 0;
 }
 function Maybe(value) {
   if (value >= 0) {
@@ -761,9 +736,8 @@ function Maybe(value) {
 export function MutableClosureCombination(seed, delta) {
   seed |= 0;
   delta |= 0;
-  const value = new Semantics$Closure36_0;
-  value.total = seed;
-  return value.$lambda$MutableClosureCombination$0(delta) * 100 + value.$lambda$MutableClosureCombination$0(delta) * 10 + value.total | 0;
+  const callback = value => seed = seed + value | 0;
+  return callback(delta) * 100 + callback(delta) * 10 + seed | 0;
 }
 function Mutate(first, second, delta) {
   first.set(first.get() + delta | 0);

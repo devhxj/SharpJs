@@ -13,6 +13,7 @@ public static partial class JsEmitter
     private sealed partial class MethodWriter(StructuredMethodIr function, ModuleScope imports, bool isExport)
     {
         public StructuredMethodIr Function => function;
+        public Expression? ReturnedInput { get; init; }
         public MarshalSpec? YieldMarshal { get; init; }
         public bool NonNullThis { get; init; }
         public bool ProjectSource { get; init; }
@@ -100,6 +101,7 @@ public static partial class JsEmitter
             var locals = function.Locals.Where(variable => variable.Index != function.CapturedLocal &&
                 variable.LoadCount + variable.StoreCount + variable.AddressCount != 0);
             var variables = locals.Concat(function.Merges).Concat(function.Temporaries.AsEnumerable().Reverse());
+            if (function.LambdaLocals != null) variables = function.LambdaLocals.Concat(variables);
             foreach (var (variable, name) in scope.DeclareNumbered(variables, static variable =>
                 variable.Name is { } stem && JsIdentifier.CanBind(stem) ? stem : "value", "", 2))
                 variable.Name = name;
@@ -149,8 +151,10 @@ public static partial class JsEmitter
                 {
                     case Instruction { Operation: BoundCapture { Access: CaptureAccess.Declare } binding,
                         Children: [var initializer] }:
-                        output.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
-                            new VariableDeclarator(new Identifier(binding.Name), Value(initializer)))));
+                        var kind = binding.ReadOnly ? VariableDeclarationKind.Const : VariableDeclarationKind.Let;
+                        var initial = Expressions.StoredValue(Value(initializer), binding.Marshal, initializer);
+                        output.Add(new VariableDeclaration(kind, NodeList.From(
+                            new VariableDeclarator(new Identifier(binding.BindingName), initial))));
                         break;
                     case Instruction { Operation: BoundSuspend suspend } pause:
                         if (suspend.Kind == SuspensionPoint.Task)
@@ -254,6 +258,7 @@ public static partial class JsEmitter
             if (function.ManagedAsync && function.Method.ReturnMarshal.Kind == ValueKind.Boolean)
                 return Expressions.LowerBoolean(expression);
             if (!isExport) return Value(expression);
+            if (ReturnedInput != null) return ReturnedInput;
             if (ProjectSource) return imports.RuntimeCall(RuntimeOp.ValueTaskPromise, Value(expression));
             if (function.Method.ReturnMarshal.Kind == ValueKind.Boolean) return Expressions.LowerBoolean(expression);
             if (function.Method.ReturnMarshal.Kind == ValueKind.Float32 && expression is Instruction

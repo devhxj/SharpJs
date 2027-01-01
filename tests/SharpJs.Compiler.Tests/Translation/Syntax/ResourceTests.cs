@@ -84,11 +84,11 @@ public sealed class ResourceTests : SyntaxTest
         class D {
           constructor(v) {
             RegisterType(this, ["Probe/D", "System.IDisposable", "System.Object"], D.prototype, null);
-            this._3Cv_3EP = v | 0;
+            this.v = v | 0;
           }
-          _3Cv_3EP = 0;
+          v = 0;
           Dispose() {
-            n = n * 10 + this._3Cv_3EP | 0;
+            n = n * 10 + this.v | 0;
           }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();

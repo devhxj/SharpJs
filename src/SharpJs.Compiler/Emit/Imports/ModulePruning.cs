@@ -8,17 +8,21 @@ namespace SharpJs.Compiler.Emit;
 /// <summary>以实际 ESTree 中的读取和模块求值为根，裁剪已被内联或恢复的调用依赖。</summary>
 internal static class ModulePruning
 {
-    /// <summary>从最终的模块求值和入口沿引用保留内部类，回收已内联的托管叶方法。</summary>
+    /// <summary>所有观察者的声明均已移除时，可以使用省去登记的原构造体。空构造器交由 JS 隐式提供。</summary>
+    internal sealed record Registration(ModuleSymbol[] Observers, MethodDefinition? WithoutRegistration);
+
+    /// <summary>从最终的模块求值和入口沿引用保留内部类，回收已内联的托管叶方法和未使用的缓存槽。</summary>
     /// <remarks>只有编译器分配了归属的类才是候选。内部类的 export 只用于模块间链接。
     /// 以实际引用为根，避免自引用、互相引用以及未使用的导入保活整组声明。</remarks>
     internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlySet<ModuleSymbol> owners,
-        IReadOnlySet<(ModuleSymbol Owner, string Method)> rewritten,
-        IReadOnlySet<ModuleSymbol>? pureCaches = null)
+        IReadOnlySet<(ModuleSymbol Owner, string Member)> rewritten,
+        IReadOnlySet<ModuleSymbol>? pureCaches = null,
+        IReadOnlyDictionary<MethodDefinition, Registration>? registrations = null)
     {
         if (owners.Count == 0) return;
         var unusedTypes = new Dictionary<ModuleSymbol, ClassDeclaration>();
         var aliases = new Dictionary<ModuleSymbol, ModuleSymbol>();
-        var unusedMethods = rewritten.ToHashSet();
+        var unusedMembers = rewritten.ToHashSet();
         var effects = new HashSet<string>(StringComparer.Ordinal);
         var roots = new Stack<(string Path, Node Value)>();
         foreach (var document in documents)
@@ -39,7 +43,7 @@ internal static class ModulePruning
                     continue;
                 }
                 if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
-                // 无状态委托缓存的静态块只构造自身。仍有任何身份读取时，由下方的引用图保留整个类。
+                // 无状态委托缓存的静态块只构造自身。任一身份读取都会保留缓存类及仍有引用的成员。
                 if (Class(statement) is { Id: { } id } type && owners.Contains(new(document.Path, id.Name)) &&
                     CanElide(type, pureCaches?.Contains(new(document.Path, id.Name)) == true))
                     unusedTypes.Add(new(document.Path, id.Name), type);
@@ -67,12 +71,12 @@ internal static class ModulePruning
                     var reference = Resolve(id.Name);
                     if (unusedTypes.Remove(reference, out var type)) roots.Push((reference.Module, type.Body));
                 }
-                if (unusedMethods.Count != 0 && node is MemberExpression { Object: Identifier target } member)
+                if (unusedMembers.Count != 0 && node is MemberExpression { Object: Identifier target } member)
                 {
                     var owner = Resolve(target.Name);
-                    if (member is { Property: Identifier method, Computed: false }) unusedMethods.Remove((owner, method.Name));
-                    else if (member.Property is StringLiteral key) unusedMethods.Remove((owner, key.Value));
-                    else unusedMethods.RemoveWhere(m => m.Owner == owner);
+                    if (member is { Property: Identifier name, Computed: false }) unusedMembers.Remove((owner, name.Name));
+                    else if (member.Property is StringLiteral key) unusedMembers.Remove((owner, key.Value));
+                    else unusedMembers.RemoveWhere(m => m.Owner == owner);
                 }
                 PushUses(pending, node);
             }
@@ -87,10 +91,31 @@ internal static class ModulePruning
                 if (Class(statement) is not { Id: { } id, SuperClass: null, Decorators.Count: 0 } type ||
                     !owners.Contains(new(doc.Path, id.Name))) return statement;
                 if (unusedTypes.ContainsKey(new(doc.Path, id.Name))) return null;
-                if (unusedMethods.Count == 0) return statement;
-                var kept = type.Body.Body.Where(member => member is not MethodDefinition
-                    { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((new(doc.Path, id.Name), method.Name))).ToArray();
-                if (kept.Length == type.Body.Body.Count) return statement;
+                if (unusedMembers.Count == 0 && registrations is not { Count: > 0 }) return statement;
+                var owner = new ModuleSymbol(doc.Path, id.Name);
+                var singleton = pureCaches?.Contains(owner) == true;
+                // 静态初始化可能有可观察行为。字段仅限已核对身份且初值为空的生成缓存。
+                // 只有单例回调的实例方法另外核对过最终的取址和调用，普通实例方法不能按类名裁剪。
+                List<Node>? kept = null;
+                for (int index = 0; index < type.Body.Body.Count; index++)
+                {
+                    var member = type.Body.Body[index];
+                    Node? next = member switch
+                    {
+                        MethodDefinition { Kind: PropertyKind.Constructor } constructor
+                            when registrations?.TryGetValue(constructor, out var plan) == true &&
+                                plan.Observers.All(unusedTypes.ContainsKey) => plan.WithoutRegistration,
+                        MethodDefinition { Computed: false, Key: Identifier method, Decorators.Count: 0 } definition
+                            when (definition.Static || singleton) && unusedMembers.Contains((owner, method.Name)) => null,
+                        PropertyDefinition { Static: true, Computed: false, Key: Identifier field,
+                            Decorators.Count: 0, Value: null or NullLiteral }
+                            when unusedMembers.Contains((owner, field.Name)) => null,
+                        _ => member
+                    };
+                    if (kept == null && next != member) kept = [.. type.Body.Body.Take(index)];
+                    if (next != null) kept?.Add(next);
+                }
+                if (kept == null) return statement;
                 var updated = new ClassDeclaration(id, null, new ClassBody(NodeList.From(kept)), type.Decorators);
                 return statement is ExportNamedDeclaration export
                     ? new ExportNamedDeclaration(updated, export.Specifiers, export.Source, export.Attributes) : updated;

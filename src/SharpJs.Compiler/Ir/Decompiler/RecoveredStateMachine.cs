@@ -259,6 +259,22 @@ internal sealed class StateMachineBindings(RecoveredStateMachine iterator, Sourc
 {
     internal IL.ILVariable[] Variables { get; } = variables;
     internal ILAstMethodResult Body { get; } = iterator.Body;
+    /// <summary>托管调用者可以观察任务状态。即使恢复出结构化正文也必须使用运行时的完成协议。</summary>
+    internal bool ManagedAsync { get; set; }
+
+    /// <summary>ILSpy 恢复后入口和 MoveNext 可能同时有编号为 -1 的 this。
+    /// 只认入口声明类型的接收者，不能把状态机本身或另一映像中的同名类型接到当前实例。</summary>
+    internal int? ParameterIndex(IL.ILVariable variable)
+    {
+        if (variable.Kind != IL.VariableKind.Parameter || variable.Index is not int position) return null;
+        int index = position + (entry.IsInstance ? 1 : 0);
+        if ((uint)index >= entry.Parameters.Length) return null;
+        if (position != -1) return index;
+        var type = variable.Type is ByReferenceType reference ? reference.ElementType : variable.Type;
+        return type.GetDefinition() is { ParentModule: { } module, MetadataToken: { Kind: HandleKind.TypeDefinition } token } &&
+            (TypeDefinitionHandle)token == assembly.Metadata.GetMethodDefinition(entry.MethodHandle).GetDeclaringType() &&
+            ILSpyImageResolver.Matches(module.MetadataFile, assembly) ? index : null;
+    }
     internal ImmutableArray<IrLocal> Locals { get; } = locals;
     internal Dictionary<IL.Await, TaskAwaitProtocol> Awaits { get; } = new(ReferenceEqualityComparer.Instance);
     internal Dictionary<IL.ILInstruction, BoundOperation[]> Storage { get; } = new(ReferenceEqualityComparer.Instance);

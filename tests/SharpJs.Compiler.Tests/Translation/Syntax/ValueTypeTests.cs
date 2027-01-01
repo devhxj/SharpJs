@@ -358,16 +358,15 @@ public sealed class ValueTypeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Meter {
           constructor() {
             RegisterType(this, ["Probe/Meter", "System.ValueType", "System.Object"], Meter.prototype, Meter.$copy);
           }
-          _3Cn_3EP = 0;
+          n = 0;
           static $copy($source, $c) {
             $c ??= new Meter;
-            $c._3Cn_3EP = $source._3Cn_3EP;
+            $c.n = $source.n;
             return $c;
           }
           static $new(n) {
@@ -376,10 +375,10 @@ public sealed class ValueTypeTests : SyntaxTest
             return $o;
           }
           $ctor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
           get_Value() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Addition(a, b) {
             return Meter.$new(a.get_Value() + b.get_Value() | 0);
@@ -388,7 +387,7 @@ public sealed class ValueTypeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let meter = Clone(Meter.op_Addition(Meter.$new(x), Meter.$new(2)));
+          let meter = Meter.op_Addition(Meter.$new(x), Meter.$new(2));
           return meter.get_Value();
         }
 
@@ -573,7 +572,6 @@ public sealed class ValueTypeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return (x & 3) !== 0;
         }
 

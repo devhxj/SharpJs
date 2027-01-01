@@ -1,12 +1,13 @@
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>把只按固定位置读取的局部元组和引用数组拆为按构造顺序求值的独立分量。</summary>
+/// <summary>把只按固定位置读取的局部元组、只读对象和引用数组拆为按构造顺序求值的独立分量。</summary>
 /// <remarks>每次读取仍返回同一分量，允许修改引用指向的对象。容器本身一旦逃逸、
 /// 有动态下标、元素被替换或需要隔离结构体副本，就必须保留原始存储。</remarks>
 internal sealed partial class ComponentProjection(StructuredMethodIr function) : LexicalFlowVisitor
 {
     private readonly record struct Use(ILInstruction Parent, int Operand, int Field);
-    private sealed record Candidate(List<StLoc> Block, StLoc Store, int Count, IrArrayLayout? Array = null)
+    private sealed record Candidate(List<StLoc> Block, StLoc Store, int Count, IrArrayLayout? Array = null,
+        ObjectComponents.Layout? Object = null)
     {
         internal List<StLoc> Writes { get; } = [];
         internal bool Complete => Array == null || Writes.Count == Count;
@@ -19,8 +20,26 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
     private readonly Dictionary<ILInstruction, Use> receivers = [];
     private readonly Dictionary<ILInstruction, (StLoc Store, List<StLoc> Block)> aliases = [];
     private bool changed;
+    private bool exposedObject;
 
-    internal bool Run()
+    /// <summary>外层容器拆分后，内层对象才能证明所有读取都只取分量。每次重试至少移除了一次构造。</summary>
+    internal static bool Run(StructuredMethodIr tree)
+    {
+        var pass = new ComponentProjection(tree);
+        pass.ProjectComponents();
+        if (!pass.changed) return false;
+        while (pass.exposedObject)
+        {
+            var variables = new VariableAnalysis(tree);
+            variables.Recount();
+            if (new StableAliases(tree).Run()) variables.Recount();
+            pass = new(tree);
+            pass.ProjectComponents();
+        }
+        return true;
+    }
+
+    private void ProjectComponents()
     {
         function.Body = RecoverIterations(function.Body!);
         Visit(function.Body, Root);
@@ -29,7 +48,6 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
         foreach (var candidate in definitions)
             if (candidate.Complete && candidate.Reads.Count + candidate.Writes.Count == candidate.Store.Variable!.LoadCount)
                 Split(candidate);
-        return changed;
     }
 
     protected override void VisitStores(List<StLoc> stores, Scope scope)
@@ -50,6 +68,10 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
             var input = store.Value is CopyValue { Children: [var source] } ? source : store.Value;
             if (TupleIndex(input) != null) aliases.Add(input == store.Value ? store : store.Value, (store, stores));
             Candidate? candidate = IsTuple(store.Value, out _) ? new(stores, store, store.Value.Children.Length - 2)
+                : store.Value is Instruction { Operation: BoundNewObj create } &&
+                    function.Bindings?.Components.Resolve(create) is { } fields &&
+                    store.Value.Children.All(value => value.ResultType != null)
+                    ? new(stores, store, store.Value.Children.Length, Object: fields)
                 : store.Value is Instruction
                     { Operation: BoundNewArray { Rank: 1, InitializerCount: 0, Layout: { HasScalarElements: false,
                         ElementDefault: null, NativeElement: null } layout },
@@ -79,7 +101,7 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
                     if (receiver is LdLoc { IsAddress: false } load)
                     {
                         if (candidates.TryGetValue(load.Variable, out var candidate) &&
-                            candidate.Array == null && index <= candidate.Count) candidate.Reads.Add(read);
+                            candidate.Array == null && candidate.Object == null && index <= candidate.Count) candidate.Reads.Add(read);
                         else
                         {
                             if (!projections.TryGetValue(load.Variable, out var uses)) projections.Add(load.Variable, uses = []);
@@ -94,6 +116,10 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
                 changed = true;
             }
             var child = parent.Children[i];
+            if (child is Instruction { Children: [LdLoc { IsAddress: false } reference] } accessMember &&
+                candidates.TryGetValue(reference.Variable, out var instance) &&
+                instance.Object?.TryRead(accessMember.Operation, out int component) == true)
+                instance.Reads.Add(new(parent, i, component));
             // ldelema 的结果仅用于当前 ldind.ref 时也可借用引用，前提是取址的元素类型精确匹配。
             var access = child switch
             {
@@ -182,7 +208,25 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
         // 未读取的实参仍可能写入其他局部或抛出异常。只由已有内联器根据副作用判断是否省略。
         var block = candidate.Block;
         int position = block.IndexOf(candidate.Store);
-        if (candidate.Array == null)
+        if (candidate.Object is { } fields)
+        {
+            // 保留全部实参的求值次序，不能把第一个实参推迟到读取字段时再求值。
+            // 构造器原本在写入字段时规范化 i4。只有已知表示的输入才可省去这一步。
+            var integers = new Int32Representation(function, false);
+            for (int i = 0; i < candidate.Count; i++)
+            {
+                var item = candidate.Store.Value.Children[i];
+                if (item is LdLoc { IsAddress: false } load && candidates.GetValueOrDefault(load.Variable)?.Object != null ||
+                    item is Instruction { Operation: BoundNewObj create } && function.Bindings?.Components.Resolve(create) != null)
+                    exposedObject = true;
+                if (fields.Input(i).StackType == StackType.Int32 && !integers.IsSignedValue(item))
+                    item = Int32Representation.StoreValue(item);
+                var slot = Project(item, candidate.Reads.Where(read => read.Field == i));
+                slot.Name = fields.Input(i).Name;
+                block.Insert(position++, new StLoc(slot, item, item.Origin ?? candidate.Store.Origin));
+            }
+        }
+        else if (candidate.Array == null)
         {
             List<(ILInstruction Value, List<Use> Reads)> parts = [];
             List<(StLoc Store, List<StLoc> Block)> copies = [];

@@ -2,15 +2,15 @@
 #:package Acornima@1.9.7
 #:property PublishAot=false
 #:include interop/BrowserPages.cs
+#:include interop/BrowserGraph.cs
+#:include interop/BrowserMembers.cs
 #:include interop/GalleryResources.cs
-using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
-using System.Text.Json;
 using Acornima;
 using Acornima.Ast;
 
-// Browser.targets 在 SharpJsEmit 成功后调用。清单之外的旧模块和 .NET 的引导器不参与分包。
+// BrowserBundle.targets 在 SharpJsEmit 成功后调用。清单之外的旧模块和 .NET 的引导器不参与分包。
 if (args is not [var binary, var modules, var manifest, var assembly, var web, var list, var html, .. var interop] || interop.Length == 0)
     throw new ArgumentException("Expected esbuild, module root, manifest, sample assembly, output, list, HTML and host scripts.");
 string stage = Directory.CreateTempSubdirectory("awaui-pages-").FullName;
@@ -18,6 +18,7 @@ try
 {
     var pages = new BrowserPages(assembly);
     var resources = new GalleryResources(stage);
+    var names = new BrowserMembers();
     var edits = new List<(int Start, int End, string Value)>();
     void Replace(Node node, string value) => edits.Add((node.Start, node.End, value));
     var members = new List<MemberExpression>();
@@ -27,6 +28,7 @@ try
         EcmaVersion = EcmaVersion.ES2022,
         OnNode = (Node node, in OnNodeContext _) =>
         {
+            names.Inspect(node);
             // Register 和 Initialize 按模块 URL 区分静态存储。所有输出块同目录，只变更语法节点，
             // 保留原始模块身份，字符串、模板文本和注释中的相同文本不参与替换。
             if (node is MemberExpression { Computed: false, Object: MetaProperty { Meta.Name: "import", Property.Name: "meta" },
@@ -77,66 +79,32 @@ try
         File.WriteAllText(output, result.Append(source, start, source.Length - start).ToString());
     }
     pages.Write(stage, resources);
-    foreach (string file in interop) File.Copy(file, Path.Join(stage, Path.GetFileName(file)));
+    foreach (string file in interop)
+    {
+        names.InspectHost(File.ReadAllText(file));
+        File.Copy(file, Path.Join(stage, Path.GetFileName(file)));
+    }
 
     // 一个图统一计算共享块，保持应用、互操作回调和延迟页的构造器与静态存储身份。
-    var info = new ProcessStartInfo(Path.GetFullPath(binary))
-    {
-        WorkingDirectory = stage,
-        ArgumentList = { "browser.js", "metadata.js", "bcl/RuntimeModule.js", "AwAUI/UI/Application.js",
-            "AwAUI/Shadcn/Button.js", "--bundle", "--splitting",
-            "--format=esm", "--target=es2022", "--minify", "--outdir=dist", "--metafile=graph.json",
-            "--chunk-names=[name]-[hash]", "--log-level=warning" }
-    };
-    using var process = Process.Start(info)!;
-    await process.WaitForExitAsync();
-    if (process.ExitCode != 0) throw new InvalidOperationException("esbuild failed.");
-    using var graph = JsonDocument.Parse(File.ReadAllText(Path.Join(stage, "graph.json")));
-    var outputs = graph.RootElement.GetProperty("outputs");
-    var initial = new SortedSet<string>(StringComparer.Ordinal);
-    var all = new SortedSet<string>(StringComparer.Ordinal);
-    void Visit(string path, ISet<string> visited, bool followDynamic)
-    {
-        if (!visited.Add(path)) return;
-        foreach (var import in outputs.GetProperty(path).GetProperty("imports").EnumerateArray())
-        {
-            if (followDynamic || import.GetProperty("kind").GetString() != "dynamic-import")
-                Visit(import.GetProperty("path").GetString()!, visited, followDynamic);
-        }
-    }
-    Visit("dist/browser.js", all, true);
-    Visit("dist/browser.js", initial, false);
-    // 两个互操作模块的 init 都需要回调。仅预取启动闭包，页面必须等真实导航。
-    string callbacks = all.Single(path => outputs.GetProperty(path).TryGetProperty("entryPoint", out var entry) &&
-        entry.GetString() == "callbacks.js");
-    Visit(callbacks, initial, false);
-    var eagerInputs = initial.SelectMany(path => outputs.GetProperty(path).GetProperty("inputs").EnumerateObject())
-        .Select(input => input.Name).ToHashSet(StringComparer.Ordinal);
+    await names.Bundle(binary, stage, ["browser.js", "metadata.js", "bcl/RuntimeModule.js", .. pages.SharedEntries]);
+    var graph = new BrowserGraph(Path.Join(stage, "graph.json"));
+    var eagerInputs = graph.InitialInputs.ToHashSet(StringComparer.Ordinal);
     var leaks = pages.DeferredModules.Concat(resources.DeferredModules).Where(eagerInputs.Contains).ToArray();
     if (leaks.Length != 0) throw new InvalidDataException("Initial graph imports deferred modules: " + string.Join(", ", leaks));
-    // 每个选页工厂都应由启动图上的动态导入独立触发。只查文件名无法识别被静态导入的共享块。
-    var dynamicEntries = initial.SelectMany(path => outputs.GetProperty(path).GetProperty("imports").EnumerateArray())
-        .Where(import => import.GetProperty("kind").GetString() == "dynamic-import")
-        .Select(import => import.GetProperty("path").GetString()!)
-        .Where(path => !initial.Contains(path))
-        .Select(path => outputs.GetProperty(path).GetProperty("entryPoint").GetString()!)
-        .ToHashSet(StringComparer.Ordinal);
-    var missing = pages.Entries.Except(dynamicEntries, StringComparer.Ordinal).ToArray();
-    if (missing.Length != 0) throw new InvalidDataException("Missing dynamic page entries: " + string.Join(", ", missing));
-    Console.WriteLine($"Initial graph {initial.Count}/{all.Count} JS files, {dynamicEntries.Count} dynamic entries.");
-    string template = File.ReadAllText(html);
-    var preload = initial.Where(path => !template.Contains($"href=\"{Path.GetFileName(path)}\"", StringComparison.Ordinal))
-        .Select(path => $"  <link rel=\"modulepreload\" href=\"{Path.GetFileName(path)}\">");
-    string index = template.Replace("</head>", string.Join("\n", preload) + "\n</head>", StringComparison.Ordinal);
+    Console.WriteLine($"Initial graph {graph.Initial.Count}/{graph.All.Count} JS files, {pages.Ids.Count()} dynamic entries.");
+    string index = graph.RenderIndex(File.ReadAllText(html), pages.Ids);
     File.WriteAllText(Path.Join(stage, "dist/index.html"), index);
     Directory.CreateDirectory(web);
     var publish = new List<string>();
-    foreach (string path in all)
+    // 预压缩在构建时完成。质量 9 在两个示例上比默认值减少约一成传输量，
+    // 再提高到 10 会让大块的压缩时间增加一个数量级。
+    var compression = new BrotliCompressionOptions { Quality = 9 };
+    foreach (string path in graph.All)
     {
         string file = Path.Join(stage, path);
         using (var source = File.OpenRead(file))
         using (var output = File.Create(file + ".br"))
-        using (var brotli = new BrotliStream(output, CompressionLevel.Optimal))
+        using (var brotli = new BrotliStream(output, compression))
             source.CopyTo(brotli);
         publish.Add(file);
         publish.Add(file + ".br");

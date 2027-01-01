@@ -41,20 +41,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x + y | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -75,20 +67,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x + y | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -107,20 +91,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => x + y | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -397,22 +373,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -433,22 +403,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -467,22 +431,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -775,21 +733,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const value3 = value.$lambda$Run$0(value2);
-          value.x = value.x + 1 | 0;
-          return value3 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x = Math.imul(x, y);
+          const value = callback(x & 3);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -810,21 +759,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const value3 = value.$lambda$Run$0(value2);
-          value.x = value.x + 1 | 0;
-          return value3 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x = Math.imul(x, y);
+          const value = callback(x & 3);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -843,21 +783,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const value3 = value.$local$Run$Next$0(value2);
-          value.x = value.x + 1 | 0;
-          return value3 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => x = Math.imul(x, y);
+          const value = callback(x & 3);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -1146,20 +1077,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x = x + (y + 1) | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -1180,20 +1103,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x = x + (y + 1) | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -1212,20 +1127,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => x = x + (y + 1) | 0;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -2912,20 +2819,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => Math.imul(x + y, x - y);
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -2946,20 +2845,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => Math.imul(x + y, x - y);
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -2978,20 +2869,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => Math.imul(x + y, x - y);
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -3634,22 +3517,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -3670,22 +3547,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -3704,22 +3575,16 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const value2 = callback(0);
+          x = x + 1 | 0;
+          return value2 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4012,20 +3877,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x << y ^ x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4046,20 +3903,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x << y ^ x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4078,20 +3927,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => x << y ^ x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4366,20 +4207,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x < 0 || x >= 3 ? x : y;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4400,20 +4233,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => x < 0 || x >= 3 ? x : y;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4432,20 +4257,12 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => x < 0 || x >= 3 ? x : y;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4727,24 +4544,18 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const value3 = callback(0);
+          x = x + 1 | 0;
+          return value3 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4765,24 +4576,18 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const value3 = callback(0);
+          x = x + 1 | 0;
+          return value3 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -4801,24 +4606,18 @@ public sealed class ClosureCallTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const value3 = callback(0);
+          x = x + 1 | 0;
+          return value3 * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -5128,20 +4927,12 @@ public sealed class ClosureCallTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => y ? DivideInt32(x, y) : x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -5164,20 +4955,12 @@ public sealed class ClosureCallTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$lambda$Run$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
+          const callback = y => y ? DivideInt32(x, y) : x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,
@@ -5198,20 +4981,12 @@ public sealed class ClosureCallTests : SyntaxTest
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
-        class Probe$Closure0_0 {
-          x = 0;
-          $local$Run$Next$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.$local$Run$Next$0(0);
-          value.x = value.x + 1 | 0;
-          return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
+          const callback = y => y ? DivideInt32(x, y) : x;
+          const value = callback(0);
+          x = x + 1 | 0;
+          return value * 100 + callback(2) * 10 + x | 0;
         }
 
         """u8,

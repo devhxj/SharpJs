@@ -58,10 +58,10 @@ class Score {
     return new Score(EnsureNotNull(a).Points + b | 0);
   }
   static op_BitwiseAnd(a, b) {
-    return new Score(EnsureNotNull(a).Points * 10 + EnsureNotNull(b).Points | 0);
+    return new Score(EnsureNotNull(a).Points * 10 + b.Points | 0);
   }
   static op_BitwiseOr(a, b) {
-    return new Score(EnsureNotNull(a).Points * 100 + EnsureNotNull(b).Points | 0);
+    return new Score(EnsureNotNull(a).Points * 100 + b.Points | 0);
   }
   static op_True(value) {
     return (EnsureNotNull(value).Points | 0) > 0 ? 1 : 0;

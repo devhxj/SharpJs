@@ -126,10 +126,7 @@ public static partial class JsEmitter
             return imports.RuntimeCall(RuntimeOp.ConvFloatI4, s,
                 FloatingPoint((double)conversion.Minimum), FloatingPoint((double)conversion.Maximum));
         if (fromBig)
-        {
-            int width = cv.Kind is IrConvKind.I1 or IrConvKind.U1 ? 8 : cv.Kind is IrConvKind.I2 or IrConvKind.U2 ? 16 : 32;
-            return NumberCall(TruncateBigInt(width, s, cv.Kind is IrConvKind.U1 or IrConvKind.U2));
-        }
+            return NumberCall(TruncateBigInt(conversion.BitWidth, s, cv.Kind is IrConvKind.U1 or IrConvKind.U2));
         return cv.Kind switch
         {
             IrConvKind.I1 => Binary(Operator.RightShift, Binary(Operator.LeftShift, s, Integer(24)), Integer(24)),
@@ -217,18 +214,6 @@ public static partial class JsEmitter
                 ? SignedWide(quotient) : quotient;
         }
 
-        // C# 生成的掩码可叠在显式掩码上。逐层保留会改变低五位（i8 为六位）的操作。
-        private static ILInstruction ShiftCount(BoundBinary binary, ILInstruction operand)
-        {
-            if (binary.Op is not (IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn)) return operand;
-            var required = binary.Type == StackType.Int32 ? 31 : 63;
-            while (operand is Instruction { Operation: BoundBinary { Op: IrBinaryOp.And, Type: StackType.Int32 },
-                Children: [{ ResultType: StackType.Int32 } count, Instruction { Operation: BoundLoadConst { Value: int mask } }] } &&
-                (mask & required) == required)
-                operand = count;
-            return operand;
-        }
-
         /// <summary>未截断表达式的绝对值上界。仅在消费低 32 位的运算之间传递。</summary>
         /// <remarks>binary64 能精确表示 ±2^53 以内的整数。上界描述实际发射的中间值，
         /// 不能使用已经按 CIL 回绕的结果范围代替。位运算、存储和 imul 自身会截断。</remarks>
@@ -279,7 +264,7 @@ public static partial class JsEmitter
             }
             else if (value is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.ShrUn } shift })
                 result = new(Binary(Operator.UnsignedRightShift, LowInt32Bits(value.Children[0]),
-                    LowInt32Bits(ShiftCount(shift, value.Children[1]))), uint.MaxValue);
+                    LowInt32Bits(IntegerWidth.ShiftCount(shift, value.Children[1]))), uint.MaxValue);
             else if (ArrayWord(value, unsigned: false) is { } word)
                 result = new(word, uint.MaxValue);
             else if (value is ComparisonValue or Instruction { Operation: BoundBinary { ComparisonKind: not null } })
@@ -297,7 +282,7 @@ public static partial class JsEmitter
 
         private Expression WideShiftCount(BoundBinary binary, ILInstruction operand)
         {
-            var count = ShiftCount(binary, operand);
+            var count = IntegerWidth.ShiftCount(binary, operand);
             return count is Instruction { Operation: BoundLoadConst { Value: int n } }
                 ? BigIntegerValue(n & 63)
                 : ToBigInt(Binary(Operator.BitwiseAnd, LowInt32Bits(count), Integer(63)));

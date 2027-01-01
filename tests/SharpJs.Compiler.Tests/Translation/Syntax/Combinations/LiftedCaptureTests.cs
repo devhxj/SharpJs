@@ -16,41 +16,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
+          function Next() {
+            return m === null || n === null ? null : m + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -76,27 +49,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -108,23 +61,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -141,39 +85,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -272,41 +192,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m - n | 0;
+          function Next() {
+            return m === null || n === null ? null : m - n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -332,27 +225,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -364,23 +237,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n - n2 | 0;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 - n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -397,39 +261,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value - value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -528,41 +368,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : Math.imul(m, n);
+          function Next() {
+            return m === null || n === null ? null : Math.imul(m, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -588,27 +401,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -620,23 +413,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : Math.imul(n, n2);
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : Math.imul(n2, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -653,39 +437,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : Math.imul(value, value2);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -784,42 +544,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : DivideInt32(m, n);
+          function Next() {
+            return m === null || n === null ? null : DivideInt32(m, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -845,28 +579,9 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -878,23 +593,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : DivideInt32(n, n2);
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : DivideInt32(n2, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -911,40 +617,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : DivideInt32(value, value2);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1046,42 +729,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : RemainderInt32(m, n);
+          function Next() {
+            return m === null || n === null ? null : RemainderInt32(m, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1107,28 +764,9 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1140,23 +778,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : RemainderInt32(n, n2);
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : RemainderInt32(n2, n);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1173,40 +802,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : RemainderInt32(value, value2);
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1308,41 +914,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m & n;
+          function Next() {
+            return m === null || n === null ? null : m & n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1368,27 +947,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1400,23 +959,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n & n2;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 & n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1433,39 +983,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value & value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1564,41 +1090,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m | n;
+          function Next() {
+            return m === null || n === null ? null : m | n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1624,27 +1123,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1656,23 +1135,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n | n2;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 | n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1689,39 +1159,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value | value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1820,41 +1266,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m ^ n;
+          function Next() {
+            return m === null || n === null ? null : m ^ n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1880,27 +1299,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1912,23 +1311,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n ^ n2;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 ^ n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1945,39 +1335,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value ^ value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2076,41 +1442,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m << n;
+          function Next() {
+            return m === null || n === null ? null : m << n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2136,27 +1475,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2168,23 +1487,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n << n2;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 << n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2201,39 +1511,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value << value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2332,41 +1618,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m >> n;
+          function Next() {
+            return m === null || n === null ? null : m >> n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2392,27 +1651,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2424,23 +1663,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n >> n2;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 >> n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2457,39 +1687,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >> value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2588,41 +1794,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m >>> n | 0;
+          function Next() {
+            return m === null || n === null ? null : m >>> n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2648,27 +1827,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2680,23 +1839,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n >>> n2 | 0;
+          function Next() {
+            const n2 = c.get_N();
+            return (n2 ?? null) === null || n === null ? null : n2 >>> n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2713,39 +1863,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >>> value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2844,39 +1970,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return arg0.get().m ?? arg0.get().n;
+          function Next() {
+            return m ?? n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2902,27 +2003,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2934,21 +2015,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return EnsureNotNull(arg0.get().c).get_N() ?? arg0.get().n;
+          function Next() {
+            return c.get_N() ?? n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2965,37 +2038,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return GetArrayElement(arg0.get().items, 0, false) ?? GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            return items[0] ?? items[1];
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3090,45 +2139,19 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            if ((m ?? null) !== null) {
-              return m;
+          function Next() {
+            const m2 = m;
+            if ((m2 ?? null) !== null) {
+              return m2;
             }
-            const n = arg0.get().n;
-            arg0.get().m = n;
+            m = n;
             return n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3154,27 +2177,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3186,28 +2189,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const c = arg0.get().c;
-            const n = EnsureNotNull(c).get_N();
-            if ((n ?? null) !== null) {
-              return n;
+          function Next() {
+            const n2 = c.get_N();
+            if ((n2 ?? null) !== null) {
+              return n2;
             }
-            const n2 = arg0.get().n;
-            EnsureNotNull(c).set_N(n2);
-            return n2;
+            c.set_N(n);
+            return n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3224,45 +2217,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
+          function Next() {
             let reference;
-            reference = GetArrayElementReference(arg0.get().items, 0, false);
+            reference = GetArrayElementReference(items, 0, false);
             const value = reference.get();
             if ((value ?? null) !== null) {
               return value;
             }
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            const value2 = items[1];
             reference.set(value2);
             return value2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3369,38 +2340,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const reference = arg0;
-            const result = (m ?? null) === null ? null : m + 1 | 0;
-            reference.get().m = result;
-            return m;
+          function Next() {
+            const m2 = m;
+            const result = (m2 ?? null) === null ? null : m2 + 1 | 0;
+            m = result;
+            return m2;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const result = x >= 0 ? x : null;
-          reference.get().m = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3426,25 +2375,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3456,21 +2387,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const c = arg0.get().c;
-            const n = EnsureNotNull(c).get_N();
+          function Next() {
+            const n = c.get_N();
             c.set_N((n ?? null) === null ? null : n + 1 | 0);
             return n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference.get().c = c;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3487,41 +2411,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            const value = reference.get();
+          function Next() {
+            const value = items[0];
             const result = (value ?? null) === null ? null : value + 1 | 0;
-            reference.set(result);
+            items[0] = result;
             return value;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3622,37 +2521,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const value = (m ?? null) === null ? null : m - 1 | 0;
-            arg0.get().m = value;
+          function Next() {
+            const m2 = m;
+            const value = (m2 ?? null) === null ? null : m2 - 1 | 0;
+            m = value;
             return value;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const result = x >= 0 ? x : null;
-          reference.get().m = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3678,25 +2556,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3708,22 +2568,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const c = arg0.get().c;
-            const n = EnsureNotNull(c).get_N();
+          function Next() {
+            const n = c.get_N();
             const value = (n ?? null) === null ? null : n - 1 | 0;
             c.set_N(value);
             return value;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference.get().c = c;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3740,41 +2593,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            const value2 = reference.get();
+          function Next() {
+            const value2 = items[0];
             const value = (value2 ?? null) === null ? null : value2 - 1 | 0;
-            reference.set(value);
+            items[0] = value;
             return value;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3876,35 +2704,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            return (m ?? null) === null ? null : -m | 0;
+          function Next() {
+            return m === null ? null : -m | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const result = x >= 0 ? x : null;
-          reference.get().m = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3930,25 +2736,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3960,19 +2748,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
+          function Next() {
+            const n = c.get_N();
             return (n ?? null) === null ? null : -n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference.get().c = c;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3989,38 +2771,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
+          function Next() {
+            const value = items[0];
             return (value ?? null) === null ? null : -value | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4117,35 +2875,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            return (m ?? null) === null ? null : ~m;
+          function Next() {
+            return m === null ? null : ~m;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const result = x >= 0 ? x : null;
-          reference.get().m = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4171,25 +2907,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4201,19 +2919,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
+          function Next() {
+            const n = c.get_N();
             return (n ?? null) === null ? null : ~n;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference.get().c = c;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4230,38 +2942,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
+          function Next() {
+            const value = items[0];
             return (value ?? null) === null ? null : ~value;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4358,42 +3046,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return (arg0.get().x | 0) <= 0 ? arg0.get().n : arg0.get().m;
+          function Next() {
+            return (x | 0) <= 0 ? n : m;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
-          const reference2 = value$ref;
-          const result = (value.x | 0) >= 0 ? value.x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = value.x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4419,29 +3079,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4453,23 +3091,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return (arg0.get().x | 0) <= 0 ? arg0.get().n : EnsureNotNull(arg0.get().c).get_N();
+          function Next() {
+            return (x | 0) <= 0 ? n : c.get_N();
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          value.x = x;
-          const reference2 = value$ref;
-          const c = new C;
-          const result = (value.x | 0) >= 0 ? value.x : null;
-          c.set_N(result);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result2 = value.x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const c2 = new C;
+          c2.set_N(x >= 0 ? x : null);
+          const c = c2;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4486,40 +3115,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return (arg0.get().x | 0) <= 0 ? GetArrayElement(arg0.get().items, 1, false) : GetArrayElement(arg0.get().items, 0, false);
+          function Next() {
+            return (x | 0) <= 0 ? items[1] : items[0];
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = (value.x | 0) >= 0 ? value.x : null;
-          array[1] = value.x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4541,37 +3143,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         let m = null;
         let n = null;
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            return (arg0.get().x | 0) <= 0 ? n : m;
+          function Next() {
+            return (x | 0) <= 0 ? n : m;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
-          m = (value.x | 0) >= 0 ? value.x : null;
-          n = value.x ? 2 : null;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4637,35 +3219,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            return (m ?? null) === null ? null : m << 16 >> 16;
+          function Next() {
+            return m === null ? null : m << 16 >> 16;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const result = x >= 0 ? x : null;
-          reference.get().m = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4691,25 +3251,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4721,19 +3263,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
+          function Next() {
+            const n = c.get_N();
             return (n ?? null) === null ? null : n << 16 >> 16;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference.get().c = c;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4750,38 +3286,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
+          function Next() {
+            const value = items[0];
             return (value ?? null) === null ? null : value << 16 >> 16;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4878,42 +3390,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            const value = (n ?? null) === null ? null : n * 2 | 0;
-            return (m ?? null) === null || value === null ? null : m + value | 0;
+          function Next() {
+            const value = n === null ? null : n * 2 | 0;
+            return m === null || value === null ? null : m + value | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4939,27 +3424,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4971,24 +3436,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const n2 = arg0.get().n;
-            const value = (n2 ?? null) === null ? null : n2 * 2 | 0;
-            return (n ?? null) === null || value === null ? null : n + value | 0;
+          function Next() {
+            const n2 = c.get_N();
+            const value = n === null ? null : n * 2 | 0;
+            return (n2 ?? null) === null || value === null ? null : n2 + value | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5005,40 +3461,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const value3 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value3 = items[1];
             const value2 = (value3 ?? null) === null ? null : value3 * 2 | 0;
             return (value ?? null) === null || value2 === null ? null : value + value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5139,44 +3571,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const reference = arg0;
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            const result = (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
-            reference.get().m = result;
+          function Next() {
+            const m2 = m;
+            const result = (m2 ?? null) === null || n === null ? null : m2 + n | 0;
+            m = result;
             return result;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5202,27 +3607,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5234,26 +3619,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const c = arg0.get().c;
-            const n = EnsureNotNull(c).get_N();
-            const n2 = arg0.get().n;
-            const result = (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
-            EnsureNotNull(c).set_N(result);
+          function Next() {
+            const n2 = c.get_N();
+            const result = (n2 ?? null) === null || n === null ? null : n2 + n | 0;
+            c.set_N(result);
             return result;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5270,42 +3645,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            const value = reference.get();
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
             const result = (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
-            reference.set(result);
+            items[0] = result;
             return result;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5409,42 +3759,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const n = arg0.get().n;
-            arg0.get().m = n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
+          function Next() {
+            const m2 = m;
+            m = n;
+            return (m2 ?? null) === null || n === null ? null : m2 + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5470,27 +3794,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5502,25 +3806,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const n = EnsureNotNull(arg0.get().c).get_N();
-            const c = arg0.get().c;
-            const n2 = arg0.get().n;
-            EnsureNotNull(c).set_N(n2);
-            return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
+          function Next() {
+            const n2 = c.get_N();
+            c.set_N(n);
+            return (n2 ?? null) === null || n === null ? null : n2 + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5537,41 +3831,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false);
-            const items = arg0.get().items;
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
-            SetArrayElement(items, 0, value2, false);
+          function Next() {
+            const value = items[0];
+            const value2 = items[1];
+            items[0] = value2;
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5673,44 +3942,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const m = arg0.get().m;
-            const reference = arg0;
-            const result = (m ?? null) === null ? null : m + 1 | 0;
-            reference.get().m = result;
-            const n = arg0.get().n;
-            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
+          function Next() {
+            const m2 = m;
+            const result = (m2 ?? null) === null ? null : m2 + 1 | 0;
+            m = result;
+            return (m2 ?? null) === null || n === null ? null : m2 + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          let m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5736,27 +3978,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5768,25 +3990,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const c = arg0.get().c;
-            const n2 = EnsureNotNull(c).get_N();
+          function Next() {
+            const n2 = c.get_N();
             c.set_N((n2 ?? null) === null ? null : n2 + 1 | 0);
-            const n = arg0.get().n;
-            return (n2 ?? null) === null || (n ?? null) === null ? null : n2 + n | 0;
+            return (n2 ?? null) === null || n === null ? null : n2 + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5803,42 +4015,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            const value2 = reference.get();
+          function Next() {
+            const value2 = items[0];
             const result = (value2 ?? null) === null ? null : value2 + 1 | 0;
-            reference.set(result);
-            const value = GetArrayElement(arg0.get().items, 1, false);
+            items[0] = result;
+            const value = items[1];
             return (value2 ?? null) === null || (value ?? null) === null ? null : value2 + value | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5941,41 +4128,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          m = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.m = $source.m;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = arg0.get().m ?? 0;
-            const n = arg0.get().n;
-            return (n ?? null) === null ? null : value + n | 0;
+          function Next() {
+            const value = m ?? 0;
+            return n === null ? null : value + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference2 = value$ref;
-          const result = x >= 0 ? x : null;
-          reference2.get().m = result;
-          const reference = value$ref;
-          const result2 = x ? 2 : null;
-          reference.get().n = result2;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const m = x >= 0 ? x : null;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -6001,27 +4162,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.ValueType", "System.Object"], Probe$Closure1_0.prototype, Probe$Closure1_0.$copy);
-          }
-          c = null;
-          n = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure1_0;
-            $c.c = $source.c;
-            $c.n = $source.n;
-            return $c;
-          }
-        }
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -6033,23 +4174,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = EnsureNotNull(arg0.get().c).get_N() ?? 0;
-            const n = arg0.get().n;
-            return (n ?? null) === null ? null : value + n | 0;
+          function Next() {
+            const value = c.get_N() ?? 0;
+            return n === null ? null : value + n | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure1_0;
-          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
-          reference2.get().c = c;
-          const reference = value$ref;
-          const result = x ? 2 : null;
-          reference.get().n = result;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -6066,39 +4198,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          items = null;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.items = $source.items;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Next(arg0) {
-            const value = GetArrayElement(arg0.get().items, 0, false) ?? 0;
-            const value2 = GetArrayElement(arg0.get().items, 1, false);
+          function Next() {
+            const value = items[0] ?? 0;
+            const value2 = items[1];
             return (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          const reference = value$ref;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          reference.get().items = array;
-          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
+          const items = [x >= 0 ? x : null, x ? 2 : null];
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,

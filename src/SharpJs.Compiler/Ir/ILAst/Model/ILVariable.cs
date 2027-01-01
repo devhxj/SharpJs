@@ -30,8 +30,12 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public StackType StackType { get; } = type;
     public int Index { get; } = index;
     public int LoadCount, StoreCount, AddressCount;
+    /// <summary>闭包帧投影后，词法写入不再有对应的 starg。每个迭代器仍须独占该形参。</summary>
+    internal bool WrittenByCapture;
     /// <summary>模块内私有函数的每个直接调用点都交付有符号 i4。取址或函数内写入仍须单独核实。</summary>
     public bool SignedInput;
+    /// <summary>封闭调用集合的每个实参都非空，且形参没有写入、取址或可变捕获。</summary>
+    internal bool NonNullInput;
     /// <summary>即使只有一个取址点，循环回边或委托再次执行也可观察同一帧内的地址身份。</summary>
     public bool MayRepeatAddress;
     /// <summary>重复取址的实例字段。字段跟随本次对象绑定的生存期，循环中创建的新对象不能沿用上次的地址。</summary>
@@ -51,6 +55,9 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     // Recovered writes, including for initializers, steps and conditional stores.
     public List<StLoc>? Definitions;
     public bool IsSingleDefinition => StoreCount == 1 && AddressCount == 0;
+    /// <summary>Release CIL 可以为多段 foreach 复用同一值类型槽。每次打开的都必须是内置独立游标。</summary>
+    internal bool StoresOnlyCursors => StackType == StackType.ValueType && Definitions is { Count: > 0 } stores &&
+        stores.TrueForAll(static store => store.Value is Instruction { Operation: BoundCall { CreatesValueCursor: true } });
     // 唯一赋值支配全部读取。byref 局部即使不能就地声明，仍可能满足此条件。
     public bool InitializedBeforeUse;
     public bool DeclareAtStore, IsCounter, LoopScoped, LambdaScoped, IsIterationVariable;

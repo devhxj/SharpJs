@@ -1,100 +1,27 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net11.0-browser</TargetFramework>
-    <SharpJsEmitOutDir>bin/$(Configuration)/modules</SharpJsEmitOutDir>
-    <BrowserRoot>$(MSBuildProjectDirectory)/bin/$(Configuration)/wwwroot</BrowserRoot>
-    <BrowserTargetsFile>$(MSBuildThisFileFullPath)</BrowserTargetsFile>
     <SampleProject>$(Upstream)/samples/$(SampleName)/$(SampleName)/$(SampleName).csproj</SampleProject>
+    <BrowserIndex>$(HostSource)/$(SampleName)/index.html</BrowserIndex>
   </PropertyGroup>
   <ItemGroup>
     <!-- 与官方宿主引用同一个应用项目，组件和 Tailwind 生成器由它的原始构建目标加载。 -->
     <ProjectReference Include="$(SampleProject)" />
     <ProjectReference Include="$(SamplesRoot)interop/App/AwAUI.Browser.App.csproj" />
     <Compile Include="$(HostSource)/$(SampleName)/Program.cs;$(HostSource)/Callbacks.g.cs" />
-    <PackageReference Include="ESBuild.MSBuild" Version="0.28.1" PrivateAssets="all" />
     <BrowserInterop Include="$(HostSource)/js/awaui-browser.js;$(HostSource)/js/awaui-webgl.js;$(SamplesRoot)interop/pages.js" />
-    <BrowserTool Include="$(SamplesRoot)bundle.cs;$(SamplesRoot)interop/BrowserPages.cs;$(SamplesRoot)interop/GalleryResources.cs" />
     <BrowserAsset Include="main.mjs" />
     <BrowserAsset Include="$(Upstream)/LICENSE" TargetPath="AwAUI-LICENSE.txt" />
     <BrowserAsset Include="$(Upstream)/tests/TestFiles/Fonts/NotoSans-OFL.txt" />
     <BrowserAsset Include="$(Upstream)/src/AwAUI.Icons.Lucide/LICENSE" TargetPath="Lucide-LICENSE.txt" />
     <BrowserAsset Include="$(Upstream)/src/AwAUI.Shadcn/THIRD-PARTY-NOTICES.txt" TargetPath="Shadcn-NOTICES.txt" />
     <BrowserAsset Include="$(Upstream)/src/AwAUI.Tailwind/THIRD-PARTY-NOTICES.txt" TargetPath="Tailwind-NOTICES.txt" />
+    <BrowserTool Include="$(MSBuildThisFileFullPath)" />
   </ItemGroup>
   <Target Name="CheckSampleInputs" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(SampleProject)') or !Exists('$(HostSource)/Callbacks.g.cs')"
            Text="Run dotnet run --file samples/AwAUI/prepare.cs -c Release from the repository root." />
   </Target>
   <Import Project="$(SharpJsRoot)src/SharpJs.Sdk/bin/$(Configuration)/net11.0/SharpJs.targets" />
-  <Target Name="ResolveBrowserAssets">
-    <PropertyGroup>
-      <BrowserFiles>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'browser.files'))</BrowserFiles>
-      <BrowserIndex>$(HostSource)/$(SampleName)/index.html</BrowserIndex>
-      <SampleAssembly>$(TargetDir)$(SampleName).dll</SampleAssembly>
-    </PropertyGroup>
-    <ItemGroup>
-      <BrowserAsset Condition="'%(BrowserAsset.TargetPath)' == ''" TargetPath="%(Filename)%(Extension)" />
-    </ItemGroup>
-  </Target>
-  <!-- SharpJsEmit 的清单是唯一的托管模块来源。保留原 ESM 以便检查，站点只发布入口和它引用的块。 -->
-  <Target Name="ReadPreviousBrowserFiles" DependsOnTargets="ResolveBrowserAssets">
-    <ReadLinesFromFile File="$(BrowserFiles)" Condition="Exists('$(BrowserFiles)')">
-      <Output TaskParameter="Lines" ItemName="PreviousBrowserFile" />
-    </ReadLinesFromFile>
-    <FindUnderPath Path="$(BrowserRoot)" Files="@(PreviousBrowserFile)">
-      <Output TaskParameter="InPath" ItemName="OwnedBrowserFile" />
-    </FindUnderPath>
-  </Target>
-  <Target Name="PrepareBrowserBundle" DependsOnTargets="ReadPreviousBrowserFiles">
-    <PropertyGroup>
-      <BrowserModules>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'browser.modules'))</BrowserModules>
-      <ModuleRoot>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(SharpJsEmitOutDir)'))</ModuleRoot>
-    </PropertyGroup>
-    <ItemGroup>
-      <BrowserModule Include="@(SharpJsOutput)" Condition="'%(SharpJsOutput.Extension)' == '.js'" />
-    </ItemGroup>
-    <WriteLinesToFile File="$(BrowserModules)" Lines="@(BrowserModule->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <FileWrites Include="$(BrowserModules)" />
-    </ItemGroup>
-  </Target>
-  <Target Name="BundleBrowserModules" DependsOnTargets="PrepareBrowserBundle"
-          Inputs="$(BrowserTargetsFile);@(BrowserTool);$(ESBuildBinaryPath);$(BrowserModules);@(BrowserModule);@(BrowserInterop);$(BrowserIndex);$(SampleAssembly);@(OwnedBrowserFile)"
-          Outputs="$(BrowserFiles);$(BrowserFiles).json">
-    <Exec WorkingDirectory="$(SharpJsRoot)"
-          Command="dotnet run --file &quot;$(SamplesRoot)bundle.cs&quot; -c Release -- &quot;$(ESBuildBinaryPath)&quot; &quot;$(ModuleRoot)&quot; &quot;$(BrowserModules)&quot; &quot;$(SampleAssembly)&quot; &quot;$(BrowserRoot)&quot; &quot;$(BrowserFiles)&quot; &quot;$(BrowserIndex)&quot; @(BrowserInterop->'&quot;%(FullPath)&quot;', ' ')" />
-  </Target>
-  <Target Name="ReadBrowserFiles" DependsOnTargets="ResolveBrowserAssets">
-    <Error Condition="!Exists('$(BrowserFiles)')" Text="Build $(MSBuildProjectName) before publishing." />
-    <ReadLinesFromFile File="$(BrowserFiles)">
-      <Output TaskParameter="Lines" ItemName="BrowserBundle" />
-    </ReadLinesFromFile>
-    <FindUnderPath Path="$(BrowserRoot)" Files="@(BrowserBundle)">
-      <Output TaskParameter="OutOfPath" ItemName="InvalidBrowserFile" />
-    </FindUnderPath>
-    <Error Condition="'@(InvalidBrowserFile)' != '' or '@(BrowserBundle)' == ''" Text="Invalid browser output list. Rebuild $(MSBuildProjectName)." />
-  </Target>
-  <Target Name="CopyBrowserAssets" AfterTargets="SharpJsEmit" DependsOnTargets="BundleBrowserModules;ReadBrowserFiles"
-          Condition="'$(SharpJsEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true'">
-    <ItemGroup>
-      <FileWrites Include="@(BrowserBundle);$(BrowserFiles);$(BrowserFiles).json" />
-      <StaleBrowserFile Include="@(OwnedBrowserFile)" Exclude="@(BrowserBundle)" />
-    </ItemGroup>
-    <Delete Files="@(StaleBrowserFile)" />
-    <Copy SourceFiles="@(BrowserAsset)" DestinationFiles="@(BrowserAsset->'$(BrowserRoot)/%(TargetPath)')" SkipUnchangedFiles="true">
-      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
-    </Copy>
-  </Target>
-  <Target Name="PublishBrowserAssets" AfterTargets="_PublishSharpJs" DependsOnTargets="ReadBrowserFiles"
-          Condition="'$(SharpJsEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true'">
-    <ItemGroup>
-      <ResolvedFileToPublish Remove="@(SharpJsOutput)" />
-      <ResolvedFileToPublish Include="@(BrowserBundle)"
-                             RelativePath="sharpjs/%(BrowserBundle.Filename)%(BrowserBundle.Extension)" CopyToPublishDirectory="PreserveNewest" />
-      <ResolvedFileToPublish Include="@(BrowserAsset)" RelativePath="sharpjs/%(BrowserAsset.TargetPath)" CopyToPublishDirectory="PreserveNewest" />
-    </ItemGroup>
-  </Target>
-  <Target Name="CleanBrowserAssets" BeforeTargets="CoreClean" DependsOnTargets="ReadPreviousBrowserFiles">
-    <Delete Files="@(BrowserAsset->'$(BrowserRoot)/%(TargetPath)');@(OwnedBrowserFile);$(BrowserFiles);$(BrowserFiles).json" />
-  </Target>
+  <Import Project="BrowserBundle.targets" />
 </Project>

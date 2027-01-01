@@ -22,7 +22,7 @@ public static partial class JsEmitter
                 case BoundLoadConst c: return Constant(c.Value);
                 case BoundCapture { Access: not CaptureAccess.Declare } c:
                     // 捕获来自父级词法作用域，不能被当前箭头函数的同名形参重新绑定。
-                    var binding = new Identifier(c.Name);
+                    var binding = new Identifier(c.BindingName);
                     return c.Access == CaptureAccess.Load ? binding :
                         WriteStorage(binding, Child(0), false, c.Marshal, instruction.Children[0]);
                 case BoundLoadException: return writer.Temporary(CaughtException);
@@ -209,7 +209,7 @@ public static partial class JsEmitter
             clone ? imports.RuntimeCall(RuntimeOp.CopyValue, expression) : expression;
 
         // 参数边界和算术已经产生 i4 时复用该值。外部字段、文本枚举和未知的 ref 写入仍须编组。
-        private Expression StoredValue(Expression value, MarshalSpec spec, ILInstruction? source) =>
+        internal Expression StoredValue(Expression value, MarshalSpec spec, ILInstruction? source) =>
             spec is { Kind: ValueKind.Int32 or ValueKind.UInt32, StoresBoundaryValue: false, TextEnum: null } &&
             source != null && IsSignedValue(source) ? value : imports.CoerceForField(value, spec);
 

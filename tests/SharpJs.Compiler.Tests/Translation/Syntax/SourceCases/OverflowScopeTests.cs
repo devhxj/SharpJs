@@ -253,7 +253,6 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 

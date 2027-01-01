@@ -18,6 +18,25 @@ internal sealed class BindingFacts(RuntimeCallFacts? runtime = null, AssemblySet
         FrameworkTypeInfo.TryFindCoreType(Assemblies, typeof(string).FullName!, out var image, out var definition)
         ? Emit.TypePlan.InternalTypeKey(image, definition, default) : null;
     internal LambdaBodies Lambdas { get; } = new();
+    internal MethodGroupCaches MethodGroups { get; } = new();
+    internal ObjectComponents Components { get; } = new();
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), StackType> pendingResults = [];
+
+    /// <summary>入口必经一次微任务且后续只计算同表示的标量时，直接等待可读取原 Promise。
+    /// 不透传可能为 null 的拒绝原因，也不能让 JS 采纳嵌套 Task 或读取投影后的 char、uint 等。</summary>
+    internal void ObserveAsync(IrMethod method, StructuredMethodIr tree)
+    {
+        if (tree is not { InitialYield: not null, Body: { } body, Method.ReturnMarshal.ProjectsValue: false } ||
+            FlowSequence.Returned(body) is not { ResultType: StackType.Int32 or StackType.Int64 or StackType.Float64 } value ||
+            !SemanticHelper.IsPure(value.Flags)) return;
+        pendingResults[(method.Assembly!, method.MethodHandle)] = value.ResultType.Value;
+    }
+
+    internal StackType? PendingResult(Instruction input) =>
+        input.Operation is BoundCall { DispatchSlot: null, SlotArity: 0, SpreadLast: false, CloneReturn: false,
+            Target: IrModuleCallTarget target } &&
+        pendingResults.TryGetValue((target.Assembly, target.Handle), out var result) ? result : null;
+
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), IteratorSource> iterators = [];
     internal readonly record struct IteratorSource(AsyncIterationProtocol? Async, bool HasCleanup);
 

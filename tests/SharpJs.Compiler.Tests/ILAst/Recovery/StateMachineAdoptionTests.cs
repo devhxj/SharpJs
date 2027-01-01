@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
@@ -50,6 +51,11 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         Assert.Contains("async function Ready(", script);
         Assert.DoesNotContain("async function Called(", script);
         Assert.Contains(compiled.MethodTranslations, row => row.CompletedStages.Contains("NativeAsync"));
+        Assert.Contains(compiled.MethodTranslations, row => row.JsName == "Called" &&
+            row.CompletedStages.Contains("ManagedAsync"));
+        var module = Parse(compiled, "native.mjs");
+        Assert.Empty(Nodes(module).OfType<ClassDeclaration>());
+        Assert.Single(Calls(Functions(module)["Called"], "StartAsync"));
         await Check(compiled, """
             import { Pause, Ready, Relay } from "./native.mjs";
             const order = [];

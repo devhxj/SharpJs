@@ -12,13 +12,14 @@ internal static partial class ArrayModule
     {
         CheckArrayLength(length);
         var boolean = JsRuntime.Equal(elemTag, "System.Boolean");
-        // 已验证的引用初始化器就是新数组本身，只登记布局。把它当作默认值工厂会丢失引用身份和协变检查。
+        // newarr 的引用初始化器由发射器生成新的数组字面量。把它当作默认值工厂会丢失引用身份和协变检查。
+        // 宿主交付的既有数组走 AdoptArray，不能在这里重复附加私有槽。
         bool factory = ctor is null && initializer is not null && !JsRuntime.IsArray(initializer);
         var array = ctor is not null ? JsRuntime.Construct(ctor, length, initializer)
             : factory ? JsRuntime.ArrayFromFactory(length, initializer)
             : initializer is not null ? initializer
             : boolean ? JsRuntime.BooleanArray(length) : JsRuntime.ArrayFilled(length, null);
-        var layout = MetadataModule.Define(array);
+        var layout = MetadataModule.RegisterNew(array!);
         layout.TypeName = JsRuntime.Concat2(elemTag, "[]");
         if (ctor is not null || boolean)
         {
@@ -79,10 +80,9 @@ internal static partial class ArrayModule
     }
 
     /// <summary>普通写入和 Array.Copy 共用目标数组的元素表示，调用方保留各自的异常类型。</summary>
-    private static bool AcceptsReference(object? array, object? value)
+    private static bool AcceptsReference(ManagedLayout layout, object? value)
     {
         if (JsRuntime.IsNullish(value)) return true;
-        var layout = MetadataModule.Read(array);
         var host = layout.HostConstructor;
         if (JsRuntime.IsNotNullish(host)) return JsRuntime.MatchesHostElement(value!, host!);
         return RuntimeModule.IsInstance(value, layout.ReferenceType!, layout.PrimitiveSources) is not null;
@@ -90,27 +90,31 @@ internal static partial class ArrayModule
 
     internal static void StoreElement(object? arr, int i, bool cloneStruct, object? value)
     {
-        if (RuntimeModule.IsReferenceArray(arr) && !AcceptsReference(arr, value))
+        var layout = MetadataModule.Read(arr);
+        if (layout.ReferenceType != null && !AcceptsReference(layout, value))
             throw new ArrayTypeMismatchException();
-        WriteElement(arr, i, cloneStruct, value);
+        WriteStorage(arr, i, cloneStruct, value, layout);
     }
 
     /// <summary>完成调用方的类型和范围检查后，单元素、窗口和数组复制共享同一写回规则。</summary>
     /// <remarks>结构体元素可能正作为 this 执行。引用数组中的箱只拥有对象身份，不能作为写回目标。</remarks>
-    internal static void WriteElement(object? array, int index, bool copy, object? value)
+    internal static void WriteElement(object? array, int index, bool copy, object? value) =>
+        WriteStorage(array, index, copy, value, MetadataModule.Read(array));
+
+    // 同一个数组的存储表示在一次写入中保持不变。协变检查和实际写回共用取得的布局。
+    private static void WriteStorage(object? array, int index, bool copy, object? value, ManagedLayout layout)
     {
-        if (MetadataModule.Read(array).Alias != null)
+        if (layout.Alias != null)
         {
             JsRuntime.InvokeMethod2(array, "set", JsRuntime.RawNumber(index), value);
             return;
         }
         if (JsRuntime.IsDataWindow(array))
         {
-            var layout = MetadataModule.Read(array);
             WriteWindow(array, index * layout.ByteStride, layout.ByteStride, layout.MemoryFormat!, value);
             return;
         }
-        if (copy) value = RuntimeModule.Clone(value, RuntimeModule.IsReferenceArray(array) ? null : JsRuntime.GetIndex(array, index));
+        if (copy) value = RuntimeModule.Clone(value, layout.ReferenceType != null ? null : JsRuntime.GetIndex(array, index));
         JsRuntime.SetIndex(array, index, value);
     }
 
@@ -125,16 +129,20 @@ internal static partial class ArrayModule
     // 协变数组可以向上读取。交出可写地址或整个可写窗口时，必须先核对实际元素类型。
     internal static void CheckWritableElement(object? arr, string? expectedElementType)
     {
-        if (JsRuntime.IsNotNullish(expectedElementType) && RuntimeModule.IsReferenceArray(arr) &&
-            !JsRuntime.Equal(MetadataModule.Read(arr).ReferenceType!, expectedElementType!))
+        if (JsRuntime.IsNotNullish(expectedElementType) && MetadataModule.Read(arr).ReferenceType is { } actual &&
+            !JsRuntime.Equal(actual, expectedElementType!))
             throw new ArrayTypeMismatchException();
     }
 
     internal static unsafe object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
     {
-        if (index == 0 && MetadataModule.Read(array).SingleReference is { } single) return single;
         // Span 与内联数组的取址经过擦除，复制事实仍在底层存储上。元组的每个字段则有自己的标记。
-        if (!cloneStruct && !readOnlyText) cloneStruct = MetadataModule.Read(array).CopyElements;
+        if (!readOnlyText)
+        {
+            var layout = MetadataModule.Read(array);
+            if (index == 0 && layout.SingleReference is { } single) return single;
+            if (!cloneStruct) cloneStruct = layout.CopyElements;
+        }
         var get = JsRuntime.BindElement(JsRuntime.Function(&ReadElement), array, index, readOnlyText);
         var set = readOnlyText
             ? JsRuntime.Function(&RejectTextWrite)
@@ -151,13 +159,11 @@ internal static partial class ArrayModule
     internal static object? ReadElement(object? array, int index, bool readOnlyText)
     {
         if (readOnlyText) return JsRuntime.ToI32Object(JsRuntime.CharCodeAt(array, index));
-        if (MetadataModule.Read(array).Alias != null)
+        var layout = MetadataModule.Read(array);
+        if (layout.Alias != null)
             return JsRuntime.InvokeMethod1(array, "get", JsRuntime.RawNumber(index));
         if (JsRuntime.IsDataWindow(array))
-        {
-            var layout = MetadataModule.Read(array);
             return ReadWindow(array, index * layout.ByteStride, layout.ByteStride, layout.MemoryFormat!);
-        }
         var value = JsRuntime.GetIndex(array, index);
         if (!JsRuntime.IsBufferView(array)) return value;
         var width = UnsignedStackWidth(array);
@@ -185,14 +191,16 @@ internal static partial class ArrayModule
     public static object? TagArray(object? array, object? tags, object? box = null)
     {
         // 引用数组才有协变别名。值数组可能用不同于声明类型的标签装箱，例如 Nullable<T>。
-        if (JsRuntime.IsNotNullish(tags)) MetadataModule.Define(array).Types = tags;
+        if (JsRuntime.IsNullish(tags) && JsRuntime.IsNullish(box)) return array;
+        var layout = MetadataModule.Define(array);
+        if (JsRuntime.IsNotNullish(tags)) layout.Types = tags;
         if (JsRuntime.IsNotNullish(box))
         {
             // CreateArray 已登记元素本身。只有 Nullable<T> 的装箱载荷类型与声明不同，
             // 普通枚举换成声明表后类型身份保持不变。多维数组也复用这份信息。
-            if (!JsRuntime.StrictEquals(MetadataModule.Read(array).ElementBox, RuntimeModule.BoxType(box)))
-                MetadataModule.Define(array).NullableElement = true;
-            MetadataModule.Define(array).ElementBox = box;
+            if (!JsRuntime.StrictEquals(layout.ElementBox, RuntimeModule.BoxType(box)))
+                layout.NullableElement = true;
+            layout.ElementBox = box;
         }
         return array;
     }

@@ -220,23 +220,14 @@ public sealed class CompositionTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0() {
-            return this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
           try {
-            value.x = value.x * 2 | 0;
+            x = x * 2 | 0;
           } finally {
-            value.x = value.x + 3 | 0;
+            x = x + 3 | 0;
           }
-          return value.$lambda$Run$0();
+          return x;
         }
 
         """u8,

@@ -53,7 +53,7 @@ public sealed class FactoryRecoveryTests
             var next = call with { Target = target with { Binding = replacement } };
             operations[index] = next;
             // 多步展开按操作身份关联原始实参。替换目标后仍须给同一调用配上原参数映射。
-            if (operations is [BoundBox, BoundCall])
+            if (operations.Length > 1)
             {
                 Assert.Contains("expansion signature mismatch",
                     Assert.Throws<ILAstTranslation.Rejected>(() => Result(tree, bound)).Message);

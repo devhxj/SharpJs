@@ -71,6 +71,8 @@ public sealed class ManagedIdentityTests : TranslationTest
                 public static object[] Objects(object[] values) => values;
                 public static bool IsStrings(object values) => values is string[];
                 public static Child[] Children() => new Child[2];
+                public static Child[] Slice(Child[] values) => values[1..];
+                public static bool IsChildren(object values) => values is Child[];
                 public static Parent[] Parents(Parent[] values) => values;
                 public static int[][] Jagged(int[][] values) => values;
                 public static bool IsJagged(object values) => values is int[][];
@@ -85,6 +87,9 @@ public sealed class ManagedIdentityTests : TranslationTest
         var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("AdoptArray($item, \"System.Int32[]\"", js);
+        var arrays = Functions(Parse(result, "bcl/ArrayModule.js"));
+        Assert.Single(Calls(arrays["CreateArray"], "RegisterNew"));
+        Assert.Empty(Calls(arrays["AdoptArray"], "RegisterNew"));
         Assert.Contains("Jagged(values: Array<Int32Array>): Array<Int32Array>", dts);
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -118,6 +123,15 @@ public sealed class ManagedIdentityTests : TranslationTest
                 assert.equal(p.IsStrings(frozen), true);
                 assert.equal(p.IsCovariant(frozen), true);
                 const children = p.Children();
+                assert.deepEqual(Reflect.ownKeys(children), ["0", "1", "length"]);
+                assert.equal(p.IsChildren(new Proxy(children, {
+                  get() { assert.fail("array identity read"); },
+                  has() { assert.fail("array identity probe"); }
+                })), false);
+                const slice = p.Slice(Object.freeze(children));
+                assert.equal(p.IsChildren(slice), true);
+                assert.equal(p.Parents(slice), slice);
+                assert.equal(p.IsCovariant(slice), true);
                 assert.equal(p.Parents(children), children);
                 const outer = Object.freeze([Int32Array.of(1), null]);
                 assert.equal(p.Jagged(outer), outer);

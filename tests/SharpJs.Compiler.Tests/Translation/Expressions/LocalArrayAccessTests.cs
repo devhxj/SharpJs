@@ -162,6 +162,55 @@ public sealed class LocalArrayAccessTests : TranslationTest
         });
 
     [Fact]
+    public Task ClosedFunctionsBorrowOnlyStableVectorsWithKnownStorage() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Lifted(int x)
+            {
+                int?[] items = [x >= 0 ? x : null, x != 0 ? 2 : null];
+                int? Update() => items[0] += items[1];
+                int Read() => items[0] ?? 3;
+                int first = Update() ?? 17;
+                return Read() * 11 + first + (Update() ?? 5);
+            }
+            public static int Unsigned(int x)
+            {
+                uint[] items = [(uint)x, uint.MaxValue];
+                int Read() => items[0] == uint.MaxValue ? 7 : (int)items[1];
+                void Set() => items[0] = items[1];
+                int first = Read();
+                Set();
+                return first * 13 + Read() + items.Length;
+            }
+            public static int Short(int x)
+            {
+                int[] items = [x, 2];
+                int Read() => items[1];
+                int first = Read();
+                items = [x];
+                try { return Read(); }
+                catch (System.IndexOutOfRangeException) { return first; }
+            }
+            public static int Dynamic(int x)
+            {
+                int[] items = [x, 7];
+                int Read(int i) => items[i];
+                try { return Read(x); }
+                catch (System.IndexOutOfRangeException) { return -1; }
+            }
+        }
+        """, [int.MinValue, -1, 0, 1, 2, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            foreach (var name in new[] { "Lifted", "Unsigned" })
+                foreach (var helper in new[] { "CreateReference", "CreateArray", "TagArray", "GetArrayElement",
+                    "GetArrayElementReference", "SetArrayElement", "GetArrayLength" })
+                    Assert.Empty(Calls(methods[name], helper));
+            Assert.Single(Nodes(methods["Lifted"]).OfType<ArrayExpression>());
+        });
+
+    [Fact]
     public async Task EscapedVectorsCheckTheCurrentLengthAfterHostCalls()
     {
         var result = Compile("""
@@ -192,6 +241,22 @@ public sealed class LocalArrayAccessTests : TranslationTest
                     if (write) items[1] = 3;
                     return write ? items.Length : items[1];
                 }
+                public static int Sibling()
+                {
+                    int[] items = [1, 2];
+                    int Read() => items[1];
+                    void Release() => Detach(items);
+                    Release();
+                    return Read();
+                }
+                public static int Alias()
+                {
+                    int[] items = [1, 2];
+                    var alias = items;
+                    int Read() => items[1];
+                    Detach(alias);
+                    return Read();
+                }
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -200,8 +265,8 @@ public sealed class LocalArrayAccessTests : TranslationTest
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
-                import { Read, Write, Transfer } from "./borrow.js";
-                for (const run of [Read, Write, () => Transfer(true), () => Transfer(false)])
+                import { Read, Write, Transfer, Sibling, Alias } from "./borrow.js";
+                for (const run of [Read, Write, Sibling, Alias, () => Transfer(true), () => Transfer(false)])
                     assert.throws(run, { name: "System.IndexOutOfRangeException" });
                 """);
         }
@@ -907,12 +972,19 @@ public sealed class LocalArrayAccessTests : TranslationTest
                     values[1] = uint.MaxValue;
                     return (int)values[1];
                 }
+                public static int SignAt(int x)
+                {
+                    var values = new uint[2];
+                    values[1] = uint.MaxValue;
+                    return (int)values[x & 1];
+                }
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var js = Assert.Single(result.Files, f => f.RelativePath == "arrays.js").Content;
         Assert.DoesNotContain("import ", js);
         Assert.Contains("new Int32Array(3)", js);
+        Assert.Contains("function Sign() {\n  return -1;\n}", js);
         Assert.Contains("Uint32Array.of(0, -1)", js);
         Assert.Contains(".length", js);
         var dir = Directory.CreateTempSubdirectory();
@@ -920,10 +992,12 @@ public sealed class LocalArrayAccessTests : TranslationTest
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
-                import { Sum, Sign } from "./arrays.js";
+                import { Sum, Sign, SignAt } from "./arrays.js";
                 assert.equal(Sum(-2), -3);
                 assert.equal(Sum(2147483647), -2147483648);
                 assert.equal(Sign(), -1);
+                assert.equal(SignAt(0), 0);
+                assert.equal(SignAt(1), -1);
                 """);
         }
         finally { dir.Delete(true); }

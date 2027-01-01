@@ -257,25 +257,9 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        class _3C_3Ef__AnonymousType0 {
-          constructor(x, Next) {
-            this._3Cx_3Ei__Field = x | 0;
-            this._3CNext_3Ei__Field = Next | 0;
-          }
-          _3CNext_3Ei__Field = 0;
-          _3Cx_3Ei__Field = 0;
-          get_x() {
-            return this._3Cx_3Ei__Field;
-          }
-          get_Next() {
-            return this._3CNext_3Ei__Field;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new _3C_3Ef__AnonymousType0(x, x + 1 | 0);
-          return value.get_x() * 10 + value.get_Next() | 0;
+          return x * 10 + (x + 1) | 0;
         }
 
         """u8,
@@ -299,26 +283,9 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        class _3C_3Ef__AnonymousType0 {
-          constructor(x, Y) {
-            this._3Cx_3Ei__Field = x | 0;
-            this._3CY_3Ei__Field = Y | 0;
-          }
-          _3CY_3Ei__Field = 0;
-          _3Cx_3Ei__Field = 0;
-          get_x() {
-            return this._3Cx_3Ei__Field;
-          }
-          get_Y() {
-            return this._3CY_3Ei__Field;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value2 = new _3C_3Ef__AnonymousType0(x, 2);
-          const value = new _3C_3Ef__AnonymousType0(value2.get_x(), x + 1 | 0);
-          return value2.get_Y() * 10 + value.get_Y() | 0;
+          return 20 + (x + 1) | 0;
         }
 
         """u8,

@@ -24,8 +24,10 @@ foreach (string folder in new[] { "official", "native", "interop", "obj/interop"
         if (relative == page || relative.Contains("/bin/") || relative.Contains("/obj/")) continue;
         string destination = Path.Combine(target, relative);
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        if (!File.Exists(destination) || !File.ReadAllBytes(file).AsSpan().SequenceEqual(File.ReadAllBytes(destination)))
-            File.Copy(file, destination, overwrite: true);
+        // 展示入口沿用同一个 SharpJs.targets、应用和互操作源码，单独选择站点的打包目标。
+        string input = relative == "native/BrowserEntry.targets" ? source + "/Preview.targets" : file;
+        if (!File.Exists(destination) || !File.ReadAllBytes(input).AsSpan().SequenceEqual(File.ReadAllBytes(destination)))
+            File.Copy(input, destination, overwrite: true);
     }
 }
 string preview = markup.Replace(label, " · SharpJs</text>", StringComparison.Ordinal);

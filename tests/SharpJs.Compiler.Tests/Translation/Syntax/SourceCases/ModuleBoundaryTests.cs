@@ -337,24 +337,11 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         }
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted } from "./bcl/TaskModule.js";
         import { Next } from "./steps.js";
 
         export async function Run(x) {
           x |= 0;
-          const awaiter2 = GetAwaiter(Next(x));
-          if (!IsAwaiterCompleted(awaiter2)) {
-            try {
-              await awaiter2.$task;
-            } catch { }
-          }
-          const awaiter = GetAwaiter(Next(GetAwaiterResult(awaiter2)));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter);
+          return await Next(await Next(x));
         }
 
         """u8,
@@ -373,71 +360,11 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         }
         """, "steps.js",
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Steps$Next$State0 {
-          constructor() {
-            RegisterType(this, ["Steps/<Next>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Steps$Next$State0.prototype, Steps$Next$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Steps$Next$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              value2 = this.x + 1 | 0;
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { StartAsync } from "./bcl/TaskModule.js";
 
         export function Next(x) {
           x |= 0;
-          let value = new Steps$Next$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          return StartAsync(() => x + 1 | 0, "System.Threading.Tasks.Task<System.Int32>");
         }
 
         """));

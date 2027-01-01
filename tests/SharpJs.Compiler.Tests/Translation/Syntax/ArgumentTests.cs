@@ -158,11 +158,11 @@ public sealed class ArgumentTests : SyntaxTest
         """
         class Box {
           constructor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           Read(a) {
-            return this._3Cn_3EP * 10 + a | 0;
+            return this.n * 10 + a | 0;
           }
         }
 

@@ -105,7 +105,9 @@ public static partial class JsEmitter
                 case ForEach(var bindings, var source, var eachBody) each:
                     output.Origin = source.Origin;
                     var iterable = Value(source);
-                    if (bindings.Length > 1 && source is IterationValues rows) Expressions.ObserveIteration(rows, bindings);
+                    // entries() 的二元组由迭代器合成，源字面量自身只有一列。
+                    if (!each.Entries && source is ArrayValues rows)
+                        Expressions.ObserveIteration(rows, bindings);
                     if (each.Entries) iterable = Invoke(Member(iterable, "entries"));
                     var declaration = bindings is [var item] ? Declare(item, null, true) :
                         new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(new VariableDeclarator(

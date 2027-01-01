@@ -11,6 +11,20 @@ internal static class VectorInitializer
 {
     internal const int MaxElements = 128;
 
+    /// <summary>只读一次的字面量允许直接交付该项。其他项不能抛异常或产生可观察的写入。</summary>
+    internal static ILInstruction? Select(ILInstruction read)
+    {
+        if (read is not Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CloneStruct: false,
+                CoerceKind: "" or "i4" }, Children: [var literal, Instruction { Operation: BoundLoadConst { Value: int index } }] } ||
+            literal is not (ArrayValues or Instruction { Operation: BoundNewArray { Rank: 1, Access: ArrayAccess.Direct,
+                InitializerCount: > 0, Layout.Storage: { TruncatesInt32: true, IsNarrowInteger: false } } }) ||
+            (uint)index >= literal.Children.Length || literal.Children[index].ResultType != read.ResultType) return null;
+        for (int i = 0; i < literal.Children.Length; i++)
+            if (literal.Children[i] is ArraySpread || i != index && !SemanticHelper.IsPure(literal.Children[i].Flags)) return null;
+        var value = literal.Children[index];
+        return literal is ArrayValues ? value : Int32Representation.StoreValue(value);
+    }
+
     internal static bool Run(StructuredMethodIr function)
     {
         bool changed = false;

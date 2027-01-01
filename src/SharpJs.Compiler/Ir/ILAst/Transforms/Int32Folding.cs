@@ -76,6 +76,12 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     continue;
                 }
                 Fold(child);
+                if (child is Instruction { Operation: BoundConv cast, Children: [var inputValue] } &&
+                    IntegerWidth.ReduceConversion(cast, inputValue, child) is { } simplified)
+                {
+                    child = parent.Children[i] = simplified;
+                    function.Rewrites++;
+                }
                 if (child is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
                         Kind: IrConvKind.I8 or IrConvKind.U8 } } && IntegerWidth.Constant(child) is { } bits)
                 {

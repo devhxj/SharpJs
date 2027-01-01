@@ -28,19 +28,24 @@ public static partial class JsEmitter
     {
         nativeAsync = false;
         var w = new StatementBuilder();
+        var translation = imports.Frontend.Body(ir);
+        var function = translation.Tree;
+        Expression? returnedInput = null;
         if (isExport)
         {
             foreach (var p in ir.Parameters)
             {
+                var use = IntegerWidth.InputSite(function, p);
+                if (use == IntegerWidth.InputUse.Operation) continue;
                 var parameter = new Identifier(p.Name);
-                if (imports.WrapInboundExpr(parameter, p.Marshal) is { } converted)
+                if (imports.WrapInboundExpr(parameter, p.Marshal) is not { } converted) continue;
+                if (use == IntegerWidth.InputUse.Return) returnedInput = converted;
+                else
                     w.Add(new NonSpecialExpressionStatement(p.Marshal is { InboundArray: not null, ArrayElement: null }
                         ? converted : Assign(parameter, converted)));
             }
         }
 
-        var translation = imports.Frontend.Body(ir);
-        var function = translation.Tree;
         nativeAsync = function.Suspension == StateMachineKind.Async && !function.ManagedAsync;
         var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
         var body = iterator || function.ManagedAsync ? new StatementBuilder() : w;
@@ -56,6 +61,7 @@ public static partial class JsEmitter
         int start = body.Items.Count;
         var writer = new MethodWriter(function, imports, isExport && !iterator && !function.ManagedAsync)
         {
+            ReturnedInput = returnedInput,
             ProjectSource = projectSource,
             YieldMarshal = isExport && ir.ReturnMarshal.IteratorElement is { ProjectsValue: true } item ? item : null,
             NonNullThis = ir.IsInstance && ir.Assembly != null &&
@@ -79,14 +85,22 @@ public static partial class JsEmitter
         }
         if (function.ManagedAsync)
         {
-            // 只有 JS 消费者观察投影值，托管等待器仍从完成记录读取原值。把生成器绑定到原接收者，
-            // 防止 next() 的 this 替代实例。函数参数由外层入口持有，跨挂起点保持原存储。
-            var generator = new FunctionExpression(null, NodeList.Empty<Node>(), BodyOf(body.Items), generator: true, async: false);
-            var cursor = ir.IsInstance ? Invoke(Member(generator, "call"), new ThisExpression()) : Invoke(generator);
+            // 只有 JS 消费者观察投影值，托管等待器仍从完成记录读取原值。箭头函数捕获原实例，
+            // 生成器需要显式绑定，防止 next() 的 this 替代实例。
+            Expression continuation;
+            if (function.InitialYield != null)
+                continuation = body.Items is [ReturnStatement { Argument: { } value }]
+                    ? new ArrowFunctionExpression(NodeList.Empty<Node>(), value, expression: true, async: false)
+                    : new ArrowFunctionExpression(NodeList.Empty<Node>(), BodyOf(body.Items), expression: false, async: false);
+            else
+            {
+                var generator = new FunctionExpression(null, NodeList.Empty<Node>(), BodyOf(body.Items), generator: true, async: false);
+                continuation = ir.IsInstance ? Invoke(Member(generator, "call"), new ThisExpression()) : Invoke(generator);
+            }
             var tag = SuspensionShape.TaskTag(ir.ReturnType);
             Expression[] arguments = function.Method.ReturnMarshal is { NeedsBoundaryWrapper: true } resultMarshal
-                ? [cursor, Constant(tag), imports.ProjectionCallback(resultMarshal, inbound: false)]
-                : tag == null ? [cursor] : [cursor, Literal(tag)];
+                ? [continuation, Constant(tag), imports.ProjectionCallback(resultMarshal, inbound: false)]
+                : tag == null ? [continuation] : [continuation, Literal(tag)];
             w.Add(new ReturnStatement(imports.RuntimeCall(RuntimeOp.StartAsync, arguments)));
         }
         if (iterator)
@@ -130,7 +144,7 @@ public static partial class JsEmitter
         // 只读参数由生成器直接捕获。写入和取址都可能改变调用方眼中的值，
         // 这些参数在每个游标中独占存储，不允许调用 Symbol.iterator 时传入的额外参数覆盖它们。
         var mutable = reusable ? ir.Parameters.Skip(ir.IsInstance ? 1 : 0).Where(p =>
-            function.Parameters[p.Index] is { StoreCount: > 0 } or { AddressCount: > 0 }).ToArray() : [];
+            function.Parameters[p.Index] is { StoreCount: > 0 } or { AddressCount: > 0 } or { WrittenByCapture: true }).ToArray() : [];
         var parameters = NodeList.From(mutable.Select(static p => (Node)new Identifier(p.Name)).ToArray());
         var generator = new FunctionExpression(null, parameters, BodyOf(body.Items), generator: true, async: asynchronous);
         Expression OpenCursor()

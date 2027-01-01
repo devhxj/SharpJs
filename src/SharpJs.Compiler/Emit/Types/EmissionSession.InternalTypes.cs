@@ -181,9 +181,13 @@ public static partial class JsEmitter
         private InstanceUsage PlanNativeConstructors(IEnumerable<InternalTypePlan> types)
         {
             var instances = new InstanceUsage();
+            var resumes = frontend.RecoveredResumes();
             var bases = types.Select(static t => t.BaseKey).ToHashSet(StringComparer.Ordinal);
             foreach (var type in types)
             {
+                if (resumes.Count != 0 && catalog.TypeOwners.ContainsKey(type.Key))
+                    foreach (var (method, _, _) in type.Methods)
+                        if (resumes.Remove(method)) instances.TrackResume(method, type.Key);
                 if (!type.RegistersInstances || type.IsStruct || bases.Contains(type.Key) ||
                     type.DynamicMembers?.Exists(static m => m.Member.Operation == RuntimeOp.DynamicInvokeConstructor) == true)
                     continue;
@@ -200,9 +204,10 @@ public static partial class JsEmitter
             return instances;
         }
 
-        private void BuildClasses(IEnumerable<InternalTypePlan> types, Dictionary<string, ModuleEmitPlan> plans)
+        private Dictionary<Acornima.Ast.MethodDefinition, ModulePruning.Registration> BuildClasses(
+            IEnumerable<InternalTypePlan> types, Dictionary<string, ModuleEmitPlan> plans, InstanceUsage instances)
         {
-            var instances = PlanNativeConstructors(types);
+            var conditional = new Dictionary<Acornima.Ast.MethodDefinition, ModulePruning.Registration>(ReferenceEqualityComparer.Instance);
             var cloneTypes = reachability.BoundReferences.Any(static entry => entry.Binding.RuntimeOperation == RuntimeOp.MemberwiseClone)
                 ? types.ToDictionary(static t => t.Key, StringComparer.Ordinal) : null;
             foreach (var item in types)
@@ -222,6 +227,7 @@ public static partial class JsEmitter
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
                 List<Statement>? constructorBody = null;
+                Statement? registerInstance = null;
                 List<string> constructorParameters = [];
                 if (item.RegistersInstances)
                 {
@@ -260,7 +266,8 @@ public static partial class JsEmitter
                             registration = [.. registration, new ArrayExpression(NodeList.From(fields))];
                         }
                     }
-                    constructorBody.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration)));
+                    registerInstance = new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration));
+                    constructorBody.Add(registerInstance);
                 }
                 foreach (var sf in staticFields)
                 {
@@ -318,8 +325,19 @@ public static partial class JsEmitter
                 }
 
                 if (constructorBody is { Count: > 0 })
-                    members.Insert(0, MethodOf("constructor", constructorParameters, BodyOf(constructorBody),
-                        isStatic: false, PropertyKind.Constructor));
+                {
+                    var constructor = MethodOf("constructor", constructorParameters, BodyOf(constructorBody),
+                        isStatic: false, PropertyKind.Constructor);
+                    members.Insert(0, constructor);
+                    // 只按语句身份删除这里生成的登记。保留构造器本来的语句及其位置，
+                    // 避免依赖导入名、语句顺序或猜测用户构造器的效果。
+                    if (registerInstance != null && instances.ConditionalObservers(item.Key) is { } observers)
+                    {
+                        var body = constructorBody.Count == 1 ? null : MethodOf("constructor", constructorParameters,
+                            BodyOf(constructorBody.Where(s => s != registerInstance)), isStatic: false, PropertyKind.Constructor);
+                        conditional.Add(constructor, new(observers.Select(key => catalog.TypeOwners[key]).ToArray(), body));
+                    }
+                }
                 AddBridges(members, item.Key, item.Bridges, moduleImports);
                 var parent = item.ArrayValue ? nameof(Array) : item.BaseKey == null ? null : moduleImports.TypeName(item.BaseKey);
                 var declaration = ClassOf(jsClass, parent, members);
@@ -332,6 +350,7 @@ public static partial class JsEmitter
                 if (item.DynamicMembers is { } registrations)
                     RegisterDynamicMembers(registrations, jsClass, moduleImports, typeStatements);
             }
+            return conditional;
         }
     }
 }

@@ -1,9 +1,10 @@
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>在内联和声明位置确定后合并相邻的复制、取址和解引用，保留已有别名观察到的存储。</summary>
-/// <remarks>不沿局部定义回溯。即使变量只读一次，保存快照与使用之间也可能通过别名修改源值。</remarks>
+/// <remarks>不沿局部定义回溯。只有在同一直线区间内创建、无别名且只读一次的值才能直接交付给使用者。</remarks>
 internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisitor
 {
+    private HashSet<ILVariable>? available;
     internal void Run() => Visit(function.Body, Root);
     internal bool HasVectorView { get; private set; }
     internal bool HasComponents { get; private set; }
@@ -11,7 +12,8 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
 
     /// <summary>常量传播前先还原值载体的即时读取，使反复用于 default 的局部不必一直被视为逃逸地址。</summary>
     /// <remarks>此时只消去槽自身的取址。只读元组字段不需要原位写入，必须在决定声明位置前识别。
-    /// 可变结构体需要在声明位置确定后处理原位复制和内部别名。</remarks>
+    /// 单独分配的内置游标可以直接在原对象上推进，真正传出的地址仍然计数。
+    /// 其余可变结构体需要在声明位置确定后处理原位复制和内部别名。</remarks>
     internal bool BorrowLocalValues()
     {
         if (function.Bindings?.Runtime == null ||
@@ -32,11 +34,14 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             if (instruction is ContainerValue region) Visit(region.Body, scope);
             if (instruction is Instruction { Operation: BoundRuntimeCall or BoundCall,
                 Children: [Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget or IrParameterReferenceTarget } local }, ..] } access &&
-                (local.ValueStorage is null or StackType.Object || access.Operation.RuntimeOperation == RuntimeOp.TupleGet))
+                (local.ValueStorage is null or StackType.Object || access.Operation.RuntimeOperation == RuntimeOp.TupleGet ||
+                    access.Children.Length == 1 && copies.IsCursor(local)))
                 copies.Borrow(access);
             foreach (var child in instruction.Children) Read(child, scope);
         }
     }
+
+    private bool IsCursor(BoundMakeRef receiver) => function.LocalStorage(receiver)?.StoresOnlyCursors == true;
 
     private void Borrow(Instruction access)
     {
@@ -47,28 +52,50 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     {
         if (flow is MethodStructurer.Operations(var block))
             FoldedStores |= ILInlining.FoldReturnedStore(function, block);
+        var enclosing = available;
+        available = null;
         base.Visit(flow, scope);
+        available = enclosing;
     }
 
     protected override void VisitStores(List<StLoc> stores, Scope scope)
     {
         ILInlining.InlineFieldStores(function, stores);
         FoldedStores |= ShapeInitializer.Fold(function, stores);
-        base.VisitStores(stores, scope);
+        foreach (var store in stores)
+        {
+            Store(store, scope);
+            // 单一读点若位于循环或委托内仍可执行多次。只把所有权交给同一块余下的直线语句。
+            if (store.Variable is { StackType: StackType.ValueType, Kind: VariableKind.StackSlot or VariableKind.Local,
+                    IsSingleDefinition: true, DeclareAtStore: true, LoadCount: 1, LambdaScoped: false } slot &&
+                IndependentResult(store.Value))
+                (available ??= []).Add(slot);
+        }
     }
 
     protected override void Read(ILInstruction instruction, Scope scope)
     {
         if (instruction is ContainerValue region) Visit(region.Body, scope);
+        if (instruction is Instruction { Operation: BoundCall { ResultType: StackType.ValueType } })
+            function.HasValueCalls = true;
+        // 只省去工厂返回时的复制。游标一旦存入局部，之后的按值传递仍须隔离各自的进度。
+        if (instruction is Instruction { Operation: BoundCall { CreatesValueCursor: true, CloneReturn: true } open } cursor)
+        {
+            cursor.Rewrite(open with { CloneReturn = false });
+            function.Rewrites++;
+        }
         if (instruction is Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.TupleCreate } or
-                BoundNewArray { Rank: 1, Layout: { HasScalarElements: false, ElementDefault: null, NativeElement: null } } })
+                BoundNewArray { Rank: 1, Layout: { HasScalarElements: false, ElementDefault: null, NativeElement: null } } } ||
+            instruction is Instruction { Operation: BoundNewObj create } && function.Bindings?.Components.Resolve(create) != null)
             HasComponents = true;
-        if (instruction is Instruction { Operation.RuntimeOperation: RuntimeOp.SpanFromArray or RuntimeOp.SpanWritable
+        if (instruction is Instruction { Operation.RuntimeOperation: RuntimeOp.ListAsSpan or RuntimeOp.SpanFromArray or RuntimeOp.SpanWritable
             or RuntimeOp.SpanWritableFrom or RuntimeOp.SpanFromSlice or RuntimeOp.SpanWritableSlice
             or RuntimeOp.MemorySpanFromPointer or RuntimeOp.MemoryLocAllocSpan })
             HasVectorView = true;
         // 从使用点向内处理嵌套字段。遇到真实引用单元时停止，不能把逃逸地址固定在旧的外层值上。
         if (instruction is Instruction access) Borrow(access);
+        var enclosing = available;
+        if (instruction is ExpressionFactoryValue or ContainerValue) available = null;
         var children = instruction.Children;
         for (int i = 0; i < children.Length; i++)
         {
@@ -78,12 +105,16 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             // unbox.any 也已经隔离箱内值。unbox 交付地址，不能按同样的方式处理。
             // Nullable 构造也以一次单参 Clone 隔离载荷。双参 Clone 同时写回既有存储，不能删除。
             if (child is CopyValue or Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.CopyValue } } &&
-                child.Children is [var owned] && IsIndependent(owned))
+                child.Children is [var owned] && (IndependentResult(owned) ||
+                    owned is LdLoc { IsAddress: false } read && available?.Contains(read.Variable) == true))
             {
                 children[i] = owned;
+                // 原本有副作用的复制消失后，临时量有机会直接内联为局部读取。
+                FoldedStores |= owned is LdLoc;
                 function.Rewrites++;
             }
         }
+        available = enclosing;
 
         // 首次声明支配所有取址，可以直接接收独立实例。之后的整值写回必须让已取得的
         // 内部地址继续生效，例如 buffer = other 之前已从 buffer 得到 Span 或元素的 ref。
@@ -134,10 +165,51 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     {
         Operation: BoundNewObj { IsValueType: true } or BoundInitObj { IsRefCell: false }
             or BoundRuntimeCall { Operation: RuntimeOp.TupleCreate or RuntimeOp.InlineArrayCreate }
-            or BoundCall { Target.Web.Result.StructLayout: not null }
+            or BoundCall { CreatesValueCursor: true } or BoundCall { Target.Web.Result.StructLayout: not null }
             or BoundInvokeDelegate { Boundary.Result.StructLayout: not null }
             or BoundUnboxAny { IsValueType: true, Type: StackType.ValueType, BorrowValue: false }
     };
+
+    /// <summary>检查表达式是否交付独立存储。字段和元素读取必须已经自带复制，
+    /// 条件表达式的每个出口都要满足规则。跨方法转发只由调用图证明。</summary>
+    internal static bool IndependentResult(ILInstruction value, Func<BoundCall, bool>? require = null) => value switch
+    {
+        CopyValue => true,
+        Instruction { Operation: BoundLoadField { NeedsClone: true } or BoundLoadStaticField { NeedsClone: true }
+            or BoundLoadIndirect { NeedsClone: true } or BoundLoadElem { CloneStruct: true } } => true,
+        ConditionalValue choice => IndependentResult(choice.WhenTrue, require) && IndependentResult(choice.WhenFalse, require),
+        Instruction { Operation: BoundCall { ResultType: StackType.ValueType } call } when !IsIndependent(value) => require?.Invoke(call) == true,
+        _ => IsIndependent(value)
+    };
+
+    /// <summary>调用图收敛后只消去直接包裹独立结果的复制。保留写回既有存储的双参复制，
+    /// 以及先存到局部、再作为实参传递时隔离的第二份值。</summary>
+    internal sealed class CallResults(StructuredMethodIr body, Func<BoundCall, bool> known) : LexicalFlowVisitor
+    {
+        internal void Run() => Visit(body.Body, Root);
+
+        protected override void Read(ILInstruction node, Scope scope)
+        {
+            if (node is ContainerValue region) Visit(region.Body, scope);
+            if (node is Instruction { Operation: BoundCall { ResultType: StackType.ValueType, CloneReturn: true } call } value &&
+                known(call))
+            {
+                value.Rewrite(call with { CloneReturn = false });
+                body.Rewrites++;
+            }
+            for (int i = 0; i < node.Children.Length; i++)
+            {
+                var child = node.Children[i];
+                if (child is CopyValue or Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.CopyValue } } &&
+                    child.Children is [{ ResultType: StackType.ValueType } input] && IndependentResult(input, known))
+                {
+                    node.Children[i] = child = input;
+                    body.Rewrites++;
+                }
+                Read(child, scope);
+            }
+        }
+    }
 
     /// <summary>只借用即时成员访问的接收者。实参造成的快照已独立保存，不能跳过中间的局部变量。</summary>
     private bool BorrowStorage(Instruction access)

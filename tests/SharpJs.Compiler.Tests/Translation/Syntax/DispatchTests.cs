@@ -199,12 +199,12 @@ public sealed class DispatchTests : SyntaxTest
           constructor(n) {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
             A.prototype.$ctor.call(this);
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
         }
 
@@ -242,14 +242,14 @@ public sealed class DispatchTests : SyntaxTest
         class C {
           constructor(n) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           Probe_2EI_2EGet() {
-            return this._3Cn_3EP + 1 | 0;
+            return this.n + 1 | 0;
           }
           Get() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           $i$Example_Probe_2FI$Get() {
             return this.Probe_2EI_2EGet();
@@ -292,11 +292,11 @@ public sealed class DispatchTests : SyntaxTest
         class C {
           constructor(n) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           $i$Example_Probe_2FI$Get() {
             return I.prototype.$i$Example_Probe_2FI$Get.call(this);

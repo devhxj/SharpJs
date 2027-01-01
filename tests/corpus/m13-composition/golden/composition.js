@@ -1,6 +1,6 @@
 import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-import { BindDelegate, CreateDelegate } from "./bcl/DelegateModule.js";
+import { CreateDelegate } from "./bcl/DelegateModule.js";
 import { Create as Create$1, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 import { Aggregate, OrderBy, ThenBy } from "./bcl/EnumerableModule.js";
 import { CreateException, CreateTypeInitializationError, GetInnerException } from "./bcl/ExceptionModule.js";
@@ -8,17 +8,6 @@ import { RegisterType } from "./bcl/MetadataModule.js";
 import { AddCheckedUInt32, ConvertChecked } from "./bcl/NumericModule.js";
 import { Box, Clone, CreateObject, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./bcl/TaskModule.js";
-
-class Composition$Closure11_0 {
-  constructor() {
-    RegisterType(this, ["Composition/<>c__DisplayClass11_0", "System.Object"], Composition$Closure11_0.prototype, null);
-  }
-  count = 0;
-  $lambda$OrderedFold$1(i) {
-    this.count = this.count + 1 | 0;
-    return i;
-  }
-}
 
 class Composition$Closure12_0 {
   n = 0;
@@ -227,9 +216,8 @@ export function Initializer(read) {
 }
 export function OrderedFold(n) {
   n |= 0;
-  const value = new Composition$Closure11_0;
-  value.count = 0;
-  return Aggregate(ThenBy(OrderBy(TagArray(CreateArray(Int32Array, 6, "System.Int32", [2, n, 3, 0, n, 1]), ["System.Collections.Generic.IEnumerable<System.Int32>"]), i => i & 1, "System.Int32", null), BindDelegate(value, value.$lambda$OrderedFold$1, "[Example]Composition/<>c__DisplayClass11_0::<OrderedFold>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"), "System.Int32", null), 0, (a, b) => a * 10 + b | 0) * 10 + value.count | 0;
+  let count = 0;
+  return Aggregate(ThenBy(OrderBy(TagArray(CreateArray(Int32Array, 6, "System.Int32", [2, n, 3, 0, n, 1]), ["System.Collections.Generic.IEnumerable<System.Int32>"]), i => i & 1, "System.Int32", null), i => (count = count + 1 | 0, i), "System.Int32", null), 0, (a, b) => a * 10 + b | 0) * 10 + count | 0;
 }
 function Replace(whole, field, x) {
   let pair = new Pair;
@@ -245,15 +233,13 @@ export function StoreAndReplace(x) {
   pair3.Left = x;
   pair3.Right = 3;
   let pair = Clone(pair3);
-  const value2 = Create$1("System.Collections.Generic.Dictionary<Composition/Key, Composition/Pair>", "System.Collections.Generic.KeyValuePair<Composition/Key, Composition/Pair>");
-  const key = Key.$new(x, 1);
-  const value = Clone(pair);
-  SetItem(value2, Clone(key), Clone(value), "Composition/Key");
+  const value = Create$1("System.Collections.Generic.Dictionary<Composition/Key, Composition/Pair>", "System.Collections.Generic.KeyValuePair<Composition/Key, Composition/Pair>");
+  SetItem(value, Key.$new(x, 1), Clone(pair), "Composition/Key");
   Replace(CreateReference(() => pair, $v => {
     pair = Clone($v, pair);
   }), CreateReference(() => pair.Right, $v => {
     pair.Right = $v | 0;
   }), x);
-  const pair2 = Clone(GetItem(value2, Key.$new(x, 1), "Composition/Key"));
+  const pair2 = Clone(GetItem(value, Key.$new(x, 1), "Composition/Key"));
   return pair2.Left * 1000 + pair2.Right * 100 + pair.Left * 10 + pair.Right | 0;
 }

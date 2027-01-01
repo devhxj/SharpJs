@@ -153,7 +153,6 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return (x & 255) + 2 & 255;
         }
 
@@ -212,7 +211,6 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 1 >>> 2;
         }
 
@@ -232,7 +230,6 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return (x | 8) & 15 ^ 3;
         }
 

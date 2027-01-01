@@ -224,12 +224,23 @@ internal static partial class MemoryModule
         return SpanModule.MakeSpan(array, JsRuntime.GetInt32(reference, "$index"), count, RuntimeModule.IsString(array));
     }
 
+    // 键只来自编译器发射的 PE 数据字面量，每个码元保存一个字节。只缓存解码结果，
+    // 不把它登记到地址表。指针或由它创建的窗口可能写入，仍需各自独立的存储和帧寿命。
+    private static Map<string, Uint8Array>? _rvaData;
+
     [Jazor(Op.Import, RuntimeOp.MemoryRvaPointer)]
-    public static object? RvaPointer(string bytes, int length)
+    public static object? RvaPointer(string bytes)
     {
-        var data = JsRuntime.AllocateBytes(length);
-        for (var i = 0; i < length; i++) JsRuntime.SetIndexInt32(data, i, JsRuntime.CharCodeAt(bytes, i));
-        return JsRuntime.RawNumber(RegisterBytes(data));
+        var cache = _rvaData ??= new Map<string, Uint8Array>();
+        var data = cache.Get(bytes);
+        if (data == null)
+        {
+            int length = JsRuntime.StringLength(bytes);
+            data = new Uint8Array(length);
+            for (int i = 0; i < length; i++) data[i] = (byte)JsRuntime.CharCodeAt(bytes, i);
+            cache.Set(bytes, data);
+        }
+        return JsRuntime.RawNumber(RegisterBytes(new Uint8Array(data)));
     }
 
     /// <summary>仅替换 CoreLib 取种子的本机调用，保留 Random 的托管状态、采样和上下界检查。</summary>

@@ -28,12 +28,16 @@ public static class JsNaming
     internal const string AwaiterFieldPrefix = "$awaiter";
     internal const string CallbackFieldPrefix = "$callback";
 
+    private static string ParameterName(string raw) =>
+        CompilerGeneratedName.IsTransparentIdentifier(raw) ? "row" : raw;
+
     /// <summary>把已解码的 Roslyn 类型名映射为 JS 类名片段；非生成类型返回 null。</summary>
     internal static string? GeneratedTypeName(CompilerGeneratedType generated) => generated.Kind switch
     {
         CompilerGeneratedTypeKind.ClosureFrame => generated.OwnerName + ClosureTypeSuffix + generated.Name,
         CompilerGeneratedTypeKind.LambdaCache => generated.OwnerName + LambdaCacheSuffix,
         CompilerGeneratedTypeKind.DelegateCache => generated.OwnerName + DelegateCacheSuffix,
+        CompilerGeneratedTypeKind.AnonymousType => "AnonymousType" + generated.Discriminator,
         CompilerGeneratedTypeKind.StateMachine =>
             generated.OwnerName + "$" + generated.Name + StateTypeSuffix + generated.Discriminator,
         _ => null,
@@ -46,6 +50,7 @@ public static class JsNaming
             LocalNamePrefix + generated.OwnerName + "$" + generated.Name + "$" + generated.Discriminator,
         CompilerGeneratedMethodKind.Lambda =>
             LambdaNamePrefix + generated.OwnerName + "$" + generated.Name,
+        CompilerGeneratedMethodKind.TransparentGetter => "get_" + ParameterName(generated.Name),
         _ => null,
     };
 
@@ -61,6 +66,8 @@ public static class JsNaming
         CompilerGeneratedFieldKind.Awaiter => AwaiterFieldPrefix + generated.Name,
         CompilerGeneratedFieldKind.Callback => CallbackFieldPrefix + generated.Name,
         CompilerGeneratedFieldKind.BackingField => BackingFieldPrefix + generated.Name,
+        CompilerGeneratedFieldKind.PrimaryParameter => generated.Name,
+        CompilerGeneratedFieldKind.AnonymousField => ParameterName(generated.Name),
         CompilerGeneratedFieldKind.HoistedLocal =>
             LocalNamePrefix + generated.Name + "$" + generated.Discriminator,
         CompilerGeneratedFieldKind.CachedDelegate =>
@@ -116,7 +123,11 @@ public static class JsNaming
     {
         if (names.Length == 0) return names;
         var result = new string[names.Length];
-        foreach (var (index, name) in scope.DeclareNumbered(Enumerable.Range(0, names.Length), i => EscapeIdentifier(names[i])))
+        // 先分配源参数，确保透明标识符的可读名不会挤占用户声明的同名参数。
+        IEnumerable<int> order = Enumerable.Range(0, names.Length);
+        if (names.Length > 1 && Array.Exists(names, static name => CompilerGeneratedName.IsTransparentIdentifier(name)))
+            order = order.OrderBy(i => CompilerGeneratedName.IsTransparentIdentifier(names[i]));
+        foreach (var (index, name) in scope.DeclareNumbered(order, i => EscapeIdentifier(ParameterName(names[i]))))
             result[index] = name;
         return result;
     }

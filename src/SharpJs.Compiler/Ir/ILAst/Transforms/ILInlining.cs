@@ -243,11 +243,13 @@ internal static class ILInlining
                     }
                     RemoveReads(store.Value);
                 }
-                // 取址消除后，原本会越过 ref setter 的标量只剩一次普通读取。复用与首次内联
+                // 取址消除或重复等待合并后，标量和调用结果可能只剩一次普通读取。复用与首次内联
                 // 相同的求值顺序检查，保留捕获、地址以及依赖声明位置的循环变量。
                 else if (slot.LoadCount != 1 || slot.Kind != VariableKind.StackSlot &&
-                    (slot.StackType is not (StackType.Int32 or StackType.Int64 or StackType.Float64) ||
-                     slot.Index == function.CapturedLocal || slot.IsIterationVariable || slot.LoopScoped || slot.LambdaScoped) ||
+                    (slot.StackType is not (StackType.Int32 or StackType.Int64 or StackType.Float64) &&
+                        !(slot.StackType == StackType.Object && store.Value is Instruction { Operation: BoundCall { CloneReturn: false } }) ||
+                     slot.Index == function.CapturedLocal || slot.IsIterationVariable || slot.LoopScoped || slot.LambdaScoped ||
+                     function.Method.Locals[slot.Index].IsByRef) ||
                     !InlineIntoFollowing(stores, exit, i, slot, store.Value)) continue;
                 stores.RemoveAt(i);
                 function.Rewrites++;
@@ -362,6 +364,10 @@ internal static class ILInlining
         BoundCall { Target: IrInstanceCallTarget { HasManagedOwner: true, NativeReceiver: false,
             ReceiverIsByRef: false, ConstrainedNeedsBox: false } }
             when receiver is Instruction { Operation: BoundBox { AlwaysAllocates: true } } => false,
+        // 已恢复的回调直接接收每个实参一次，没有先于实参求值的判空或委托适配。
+        BoundInvokeDelegate { Boundary: null } when receiver is ExpressionFactoryValue { Kind: LambdaKind.Callback }
+            or LdLoc { IsAddress: false, Variable: { DeclareAtStore: true, IsSingleDefinition: true,
+                Definitions: [{ Value: ExpressionFactoryValue { Kind: LambdaKind.Callback } }] } } => false,
         // Receiver lookup must follow argument evaluation, even on null receivers.
         BoundCall { Target: IrInstanceCallTarget or IrHostCallTarget } or
             BoundInvokeDelegate or BoundStoreIndirect or BoundNewDelegate => index > 0,

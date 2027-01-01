@@ -11,6 +11,43 @@ public sealed class ScalarEvaluationTests : TranslationTest
     private static readonly int[] Edges = [int.MinValue, -33, -1, 0, 1, 31, 32, int.MaxValue - 1, int.MaxValue];
 
     [Fact]
+    public Task ConversionChainsKeepOnlyObservableTruncationRoundingAndChecks() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Low(int x) => unchecked((byte)(short)x);
+            public static int Signed(int x) => unchecked((short)(ushort)x);
+            public static int PreserveSign(int x) => unchecked((ushort)(sbyte)x);
+            public static int Exact(int x) => (int)(double)x;
+            public static int Mask(int x) => (int)(float)(x & 0xFFFFFF);
+            public static int Rounded(int x) => (int)(float)(x & 0x1FFFFFF);
+            public static int Full(int x) => unchecked((int)(float)x);
+            public static int Unsigned(int x) => unchecked((int)(double)(uint)x);
+            public static int ExactChecked(int x) => checked((short)(float)unchecked((byte)x));
+            public static int CheckedFirst(int x)
+            {
+                try { return unchecked((byte)checked((short)x)); }
+                catch (System.OverflowException) { return -1; }
+            }
+            public static int CheckedLast(int x)
+            {
+                try { return checked((byte)(float)unchecked((short)x)); }
+                catch (System.OverflowException) { return -1; }
+            }
+        }
+        """, [.. Edges, -16777217, -32769, -128, 128, 255, 256, 32768, 16777216, 16777217, 33554431], module =>
+        {
+            var methods = Functions(module);
+            foreach (var name in new[] { "Exact", "Mask", "ExactChecked" })
+                Assert.Empty(Nodes(methods[name]).OfType<CallExpression>());
+            foreach (var name in new[] { "Rounded", "Full" })
+                Assert.Single(MemberCalls(methods[name], "fround"));
+            Assert.Single(Nodes(methods["Low"]).OfType<BinaryExpression>());
+            Assert.DoesNotContain(Nodes(methods["Signed"]), n => n is BinaryExpression { Operator: Operator.BitwiseAnd });
+            Assert.Contains(Nodes(methods["PreserveSign"]), n => n is BinaryExpression { Operator: Operator.RightShift });
+        });
+
+    [Fact]
     public Task ReturnedFieldWritesKeepOverflowChecksAndReceiverOrder() => CompareExports("""
         using SharpJs.Web;
         public sealed class Cell

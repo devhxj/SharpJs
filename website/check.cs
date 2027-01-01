@@ -2,6 +2,8 @@
 #:sdk Microsoft.NET.Sdk.Web
 #:package Microsoft.Playwright@1.66.1
 #:include Preview.cs
+#:include ../samples/AwAUI/interop/BrowserGraph.cs
+#:include ../samples/AwAUI/interop/BrowserRequests.cs
 #:property PublishAot=false
 using System.Diagnostics;
 using System.IO.Compression;
@@ -33,6 +35,7 @@ using (var zip = ZipFile.OpenRead(Path.Join(here, "../artifacts/SharpJs-website.
     }
     Console.WriteLine($"PASS {paths.Count} archive entries.");
 }
+var graphs = new Dictionary<string, BrowserGraph>(StringComparer.Ordinal);
 foreach (var (route, project) in new[] { ("shadcn", "ShadcnGallery"), ("workspace", "WorkspaceApp") })
 {
     // 从同一组 MSBuild 项读取动态块和许可证。wwwroot 中未登记的用户文件不应被发布。
@@ -46,6 +49,7 @@ foreach (var (route, project) in new[] { ("shadcn", "ShadcnGallery"), ("workspac
     if (process.ExitCode != 0) throw new InvalidDataException($"Cannot read {project} browser files.\n{json}");
     using var build = JsonDocument.Parse(json);
     string manifest = build.RootElement.GetProperty("Properties").GetProperty("BrowserFiles").GetString()!;
+    graphs.Add(route, new BrowserGraph(manifest + ".json"));
     var expected = File.ReadLines(manifest).Where(path => !path.EndsWith(".br", StringComparison.Ordinal))
         .ToDictionary(path => Path.GetFileName(path), StringComparer.Ordinal);
     foreach (var asset in build.RootElement.GetProperty("Items").GetProperty("BrowserAsset").EnumerateArray())
@@ -146,7 +150,7 @@ async Task CheckViewport(IBrowser browser, int width, bool software)
     {
         foreach (var (selector, route, ready) in new[] { (".primary", "shadcn", "sg-page-title"), (".workspace", "workspace", "dash-open-projects") })
         {
-            int start = requests.Count;
+            requests.Clear();
             string address = origin + route + "/";
             var link = page.Locator(selector);
             if (await link.EvaluateAsync<string>("link => link.href") != address)
@@ -163,9 +167,15 @@ async Task CheckViewport(IBrowser browser, int width, bool software)
             string renderer = software ? "2d" : "webgl2";
             if (!await page.EvaluateAsync<bool>("type => !!document.querySelector('#app').getContext(type)", renderer))
                 throw new InvalidDataException($"Expected {renderer} in {route}.");
-            if (!requests.Skip(start).Contains(address + "browser.js") || requests.Skip(start).Any(url =>
-                url.EndsWith(".wasm") || url.EndsWith(".dll") || url.Contains("/_framework/") || url.Contains("/page-")))
-                throw new InvalidDataException("Unexpected startup graph in " + route);
+            // 点击靠下的链接会先滚动首页，触发仍未加载的预览图。以应用文档为界，
+            // 只允许此前已经核对过的首页资源出现在导航之前。
+            int document = requests.IndexOf(address + (software ? "?renderer=software" : ""));
+            if (document < 0 || requests.Take(document).Except(home, StringComparer.Ordinal).Any())
+                throw new InvalidDataException("Unexpected requests before opening " + route);
+            requests.RemoveRange(0, document);
+            var graph = graphs[route];
+            graph.CheckStartup(address, requests, software);
+            int initial = requests.Count;
             string shot = mobile ? $"{route}-{width}" : route;
             await page.ScreenshotAsync(new() { Path = Path.Join(folder, shot + ".png") });
             // 手机版没有常驻侧栏。通过页面实际提供的按钮触发加载，坐标来自画布的无障碍树。
@@ -182,8 +192,7 @@ async Task CheckViewport(IBrowser browser, int width, bool software)
             if (mobile) await page.Touchscreen.TapAsync(x, y);
             else await page.Mouse.ClickAsync(x, y);
             await page.Locator("[data-awaui-a11y] " + expected).First.WaitForAsync();
-            if (!requests.Skip(start).Any(url => url.StartsWith(origin + route + "/page-" + entry + "-", StringComparison.Ordinal)))
-                throw new InvalidDataException("Missing deferred module " + entry);
+            graph.CheckNavigation(address, entry, requests, initial);
             Console.WriteLine($"PASS {route} {renderer} launch and {entry} navigation under /SharpJs/");
             await page.GotoAsync(origin);
         }

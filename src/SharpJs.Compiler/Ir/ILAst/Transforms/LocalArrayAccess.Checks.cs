@@ -11,7 +11,7 @@ internal sealed partial class LocalArrayAccess
     private static IndexKey? StableIndex(ILInstruction index) => index switch
     {
         Instruction { Operation: BoundLoadConst { Value: int value } } => new(null, value),
-        LdLoc { IsAddress: false, Variable: { AddressCount: 0, StackType: StackType.Int32 } slot }
+        LdLoc { IsAddress: false, Variable: { AddressCount: 0, StackType: StackType.Int32, WrittenByCapture: false } slot }
             when (slot.Kind == VariableKind.Parameter ? slot.StoreCount == 0 :
                 slot.IsSingleDefinition && slot.DeclareAtStore || slot is { LoopScoped: true, StoreCount: 2 }) => new(slot, 0),
         _ => null

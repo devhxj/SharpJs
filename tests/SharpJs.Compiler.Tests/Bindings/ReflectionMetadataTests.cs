@@ -91,6 +91,45 @@ public sealed class ReflectionMetadataTests : TranslationTest
     }
 
     [Fact]
+    public async Task NestedArgumentsReuseAssemblyIdentitiesAndPreserveArraySuffixes()
+    {
+        var result = Compile("""
+            using System;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("names.js")]
+            public static class Probe
+            {
+                public static string Describe(int mode)
+                {
+                    Type type = mode switch {
+                        0 => typeof(Dictionary<int, int>),
+                        1 => typeof(List<Dictionary<int, int>[,]>[]),
+                        2 => typeof(KeyValuePair<int, List<int[]>[]>),
+                        _ => typeof(Dictionary<,>)
+                    };
+                    return type.AssemblyQualifiedName;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var table = Assert.Single(result.Files, file => file.RelativePath == "metadata.js").Content;
+        // 每个 int 实参沿用相同程序集身份。重复的参数仍有各自的位置和分隔符。
+        Assert.Equal(1, table.Split(typeof(int).Assembly.FullName!).Length - 1);
+        var expected = new[] { typeof(Dictionary<int, int>), typeof(List<Dictionary<int, int>[,]>[]),
+            typeof(KeyValuePair<int, List<int[]>[]>), typeof(Dictionary<,>) }.Select(type => type.AssemblyQualifiedName);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, $$"""
+                import assert from "node:assert/strict";
+                import { Describe } from "./names.js";
+                assert.deepEqual([0, 1, 2, 3].map(Describe), {{System.Text.Json.JsonSerializer.Serialize(expected)}});
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void HandlesAloneDoNotEmitReflectionTables()
     {
         var result = Compile("""

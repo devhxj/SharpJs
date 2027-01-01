@@ -169,6 +169,7 @@ public abstract class TranslationTest
             using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.All(result.MethodTranslations, method => Assert.Equal(0, method.UnresolvedStackSlots));
             inspect(Parse(result, "probe.js"));
             await Execute(dir, result, $$"""
                 import * as probe from "./probe.js";

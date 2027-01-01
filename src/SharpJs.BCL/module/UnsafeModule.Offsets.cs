@@ -16,30 +16,30 @@ internal static partial class UnsafeModule
     {
         while (!JsRuntime.StrictEquals(left, right))
         {
-            var a = MetadataModule.Read(left);
-            var b = MetadataModule.Read(right);
+            var a = RuntimeModule.Location(left);
+            var b = RuntimeModule.Location(right);
             // 外层字段名相同后，所有者本身也可能是经过 Add 或 As 的内部指针。
             // 归一后比较它们的偏移，不能调用 getter 创建两个不同的临时视图。
-            if ((AliasOf(a) ?? AliasOf(b)) is { } alias)
+            if ((AliasOf(MetadataModule.Read(left), a) ?? AliasOf(MetadataModule.Read(right), b)) is { } alias)
                 return Distance(left, right, alias.Input) == 0;
             // 结构体实例方法接收的是原位写回的存储对象。与 ref 实参比较时，只借用对方的
             // 托管结构体位置，不比较其中的字段。普通对象和来自外部的 get 属性均不参与。
-            if (a.StorageOwner is { } first && a.FieldName is null)
-                return RuntimeModule.IsReference(right) && JsRuntime.StrictEquals(first, JsRuntime.GetRef<object?>(right));
-            if (b.StorageOwner is { } second && b.FieldName is null)
-                return RuntimeModule.IsReference(left) && JsRuntime.StrictEquals(second, JsRuntime.GetRef<object?>(left));
+            if (a == null || b == null) return false;
+            if (a.Owner is { } first && a.FieldName is null)
+                return JsRuntime.StrictEquals(first, JsRuntime.GetRef<object?>(right));
+            if (b.Owner is { } second && b.FieldName is null)
+                return JsRuntime.StrictEquals(second, JsRuntime.GetRef<object?>(left));
             if (JsRuntime.IsNullish(a.FieldName))
             {
                 // 指向结构体数组元素的内部地址经过 ref 形参后可能保留在两份引用单元中。
                 // 只查看运行时创建的单元，避免把业务对象上的同名属性当成位置。
-                if (!RuntimeModule.IsReference(left) || !RuntimeModule.IsReference(right)) return false;
                 var array = JsRuntime.Get(left, "$arr");
                 return JsRuntime.IsNotNullish(array) && JsRuntime.StrictEquals(array, JsRuntime.Get(right, "$arr")) &&
                     JsRuntime.GetInt32(left, "$index") == JsRuntime.GetInt32(right, "$index");
             }
             if (!JsRuntime.StrictEquals(a.FieldName, b.FieldName)) return false;
-            left = a.StorageOwner;
-            right = b.StorageOwner;
+            left = a.Owner;
+            right = b.Owner;
         }
         return true;
     }
@@ -49,8 +49,7 @@ internal static partial class UnsafeModule
     private static bool ReceiverAt(object? source, ReinterpretedAddress position)
     {
         if (position.Array is not { } array || !MetadataModule.Read(array).CopyElements) return false;
-        var info = MetadataModule.Read(source);
-        if (info.FieldName != null || info.StorageOwner is not { } receiver) return false;
+        if (RuntimeModule.Location(source) is not { FieldName: null, Owner: { } receiver }) return false;
         int size = position.Input.Size;
         if (position.Offset < 0 || position.Offset % size != 0) return false;
         int index = position.Offset / size;
@@ -127,7 +126,7 @@ internal static partial class UnsafeModule
     {
         if (index == 0) return source;
         var layout = MetadataModule.Read(RuntimeModule.EnsureNotNull(source));
-        if (AliasOf(layout) is { } alias)
+        if (AliasOf(layout, RuntimeModule.Location(source)) is { } alias)
             return Reference(At(alias, checked(index * alias.Output.Size), alias.Output));
         if (layout.NativeAddress is { } pointer)
             return MemoryModule.MemoryReference(JsRuntime.RawNumber(JsRuntime.IntegerValue(pointer) +

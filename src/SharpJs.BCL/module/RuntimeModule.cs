@@ -26,7 +26,7 @@ internal static partial class RuntimeModule
             }
         }
         // 仅复用声明信息。任务状态、身份哈希和其他实例数据不随浅复制共享。
-        var copy = MetadataModule.Define(result);
+        var copy = MetadataModule.RegisterNew(result);
         copy.TypeName = layout.TypeName;
         copy.Types = layout.Types;
         copy.Prototype = layout.Prototype;
@@ -73,9 +73,14 @@ internal static partial class RuntimeModule
     // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
     private static object? _boxes;
     private static PrivateSlot? _references;
+    private static ReferenceLocation? _anonymous;
 
-    internal static bool IsReference(object? value) => _references != null && value != null &&
-        JsRuntime.Equal(JsRuntime.TypeOf(value), "object") && PrivateSlot.Read<object>(_references, value) != null;
+    /// <summary>只检查引用单元自己的私有槽。宿主的原型、同名属性或代理不能伪造位置。</summary>
+    internal static ReferenceLocation? Location(object? value) =>
+        _references != null && value != null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object")
+            ? PrivateSlot.Read<ReferenceLocation>(_references, value) : null;
+
+    internal static bool IsReference(object? value) => Location(value) != null;
 
     /// <summary>只承认由 Box 登记的对象。动态运算、格式化和原生参数投影共享这一身份判断。</summary>
     internal static bool IsBox(object? value) => _boxes != null && JsRuntime.HasKey(_boxes, value);
@@ -96,7 +101,7 @@ internal static partial class RuntimeModule
         else
         {
             boxed = JsRuntime.NewObject();
-            MetadataModule.Define(boxed).TypeName = typeName;
+            MetadataModule.RegisterNew(boxed).TypeName = typeName;
             JsRuntime.Set(boxed, "value", Clone(value));
         }
         // 元组等自带复制操作的值也会装箱。经 object 调用比较和散列时仍要识别这些值。
@@ -244,61 +249,60 @@ internal static partial class RuntimeModule
     [Jazor(Op.Import, RuntimeOp.CopyValue)]
     public static object? Clone(object? value, object? destination = null)
     {
-        if (value is not null && JsRuntime.IsArray(value))
+        if (value is null || !JsRuntime.Equal(JsRuntime.TypeOf(value), "object")) return value;
+        var source = MetadataModule.Read(value);
+        // 托管结构体和元组登记自己的复制函数。只有没有复制函数的数组需要区分实际存储。
+        if (source.Copy is { } copier) return JsRuntime.Invoke2(copier, value, destination);
+        if (!JsRuntime.IsArray(value) || JsRuntime.Equal(source.TypeName, DecimalLayout.TypeName)) return value;
+        if (!source.InlineArray) return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
+
+        // 元素地址和 Span 都持有原数组。整体写回时必须保留它和每个元素的存储，
+        // 只有独立副本需要新建数组。引用元素直接赋值，不能把引用数组也当作值复制。
+        var count = JsRuntime.Length(value);
+        var copy = destination ?? JsRuntime.ArrayFilled(count, null);
+        var clone = source.CopyElements;
+        // 目标可能已有布局。复制路径不负责创建实例私有槽，单纯的按值读取也无需引入槽构造器。
+        var target = MetadataModule.Define(copy);
+        target.InlineArray = true;
+        target.CopyElements = clone;
+        for (int i = 0; i < count; i++)
         {
-            if (JsRuntime.Equal(MetadataModule.Read(value).TypeName, DecimalLayout.TypeName)) return value;
-            if (!MetadataModule.Read(value).InlineArray)
-                return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
-            // 元素地址和 Span 都持有原数组。整体写回时必须保留它和每个元素的存储，
-            // 只有独立副本需要新建数组。引用元素直接赋值，不能把引用数组也当作值复制。
-            var count = JsRuntime.Length(value);
-            var copy = destination ?? JsRuntime.ArrayFilled(count, null);
-            var clone = MetadataModule.Read(value).CopyElements;
-            MetadataModule.Define(copy).InlineArray = true;
-            MetadataModule.Define(copy).CopyElements = clone;
-            for (int i = 0; i < count; i++)
-            {
-                var item = JsRuntime.GetIndex(value, i);
-                JsRuntime.SetIndex(copy, i, clone ? Clone(item, JsRuntime.GetIndex(copy, i)) : item);
-            }
-            return copy;
+            var item = JsRuntime.GetIndex(value, i);
+            JsRuntime.SetIndex(copy, i, clone ? Clone(item, JsRuntime.GetIndex(copy, i)) : item);
         }
-        if (value is not null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object") &&
-            MetadataModule.Read(value).Copy is { } copier)
-            return JsRuntime.Invoke2(copier, value, destination);
-        return value;
+        return copy;
     }
 
     /// <summary>已擦除的按值回调和缓冲区对可变结构体取独立副本。引用元素（包括已有的箱）保留原身份。</summary>
-    internal static object? ValueArgument(object? value) =>
-        JsRuntime.IsNotNullish(value) && !IsBox(value) &&
-        (JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy) || MetadataModule.Read(value).InlineArray)
-            ? Clone(value) : value;
+    internal static object? ValueArgument(object? value)
+    {
+        if (JsRuntime.IsNullish(value) || IsBox(value)) return value;
+        var layout = MetadataModule.Read(value);
+        return JsRuntime.IsNotNullish(layout.Copy) || layout.InlineArray ? Clone(value) : value;
+    }
 
     /// <summary>托管引用的 getter 借用所指值，setter 负责按具体存储的值语义写回。</summary>
     /// <remarks>调用方不能再复制一遍。字段、数组、元组和箱的 setter 各自掌握需要保留的原位置。</remarks>
     [Jazor(Op.Import, RuntimeOp.ManagedReference)]
-    public static object? CreateReference(object? get, object? set)
+    public static object? CreateReference(object? get, object? set) =>
+        ReferenceCell(get, set, _anonymous ??= new ReferenceLocation());
+
+    private static object ReferenceCell(object? get, object? set, ReferenceLocation location)
     {
         var cell = JsRuntime.NewObject();
-        // 单元由这里独立分配。私有名与实例布局相互独立，复制 get/set 属性不能伪造托管引用。
-        PrivateSlot.Attach(_references ??= new PrivateSlot(), cell, cell);
+        // 普通引用共享只读标记，身份仍由 cell 区分。字段位置直接放入同一个槽，
+        // 避免每次取址都要为短命单元另外分配完整的 ManagedLayout 并登记到弱表。
+        PrivateSlot.Attach(_references ??= new PrivateSlot(), cell, location);
         JsRuntime.Set(cell, "get", get);
         JsRuntime.Set(cell, "set", set);
         return cell;
     }
 
     /// <summary>在地址可比较的程序中记录字段位置或结构体接收者。不同方法取得的引用可以指向同一位置。</summary>
-    /// <remarks>记录附着在引用单元的弱表上，不读写业务对象，也不在所有者上缓存已失效的闭包。</remarks>
+    /// <remarks>单元持有位置，不读写业务对象，也不在所有者上缓存已失效的闭包。</remarks>
     [Jazor(Op.Import, RuntimeOp.ManagedStorageReference)]
-    public static object CreateStorageReference(object owner, string? name, object? get, object? set)
-    {
-        var cell = CreateReference(get, set)!;
-        var info = MetadataModule.Define(cell);
-        info.StorageOwner = owner;
-        info.FieldName = name;
-        return cell;
-    }
+    public static object CreateStorageReference(object owner, string? name, object? get, object? set) =>
+        ReferenceCell(get, set, new ReferenceLocation { Owner = owner, FieldName = name });
 
     /// <summary>接收存储值或托管引用。自举实现只在入口读取一次时，调用方可直接传入值。</summary>
     [Jazor(Op.Import, RuntimeOp.Dereference)]
@@ -324,4 +328,11 @@ internal static partial class RuntimeModule
         var value = Deref(receiver);
         return IsBoxOf(other, tag) && JsRuntime.StrictEquals(value, ReadBox(other));
     }
+}
+
+/// <summary>私有引用槽中的位置。字段使用最终存储名，结构体 this 只有所有者，普通引用两者都为空。</summary>
+internal sealed class ReferenceLocation : IShapeObject
+{
+    public object? Owner { get; init; }
+    public string? FieldName { get; init; }
 }

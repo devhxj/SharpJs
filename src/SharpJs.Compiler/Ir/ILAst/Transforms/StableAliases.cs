@@ -20,6 +20,8 @@ internal sealed class StableAliases(StructuredMethodIr function) : ReferenceFlow
 
     protected override void Visit(Flow? flow, Scope scope)
     {
+        if (flow is ForEach { Bindings: [var item] } iteration)
+            ForwardIterationItem(iteration.Body, item);
         // 先让声明分析在唯一的合流定义上证明后续判空和类型测试。此时只改变存储位置，
         // 每条到达后继的边都写入同一值，读取点的证明继续成立。
         if (flow is Sequence(var before, var after) && FlowSequence.Last(before) is Selection or Choice &&
@@ -49,6 +51,22 @@ internal sealed class StableAliases(StructuredMethodIr function) : ReferenceFlow
         if (flow is Sequence(var first, var tail) && FlowSequence.JoinedReference(first) is { } slot)
             VisitJoin(slot, first, tail, scope);
         else base.Visit(flow, scope);
+    }
+
+    // break 可把本轮的使用点分隔到两个词法块，使局部副本不能在赋值处声明。
+    // 循环头自身覆盖两块。只有赋值必经，且退出循环后没有读者时才能复用这一轮的绑定。
+    private void ForwardIterationItem(Flow body, ILVariable item)
+    {
+        if (item.StackType is StackType.ValueType or StackType.ManagedRef || !CanReuse(item) ||
+            FlowSequence.Entry(body) is not Operations { Block.Statements: [
+                { Variable: { IsSingleDefinition: true, DeclareAtStore: false, WrittenByCapture: false } slot,
+                  Value: LdLoc { IsAddress: false } read }, ..] stores } ||
+            read.Variable != item || slot.StackType != item.StackType ||
+            slot.Kind is not (VariableKind.Local or VariableKind.StackSlot) ||
+            slot.Kind == VariableKind.Local && (slot.Index == function.CapturedLocal || function.Method.Locals[slot.Index].IsByRef)) return;
+        if (!SemanticHelper.ContainsAllReads(body, slot)) return;
+        aliases.Add(slot, read);
+        stores.RemoveAt(0);
     }
 
     /// <summary>分支内可能还有初始化写入。只有全部到达合流点的赋值都保留原值，才能一起消去类型检查。</summary>
@@ -102,7 +120,7 @@ internal sealed class StableAliases(StructuredMethodIr function) : ReferenceFlow
 
     private bool CanReuse(ILVariable source) => source.Kind switch
     {
-        VariableKind.Parameter => source is { StoreCount: 0, AddressCount: 0 } &&
+        VariableKind.Parameter => source is { StoreCount: 0, AddressCount: 0, WrittenByCapture: false } &&
             function.Method.Parameters[source.Index] is
                 { IsByRef: false, IsValueType: false, Marshal.Kind: not Emit.ValueKind.Decimal },
         _ => source.DeclareAtStore && source.IsSingleDefinition || counters?.Contains(source) == true
@@ -144,4 +162,61 @@ internal sealed class StableAliases(StructuredMethodIr function) : ReferenceFlow
         Instruction { Operation: BoundIsInst check } => check.TargetTypeKey,
         _ => null
     };
+
+    /// <summary>闭包帧消去后，重复读取同一只读词法绑定不再需要字段快照。</summary>
+    /// <remarks>只有可替换的读点覆盖完整生存期时才移除定义。保留读点各自的非空事实，
+    /// 不能把有值分支内的证明带回前面的 HasValue 测试。</remarks>
+    internal sealed class Captures(StructuredMethodIr function) : LexicalFlowVisitor
+    {
+        private sealed record Alias(List<StLoc> Block, StLoc Store, BoundCapture Source)
+        {
+            internal List<(ILInstruction Parent, int Operand, LdLoc Load)> Reads { get; } = [];
+        }
+
+        private readonly Dictionary<ILVariable, Alias> bindings = [];
+
+        internal bool Run()
+        {
+            Visit(function.Body, Root);
+            bool changed = false;
+            foreach (var (slot, alias) in bindings)
+            {
+                if (alias.Reads.Count != slot.LoadCount) continue;
+                foreach (var (parent, index, load) in alias.Reads)
+                    parent.Children[index] = new Instruction(alias.Source, slot.StackType, [], load.Origin)
+                        { NonNullResult = load.NonNull };
+                alias.Block.Remove(alias.Store);
+                function.Rewrites++;
+                changed = true;
+            }
+            return changed;
+        }
+
+        protected override void VisitStores(List<StLoc> stores, Scope scope)
+        {
+            foreach (var store in stores)
+            {
+                Read(store, scope);
+                if (store is { Variable: { Kind: VariableKind.Local or VariableKind.StackSlot, IsSingleDefinition: true,
+                    DeclareAtStore: true, IsIterationVariable: false, LambdaScoped: false, RepeatedFields: null,
+                    StackType: not (StackType.ValueType or StackType.ManagedRef) } slot,
+                    Value: Instruction { Operation: BoundCapture { Access: CaptureAccess.Load, ReadOnly: true } read } } &&
+                    slot.StackType == read.StackType)
+                    bindings.Add(slot, new(stores, store, read));
+            }
+        }
+
+        protected override void Read(ILInstruction parent, Scope scope)
+        {
+            if (parent is ContainerValue or ExpressionFactoryValue) return;
+            for (int i = 0; i < parent.Children.Length; i++)
+            {
+                var child = parent.Children[i];
+                if (child is LdLoc { IsAddress: false, TestedType: null } load &&
+                    bindings.TryGetValue(load.Variable, out var alias))
+                    alias.Reads.Add((parent, i, load));
+                else Read(child, scope);
+            }
+        }
+    }
 }

@@ -11,7 +11,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -25,7 +24,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -39,7 +37,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -53,7 +50,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -67,7 +63,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -115,7 +110,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >>> 24;
         }
 
@@ -129,7 +123,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >> 31;
         }
 
@@ -253,7 +246,6 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -327,10 +319,10 @@ public sealed class ConversionTests : SyntaxTest
           constructor() {
             RegisterType(this, ["Probe/Id", "System.ValueType", "System.Object"], Id.prototype, Id.$copy);
           }
-          _3Cn_3EP = 0;
+          n = 0;
           static $copy($source, $c) {
             $c ??= new Id;
-            $c._3Cn_3EP = $source._3Cn_3EP;
+            $c.n = $source.n;
             return $c;
           }
           static $new(n) {
@@ -339,13 +331,13 @@ public sealed class ConversionTests : SyntaxTest
             return $o;
           }
           $ctor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
           static op_Explicit(v) {
             return v.get_Value();
           }
           get_Value() {
-            return this._3Cn_3EP + 1 | 0;
+            return this.n + 1 | 0;
           }
         }
 

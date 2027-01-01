@@ -136,7 +136,7 @@ public sealed class GenericDispatchTests : SyntaxTest
         }
 
         function Add(a, b) {
-          return Clone(V.op_Addition(Clone(a), Clone(b)));
+          return V.op_Addition(Clone(a), Clone(b));
         }
         export function Run(x) {
           x |= 0;
@@ -281,10 +281,10 @@ public sealed class GenericDispatchTests : SyntaxTest
           constructor() {
             RegisterType(this, ["Probe/S", "Probe/I", "Probe/J", "System.ValueType", "System.Object"], S.prototype, S.$copy);
           }
-          _3Cn_3EP = 0;
+          n = 0;
           static $copy($source, $c) {
             $c ??= new S;
-            $c._3Cn_3EP = $source._3Cn_3EP;
+            $c.n = $source.n;
             return $c;
           }
           static $new(n) {
@@ -293,13 +293,13 @@ public sealed class GenericDispatchTests : SyntaxTest
             return $o;
           }
           $ctor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
           A() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           B() {
-            return this._3Cn_3EP + 1 | 0;
+            return this.n + 1 | 0;
           }
         }
 

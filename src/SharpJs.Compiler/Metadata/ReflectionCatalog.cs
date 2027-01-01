@@ -5,8 +5,9 @@ namespace SharpJs.Compiler.Metadata;
 /// <summary>从实际定义构建反射名称。标签只作索引，不从标签猜测泛型元数、嵌套关系或程序集。</summary>
 internal sealed class ReflectionCatalog(AssemblySet set, TypeNameFormatter formatter)
 {
-    internal sealed record Entry(LoadedAssembly Assembly, string Name, string FullName, string? Namespace,
-        string? Definition, bool ValueType);
+    /// <summary>全名保留声明、闭合实参和最外层后缀。数组沿用元素的名称结构，但本身不是泛型。</summary>
+    internal sealed record Entry(LoadedAssembly Assembly, string DeclaredName, Entry[] Arguments, string Suffix,
+        string? Namespace, string? Definition, bool ValueType);
 
     private readonly SortedDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, Entry> Entries => _entries;
@@ -22,7 +23,7 @@ internal sealed class ReflectionCatalog(AssemblySet set, TypeNameFormatter forma
         {
             if (Include(element) is not { } item) return null;
             var suffix = type.Display[element.Display.Length..];
-            return _entries[tag] = new(item.Assembly, item.Name + suffix, item.FullName + suffix, item.Namespace, null, false);
+            return _entries[tag] = item with { Suffix = item.Suffix + suffix, Definition = null, ValueType = false };
         }
         if (!TypeFacts.TryResolve(set, type.Owner ?? set.Main, type, out var image, out var definition) &&
             !(type.Source == TypeSource.Other && TypeShapeInfo.PrimitiveCode(type) != default &&
@@ -30,8 +31,7 @@ internal sealed class ReflectionCatalog(AssemblySet set, TypeNameFormatter forma
 
         var metadata = image.Metadata;
         var row = metadata.GetTypeDefinition(definition);
-        string name = Escape(metadata.GetString(row.Name));
-        string fullName = name;
+        string fullName = Escape(metadata.GetString(row.Name));
         var top = row;
         while (top.IsNested)
         {
@@ -41,6 +41,7 @@ internal sealed class ReflectionCatalog(AssemblySet set, TypeNameFormatter forma
         string? ns = top.Namespace.IsNil ? null : metadata.GetString(top.Namespace);
         fullName = Naming.Join(ns, fullName);
         string? openTag = null;
+        Entry[] args = [];
         if (row.GetGenericParameters().Count > 0)
         {
             var open = image.DefinitionType(definition);
@@ -48,16 +49,15 @@ internal sealed class ReflectionCatalog(AssemblySet set, TypeNameFormatter forma
             if (!type.Args.IsEmpty)
             {
                 Include(open);
-                var args = new List<string>();
-                foreach (var parameter in type.Args)
+                args = new Entry[type.Args.Length];
+                for (int i = 0; i < args.Length; i++)
                 {
-                    if (Include(parameter) is not { } arg) return null;
-                    args.Add("[" + arg.FullName + ", " + arg.Assembly.FullName + "]");
+                    if (Include(type.Args[i]) is not { } arg) return null;
+                    args[i] = arg;
                 }
-                fullName += "[" + string.Join(",", args) + "]";
             }
         }
-        return _entries[tag] = new(image, name, fullName, ns, openTag, TypeFacts.IsValueType(set, type, formatter));
+        return _entries[tag] = new(image, fullName, args, "", ns, openTag, TypeFacts.IsValueType(set, type, formatter));
     }
 
     // Type.FullName 中的保留字符需要转义。真正的嵌套分隔符由上面的声明链插入。

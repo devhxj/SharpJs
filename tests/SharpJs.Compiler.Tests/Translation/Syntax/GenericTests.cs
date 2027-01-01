@@ -130,10 +130,10 @@ public sealed class GenericTests : SyntaxTest
           constructor() {
             RegisterType(this, ["Probe/S", "Probe/I", "System.ValueType", "System.Object"], S.prototype, S.$copy);
           }
-          _3Cn_3EP = 0;
+          n = 0;
           static $copy($source, $c) {
             $c ??= new S;
-            $c._3Cn_3EP = $source._3Cn_3EP;
+            $c.n = $source.n;
             return $c;
           }
           static $new(n) {
@@ -142,10 +142,10 @@ public sealed class GenericTests : SyntaxTest
             return $o;
           }
           $ctor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
           Get() {
-            return this._3Cn_3EP;
+            return this.n;
           }
         }
 

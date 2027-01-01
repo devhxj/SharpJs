@@ -1,6 +1,8 @@
 #!/usr/bin/env dotnet
 #:package Microsoft.Playwright@1.66.1
 #:property PublishAot=false
+#:include ../../../samples/AwAUI/interop/BrowserGraph.cs
+#:include ../../../samples/AwAUI/interop/BrowserRequests.cs
 using System.Diagnostics;
 using Microsoft.Playwright;
 
@@ -10,6 +12,8 @@ if (args is not ([_] or [_, "--baseline" or "--preview"]) || !File.Exists(args[0
 const string root = "tests/conformance/awaui";
 const string origin = "https://awaui.test/";
 bool preview = args is [_, "--preview"];
+const string previewRoot = "artifacts/awaui/preview-build/native";
+var graph = preview ? new BrowserGraph(previewRoot + "/obj/Release/net11.0-browser/browser.files.json") : null;
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync(new()
 {
@@ -29,14 +33,17 @@ async Task Run(bool baseline, bool software)
 {
     string suffix = software ? "-software" : "";
     string name = (baseline ? "official" : preview ? "preview" : "sharpjs") + suffix;
-    string path = baseline ? "official/bin/Release/net11.0-browser/publish/wwwroot" : "native/bin/Release/wwwroot";
+    string path = baseline ? root + "/official/bin/Release/net11.0-browser/publish/wwwroot"
+        : preview ? previewRoot + "/bin/Release/site" : root + "/native/bin/Release/wwwroot";
     string entry = software ? origin + "?renderer=software" : origin;
     string expected = software ? "Canvas2D" : "WebGL2";
     var output = Directory.CreateDirectory("artifacts/awaui/browser/" + name).FullName;
-    var directory = Path.GetFullPath(Path.Combine(preview ? "artifacts/awaui/preview-build" : root, path));
+    var directory = Path.GetFullPath(path);
     if (!baseline)
     {
-        foreach (var file in new[] { "browser.js", "callbacks.js", "awaui-browser.js", "awaui-webgl.js", "main.js" })
+        string[] required = preview ? ["browser.js", "browser.js.br", "main.js"] :
+            ["browser.js", "callbacks.js", "awaui-browser.js", "awaui-webgl.js", "main.js"];
+        foreach (var file in required)
             if (!File.Exists(Path.Combine(directory, file)))
                 throw new FileNotFoundException("Missing SharpJs output " + file + ". Build the complete native project first.");
     }
@@ -45,9 +52,11 @@ async Task Run(bool baseline, bool software)
     var assets = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
         .ToDictionary(file => origin + string.Join('/', Path.GetRelativePath(directory, file)
             .Split(Path.DirectorySeparatorChar).Select(Uri.EscapeDataString)));
-    if (!File.ReadAllBytes(assets[origin + "index.html"]).AsSpan()
-            .SequenceEqual(File.ReadAllBytes(root + "/official/wwwroot/index.html")))
-        throw new InvalidDataException("The page must be the original template.");
+    const string template = root + "/official/wwwroot/index.html";
+    byte[] expectedIndex = graph == null ? File.ReadAllBytes(template)
+        : System.Text.Encoding.UTF8.GetBytes(graph.RenderIndex(File.ReadAllText(template), []));
+    if (!File.ReadAllBytes(assets[origin + "index.html"]).AsSpan().SequenceEqual(expectedIndex))
+        throw new InvalidDataException("Unexpected change to the browser template.");
     assets.Add(entry, assets[origin + "index.html"]);
     var requests = new List<string>();
     var failures = new List<string>();
@@ -84,6 +93,8 @@ async Task Run(bool baseline, bool software)
         var timer = Stopwatch.StartNew();
         await page.GotoAsync(entry);
         await Observe(0, "initial", timer);
+        graph?.CheckStartup(origin, requests, software, "main.js");
+        int initialRequests = requests.Count;
         await Click();
         await Observe(1, "one");
         await Click();
@@ -94,12 +105,15 @@ async Task Run(bool baseline, bool software)
         await Observe(2, "resized");
         await Click();
         await Observe(3, "three");
+        if (preview && requests.Count != initialRequests)
+            throw new InvalidDataException("Unexpected request after counter startup.");
         timer.Restart();
         await page.ReloadAsync();
         await Observe(0, "reload", timer);
+        graph?.CheckStartup(origin, requests.Skip(initialRequests), software, "main.js");
         if (baseline && !requests.Any(u => u.Contains("/_framework/") && u.Contains(".wasm")))
             throw new InvalidDataException("No .NET WASM requests on the baseline page.");
-        if (!baseline && (!requests.Contains(origin + "browser.js") || !requests.Contains(origin + "callbacks.js")))
+        if (!baseline && !preview && (!requests.Contains(origin + "browser.js") || !requests.Contains(origin + "callbacks.js")))
             throw new InvalidDataException("Missing SharpJs entry or callbacks.");
         Console.WriteLine($"{name} PASS ({requests.Count} requests)");
     }

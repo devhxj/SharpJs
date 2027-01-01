@@ -53,6 +53,19 @@ public static partial class JsEmitter
 
     internal static StringLiteral Literal(string text) => new(text, JsQuote(text));
 
+    /// <summary>在已完成值格式化的插值之间放置字面量，保留 UTF-16 码元并转义模板分隔符。</summary>
+    private static TemplateLiteral StringTemplate(string[] literals, Expression[] holes)
+    {
+        var parts = new TemplateElement[literals.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var value = literals[i];
+            var raw = JsQuote(value)[1..^1].Replace("`", "\\`").Replace("${", "\\${");
+            parts[i] = new TemplateElement(TemplateValue.From(value, raw), i == parts.Length - 1);
+        }
+        return new TemplateLiteral(NodeList.From(parts), NodeList.From(holes));
+    }
+
     private sealed partial class StructuredExpressionLowerer
     {
         private Expression Template(Ir.ILAst.InterpolatedStringValue text)
@@ -61,16 +74,7 @@ public static partial class JsEmitter
             var holes = new Expression[text.Children.Length];
             for (int i = 0; i < holes.Length; i++)
                 holes[i] = FormatHole(text.Children[i], text.Formats[i], single);
-            if (single) return holes[0];
-            var parts = new TemplateElement[text.Literals.Length];
-            for (var i = 0; i < parts.Length; i++)
-            {
-                // 共用字符串的 UTF-16 转义，另保护模板分隔符和字面量中的插值起始符。
-                var value = text.Literals[i];
-                var raw = JsQuote(value)[1..^1].Replace("`", "\\`").Replace("${", "\\${");
-                parts[i] = new TemplateElement(TemplateValue.From(value, raw), i == parts.Length - 1);
-            }
-            return new TemplateLiteral(NodeList.From(parts), NodeList.From(holes));
+            return single ? holes[0] : StringTemplate(text.Literals, holes);
         }
 
         /// <summary>按 CIL 类型解释值，先按数位补零，再按 UTF-16 长度对齐。一个孔只读取一次输入。</summary>

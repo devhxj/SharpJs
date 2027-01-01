@@ -89,6 +89,11 @@ public static partial class JsEmitter
                     Property(nameof(AssemblyIdentity.FullName), Literal(image.FullName))), root);
             }
 
+            // 以目录中的类型身份统计复用，避免同名的不同程序集或数组后缀合并。
+            var arguments = new Dictionary<ReflectionCatalog.Entry, Identifier>(ReferenceEqualityComparer.Instance);
+            var uses = new Dictionary<ReflectionCatalog.Entry, int>(ReferenceEqualityComparer.Instance);
+            foreach (var argument in types.Entries.Values.SelectMany(entry => entry.Arguments))
+                uses[argument] = uses.GetValueOrDefault(argument) + 1;
             if (_requested.Contains(ImportPayload.ReflectionTypes))
                 EmitValue(new Identifier(nameof(ImportPayload.ReflectionTypes)), Dictionary(types.Entries.Select(row =>
                 {
@@ -96,8 +101,7 @@ public static partial class JsEmitter
                     var properties = new List<Node>
                     {
                         Property(nameof(ReflectedType.Assembly), assemblies[entry.Assembly]),
-                        Property(nameof(ReflectedType.Name), Literal(entry.Name)),
-                        Property(nameof(ReflectedType.FullName), Literal(entry.FullName))
+                        Property(nameof(ReflectedType.FullName), FullName(entry))
                     };
                     if (entry.Namespace != null) properties.Add(Property(nameof(ReflectedType.Namespace), Literal(entry.Namespace)));
                     if (entry.Definition != null) properties.Add(Property(nameof(ReflectedType.Definition), Literal(entry.Definition)));
@@ -108,6 +112,41 @@ public static partial class JsEmitter
             if (_requested.Contains(ImportPayload.ManifestResources))
                 EmitValue(new Identifier(nameof(ImportPayload.ManifestResources)), Dictionary(Manifests()), true);
             return output.Build(Path);
+
+            // 按声明顺序放入带程序集限定名的实参。只在泛型中使用一次的参数直接内联。
+            // 反射表仍交付完整字符串，无需解析标签或在每次 Type.FullName 查询时重新拼接。
+            Expression FullName(ReflectionCatalog.Entry type, bool qualified = false)
+            {
+                int arity = type.Arguments.Length;
+                if (arity == 0 && !qualified) return Literal(type.DeclaredName + type.Suffix);
+                var text = qualified ? "[" + type.DeclaredName : type.DeclaredName;
+                var holes = new Expression[qualified ? arity + 1 : arity];
+                var parts = new string[holes.Length + 1];
+                for (int i = 0; i < arity; i++)
+                {
+                    parts[i] = i == 0 ? text + "[" : ",";
+                    holes[i] = QualifiedArgument(type.Arguments[i]);
+                }
+                parts[arity] = (arity == 0 ? text : "]") + type.Suffix;
+                if (qualified)
+                {
+                    parts[arity] += ", ";
+                    holes[arity] = Member(assemblies[type.Assembly], nameof(AssemblyIdentity.FullName));
+                    parts[^1] = "]";
+                }
+                return StringTemplate(parts, holes);
+            }
+
+            Expression QualifiedArgument(ReflectionCatalog.Entry argument)
+            {
+                if (arguments.TryGetValue(argument, out var id)) return id;
+                var name = FullName(argument, qualified: true);
+                if (uses[argument] == 1) return name;
+                id = new Identifier(scope.AllocateNumbered("$argument", first: arguments.Count));
+                arguments.Add(argument, id);
+                EmitValue(id, name, false);
+                return id;
+            }
 
             IEnumerable<ObjectProperty> Manifests()
             {

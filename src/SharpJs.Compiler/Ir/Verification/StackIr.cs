@@ -100,6 +100,8 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     internal SignatureScope DeclaringScope { get; init; }
     /// <summary>直接读取默认比较器时的闭合元素类型。保留原始身份，避免把可空值或同名业务类型当作数值载体。</summary>
     internal TypeInfo? DefaultComparison { get; init; }
+    /// <summary>自举序列工厂擦除前的闭合元素类型。局部存储分析不能从装箱标签推断它。</summary>
+    internal TypeInfo? SequenceElement { get; init; }
     /// <summary>只读实例适配器已经按此类型读出值。格式化规则使用实际声明，不能从数值或字符串猜测位宽。</summary>
     internal PrimitiveTypeCode PrimitiveReceiver { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>

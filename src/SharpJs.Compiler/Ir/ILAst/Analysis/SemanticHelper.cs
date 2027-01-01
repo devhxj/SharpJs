@@ -62,9 +62,9 @@ internal static class SemanticHelper
     {
         private bool found;
 
-        internal bool Any(ContainerValue region)
+        internal bool Any(MethodStructurer.Flow body)
         {
-            Visit(region.Body, Root);
+            Visit(body, Root);
             return found;
         }
 
@@ -75,12 +75,35 @@ internal static class SemanticHelper
     }
 
     internal static bool Reads(ContainerValue region, ILVariable variable) =>
-        new RegionQuery(instruction => instruction.Reads(variable), null).Any(region);
+        new RegionQuery(instruction => instruction.Reads(variable), null).Any(region.Body);
+
+    /// <summary>使用最近一次变量分析的总读取次数，确认没有其他词法区域读到这份存储。</summary>
+    internal static bool ContainsAllReads(MethodStructurer.Flow body, ILVariable variable)
+    {
+        int seen = 0;
+        return variable.LoadCount == 0 || Any(body, node =>
+            node is LdLoc load && load.Variable == variable && ++seen == variable.LoadCount);
+    }
+
+    /// <summary>检查词法流内真正执行的指令，包括嵌套的表达式区域。已经接管出口的分支只访问一次。</summary>
+    internal static bool Any(MethodStructurer.Flow body, Func<ILInstruction, bool> matches)
+    {
+        return new RegionQuery(Check, null).Any(body);
+
+        bool Check(ILInstruction node)
+        {
+            if (matches(node)) return true;
+            if (node is ContainerValue region && new RegionQuery(Check, null).Any(region.Body)) return true;
+            foreach (var child in node.Children)
+                if (Check(child)) return true;
+            return false;
+        }
+    }
 
     private static bool WritesReadVariable(ILInstruction node, ILInstruction reader)
     {
         if (node is ContainerValue region)
-            return new RegionQuery(child => WritesReadVariable(child, reader), reader).Any(region);
+            return new RegionQuery(child => WritesReadVariable(child, reader), reader).Any(region.Body);
         if (node is StLoc { Variable: { } written } && reader.Reads(written)) return true;
         foreach (var child in node.Children)
             if (WritesReadVariable(child, reader)) return true;
@@ -88,6 +111,6 @@ internal static class SemanticHelper
     }
 
     private static bool ReadsAddressTaken(ILInstruction inst) => inst is LdLoc { Variable.AddressCount: > 0 } ||
-        (inst is ContainerValue region ? new RegionQuery(ReadsAddressTaken, null).Any(region) :
+        (inst is ContainerValue region ? new RegionQuery(ReadsAddressTaken, null).Any(region.Body) :
             inst.Children.Any(ReadsAddressTaken));
 }

@@ -44,27 +44,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x + y | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -86,27 +72,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x + y | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -126,27 +98,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => x + y | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -198,13 +156,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -440,29 +397,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -484,29 +429,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -526,29 +459,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -603,13 +524,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -858,28 +778,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const before = value.$lambda$Run$0(value2);
+          const F = y => x = Math.imul(x, y);
+          const before = F(x & 3);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -901,28 +806,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const before = value.$lambda$Run$0(value2);
+          const F = y => x = Math.imul(x, y);
+          const before = F(x & 3);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -942,28 +832,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = Math.imul(this.x, y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const value2 = value.x & 3;
-          const before = value.$local$Run$Next$0(value2);
+          const F = y => x = Math.imul(x, y);
+          const before = F(x & 3);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -1019,13 +894,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -1269,27 +1143,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x = x + (y + 1) | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -1311,27 +1171,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x = x + (y + 1) | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -1351,27 +1197,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x = this.x + (y + 1) | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => x = x + (y + 1) | 0;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -1427,13 +1259,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -1683,12 +1514,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             if ((this.x | 0) > 0) {
@@ -1708,8 +1534,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -1732,12 +1557,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             if ((this.x | 0) > 0) {
@@ -1757,8 +1577,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -1779,12 +1598,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $local$Run$Next$0(y) {
             if ((this.x | 0) > 0) {
@@ -1804,8 +1618,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$local$Run$Next$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
         }
 
@@ -1872,13 +1685,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -2175,12 +1987,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
@@ -2199,8 +2006,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -2223,12 +2029,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
@@ -2247,8 +2048,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -2269,12 +2069,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $local$Run$Next$0(y) {
             if ((y | 0) <= 0) {
@@ -2293,8 +2088,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$local$Run$Next$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
         }
 
@@ -2358,13 +2152,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -2662,12 +2455,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             switch (y | 0) {
@@ -2687,8 +2475,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -2716,12 +2503,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             switch (y | 0) {
@@ -2741,8 +2523,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -2768,12 +2549,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $local$Run$Next$0(y) {
             switch (y | 0) {
@@ -2793,8 +2569,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$local$Run$Next$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
         }
 
@@ -2870,13 +2645,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -3195,27 +2969,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => Math.imul(x + y, x - y);
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -3237,27 +2997,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => Math.imul(x + y, x - y);
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -3277,27 +3023,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return Math.imul(this.x + y, this.x - y);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => Math.imul(x + y, x - y);
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -3349,13 +3081,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -3589,12 +3320,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             return ((this.x | 0) >= 0 ? this.x : null) ?? y;
@@ -3607,8 +3333,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -3631,12 +3356,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $lambda$Run$0(y) {
             return ((this.x | 0) >= 0 ? this.x : null) ?? y;
@@ -3649,8 +3369,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$lambda$Run$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
         }
 
@@ -3671,12 +3390,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           x = 0;
           $local$Run$Next$0(y) {
             return ((this.x | 0) >= 0 ? this.x : null) ?? y;
@@ -3689,8 +3403,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           value.x = x;
           const before = value.$local$Run$Next$0(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
         }
 
@@ -3743,13 +3456,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -3997,29 +3709,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4041,29 +3741,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4083,29 +3771,17 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            return x + y | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => {
+            const value = x;
+            x = value + 1 | 0;
+            return value + y | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4160,13 +3836,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -4415,27 +4090,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x << y ^ x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4457,27 +4118,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x << y ^ x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4497,27 +4144,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return this.x << y ^ this.x;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => x << y ^ x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4569,13 +4202,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -4809,27 +4441,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x < 0 || x >= 3 ? x : y;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4851,27 +4469,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => x < 0 || x >= 3 ? x : y;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4891,27 +4495,13 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => x < 0 || x >= 3 ? x : y;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -4963,13 +4553,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -5210,31 +4799,19 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5256,31 +4833,19 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5300,31 +4865,19 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            const x = this.x;
-            this.x = x + 1 | 0;
-            const value = this.x + y | 0;
-            this.x = value;
-            return x * 10 + value | 0;
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => {
+            const value2 = x;
+            x = value2 + 1 | 0;
+            const value = x + y | 0;
+            x = value;
+            return value2 * 10 + value | 0;
+          };
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5382,13 +4935,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 
@@ -5649,28 +5201,15 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
 
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => y ? DivideInt32(x, y) : x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5692,28 +5231,15 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
 
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$lambda$Run$0(0);
+          const F = y => y ? DivideInt32(x, y) : x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$lambda$Run$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5733,28 +5259,15 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Next$0(y) {
-            return y ? DivideInt32(this.x, y) : this.x;
-          }
-        }
 
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const before = value.$local$Run$Next$0(0);
+          const F = y => y ? DivideInt32(x, y) : x;
+          const before = F(0);
           await 0;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
-          return before * 10 + value.$local$Run$Next$0(2) + value.x | 0;
+          x = x + 1 | 0;
+          return before * 10 + F(2) + x | 0;
         }
 
         """u8,
@@ -5807,13 +5320,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const F = value.$lambda$Run$0(x3);
-          const before = EnsureNotNull(F)(0);
-          await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const F = value.$lambda$Run$0(x2);
+          const before = EnsureNotNull(F)(0);
+          await 0;
+          value.x = value.x + 1 | 0;
           return before * 10 + F(2) + value.x | 0;
         }
 

@@ -557,34 +557,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (let i = 0; i < (value.x | 0); i++) {
-            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
+          for (let i = 0; i < x; i++) {
+            total = (total + Adjust(i)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -1150,34 +1130,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
-            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
+          for (let i = x; i >= 0; i = i - 1 | 0) {
+            total = (total + Adjust(i)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -1738,34 +1698,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
-            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
+          for (let i = 0; i < x; i = i + 2 | 0) {
+            total = (total + Adjust(i)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -2398,35 +2338,15 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           let total2 = 0;
-          for (let i = value.x; total2 < (i | 0); i = i - 1 | 0) {
-            total = (total + i + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
+          for (let i = x; total2 < i; i = i - 1 | 0) {
+            total = (total + i + Adjust(total2)) * 7 + total2 + 1 | 0;
             total2 = total2 + 1 | 0;
           }
           return total;
@@ -3082,39 +3002,19 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           let total2 = -1;
           while (true) {
             total2 = total2 + 1 | 0;
-            if (total2 >= (value.x | 0)) {
+            if (total2 >= x) {
               break;
             }
-            total = (total + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
+            total = (total + Adjust(total2)) * 7 + total2 + 1 | 0;
           }
           return total;
         }
@@ -3719,36 +3619,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           let i = 0;
           do {
-            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
-          } while (++i < (value.x | 0));
+            total = (total + Adjust(i)) * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -4340,34 +4220,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (let i = 0; i < (value.x | 0); i++) {
-            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
+          for (let i = 0; i < x; i++) {
+            total = (total + Adjust(i)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -4730,15 +4590,11 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (let i = 0; i < array.length; i++) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             $step0: {
-              value = array[i];
-              const value2 = value;
-              if (value2 !== 1) {
-                if (value2 !== 2) {
+              if (item !== 1) {
+                if (item !== 2) {
                   break $step0;
                 }
               } else {
@@ -4746,7 +4602,7 @@ public sealed class LoopTransferTests : SyntaxTest
               }
               total = total + 3 | 0;
             }
-            total = total * 7 + value + 1 | 0;
+            total = total * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -5082,34 +4938,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (const item of [0, value.x | 0, 1, value.x + 1 | 0, 2]) {
-            total = (total + Adjust(item, value$ref)) * 7 + item + 1 | 0;
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            total = (total + Adjust(item)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -5142,30 +4978,15 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if (!(value2 & 1)) {
-                total = total * 7 + value2 + 1 | 0;
-              }
+          for (const item of [x, 0, 2, 1]) {
+            if (!(item & 1)) {
+              total = total * 7 + item + 1 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
+          return total;
         }
 
         """u8,
@@ -5196,29 +5017,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) === 1) {
-                break;
-              }
-              total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item === 1) {
+              break;
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -5251,31 +5057,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) === 2) {
-                return total + value2 | 0;
-              }
-              total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item === 2) {
+              return total + item | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5308,31 +5099,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if (value2) {
-                if ((value2 | 0) > 2) {
-                  break;
-                }
-                total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item) {
+              if (item > 2) {
+                break;
               }
+              total = total * 7 + item + 1 | 0;
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total;
         }
@@ -5369,34 +5145,19 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let result;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) < 1) {
-                result = total - 1 | 0;
-              } else {
-                result = (value2 | 0) === 2 ? total * 2 | 0 : total ^ value2;
-              }
-              total = result * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item < 1) {
+              result = total - 1 | 0;
+            } else {
+              result = item === 2 ? total * 2 | 0 : total ^ item;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = result * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5428,29 +5189,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) === 1) {
-                break;
-              }
-              total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item === 1) {
+              break;
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -5495,40 +5241,25 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let result;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              switch (value2 | 0) {
-                case 1:
-                  result = total + 4 | 0;
-                  break;
-                case 2:
-                  return total;
-                case 0:
-                  continue;
-                default:
-                  result = total - 1 | 0;
-              }
-              total = result * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            switch (item) {
+              case 1:
+                result = total + 4 | 0;
+                break;
+              case 2:
+                return total;
+              case 0:
+                continue;
+              default:
+                result = total - 1 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = result * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5567,40 +5298,23 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value = Clone(GetCollectionEnumerator(value4));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              $step0: {
-                value2 = GetCollectionEnumeratorCurrent(value);
-                const value3 = value2;
-                if ((value3 | 0) !== 1) {
-                  if ((value3 | 0) !== 2) {
-                    break $step0;
-                  }
-                } else {
-                  total = total + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            $step0: {
+              if (item !== 1) {
+                if (item !== 2) {
+                  break $step0;
                 }
-                total = total + 3 | 0;
+              } else {
+                total = total + 1 | 0;
               }
-              total = total * 7 + value2 + 1 | 0;
+              total = total + 3 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5638,33 +5352,18 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) <= x) {
-                if ((value2 | 0) === 1) {
-                  total = total + value2 | 0;
-                }
-                total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item <= x) {
+              if (item === 1) {
+                total = total + item | 0;
               }
+              total = total * 7 + item + 1 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
+          return total;
         }
 
         """u8,
@@ -5694,28 +5393,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              total = (total + ((value2 | 0) <= 1 ? total - 1 | 0 : total)) * 7 + value2 + 1 | 0;
-            }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+          for (const item of [x, 0, 2, 1]) {
+            total = (total + (item <= 1 ? total - 1 | 0 : total)) * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5751,31 +5435,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              for (let i = 0; i < 3 && i !== (value2 | 0); i = i + 1 | 0) {
-                total = total + i | 0;
-              }
-              total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            for (let i = 0; i < 3 && i !== item; i = i + 1 | 0) {
+              total = total + i | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5811,33 +5480,18 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              for (let i = 0; i < 3; i++) {
-                if (i !== (value2 | 0)) {
-                  total = total * 3 + i | 0;
-                }
+          for (const item of [x, 0, 2, 1]) {
+            for (let i = 0; i < 3; i++) {
+              if (i !== item) {
+                total = total * 3 + i | 0;
               }
-              total = total * 7 + value2 + 1 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5868,28 +5522,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              total = (total + (((value2 | 0) !== 1 ? value2 : null) ?? x)) * 7 + value2 + 1 | 0;
-            }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+          for (const item of [x, 0, 2, 1]) {
+            total = (total + ((item !== 1 ? item : null) ?? x)) * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5920,31 +5559,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if ((value2 | 0) > 0 && (value2 | 0) < 3) {
-                total ^= x;
-              }
-              total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            if (item > 0 && item < 3) {
+              total ^= x;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
+            total = total * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5975,31 +5599,17 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              if (!(value2 && DivideInt32(12, value2) > 4)) {
-                total = total * 7 + value2 + 1 | 0;
-              }
+          for (const item of [x, 0, 2, 1]) {
+            if (!(item && DivideInt32(12, item) > 4)) {
+              total = total * 7 + item + 1 | 0;
             }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
+          return total;
         }
 
         """u8,
@@ -6030,49 +5640,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, value.x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value2 = Clone(GetCollectionEnumerator(value4));
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              const value3 = GetCollectionEnumeratorCurrent(value2);
-              total = (total + Adjust(value3, value$ref)) * 7 + value3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            DisposeCollectionEnumerator(value2);
+          for (const item of [x, 0, 2, 1]) {
+            total = (total + Adjust(item)) * 7 + item + 1 | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6714,35 +6291,15 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; j < (value.x | 0); j++) {
-              total = (total + i + Adjust(j, value$ref)) * 7 + j + 1 | 0;
+            for (let j = i; j < x; j++) {
+              total = (total + i + Adjust(j)) * 7 + j + 1 | 0;
             }
           }
           return total;
@@ -7456,34 +7013,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          for (const [item, item2] of [[value.x, 2], [0, 3], [1, value.x]]) {
-            total = (total + item2 + Adjust(item, value$ref)) * 7 + item + 1 | 0;
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = (total + item2 + Adjust(item)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -8082,36 +7619,16 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure0_0;
-          value.x = x;
           let total = 0;
-          const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
+          const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
           for (let i = 0; i < text.length; i++) {
             const ch = text.charCodeAt(i);
-            total = (total + Adjust(ch, value$ref)) * 7 + ch + 1 | 0;
+            total = (total + Adjust(ch)) * 7 + ch + 1 | 0;
           }
           return total;
         }

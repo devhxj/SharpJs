@@ -561,6 +561,52 @@ public sealed class SourceModuleTests : TranslationTest
         finally { directory.Delete(true); }
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task OnlyStateMachineSequencePointsLocateTheEntryDocument(bool embedded, bool maps)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, embedded, maps, ("src/Ticket.cs", """
+                namespace Orders;
+                using System.Threading.Tasks;
+                [SharpJs.Web.Chunk] public static class Entry
+                {
+                    static int count;
+                    sealed class Item
+                    {
+                        public int Value;
+                        public Item(int n) { Value = n; count++; }
+                    }
+                    #line 1 "Aardvark.cs"
+                    sealed class Unrelated { public int Read() => 42; }
+                    #line default
+                    public static async Task<int> Read(int n)
+                    {
+                        var item = new Item(n);
+                        await Task.Yield();
+                        return item.Value + count;
+                    }
+                }
+                """));
+            var entry = Parse(result, "Orders/Ticket.js");
+            Assert.Equal(["Item"], ClassNames(entry));
+            Assert.Empty(entry.Body.OfType<ImportDeclaration>());
+            Assert.Equal(maps, result.Files.Any(f => f.RelativePath == "Orders/Ticket.js.map"));
+            await Execute(directory, result, """
+                import { Read } from "./Orders/Ticket.js";
+                import assert from "node:assert/strict";
+                assert.equal(await Read(8), 9);
+                assert.equal(await Read(8), 10);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
     [Fact]
     public async Task EqualSimpleNamesKeepTheirDeclarationAndOnlyTheImporterUsesAnAlias()
     {

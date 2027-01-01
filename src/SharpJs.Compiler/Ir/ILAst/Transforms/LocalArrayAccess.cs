@@ -12,7 +12,8 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
     private readonly HashSet<(ILVariable Index, Instruction Array)> _limits = [];
     private Dictionary<ILVariable, Int32Range>? _counters;
     private HashSet<(Instruction Call, int Index)>? _borrowed;
-    private Dictionary<ILVariable, (IrArrayLayout Layout, int Minimum)>? _parameters;
+    private Dictionary<ILInstruction, (IrArrayLayout Layout, int Minimum)>? _inputs;
+    private List<(ILInstruction Parent, int Position)>? _literalReads;
 
     /// <summary>注册已验证只借用向量存储的内联操作。其余调用仍按可能观察 CLR 数组身份处理。</summary>
     internal void Borrow(Instruction call, int inputCount, int first = 0)
@@ -20,8 +21,11 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         for (int i = 0; i < inputCount; i++) (_borrowed ??= []).Add((call, first + i));
     }
 
-    internal void Parameter(ILVariable parameter, IrArrayLayout layout, int minimum) =>
-        (_parameters ??= []).Add(parameter, (layout, minimum));
+    internal void Inputs(List<ILInstruction> receivers, IrArrayLayout layout, int minimum)
+    {
+        foreach (var receiver in receivers)
+            (_inputs ??= new(ReferenceEqualityComparer.Instance))[receiver] = (layout, minimum);
+    }
 
     internal static bool ElementAccess(ILInstruction use) => use is Instruction
         { Operation: BoundLoadElem or BoundPostfixElement or BoundStoreElem or BoundArrayLength or
@@ -45,7 +49,29 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         RequireLocalSlices(candidates);
         foreach (var array in candidates) OptimizeAllocation(array);
         CompleteMaterializations(candidates);
-        if (_origins.Count > 0 && VectorInitializer.Complete(function)) new VariableAnalysis(function).Recount();
+        if (_origins.Count > 0 && VectorInitializer.Complete(function))
+        {
+            var variables = new VariableAnalysis(function);
+            variables.Recount();
+            // 连续写完的局部向量可能只剩下一次读取。仍由内联器保证该读点必经且求值次序不变。
+            if (_literalReads != null)
+            {
+                new ILInlining.Neighbors(function, _ => false).Run();
+                variables.Recount();
+            }
+        }
+        if (_literalReads != null)
+        {
+            bool selected = false;
+            foreach (var (parent, position) in _literalReads)
+                if (position < parent.Children.Length && VectorInitializer.Select(parent.Children[position]) is { } value)
+                {
+                    parent.Children[position] = value;
+                    function.Rewrites++;
+                    selected = true;
+                }
+            if (selected) new VariableAnalysis(function).Recount();
+        }
         _entryChecks?.Apply(function);
     }
 
@@ -109,6 +135,9 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         if (_guard != null) ObserveGuardedAccess(instruction);
         if (ReadConditional(instruction, scope)) return;
         if (instruction is ContainerValue region) Visit(region.Body, scope);
+        if (IndirectTarget(instruction) is { IsSingleDefinition: true, DeclareAtStore: true,
+                Definitions: [{ Value: Instruction { Operation: BoundArrayElemRef } }] } cellRef)
+            IndirectUses(cellRef).Add((Instruction)instruction);
         // 紧邻取址的 ldind.ref 在同一位置执行范围检查。只有实际元素和地址类型相同，
         // 才能消除可写地址的协变检查。保留下标表达式本身的求值。
         if (instruction is Instruction { Operation: BoundLoadIndirect { Type: StackType.Object, NeedsClone: false },
@@ -119,10 +148,19 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             read.Rewrite(new BoundLoadElem(StackType.Object, false, addressOp.Storage.LoadCoercion), cell.Children);
             function.Rewrites++;
         }
-        foreach (var child in instruction.Children) Read(child, scope);
+        for (int i = 0; i < instruction.Children.Length; i++)
+        {
+            var child = instruction.Children[i];
+            Read(child, scope);
+            if (child is Instruction { Operation: BoundLoadElem { CloneStruct: false }, Children:
+                    [var inputArray, Instruction { Operation: BoundLoadConst { Value: int } }] } &&
+                (inputArray is ArrayValues || Origin(inputArray) is { Operation: BoundNewArray }))
+                (_literalReads ??= []).Add((instruction, i));
+        }
         if (instruction is Instruction { Operation: BoundCall { RuntimeOperation: RuntimeOp.SequenceToArray,
                 DispatchSlot: null } } sequence) sequence.NonNullResult = true;
-        if (_borrowed != null && instruction is Instruction { Operation: BoundCall } call)
+        if (_borrowed != null && instruction is Instruction { Operation: BoundCall or
+            BoundCapture { Access: CaptureAccess.Declare, ReadOnly: true } } call)
         {
             bool handled = false;
             for (int i = 0; i < call.Children.Length; i++)
@@ -142,10 +180,11 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             return;
         }
         if (instruction.Children is not [var receiver, ..]) return;
-        if (_parameters != null && receiver is LdLoc { IsAddress: false } input &&
-            _parameters.TryGetValue(input.Variable, out var parameter) && instruction is Instruction access && ElementAccess(access))
+        if (_inputs != null && _inputs.TryGetValue(receiver, out var parameter) &&
+            instruction is Instruction access && ElementAccess(access))
         {
-            input.NonNull = true;
+            if (receiver is LdLoc input) input.NonNull = true;
+            else if (receiver is Instruction capture) capture.NonNullResult = true;
             if (access.Operation is BoundLoadElem or BoundStoreElem)
                 RewriteElement(access, parameter.Layout, WithinMinimum(access.Children[1], parameter.Minimum));
             return;

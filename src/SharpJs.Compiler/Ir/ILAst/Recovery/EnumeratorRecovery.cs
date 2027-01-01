@@ -4,18 +4,25 @@ using static SharpJs.Compiler.Ir.MethodStructurer;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>从已验证的生成器或惰性查询及完整的游标生命周期还原 for-of 和 for-await-of。</summary>
+/// <summary>从已验证的生成器、惰性查询或局部列表及完整的游标生命周期还原 for-of 和 for-await-of。</summary>
 /// <remarks>只消费已经过状态机绑定验证的挂起点。游标必须局限在这一段保护区，
 /// 源序列仍在原创建点求值，可以反复枚举。手写枚举器、外部序列、额外读取和异常过滤器保留托管调用。</remarks>
 internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
 {
     private readonly Dictionary<ILVariable, int> uses = [];
+    internal LocalLists? Lists { get; } = LocalLists.Analyze(function);
+    internal bool ListsChanged { get; private set; }
     private bool changed;
     private int protectedDepth;
 
     internal bool Run()
     {
         function.Body = Recover(function.Body!);
+        if (Lists?.Rewrite() == true)
+        {
+            function.Rewrites++;
+            changed = ListsChanged = true;
+        }
         if (!changed) return false;
         foreach (var (sequence, count) in uses)
         {
@@ -41,12 +48,27 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
             return inputs.Count == 0 ? next : new Sequence(preceding, next);
         }
         if (flow is not Sequence(Operations { Block: { Statements: var stores, Exit.End: FallThrough } } prefix, var tail) ||
-            stores is not [.., { Variable: { IsSingleDefinition: true, LoadCount: 3 or 4 } cursor,
+            stores is not [.., { Variable: { IsSingleDefinition: true, LoadCount: >= 2 and <= 4 } cursor,
                 Value: Instruction { Children: [var source, ..] } open }] ||
-            Factory(source) is not { } factory || Origin(factory) is not { } origin ||
             (tail is Sequence rest ? rest.First : tail) is not Protected
-                { Register: false, Search: false, Fault: false, Handlers: [], Cleanup: Choice cleanup } region ||
-            cleanup is not { Test: { End: Predicate(true, StackType.Object), Children: [LdLoc guard] },
+                { Register: false, Search: false, Fault: false, Handlers: [], Cleanup: { } cleanup } region)
+            return flow;
+
+        // 具体列表的游标是值类型，finally 直接 Dispose。遍历时若还能 Add，
+        // 原 MoveNext 的版本检查会抛错，不能换成允许继续遍历的 Array 迭代器。
+        if (cursor.StackType == StackType.ValueType)
+        {
+            if (cleanup is not Operations { Block: { Exit.End: FallThrough, Statements: [{ Variable: null, Value: var dispose }] } } ||
+                !CursorCall(dispose, cursor, RuntimeOp.CollectionDispose) ||
+                Lists?.Source(open, region) is not { } list ||
+                Loop(region.Body, cursor, false, source, out var suffix) is not { } iteration) return flow;
+            list.Recovered++;
+            stores.RemoveAt(stores.Count - 1);
+            function.Temporaries.AddRange(iteration.Bindings);
+            return Replace(iteration, suffix);
+        }
+        if (Factory(source) is not { } factory || Origin(factory) is not { } origin ||
+            cleanup is not Choice { Test: { End: Predicate(true, StackType.Object), Children: [LdLoc guard] },
                 Yes: Operations { Block: { Statements: var release, Exit.End: FallThrough } }, No: null } ||
             guard.Variable != cursor)
             return flow;
@@ -76,7 +98,6 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         }
         if (loop == null) return flow;
 
-        changed = true;
         int consumed = loop.Await ? 2 : 1;
         stores.RemoveRange(stores.Count - consumed, consumed);
         // for-of 在进入循环前只求一次源表达式。仅当源与开游标相邻、没有其他观察者时，
@@ -94,10 +115,16 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         else MarkNative(factory);
         function.Temporaries.AddRange(loop.Bindings);
         if (!loop.Await) loop = ProjectVector(loop, factory, stores) ?? loop;
-        function.Rewrites++;
-        Flow replacement = after == null ? loop : new Sequence(loop, after);
-        if (tail is Sequence following) replacement = new Sequence(replacement, following.Next);
-        return stores.Count == 0 ? replacement : new Sequence(prefix, replacement);
+        return Replace(loop, after);
+
+        Flow Replace(ForEach iteration, Flow? suffix)
+        {
+            changed = true;
+            function.Rewrites++;
+            Flow replacement = suffix == null ? iteration : new Sequence(iteration, suffix);
+            if (tail is Sequence following) replacement = new Sequence(replacement, following.Next);
+            return stores.Count == 0 ? replacement : new Sequence(prefix, replacement);
+        }
     }
 
     private static Instruction? Factory(ILInstruction value) => value switch
@@ -119,7 +146,10 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         if (factory.Operation is BoundCall { Target: IrModuleCallTarget target, DispatchSlot: null, CloneReturn: false })
             return function.Bindings!.Iterator(target);
         // 普通 List 等集合的枚举器还负责突变检查。只有返回原生查询游标的工厂可走 Symbol.iterator。
-        return function.Bindings?.Runtime?.ReturnsQuery(factory.Operation) == true ? new(null, true) : null;
+        if (function.Bindings?.Runtime?.ReturnsQuery(factory.Operation) != true) return null;
+        // 单源投影链只关闭底层游标。直接分配的原生向量没有用户清理逻辑，即使循环体可能抛出，
+        // 也不需要为 Dispose 覆盖原异常而保留整套托管游标。未知来源仍按有清理处理。
+        return new(null, VectorQuery.Match(function, factory) == null);
     }
 
     // GetCollectionEnumerator 已核实为直接调用，自举创建的游标不会携带用户实现槽。
@@ -149,6 +179,12 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
             case Choice({ End: Predicate(true, StackType.Int32), Children: [var next] },
                 Operations { Block.Exit.End: FallThrough } first, null) when CursorCall(next, cursor, RuntimeOp.CollectionMoveNext):
                 body = new Sequence(first, new LoopTransfer(false));
+                break;
+            case Choice({ End: Predicate(true, StackType.Int32), Children: [var next] },
+                Operations { Block.Exit.End: MethodReturn } first, null) when CursorCall(next, cursor, RuntimeOp.CollectionMoveNext):
+                // 首项即返回的 foreach 在 CIL 中没有回边。原 return 已会退出循环并触发清理，
+                // 不能再插入 break，也不能在空序列时计算返回表达式。
+                body = first;
                 break;
             default: return null;
         }
@@ -214,7 +250,10 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
             // JS 在循环体抛出异常时优先保留原异常，CLR 允许 DisposeAsync 的异常覆盖它。
             // 两边都有抛出路径时必须保留显式的 try/finally。
             if (mayThrow && hasCleanup) return false;
-            if (parent == null) return cursor.LoadCount == 3;
+            // MoveNext 和 Dispose 各一次，引用游标还要判空。其余用途必须恰好是这里找到的 Current。
+            int required = cursor.StackType == StackType.ValueType ? 2 : 3;
+            if (cursor.LoadCount != required + (parent == null ? 0 : 1)) return false;
+            if (parent == null) return true;
             parent.Children[index] = new LdLoc(item, parent.Children[index].Origin);
             return true;
         }

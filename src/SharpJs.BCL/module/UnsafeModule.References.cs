@@ -41,15 +41,15 @@ internal static partial class UnsafeModule
     }
 
     /// <summary>借用的结构体视图通过属性读写原位置。方法内对 this 再取址时仍使用这段窗口。</summary>
-    private static ReinterpretedAddress? AliasOf(ManagedLayout info) =>
-        info.Alias ?? (info.FieldName is null && info.StorageOwner is { } owner ? MetadataModule.Read(owner).Alias : null);
+    private static ReinterpretedAddress? AliasOf(ManagedLayout info, ReferenceLocation? location) =>
+        info.Alias ?? (location is { FieldName: null, Owner: { } owner } ? MetadataModule.Read(owner).Alias : null);
 
     /// <summary>将多层重解释合并到原始存储。仅在读写时查值，取址允许位于数组末尾的下一个位置。</summary>
     private static ReinterpretedAddress Locate(object? source, BinaryLayout input)
     {
         if (JsRuntime.IsNullish(source)) throw new NullReferenceException();
         var info = MetadataModule.Read(source);
-        if (AliasOf(info) is { } alias) return alias;
+        if (AliasOf(info, RuntimeModule.Location(source)) is { } alias) return alias;
         var state = new ReinterpretedAddress { Source = source, Input = input, Output = input, Offset = 0 };
         if (info.NativeAddress != null)
         {

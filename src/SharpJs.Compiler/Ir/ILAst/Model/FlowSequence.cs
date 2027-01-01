@@ -5,10 +5,34 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// <summary>沿顺序节点查找相邻语句。分支、循环和异常区域都终止查找。</summary>
 internal static class FlowSequence
 {
+    /// <summary>按词法顺序展开顺序节点。分支、循环、处理器等区域整体交给调用方，不能进入其内部。</summary>
+    internal static IEnumerable<Flow> Parts(Flow flow)
+    {
+        Stack<Flow> remaining = new();
+        remaining.Push(flow);
+        while (remaining.TryPop(out var part))
+        {
+            if (part is Sequence(var first, var next))
+            {
+                remaining.Push(next);
+                remaining.Push(first);
+            }
+            else yield return part;
+        }
+    }
+
     internal static Flow First(Flow flow)
     {
         while (flow is Sequence sequence) flow = sequence.First;
         return flow;
+    }
+
+    /// <summary>非循环标签只提供向外 break 的出口，不会绕过块的第一条指令。</summary>
+    internal static Flow Entry(Flow flow)
+    {
+        var first = First(flow);
+        while (first is Label { Iteration: false } label) first = First(label.Body);
+        return first;
     }
 
     internal static Flow Last(Flow flow)

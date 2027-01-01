@@ -79,6 +79,7 @@ public static partial class JsEmitter
                 // Include 仅在已知方法、类型或类型测试集合严格增长时返回 true。
             } while (graph.Include(requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));
 
+            var instances = PlanNativeConstructors(types);
             frontend.AnalyzeResults();
             // 最终树可能引入跨模块调用。绑定前重新计算生产模块实际需要提供的符号。
             var internalExportsByModule = RequiredExports(modulePlans);
@@ -87,7 +88,7 @@ public static partial class JsEmitter
             foreach (var plan in modulePlans) plan.Imports.BindImports();
             foreach (var plan in modulePlans)
                 foreach (var registration in plan.Dynamic) BuildDynamicModule(plan, registration);
-            BuildClasses(types, plansByPath);
+            var registrations = BuildClasses(types, plansByPath, instances);
 
             var documents = new List<ModuleDocument>();
             string? globalModule = null;
@@ -111,8 +112,10 @@ public static partial class JsEmitter
             // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
             ModulePruning.PruneTypes(documents, catalog.TypeOwners.Values.ToHashSet(),
-                catalog.EmittedMembers(frontend.RewrittenMethods),
-                frontend.Bindings.Lambdas.InlinedOwners.Select(key => catalog.TypeOwners[key]).ToHashSet());
+                catalog.EmittedMembers(frontend.RewrittenMethods.Concat(frontend.Bindings.MethodGroups.Fields)
+                    .Concat(frontend.Bindings.Lambdas.ReplacedMembers)),
+                frontend.Bindings.Lambdas.InlinedOwners.Select(key => catalog.TypeOwners[key]).ToHashSet(),
+                registrations);
             ModulePruning.PruneDependencies(documents, entries);
             var planned = new GeneratedModules(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             dependencies = ModuleGraph.Link(documents, diagnostics, planned);
@@ -142,6 +145,11 @@ public static partial class JsEmitter
                     !plansByPath.TryGetValue(owner.Module, out var plan)) continue;
                 foreach (var (method, _, _) in type.Methods) Translate(plan, method, false);
             }
+            foreach (var plan in modulePlans.Where(p => p.IsEntry))
+                foreach (var (method, isExport) in plan.Methods)
+                    if ((method.StateMachine?.Kind == StateMachineKind.Async || method.AsyncResult != null) &&
+                        !plan.Imports.LocalCandidates.ContainsKey(method))
+                        frontend.PrepareAsyncResult(method, plan.Imports.ExceptionPlans.GetValueOrDefault(method), isExport);
             foreach (var plan in modulePlans)
             {
                 internalExportsByModule.TryGetValue(plan.ModulePath, out var requiredExports);

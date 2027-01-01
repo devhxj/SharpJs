@@ -98,7 +98,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           let box2 = Clone(box);
           return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -200,7 +200,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           let box2 = UnboxAny(Box$1("Probe/Box", box, true), "Probe/Box", true);
           return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -303,7 +303,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           box.Item.Child.N = box.Item.Child.N + 2 | 0;
           return box.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -409,7 +409,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           return GetArrayElement(array, 0, false).Item.Child.Next() * 31 + box.Item.Child.N | 0;
@@ -518,7 +518,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           const child = GetArrayElement(array, 0, false).Item.Child;
@@ -624,7 +624,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           return Step(CreateReference(() => box, $v => {
             box = Clone($v, box);
           })) * 31 + box.Item.Child.N | 0;
@@ -728,7 +728,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           Write(CreateReference(() => box.Item.Child.N, $v => {
             box.Item.Child.N = $v | 0;
           }));
@@ -831,7 +831,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           box = Clone(Make(x + 7 | 0), box);
           const value = box.Item.Child.N + 1 | 0;
           box.Item.Child.N = value;
@@ -936,7 +936,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
           return TupleGet(value, 1).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -1042,7 +1042,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const value = Create("System.Collections.Generic.List<Probe/Box>", "Probe/Box");
           Add(value, Clone(box));
           let box2 = Clone(GetItem(value, 0));
@@ -1154,7 +1154,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure4_0;
-          const value2 = Clone(Make(x));
+          const value2 = Make(x);
           value.a = Clone(value2, value.a);
           return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + value.a.Item.Child.N | 0;
         }
@@ -1257,7 +1257,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const callback = CreateDelegate(Box$1("Probe/Leaf", box.Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
@@ -2567,7 +2567,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           let box2 = Clone(box);
           return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -2669,7 +2669,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           let box2 = UnboxAny(Box$1("Probe/Box", box, true), "Probe/Box", true);
           return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -2772,7 +2772,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           box.Item.Child.N = box.Item.Child.N + 2 | 0;
           return box.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -2878,7 +2878,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           return GetArrayElement(array, 0, false).Item.Child.Next() * 31 + box.Item.Child.N | 0;
@@ -2987,7 +2987,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           const child = GetArrayElement(array, 0, false).Item.Child;
@@ -3093,7 +3093,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           return Step(CreateReference(() => box, $v => {
             box = Clone($v, box);
           })) * 31 + box.Item.Child.N | 0;
@@ -3197,7 +3197,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           Write(CreateReference(() => box.Item.Child.N, $v => {
             box.Item.Child.N = $v | 0;
           }));
@@ -3300,7 +3300,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          let box = Clone(Make(x));
+          let box = Make(x);
           box = Clone(Make(x + 7 | 0), box);
           const value = box.Item.Child.N + 1 | 0;
           box.Item.Child.N = value;
@@ -3405,7 +3405,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
           return TupleGet(value, 1).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
@@ -3511,7 +3511,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const value = Create("System.Collections.Generic.List<Probe/Box>", "Probe/Box");
           Add(value, Clone(box));
           let box2 = Clone(GetItem(value, 0));
@@ -3623,7 +3623,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure4_0;
-          const value2 = Clone(Make(x));
+          const value2 = Make(x);
           value.a = Clone(value2, value.a);
           return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + value.a.Item.Child.N | 0;
         }
@@ -3726,7 +3726,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const box = Clone(Make(x));
+          const box = Make(x);
           const callback = CreateDelegate(Box$1("Probe/Leaf", box.Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();

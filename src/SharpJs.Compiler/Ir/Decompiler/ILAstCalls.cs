@@ -88,17 +88,11 @@ internal sealed partial class ILAstTranslation
                 // 工厂不依赖解释偏好。照常传入实参，保证其副作用和异常发生在创建委托之前。
                 return Apply(call, new BoundInvokeDelegate(StackType.Object, nodes.Length - 1, false), nodes, prefix);
             }
-            // ILSpy can contract stobj(ldloca v, newobj(...)) into a stloc
-            // with the original ctor range. Its outer store now performs the
-            // write. Evaluate just the verified constructor and its literals.
-            if (call is IL.NewObj { ILRangeIsEmpty: true, Parent: IL.StLoc store } &&
-                owner.Site(store) is [.. var constants, var constructor, BoundStoreIndirect] &&
-                constructor is BoundRuntimeCall or BoundCall &&
-                constructor.OperandCount == nodes.Length + constants.Length && constants.All(c => c is BoundLoadConst))
+            if (call is IL.NewObj { ILRangeIsEmpty: true, Parent: IL.StLoc })
             {
-                var location = owner.Origin(store);
-                var args = Arguments(nodes, prefix, constructor);
-                return Operation(constructor, location, [.. args, .. constants.Select(c => Operation(c, location))]);
+                var (source, factory) = ConstructionSite(call, site);
+                if (factory is [.., BoundStoreIndirect])
+                    return StoredFactory(source, factory, nodes, prefix);
             }
             if (site.LastOrDefault() is not { } op) throw new Rejected(call, "missing verified call target");
             if (site is [BoundRuntimeCall { Operation: RuntimeOp.AwaitTask } direct] && nodes is [var inputTask])
@@ -206,6 +200,20 @@ internal sealed partial class ILAstTranslation
             };
         }
 
+        // ILSpy 将原位构造收成 stloc(newobj(...)) 或 stloc(default(...))。原站点可能归属外层
+        // stloc，也可能由恢复的 MoveNext 直接关联到值。源位置、操作及其参数映射必须来自同一站点。
+        private (IL.ILInstruction Source, BoundOperation[] Site) ConstructionSite(IL.ILInstruction node, BoundOperation[] site) =>
+            site.Length == 0 && node is { ILRangeIsEmpty: true, Parent: IL.StLoc store }
+                ? (store, owner.Site(store)) : (node, site);
+
+        private ILInstruction StoredFactory(IL.ILInstruction source, BoundOperation[] site, IL.ILInstruction[] nodes, List<StLoc> prefix)
+        {
+            // 输入 0 只能由最后的写回使用。外层赋值已接管它，其余实参和隐式常量仍由展开表定位。
+            if (!owner.Projection(source).StoresFactoryResult(site))
+                throw new Rejected(source, "expansion signature mismatch for in-place construction");
+            return ExpandSteps(source, site[..^1], Arguments(nodes, prefix), prefix, inputStart: 1);
+        }
+
         private ILInstruction Expand(IL.ILInstruction node, BoundOperation[] site, ILInstruction[] values, List<StLoc> prefix)
         {
             var origin = owner.Origin(node);
@@ -239,10 +247,18 @@ internal sealed partial class ILAstTranslation
                 owner.target.LocalStorage(local) is { } storage && storage.StackType == read.Type &&
                 owner.Projection(node).ReadsAddressOnce(site))
                 receiver = storage;
+            return ExpandSteps(node, site, values, prefix, writeBack, receiver);
+        }
+
+        private ILInstruction ExpandSteps(IL.ILInstruction node, BoundOperation[] site, ILInstruction[] values,
+            List<StLoc> prefix, BoundOperation? writeBack = null, ILVariable? receiver = null, int inputStart = 0)
+        {
+            var origin = owner.Origin(node);
+            var projection = owner.Projection(node);
             // Expansion can drop, permute or reuse an operand. Materialize
             // each effect in CIL order and let ILInlining prove single uses.
             int first = writeBack == null && receiver == null ? 0 : 1;
-            if (!owner.Projection(node).PassesInputsOnce(site, first, values.Length))
+            if (!projection.PassesInputsOnce(site, first + inputStart, values.Length + inputStart))
                 for (int i = first; i < values.Length; i++)
                     if (!ILInlining.IsStableOperand(values[i]))
                         values[i] = owner.Snapshot(values[i], prefix, "intrinsic argument");
@@ -250,10 +266,10 @@ internal sealed partial class ILAstTranslation
             for (int i = 0; i < site.Length; i++)
             {
                 var operation = site[i];
-                if (!owner.Projection(node).Arguments.TryGetValue(operation, out var indices))
+                if (!projection.Arguments.TryGetValue(operation, out var indices))
                     throw new Rejected(node, "expansion signature mismatch");
                 var step = i == 0 && receiver != null ? (ILInstruction)new LdLoc(receiver, values[0].Origin) :
-                    Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin)
+                    Instruction.ExpandStep(operation, indices, values, steps.AsSpan(0, i), origin, inputStart)
                         ?? throw new Rejected(node, "invalid expansion argument");
                 if (i + 1 < site.Length && step is not (Instruction { Operation: BoundLoadConst } or LdLoc))
                 {

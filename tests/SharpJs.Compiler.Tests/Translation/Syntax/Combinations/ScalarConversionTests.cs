@@ -16,8 +16,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x << 24 >> 24 & 255;
+          return x & 255;
         }
 
         """u8,
@@ -35,7 +34,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -54,7 +52,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24 & 65535;
         }
 
@@ -73,7 +70,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24 & 65535;
         }
 
@@ -92,7 +88,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -111,7 +106,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -170,8 +164,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(Math.fround(x << 24 >> 24), -2147483648), 2147483647) | 0;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -189,8 +182,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(x << 24 >> 24, -2147483648), 2147483647) | 0;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -208,8 +200,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return (x & 255) << 24 >> 24;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -227,7 +218,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -246,7 +236,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -265,7 +254,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -284,7 +272,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -303,7 +290,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -322,7 +308,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -341,7 +326,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -360,8 +344,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(Math.fround(x & 255), -2147483648), 2147483647) | 0;
+          return x & 255;
         }
 
         """u8,
@@ -379,8 +362,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(x & 255, -2147483648), 2147483647) | 0;
+          return x & 255;
         }
 
         """u8,
@@ -398,8 +380,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x << 16 >> 16 << 24 >> 24;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -417,8 +398,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x << 16 >> 16 & 255;
+          return x & 255;
         }
 
         """u8,
@@ -436,8 +416,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x << 16 >> 16 & 65535;
+          return x & 65535;
         }
 
         """u8,
@@ -455,8 +434,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x << 16 >> 16 & 65535;
+          return x & 65535;
         }
 
         """u8,
@@ -474,7 +452,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -493,7 +470,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -552,8 +528,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(Math.fround(x << 16 >> 16), -2147483648), 2147483647) | 0;
+          return x << 16 >> 16;
         }
 
         """u8,
@@ -571,8 +546,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(x << 16 >> 16, -2147483648), 2147483647) | 0;
+          return x << 16 >> 16;
         }
 
         """u8,
@@ -590,8 +564,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return (x & 65535) << 24 >> 24;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -609,8 +582,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x & 65535 & 255;
+          return x & 255;
         }
 
         """u8,
@@ -628,8 +600,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return (x & 65535) << 16 >> 16;
+          return x << 16 >> 16;
         }
 
         """u8,
@@ -647,7 +618,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -666,7 +636,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -685,7 +654,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -704,7 +672,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -723,7 +690,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -742,8 +708,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(Math.fround(x & 65535), -2147483648), 2147483647) | 0;
+          return x & 65535;
         }
 
         """u8,
@@ -761,8 +726,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(x & 65535, -2147483648), 2147483647) | 0;
+          return x & 65535;
         }
 
         """u8,
@@ -780,8 +744,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return (x & 65535) << 24 >> 24;
+          return x << 24 >> 24;
         }
 
         """u8,
@@ -799,8 +762,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return x & 65535 & 255;
+          return x & 255;
         }
 
         """u8,
@@ -818,8 +780,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return (x & 65535) << 16 >> 16;
+          return x << 16 >> 16;
         }
 
         """u8,
@@ -837,7 +798,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -856,7 +816,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -875,7 +834,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -894,7 +852,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -913,7 +870,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -932,8 +888,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(Math.fround(x & 65535), -2147483648), 2147483647) | 0;
+          return x & 65535;
         }
 
         """u8,
@@ -951,8 +906,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
-          return Math.min(Math.max(x & 65535, -2147483648), 2147483647) | 0;
+          return x & 65535;
         }
 
         """u8,
@@ -970,7 +924,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -989,7 +942,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -1008,7 +960,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1027,7 +978,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1046,7 +996,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1065,7 +1014,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >>> 1;
         }
 
@@ -1142,7 +1090,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Math.min(Math.max(x, -2147483648), 2147483647) | 0;
+          return x;
         }
 
         """u8,
@@ -1160,7 +1108,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1179,7 +1126,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -1198,7 +1144,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1217,7 +1162,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1236,7 +1180,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1255,7 +1198,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x >> 1;
         }
 
@@ -1350,7 +1292,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1369,7 +1310,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -1388,7 +1328,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1407,7 +1346,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1426,7 +1364,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1522,7 +1459,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Math.min(Math.max(x, -2147483648), 2147483647) | 0;
+          return x;
         }
 
         """u8,
@@ -1540,7 +1477,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1559,7 +1495,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 255;
         }
 
@@ -1578,7 +1513,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1597,7 +1531,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 
@@ -1616,7 +1549,6 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x |= 0;
           return x & 65535;
         }
 

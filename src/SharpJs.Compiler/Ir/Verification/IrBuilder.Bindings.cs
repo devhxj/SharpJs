@@ -350,6 +350,7 @@ public static partial class IrBuilder
             {
                 if (sequenceElement == null)
                     return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法确定序列的闭合元素类型");
+                target = target with { SequenceElement = sequenceElement };
                 args = [.. args, types, LiteralArgument(ref ctx, ElementBox(ref ctx, sequenceElement))];
                 // 基构造调用的 this 在显式实参下方。只在绑定操作数中调整位置，
                 // CIL 的求值顺序仍由投影层保持，基构造返回的对象不再压入求值栈。

@@ -20,10 +20,11 @@ internal sealed partial class ILAstTranslation
         recovered = null;
         var kind = SuspensionShape.Classify(input.ReturnType).Kind;
         if (kind == null || bindings == null ||
-            pipeline.RecoverExport(input, kind.Value, bindings) is not { Function: { } function } result ||
+            pipeline.RecoverBody(input, kind.Value, bindings) is not { Function: { } function } result ||
             function.Body is not IL.BlockContainer { Kind: IL.ContainerKind.Normal }) return null;
         var locals = bindings.Variables;
-        var visitor = new ILAstTranslation(result, bindings.Method, pipeline.Bindings, plan, pipeline.Session)
+        var visitor = new ILAstTranslation(result, bindings.Method, pipeline.Bindings, plan, pipeline.Session,
+            kind == StateMachineKind.Async ? bindings.ManagedAsync : null)
             { recovery = bindings };
         visitor.target.Suspension = kind;
         for (int i = 0; i < locals.Length; i++)
@@ -43,8 +44,8 @@ internal sealed partial class ILAstTranslation
                 if (!locals[i].HasGeneratedName && locals[i].Name is { Length: > 0 } name && !CompilerGeneratedName.IsTemporary(name) &&
                     JsIdentifier.CanBind(name))
                     tree.Locals[i].Name = name;
-            tree.Complete("Native" + kind);
-            tree.Decisions.Add("native: " + kind);
+            tree.Complete((tree.ManagedAsync ? "Managed" : "Native") + kind);
+            tree.Decisions.Add((tree.ManagedAsync ? "managed: " : "native: ") + kind);
             recovered = result;
             return tree;
         }
@@ -119,7 +120,12 @@ internal sealed partial class ILAstTranslation
             case IL.Await step when target.Suspension != StateMachineKind.Iterator &&
                 StateMachineNativeShape.TaskYieldCall(step.Value) is { } call:
                 var origin = Origin(call) ?? Origin(step.Value) ?? Origin(step);
-                stores.Add(new StLoc(null, Operation(new BoundSuspend(SuspensionPoint.Tick), origin), origin));
+                // 已验证的 Task.Yield 在托管入口必须交给调度器，不能在生成器中写 await 0。
+                var tick = target.ManagedAsync
+                    ? Operation(new BoundSuspend(SuspensionPoint.Yield), origin,
+                        Operation(new BoundRuntimeCall(StackType.Object, RuntimeOp.TaskYield, 0, false), origin))
+                    : Operation(new BoundSuspend(SuspensionPoint.Tick), origin);
+                stores.Add(new StLoc(null, tick, origin));
                 suspended = true;
                 return true;
             case IL.YieldReturn item when target.Suspension != StateMachineKind.Async:

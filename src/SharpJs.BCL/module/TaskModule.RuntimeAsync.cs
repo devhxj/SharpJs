@@ -3,10 +3,10 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>一次 runtime-async 调用的完成记录。生成器保存局部变量和异常区域，只有实际挂起才登记回调。</summary>
-internal sealed class AsyncInvocation(object iterator, object task, BoundaryProjection? projection) : IShapeObject
+/// <summary>托管异步调用保留任务和边界投影。正文可以是生成器游标，或一次入口挂起后的同步回调。</summary>
+internal sealed class AsyncInvocation(object body, object task, BoundaryProjection? projection) : IShapeObject
 {
-    public object Iterator { get; } = iterator;
+    public object Body { get; } = body;
     public object Task { get; } = task;
     public BoundaryProjection? Projection { get; } = projection;
 }
@@ -21,17 +21,40 @@ internal static partial class TaskModule
     [Snippet("__arg1[__arg2].bind(__arg1)")]
     private static extern object BindNotification(object awaiter, string slot);
 
-    /// <summary>托管调用可立即检查完成状态。第一次推进同步执行，环境恢复后再把原任务交给调用方。</summary>
+    /// <summary>托管调用可立即检查完成状态。生成器的第一次推进同步执行，环境恢复后再交付原任务。</summary>
+    /// <remarks>仅当 ILAst 证明首步为唯一的 Task.Yield 且不需要捕获环境，才传入普通函数。
+    /// 直接投递一次微任务，值、异常和取消仍写入与生成器相同的完成记录。</remarks>
     [Jazor(Op.Import, RuntimeOp.StartAsync)]
-    public static unsafe object StartAsync(object iterator, string? type = null, BoundaryProjection? projection = null)
+    public static unsafe object StartAsync(object body, string? type = null, BoundaryProjection? projection = null)
     {
         var task = CreateTask();
         if (type != null) TagTask(task, type);
-        var invocation = new AsyncInvocation(iterator, task, projection);
+        var invocation = new AsyncInvocation(body, task, projection);
+        if (CollectionModule.IsFunction(body))
+        {
+            var callback = JsRuntime.Function<AsyncInvocation>(&AfterYield);
+            JsRuntime.QueueMicrotask(JsRuntime.BindReceiver(callback, invocation));
+            return task;
+        }
         var move = JsRuntime.Function<AsyncInvocation>(&ResumeAsync);
         JsRuntime.Invoke1(ContextModule.CaptureCallback(move, CallbackDispatch.Start), invocation);
         return task;
     }
+
+    private static void AfterYield(AsyncInvocation invocation, object? ignored)
+    {
+        try
+        {
+            CompleteTask(invocation.Task, JsRuntime.Invoke1(invocation.Body, null), invocation.Projection);
+        }
+        catch (System.Exception error)
+        {
+            FailAsync(invocation, error);
+        }
+    }
+
+    private static void FailAsync(AsyncInvocation invocation, System.Exception error) =>
+        FailTask(invocation.Task, error, RuntimeModule.IsInstance(error, "System.OperationCanceledException") != null);
 
     // yield 只交出尚未完成的等待器。无论成功还是失败都调用 next()，让 GetResult 在原有
     // try 块里抛出异常。只有离开全部用户 finally 后才能完成外层任务。
@@ -39,7 +62,7 @@ internal static partial class TaskModule
     {
         try
         {
-            var step = JsRuntime.Next(invocation.Iterator);
+            var step = JsRuntime.Next(invocation.Body);
             var value = JsRuntime.Get(step, "value");
             if (JsRuntime.GetBoolean(step, "done"))
                 CompleteTask(invocation.Task, value, invocation.Projection);
@@ -54,7 +77,7 @@ internal static partial class TaskModule
         }
         catch (System.Exception error)
         {
-            FailTask(invocation.Task, error, RuntimeModule.IsInstance(error, "System.OperationCanceledException") != null);
+            FailAsync(invocation, error);
         }
     }
 }

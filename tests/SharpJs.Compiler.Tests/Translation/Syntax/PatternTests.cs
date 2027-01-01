@@ -355,12 +355,12 @@ public sealed class PatternTests : SyntaxTest
         class Pair {
           constructor(n) {
             RegisterType(this, ["Probe/Pair", "System.Object"], Pair.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           Deconstruct(a, b) {
-            a.set(this._3Cn_3EP | 0);
-            b.set(this._3Cn_3EP + 1 | 0);
+            a.set(this.n | 0);
+            b.set(this.n + 1 | 0);
           }
         }
 

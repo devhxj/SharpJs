@@ -68,9 +68,7 @@ class DoubleAccumulator extends Accumulator {
 }
 
 class ReadableStructures$Delegates {
-  static $cached$BoundRelay$3 = null;
   static $cached$Observe$1 = null;
-  static $cached$Record$0 = null;
   static $cached$Replace$2 = null;
 }
 
@@ -81,16 +79,6 @@ class ReadableStructures$Closure76_0 {
   item = 0;
   $lambda$IterationCaptures$0() {
     Record(this.item);
-  }
-}
-
-class ReadableStructures$Closure77_0 {
-  value = 0;
-  $lambda$SharedCapture$0() {
-    return this.value = this.value + 1 | 0;
-  }
-  $lambda$SharedCapture$1() {
-    return this.value;
   }
 }
 
@@ -144,10 +132,8 @@ export function CacheText(text, clear) {
 export function CachedMethod(value) {
   value |= 0;
   calls = 0;
-  const callback = ReadableStructures$Delegates.$cached$Record$0 ??= CreateDelegate(null, Record, "[Example]ReadableStructures::Record|0/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 1, 1);
-  callback(value);
-  const value2 = value + 1 | 0;
-  callback(value2);
+  Record(value);
+  Record(value + 1 | 0);
   return calls;
 }
 export function CachedSnapshot(value) {
@@ -311,7 +297,7 @@ export function ForLoop(limit) {
 }
 export function ForwardIdentity(value) {
   value |= 0;
-  return (ReadableStructures$Delegates.$cached$BoundRelay$3 ??= CreateDelegate(null, BoundRelay, "[Example]ReadableStructures::BoundRelay|0/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 1, 1))(value) + BoundRelay(value) | 0;
+  return BoundRelay(value) + BoundRelay(value) | 0;
 }
 export function ForwardValue(value) {
   value |= 0;
@@ -718,9 +704,8 @@ export function SeparateTests(value) {
 }
 export function SharedCapture(value) {
   value |= 0;
-  const value2 = new ReadableStructures$Closure77_0;
-  value2.value = value;
-  return value2.$lambda$SharedCapture$0() * 100 + value2.$lambda$SharedCapture$1() * 10 + value2.$lambda$SharedCapture$0() | 0;
+  const callback = () => value = value + 1 | 0;
+  return callback() * 100 + value * 10 + callback() | 0;
 }
 export function SharedCounterAliases(initial, left, right) {
   initial |= 0;

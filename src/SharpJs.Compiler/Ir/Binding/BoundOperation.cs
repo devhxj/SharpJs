@@ -177,11 +177,18 @@ internal sealed record BoundCapture(string Name, StackType StackType, MarshalSpe
     internal BoundCapture(IrParameter parameter, CaptureAccess access) :
         this(parameter.Name, parameter.StackType, parameter.Marshal, access) { }
 
+    /// <summary>在当前方法内展开的回调使用同一个声明身份。待导入及嵌套函数确定后再分配名字。</summary>
+    internal ILAst.ILVariable? Local { get; init; }
+    internal string BindingName => Local?.Name ?? Name;
+
     /// <summary>整个捕获组都不能写此绑定时，外层的读取才可合并进初始化器。</summary>
     internal bool ReadOnly { get; init; }
 
     /// <summary>只读绑定的初始化器可追溯到 newobj 时，组内所有读点都持有这个确切类型。</summary>
     internal string? ConstructedType { get; init; }
+
+    /// <summary>入口已证明初始化器的每条路径都产生已定义的值，允许显式 null。</summary>
+    internal bool Defined { get; init; }
 }
 internal enum CaptureAccess { Load, Store, Assign, Declare }
 internal sealed record BoundLoadArg(StackType Type, int Index, string ArgName, bool NeedsClone) : BoundOperation;
@@ -299,6 +306,12 @@ internal abstract record BoundDispatchCall(StackType? ResultType, int Arity, boo
 internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn)
     : BoundDispatchCall(ResultType, Arity, CloneReturn)
 {
+    /// <summary>具体集合的值类型游标每次打开都独立分配。接口、生成器及用户虚槽可能交回原对象。</summary>
+    internal bool CreatesValueCursor => this is
+        { ResultType: StackType.ValueType, DispatchSlot: null, SlotArity: 0,
+          Target: IrBoundCallTarget { Binding.SelfHosted.IsBuiltIn: true },
+          RuntimeOperation: RuntimeOp.CollectionGetEnumerator or RuntimeOp.BufferGetEnumerator };
+
     /// <summary>已证明内联结果为此区间内的整数。单凭 i4 签名无法排除 JS 布尔值或未截断的无符号值。</summary>
     internal ILAst.Int32Range? IntegerRange { get; init; }
     /// <summary>方法指针原样转发托管调用时，最后一个操作数是待展开的实参数组。</summary>

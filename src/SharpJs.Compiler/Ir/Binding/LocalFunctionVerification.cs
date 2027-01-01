@@ -173,17 +173,18 @@ internal sealed partial class LocalFunctions
 
         var outer = new Projection { RemovedLocal = frame.Index };
         var fields = ReadInitialCaptures(owner, frame.Index, outer);
-        if (fields.Count == 0 || fields.Values.Select(v => v.Index).Distinct().Count() != fields.Count ||
+        if (fields.Values.Select(v => v.Index).Distinct().Count() != fields.Count ||
             hiddenParameters.Keys.Any(child =>
                 child.Parameters.Any(p => fields.Values.Any(v => v.ArgName == p.Name)))) return;
 
-        // 只读帧通常可以在绑定时直接消掉。外层仍可能写回同一个字段，
-        // 此时与可写捕获共用基于真实读写点的分析，绝不把后续写入当成初始化。
-        if (!readOnly || owner.Blocks.Any(block => block.Ops.Any(op =>
-                op is IrStoreField write && fields.ContainsKey(write.FieldJsName) && !outer.Omitted.Contains(op))))
-        {
+        // 帧本身的额外读取、写入或跨分支初始化由结构化树核对。其他结构体的
+        // 取址和字段写入不影响这个判断。此处只传递入口证据，不发布部分改写。
+        void Defer() =>
             Frames.Add(new(owner, frame.Index, fields.ToDictionary(p => p.Key, p => owner.Parameters[p.Value.Index]),
                 hiddenParameters.Keys.ToDictionary(child => child.MethodHandle)));
+        if (fields.Count == 0 || !readOnly)
+        {
+            Defer();
             return;
         }
 
@@ -197,14 +198,23 @@ internal sealed partial class LocalFunctions
                 if (outer.Omitted.Contains(op)) continue;
                 if (op is IrMakeRef { Target: IrLocalReferenceTarget local } reference && local.Index == frame.Index)
                 {
-                    if (!reference.NeedsClone || i + 1 >= ops.Length ||
-                        !ForwardFrame(ops[i + 1], reference.Slot, outer)) return;
+                    if (!reference.NeedsClone || i + 1 >= ops.Length) return;
+                    if (!ForwardFrame(ops[i + 1], reference.Slot, outer))
+                    {
+                        Defer();
+                        return;
+                    }
                     outer.Omitted.Add(reference);
                     i++;
                     continue;
                 }
                 if (op is IrLoadLocal load && load.Index == frame.Index ||
-                    op is IrStoreLocal store && store.Index == frame.Index ||
+                    op is IrStoreField write && fields.ContainsKey(write.FieldJsName))
+                {
+                    Defer();
+                    return;
+                }
+                if (op is IrStoreLocal store && store.Index == frame.Index ||
                     op is IrStoreArg arg && fields.Values.Any(v => v.Index == arg.Index) ||
                     op is IrMakeRef { Target: IrParameterReferenceTarget parameter } &&
                         fields.Values.Any(v => v.Index == parameter.Index) ||

@@ -260,9 +260,12 @@ public sealed class VariableAdoptionTests : TranslationTest
 
         var delegated = Function(module, "DelegateLocal");
         Assert.Empty(delegated.Body.ChildNodes.OfType<FunctionDeclaration>());
-        var call = Assert.Single(Descendants(delegated).OfType<CallExpression>());
-        Assert.IsType<MemberExpression>(call.Callee);
-        Assert.Equal(3, Assert.IsType<NumericLiteral>(Assert.Single(call.Arguments)).Value);
+        Assert.Empty(Descendants(delegated).OfType<CallExpression>());
+        Assert.Empty(Descendants(delegated).OfType<NewExpression>());
+        Assert.True(Assert.Single(Descendants(delegated).OfType<ReturnStatement>()).Argument is
+            BinaryExpression { Operator: Acornima.Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
+                Left: BinaryExpression { Operator: Acornima.Operator.Addition,
+                    Left: NumericLiteral { Value: 3 }, Right: Identifier { Name: "value" } } });
     }
 
     [Fact]

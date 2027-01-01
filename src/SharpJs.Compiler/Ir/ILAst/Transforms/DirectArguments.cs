@@ -81,20 +81,13 @@ internal sealed class DirectArguments(AssemblySet set)
         foreach (var body in changed) body.Apply();
     }
 
-    private sealed class Body(StructuredMethodIr function, DirectArguments group, bool export) : LexicalFlowVisitor
+    private sealed class Body(StructuredMethodIr function, DirectArguments group, bool export) : VectorBorrowing(function)
     {
-        private readonly Dictionary<ILVariable, int> uses = [];
-        private readonly Dictionary<ILVariable, int> elementAddresses = [];
-        private LocalArrayAccess? arrays;
-        internal StructuredMethodIr Function => function;
         internal bool Export => export;
-
-        internal void Scan() => Visit(function.Body, Root);
 
         protected override void Read(ILInstruction instruction, Scope scope)
         {
-            if (instruction is ContainerValue region) Visit(region.Body, scope);
-            foreach (var child in instruction.Children) Read(child, scope);
+            base.Read(instruction, scope);
             if (instruction is Instruction { Operation: BoundCall { DispatchSlot: null, SpreadLast: false,
                     Target: IrModuleCallTarget target } } call &&
                 group.methods.TryGetValue((target.Assembly, target.Handle), out var method))
@@ -102,57 +95,6 @@ internal sealed class DirectArguments(AssemblySet set)
                 method.Remaining.Remove(target);
                 method.Calls.Add((this, call));
             }
-            if (LocalArrayAccess.ElementAccess(instruction) && instruction.Children[0] is LdLoc { IsAddress: false } load)
-                uses[load.Variable] = uses.GetValueOrDefault(load.Variable) + 1;
-            if (instruction is Instruction { Operation: BoundArrayElemRef { CloneStruct: false },
-                    Children: [LdLoc { IsAddress: false } array, _] })
-                elementAddresses[array.Variable] = elementAddresses.GetValueOrDefault(array.Variable) + 1;
-        }
-
-        internal (IrArrayLayout Layout, int Minimum)? Source(ILInstruction value)
-        {
-            // 只借出未暴露的局部存储。另一读点若交给宿主，缓冲区可能已经被转移。
-            if (value is LdLoc { IsAddress: false, Variable: { IsSingleDefinition: true, DeclareAtStore: true,
-                Definitions: [var definition] } slot } &&
-                slot.LoadCount == uses.GetValueOrDefault(slot) + elementAddresses.GetValueOrDefault(slot) + 1)
-                value = definition.Value;
-            else if (LocalArrayAccess.EmptyLayout(value) is { } empty)
-                return (empty, 0);
-            if (value is not Instruction { Operation: BoundNewArray { Rank: 1, Layout.HasScalarElements: true } array } allocation)
-                return null;
-            return (array.Layout, array.InitializerCount > 0 ? array.InitializerCount :
-                Math.Max(0, Int32Range.Of(allocation.Children[0])?.Min ?? 0));
-        }
-
-        internal bool Borrow(ILVariable input, IrArrayLayout layout, int minimum)
-        {
-            // 返回 ref 只把元素位置交给调用方。元素地址自己检查范围，可以保留该检查并省掉
-            // 向量的身份登记。原生整数的内存解释仍要依赖登记的字节格式。
-            int positions = elementAddresses.GetValueOrDefault(input);
-            if (input.LoadCount != uses.GetValueOrDefault(input) + positions ||
-                positions > 0 && layout.Storage.RequiresByteConversion) return false;
-            (arrays ??= new(function)).Parameter(input, layout, minimum);
-            return true;
-        }
-
-        internal void Borrow(Instruction call, int index, IrArrayLayout layout)
-        {
-            // Empty 的缓存身份只有在所有使用点都不可能观察引用时才可消去。
-            if (call.Children[index] is Instruction { Operation.RuntimeOperation: RuntimeOp.EmptyArray } empty)
-            {
-                var zero = new Instruction(new BoundLoadConst(StackType.Int32, 0), StackType.Int32, [], empty.Origin);
-                empty.Rewrite(new BoundNewArray(1, layout), [zero]);
-            }
-            (arrays ??= new(function)).Borrow(call, 1, index);
-        }
-
-        internal void Apply()
-        {
-            arrays!.Run();
-            function.Temporaries.RemoveAll(v => v.LoadCount + v.StoreCount == 0);
-            // 调用点提供的布局可能让此前不能展开的取址变成局部读写，新快照仍走统一命名。
-            if (function.Temporaries.Any(v => v.Name == null)) AssignVariableNames.Run(function);
-            function.Complete(nameof(DirectArguments));
         }
     }
 }

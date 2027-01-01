@@ -16,7 +16,6 @@ internal sealed class ReflectionTypes : IShapeObject;
 internal sealed class ReflectedType : IShapeObject
 {
     public AssemblyIdentity Assembly { get; set; } = null!;
-    public string Name { get; set; } = null!;
     public string FullName { get; set; } = null!;
     public string? Namespace { get; set; }
     public string? Definition { get; set; }

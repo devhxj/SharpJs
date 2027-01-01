@@ -1080,19 +1080,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -1110,20 +1097,15 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          for (let i = 0; i < (value.x | 0); i++) {
+          for (let i = 0; i < x; i++) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, value$ref) | 0;
+              total = total + Adjust(i) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -2211,19 +2193,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -2241,20 +2210,15 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
+          for (let i = x; i >= 0; i = i - 1 | 0) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, value$ref) | 0;
+              total = total + Adjust(i) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -3342,19 +3306,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -3372,20 +3323,15 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
+          for (let i = 0; i < x; i = i + 2 | 0) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, value$ref) | 0;
+              total = total + Adjust(i) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -4543,19 +4489,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -4573,22 +4506,17 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
           let total2 = 0;
-          for (let i = value.x; total2 < (i | 0); i = i - 1 | 0) {
+          for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
             const lease = new Lease;
             try {
-              total = total + Adjust(total2, value$ref) | 0;
+              total = total + Adjust(total2) | 0;
               total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -5771,19 +5699,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -5801,25 +5716,20 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
             total2 = total2 + 1 | 0;
-            if (total2 >= (value.x | 0)) {
+            if (total2 >= x) {
               break;
             }
             const lease = new Lease;
             try {
-              total = total + Adjust(total2, value$ref) | 0;
+              total = total + Adjust(total2) | 0;
               total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -6941,19 +6851,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -6971,26 +6868,21 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
           let i = 0;
           do {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, value$ref) | 0;
+              total = total + Adjust(i) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } while (++i < (value.x | 0));
+          } while (++i < x);
           return total + releases * 31 | 0;
         }
 
@@ -8105,19 +7997,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -8135,20 +8014,15 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          for (let i = 0; i < (value.x | 0); i++) {
+          for (let i = 0; i < x; i++) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, value$ref) | 0;
+              total = total + Adjust(i) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -9380,19 +9254,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -9410,21 +9271,16 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          const array = Int32Array.of(0, value.x, 1, value.x + 1, 2);
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
           for (const item of array) {
             const lease = new Lease;
             try {
-              total = total + Adjust(item, value$ref) | 0;
+              total = total + Adjust(item) | 0;
               total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -9472,10 +9328,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9495,26 +9348,15 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if (!(value2 & 1)) {
-                  total = total * 7 + value2 + 1 | 0;
-                }
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (!(item & 1)) {
+                total = total * 7 + item + 1 | 0;
               }
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -9558,10 +9400,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9581,27 +9420,16 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) === 1) {
-                  break;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item === 1) {
+                break;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -9645,10 +9473,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9668,27 +9493,16 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) === 2) {
-                  return total + value2 | 0;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item === 2) {
+                return total + item | 0;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -9734,10 +9548,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9757,29 +9568,18 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if (value2) {
-                  if ((value2 | 0) > 2) {
-                    break;
-                  }
-                  total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item) {
+                if (item > 2) {
+                  break;
                 }
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+                total = total * 7 + item + 1 | 0;
               }
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -9827,10 +9627,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9850,29 +9647,18 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) < 1) {
-                  total = total - 1 | 0;
-                } else {
-                  total = (value2 | 0) === 2 ? total * 2 | 0 : total ^ value2;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item < 1) {
+                total = total - 1 | 0;
+              } else {
+                total = item === 2 ? total * 2 | 0 : total ^ item;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -9917,10 +9703,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -9940,27 +9723,16 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) === 1) {
-                  break;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item === 1) {
+                break;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10016,10 +9788,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10039,37 +9808,26 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                $exit0: {
-                  switch (value2 | 0) {
-                    case 0:
-                      break $exit0;
-                    case 1:
-                      total = total + 4 | 0;
-                      break;
-                    case 2:
-                      return total;
-                    default:
-                      total = total - 1 | 0;
-                  }
-                  total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              $exit0: {
+                switch (item) {
+                  case 0:
+                    break $exit0;
+                  case 1:
+                    total = total + 4 | 0;
+                    break;
+                  case 2:
+                    return total;
+                  default:
+                    total = total - 1 | 0;
                 }
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+                total = total * 7 + item + 1 | 0;
               }
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10121,10 +9879,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10144,34 +9899,23 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                $join0: {
-                  if ((value2 | 0) !== 1) {
-                    if ((value2 | 0) !== 2) {
-                      break $join0;
-                    }
-                  } else {
-                    total = total + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              $join0: {
+                if (item !== 1) {
+                  if (item !== 2) {
+                    break $join0;
                   }
-                  total = total + 3 | 0;
+                } else {
+                  total = total + 1 | 0;
                 }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+                total = total + 3 | 0;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10222,10 +9966,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10245,29 +9986,18 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) <= x) {
-                  if ((value2 | 0) === 1) {
-                    total = total + value2 | 0;
-                  }
-                  total = total * 7 + value2 + 1 | 0;
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item <= x) {
+                if (item === 1) {
+                  total = total + item | 0;
                 }
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+                total = total * 7 + item + 1 | 0;
               }
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10310,10 +10040,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10334,33 +10061,22 @@ public sealed class LoopResourceTests : SyntaxTest
           let merged;
           let total = 0;
           releases = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value = Clone(GetCollectionEnumerator(value4));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                const value3 = total;
-                if ((value2 | 0) <= 1) {
-                  merged = total - 1 | 0;
-                  total = merged;
-                } else {
-                  merged = total;
-                  total = merged + 1 | 0;
-                }
-                total = value3 + merged | 0;
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              const value = total;
+              if (item <= 1) {
+                merged = total - 1 | 0;
+                total = merged;
+              } else {
+                merged = total;
+                total = merged + 1 | 0;
               }
+              total = value + merged | 0;
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10409,10 +10125,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10432,27 +10145,16 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                for (let i = 0; i < 3 && i !== (value2 | 0); i = i + 1 | 0) {
-                  total = total + i | 0;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              for (let i = 0; i < 3 && i !== item; i = i + 1 | 0) {
+                total = total + i | 0;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10501,10 +10203,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10524,29 +10223,18 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                for (let i = 0; i < 3; i++) {
-                  if (i !== (value2 | 0)) {
-                    total = total * 3 + i | 0;
-                  }
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              for (let i = 0; i < 3; i++) {
+                if (i !== item) {
+                  total = total * 3 + i | 0;
                 }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10590,10 +10278,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10613,25 +10298,14 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                total = total + (((value2 | 0) !== 1 ? value2 : null) ?? x) | 0;
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
-              }
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              total = total + ((item !== 1 ? item : null) ?? x) | 0;
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10675,10 +10349,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10698,27 +10369,16 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if ((value2 | 0) > 0 && (value2 | 0) < 3) {
-                  total ^= x;
-                }
-                total = total * 7 + value2 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (item > 0 && item < 3) {
+                total ^= x;
               }
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10762,11 +10422,8 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -10786,26 +10443,15 @@ public sealed class LoopResourceTests : SyntaxTest
           x |= 0;
           let total = 0;
           releases = 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 0);
-          Add(value3, 2);
-          Add(value3, 1);
-          let value = Clone(GetCollectionEnumerator(value3));
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = new Lease;
-              try {
-                if (!(value2 && DivideInt32(12, value2) > 4)) {
-                  total = total * 7 + value2 + 1 | 0;
-                }
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              if (!(item && DivideInt32(12, item) > 4)) {
+                total = total * 7 + item + 1 | 0;
               }
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value);
           }
           return total + releases * 31 | 0;
         }
@@ -10849,22 +10495,7 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -10882,35 +10513,19 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, value.x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value2 = Clone(GetCollectionEnumerator(value4));
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              const value3 = GetCollectionEnumeratorCurrent(value2);
-              const lease = new Lease;
-              try {
-                total = total + Adjust(value3, value$ref) | 0;
-                total = total * 7 + value3 + 1 | 0;
-              } finally {
-                lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
-              }
+          for (const item of [x, 0, 2, 1]) {
+            const lease = new Lease;
+            try {
+              total = total + Adjust(item) | 0;
+              total = total * 7 + item + 1 | 0;
+            } finally {
+              lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } finally {
-            DisposeCollectionEnumerator(value2);
           }
           return total + releases * 31 | 0;
         }
@@ -12071,19 +11686,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -12101,22 +11703,17 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; j < (value.x | 0); j++) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
               const lease = new Lease;
               try {
-                total = total + Adjust(j, value$ref) | 0;
+                total = total + Adjust(j) | 0;
                 total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -13348,19 +12945,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -13378,21 +12962,16 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          for (const [item, item2] of [[value.x, 2], [0, 3], [1, value.x]]) {
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
             total = total + item2 | 0;
             const lease = new Lease;
             try {
-              total = total + Adjust(item, value$ref) | 0;
+              total = total + Adjust(item) | 0;
               total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -14510,19 +14089,6 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class Lease {
           constructor() {
@@ -14540,22 +14106,17 @@ public sealed class LoopResourceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          function Adjust(v, arg1) {
-            return v + arg1.get().x | 0;
+          function Adjust(v) {
+            return v + x | 0;
           }
-          const value$ref = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          let value = new Probe$Closure2_0;
-          value.x = x;
           let total = 0;
           releases = 0;
-          const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
+          const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
           for (let i = 0; i < text.length; i++) {
             const ch = text.charCodeAt(i);
             const lease = new Lease;
             try {
-              total = total + Adjust(ch, value$ref) | 0;
+              total = total + Adjust(ch) | 0;
               total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();

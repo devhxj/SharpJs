@@ -66,8 +66,8 @@ internal static class AssignVariableNames
         }
         NameMerges(function);
         foreach (var variable in function.Temporaries)
-            variable.Name = SourceName(function, variable) ??
-                (variable.IsIterationVariable ? variable.Name ?? "item" :
+            variable.Name = SourceName(function, variable) ?? variable.Name ??
+                (variable.IsIterationVariable ? "item" :
                     FromDefinition(variable) ?? (variable.StackType == StackType.ManagedRef ? "reference" : "value"));
     }
 
@@ -130,9 +130,11 @@ internal static class AssignVariableNames
         {
             Instruction { Operation: BoundCall { Target: IrModuleCallTarget call } } => GetterName(call.JsName),
             Instruction { Operation: BoundCall { Target: IrInstanceCallTarget call } } => GetterName(call.MethodJsName),
-            Instruction { Operation: BoundNewArray } => "array",
+            ArrayValues or Instruction { Operation: BoundNewArray } => "array",
             Instruction { Operation: BoundNewObj obj } => obj.VariableName,
-            DelegateValue or NullCoalescingStore { Children: [_, DelegateValue] } => "callback",
+            ExpressionFactoryValue { LocalName: { } name } => name,
+            DelegateValue or ExpressionFactoryValue { Kind: LambdaKind.Callback } or
+                NullCoalescingStore { Children: [_, DelegateValue] } => "callback",
             Instruction { Operation: BoundLoadField field } => JsNaming.ReadableStem(field.FieldJsName),
             Instruction { Operation: BoundLoadStaticField field } => JsNaming.ReadableStem(field.JsName),
             Instruction { Operation: BoundIsInst test } => TypeName(test.TypeTag),

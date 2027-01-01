@@ -17,7 +17,7 @@ internal static partial class ListT1Module
     public static object ToArray(object? list, string type, object factory) => ArrayModule.ListToArray(list, type, factory);
 
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::.ctor()</summary>
-    [Jazor(Op.Import,
+    [Jazor(Op.Import, RuntimeOp.ListCreate,
         "instance void System.Collections.Generic.List<T>::.ctor()",
         Context = ImportContext.Sequence,
         Note = "Backed by JS Array; supports iteration for LINQ.",
@@ -30,7 +30,7 @@ internal static partial class ListT1Module
     }
 
     /// <summary>容量与底层 JS Array 长度分开保存，不能提前创建空项。</summary>
-    [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::.ctor(int32)",
+    [Jazor(Op.Import, RuntimeOp.ListWithCapacity, "instance void System.Collections.Generic.List<T>::.ctor(int32)",
         Context = ImportContext.Sequence, DifferentialCase = "language:collections/ListRanges.cs")]
     public static Array<object?> WithCapacity(int capacity, string types, object? box)
     {
@@ -52,7 +52,7 @@ internal static partial class ListT1Module
         CollectionModule.CreateCollectionView(RuntimeModule.EnsureNotNull(list), types, box);
 
     /// <summary>instance int32 System.Collections.Generic.List&lt;T&gt;::get_Count()</summary>
-    [Jazor(Op.Import,
+    [Jazor(Op.Import, RuntimeOp.ListCount,
         "instance int32 System.Collections.Generic.List<T>::get_Count()",
         Note = "Returns JS Array length as int32.",
         DifferentialCase = "Collections.ListOps")]
@@ -60,7 +60,7 @@ internal static partial class ListT1Module
         => CollectionModule.CarrierCount(list);
 
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::Add(T)</summary>
-    [Jazor(Op.Import,
+    [Jazor(Op.Import, RuntimeOp.ListAdd,
         "instance void System.Collections.Generic.List<T>::Add(T)",
         Note = "Appends element to backing JS Array.",
         DifferentialCase = "Collections.ListOps")]
@@ -117,7 +117,7 @@ internal static partial class ListT1Module
     }
 
     /// <summary>instance T System.Collections.Generic.List&lt;T&gt;::get_Item(int32)</summary>
-    [Jazor(Op.Import,
+    [Jazor(Op.Import, RuntimeOp.ListItem,
         "instance T System.Collections.Generic.List<T>::get_Item(int32)",
         Note = "Bounds-checked read throwing ArgumentOutOfRangeException.",
         DifferentialCase = "Collections.ListOutOfRange")]

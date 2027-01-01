@@ -25,7 +25,7 @@ public sealed class AdoptionTests : TranslationTest
         .OfType<FunctionDeclaration>().Single(f => f.Id?.Name == name);
 
     [Fact]
-    public void OnlyGuardedReadsAndTheCachedSnapshotLoseTheirNullChecks()
+    public void GuardedReadsAndDirectMethodGroupCallsLoseTheirNullChecks()
     {
         var label = Function("ReadLabel");
         var condition = Assert.Single(Nodes(label).OfType<ConditionalExpression>());
@@ -33,9 +33,9 @@ public sealed class AdoptionTests : TranslationTest
         Assert.IsType<MemberExpression>(condition.Alternate);
         Assert.Empty(Calls(label, "EnsureNotNull"));
         var cached = Function("CachedMethod");
-        var snapshot = Assert.Single(Nodes(cached).OfType<VariableDeclarator>(),
-            v => v.Init is AssignmentExpression { Operator: Operator.NullishCoalescingAssignment });
-        Assert.Equal(2, Calls(cached, Assert.IsType<Identifier>(snapshot.Id).Name).Count());
+        Assert.Empty(Nodes(cached).OfType<VariableDeclarator>());
+        Assert.Empty(Calls(cached, "CreateDelegate"));
+        Assert.Equal(2, Calls(cached, "Record").Count());
         Assert.Empty(Calls(cached, "EnsureNotNull"));
         Assert.NotEmpty(Calls(Function("NullReceiver"), "EnsureNotNull"));
     }
@@ -171,9 +171,10 @@ public sealed class AdoptionTests : TranslationTest
         Assert.Single(Calls(increment, "Record"));
         Assert.Empty(Calls(forward, "Relay"));
         var identity = Function("ForwardIdentity");
-        var capture = Assert.Single(Calls(identity, "CreateDelegate"));
-        Assert.Equal("BoundRelay", Assert.IsType<Identifier>(capture.Arguments[1]).Name);
-        Assert.Single(Calls(identity, "BoundRelay"));
+        Assert.Empty(Calls(identity, "CreateDelegate"));
+        Assert.Equal(2, Calls(identity, "BoundRelay").Count());
+        var capture = Assert.Single(Calls(Function("Replace"), "CreateDelegate"));
+        Assert.Equal("Observe", Assert.IsType<Identifier>(capture.Arguments[1]).Name);
     }
 
     [Fact]

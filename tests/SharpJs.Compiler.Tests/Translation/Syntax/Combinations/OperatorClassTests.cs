@@ -24,26 +24,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() + b.get_N() | 0);
           }
         }
 
@@ -76,25 +72,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() + b.get_N() | 0);
           }
         }
 
@@ -129,25 +124,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() + b.get_N() | 0);
           }
         }
 
@@ -183,23 +177,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() + b.get_N() | 0);
           }
         }
 
@@ -242,17 +232,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + b.get_N() | 0);
           }
         }
 
@@ -304,11 +294,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -353,26 +343,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() + b.get_N() | 0);
           }
         }
 
@@ -413,17 +399,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Addition(a, b) {
-            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + b.get_N() | 0);
           }
         }
 
@@ -456,26 +442,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() - b.get_N() | 0);
           }
         }
 
@@ -508,25 +490,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() - b.get_N() | 0);
           }
         }
 
@@ -561,25 +542,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() - b.get_N() | 0);
           }
         }
 
@@ -615,23 +595,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() - b.get_N() | 0);
           }
         }
 
@@ -674,17 +650,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - b.get_N() | 0);
           }
         }
 
@@ -736,11 +712,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -785,26 +761,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(a.get_N() - b.get_N() | 0);
           }
         }
 
@@ -845,17 +817,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Subtraction(a, b) {
-            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - b.get_N() | 0);
           }
         }
 
@@ -888,26 +860,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(a.get_N(), b.get_N()));
           }
         }
 
@@ -940,25 +908,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(a.get_N(), b.get_N()));
           }
         }
 
@@ -993,25 +960,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(a.get_N(), b.get_N()));
           }
         }
 
@@ -1047,23 +1013,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(a.get_N(), b.get_N()));
           }
         }
 
@@ -1106,17 +1068,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -1168,11 +1130,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -1217,26 +1179,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(a.get_N(), b.get_N()));
           }
         }
 
@@ -1277,17 +1235,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Multiply(a, b) {
-            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -1320,27 +1278,24 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1374,25 +1329,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1428,25 +1382,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1482,24 +1435,21 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1543,17 +1493,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -1606,11 +1556,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -1655,27 +1605,24 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1717,17 +1664,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Division(a, b) {
-            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -1760,27 +1707,24 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1814,25 +1758,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1868,25 +1811,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1922,24 +1864,21 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -1983,17 +1922,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -2046,11 +1985,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -2095,27 +2034,24 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(a.get_N(), b.get_N()));
           }
         }
 
@@ -2157,17 +2093,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Modulus(a, b) {
-            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), b.get_N()));
           }
         }
 
@@ -2200,26 +2136,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(a.get_N() & b.get_N());
           }
         }
 
@@ -2252,25 +2184,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(a.get_N() & b.get_N());
           }
         }
 
@@ -2305,25 +2236,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(a.get_N() & b.get_N());
           }
         }
 
@@ -2359,23 +2289,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(a.get_N() & b.get_N());
           }
         }
 
@@ -2418,17 +2344,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & b.get_N());
           }
         }
 
@@ -2480,11 +2406,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -2529,26 +2455,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(a.get_N() & b.get_N());
           }
         }
 
@@ -2589,17 +2511,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & b.get_N());
           }
         }
 
@@ -2632,26 +2554,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(a.get_N() | b.get_N());
           }
         }
 
@@ -2684,25 +2602,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(a.get_N() | b.get_N());
           }
         }
 
@@ -2737,25 +2654,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(a.get_N() | b.get_N());
           }
         }
 
@@ -2791,23 +2707,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(a.get_N() | b.get_N());
           }
         }
 
@@ -2850,17 +2762,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | b.get_N());
           }
         }
 
@@ -2912,11 +2824,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -2961,26 +2873,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(a.get_N() | b.get_N());
           }
         }
 
@@ -3021,17 +2929,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | b.get_N());
           }
         }
 
@@ -3064,26 +2972,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(a.get_N() ^ b.get_N());
           }
         }
 
@@ -3116,25 +3020,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(a.get_N() ^ b.get_N());
           }
         }
 
@@ -3169,25 +3072,24 @@ public sealed class OperatorClassTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(a.get_N() ^ b.get_N());
           }
         }
 
@@ -3223,23 +3125,19 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(a.get_N() ^ b.get_N());
           }
         }
 
@@ -3282,17 +3180,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ b.get_N());
           }
         }
 
@@ -3344,11 +3242,11 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
@@ -3393,26 +3291,22 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class V {
           constructor(n) {
-            RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return this._3Cn_3EP;
+            return this.n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_Explicit(v) {
-            return EnsureNotNull(v).get_N();
+            return v.get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(a.get_N() ^ b.get_N());
           }
         }
 
@@ -3453,17 +3347,17 @@ public sealed class OperatorClassTests : SyntaxTest
         class V {
           constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           get_N() {
-            return EnsureNotNull(this)._3Cn_3EP;
+            return EnsureNotNull(this).n;
           }
           static op_Implicit(v) {
             return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ b.get_N());
           }
         }
 

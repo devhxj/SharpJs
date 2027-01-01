@@ -147,14 +147,6 @@ public sealed class VarianceTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
-        class Probe$Closure6_0 {
-          y = 0;
-          $lambda$Run$0(a) {
-            const value = EnsureNotNull(a).Read();
-            this.y = value | 0;
-          }
-        }
-
         class A {
           constructor() {
             RegisterType(this, ["Probe/A", "System.Object"], A.prototype, null);
@@ -184,12 +176,14 @@ public sealed class VarianceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure6_0;
-          value.y = 0;
+          let y = 0;
+          const callback = a => {
+            y = EnsureNotNull(a).Read() | 0;
+          };
           const c = new C;
           c.N = x;
-          value.$lambda$Run$0(c);
-          return value.y;
+          callback(c);
+          return y;
         }
 
         """u8,
@@ -545,11 +539,11 @@ public sealed class VarianceTests : SyntaxTest
         class Box {
           constructor(v) {
             RegisterType(this, ["Probe/Box", "Probe/Source<Probe/C>", "System.Object"], Box.prototype, null);
-            this._3Cv_3EP = v;
+            this.v = v;
           }
-          _3Cv_3EP = null;
+          v = null;
           Get() {
-            return this._3Cv_3EP;
+            return this.v;
           }
           $i$Example_Probe_2FSource_601___5BExample_5DProbe_2FA$Get() {
             return this.Get();

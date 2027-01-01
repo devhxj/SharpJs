@@ -33,12 +33,12 @@ internal static class CollectionsMarshalModule
         return index < 0 ? null : ArrayModule.ElementRef(JsRuntime.Get(map, "$values"), index, copy != 0, false);
     }
 
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.Runtime.InteropServices.CollectionsMarshal::AsSpan(System.Collections.Generic.List<T>)",
+    [Jazor(Op.Import, RuntimeOp.ListAsSpan, "generic<1> System.Span<T> System.Runtime.InteropServices.CollectionsMarshal::AsSpan(System.Collections.Generic.List<T>)",
         DifferentialCase = Case)]
     public static object? AsSpan(object? list) => SpanModule.SpanFromArray(list);
 
     /// <summary>JS 数组扩容留下空洞，托管读取必须得到有效元素。新增槽按闭合元素类型独立初始化。</summary>
-    [Jazor(Op.Import, "generic<1> void System.Runtime.InteropServices.CollectionsMarshal::SetCount(System.Collections.Generic.List<T>, int32)",
+    [Jazor(Op.Import, RuntimeOp.ListSetCount, "generic<1> void System.Runtime.InteropServices.CollectionsMarshal::SetCount(System.Collections.Generic.List<T>, int32)",
         Context = ImportContext.ElementDefault, DifferentialCase = Case)]
     public static void SetCount(object? list, int count, object? initial)
     {

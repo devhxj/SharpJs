@@ -33,7 +33,23 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     /// <summary>依赖和归属都确定后，按最终方法体检查所有分配点，包含前一轮已完成的调用方。</summary>
     internal void AnalyzeInstances(InstanceUsage instances)
     {
+        foreach (var (method, body) in finalized)
+            if (method.Assembly is { } image && !method.IsInstance && !method.IsConstructor &&
+                !pointers.Contains((image, method.MethodHandle)) &&
+                typeCalls.TryGetValue((image, method.MethodHandle), out var sites))
+                instances.TrackStatic(method, body.Tree, sites);
         foreach (var (method, body) in finalized) instances.Observe(method, body.Tree);
+        instances.Complete(directCalls ??= new());
+    }
+
+    /// <summary>只标记已经用恢复正文替代入口的 MoveNext。它若另有调用者，链接时仍会保留声明。</summary>
+    internal HashSet<IrMethod> RecoveredResumes()
+    {
+        var methods = new HashSet<IrMethod>(ReferenceEqualityComparer.Instance);
+        foreach (var (method, body) in finalized)
+            if (body.Tree.Suspension == StateMachineKind.Async && registered[method].Resume is { } resume)
+                methods.Add(resume);
+        return methods;
     }
 
     internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; set; }
@@ -41,8 +57,17 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     internal HashSet<IrMethod> NativeIterators { get; } = new(ReferenceEqualityComparer.Instance);
     public void Dispose() => session.Dispose();
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), HashSet<IrModuleCallTarget>> called = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), HashSet<IrInternalStaticCallTarget>> typeCalls = [];
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> pointers = [];
     internal void ObservePointer(LoadedAssembly image, MethodDefinitionHandle method) => pointers.Add((image, method));
+    internal void ObserveCall(IrInternalStaticCallTarget call, bool addressTaken)
+    {
+        if (addressTaken) { ObservePointer(call.Assembly, call.Handle); return; }
+        if (!call.Instance.IsEmpty) return;
+        var key = (call.Assembly, call.Handle);
+        if (!typeCalls.TryGetValue(key, out var sites)) typeCalls.Add(key, sites = new(ReferenceEqualityComparer.Instance));
+        sites.Add(call);
+    }
     internal void ObserveCall(IrModuleCallTarget call, bool addressTaken)
     {
         var key = (call.Assembly, call.Handle);
@@ -60,24 +85,33 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         !export || input.IsInstance || HasManagedCaller(input) || UsesTaskSources ||
         Bindings.Runtime?.RequiresContext != false || input.ReturnMarshal.PromiseResult?.PromiseResult != null ||
         input.Blocks.Any(b => b.Ops.Any(op => op is IrRuntimeCall { NotificationSlot: not null }));
-    /// <summary>独立导出的 async 方法可以省去显式状态机。托管调用方会读取同一 Task 的状态，
-    /// 只能使用显式协议。必须在所有方法和取址站点登记后才确定是否可以恢复。</summary>
-    internal StateMachineBindings? PrepareAsync(IrMethod input, TypeNameFormatter formatter, IrBuilder.LoweringScope scope,
+    /// <summary>先验证 MoveNext 中每个挂起点，再根据所有调用方选择原生 async 或托管任务协议。
+    /// 托管入口复用直接异步 CIL 的生成器和完成记录，保留同步完成、取消和嵌套任务身份。</summary>
+    internal StateMachineBindings? PrepareAsync(IrMethod input, bool export, TypeNameFormatter formatter, IrBuilder.LoweringScope scope,
         IReadOnlyDictionary<(LoadedAssembly, MethodDefinitionHandle, string), IrMethod> verified)
     {
         if (input.StateMachine is not { Kind: StateMachineKind.Async } machine || input.Assembly is not { } image ||
-            input.IsInstance || input.GenericParameterCount != 0 || !input.ExceptionRegions.IsEmpty ||
-            HasManagedCaller(input) || !YieldProtocol.IsIntact(bindings) ||
-            input.ReturnMarshal.PromiseResult?.PromiseResult != null ||
+            input.IsInstance && input.Parameters[0].IsValueType || input.GenericParameterCount != 0 ||
+            !input.Instantiation.IsEmpty || !input.ExceptionRegions.IsEmpty || !YieldProtocol.IsIntact(bindings) ||
+            SuspensionShape.Classify(input.ReturnType).Kind != StateMachineKind.Async ||
             image.Metadata.GetTypeDefinition(machine.Type).GetGenericParameters().Count != 0) return null;
         var method = registered[input];
-        if (method.AsyncBody != null) return method.AsyncBody;
+        // 新增依赖可能带来另一模块的调用者。MoveNext 的绑定可以复用，挂起协议要在
+        // 闭包稳定后才固定，否则先访问导出的一轮会漏掉后发现的托管调用或上下文。
+        var managed = RequiresManagedAsync(input, export);
+        if (managed && bindings?.Operations.ContainsKey(RuntimeOp.StartAsync) != true) return null;
+        if (method.AsyncBody is { } existing)
+        {
+            if (!method.Translated) existing.ManagedAsync = managed;
+            return existing;
+        }
         if (session.RecoverStateMachine(image, input.MethodHandle, machine) is not { } body ||
             !verified.TryGetValue((image, body.MoveNext, Instantiation.Empty.Key), out var source) ||
             !body.Body.Function!.Descendants.OfType<IL.Await>().Any())
             return null;
         var projection = IrBuilder.BindStateMachineBody(set, image, formatter, Instantiation.Empty, scope, this, input, machine, body);
         if (projection == null || !TaskAwaitProtocol.Bind(projection, source, registered[source].Tree)) return null;
+        projection.ManagedAsync = managed;
         foreach (var part in body.Regions)
         {
             if (part.Method != body.MoveNext) return null;
@@ -87,12 +121,12 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         return method.AsyncBody = projection;
     }
 
-    internal ILAstMethodResult? RecoverExport(IrMethod input, StateMachineKind kind, StateMachineBindings? projection)
+    internal ILAstMethodResult? RecoverBody(IrMethod input, StateMachineKind kind, StateMachineBindings? projection)
     {
         if (projection == null || input.StateMachine?.Kind != kind ||
             input.Parameters.Any(p => p.IsByRef && !(input.IsInstance && p.Index == 0))) return null;
         if (kind != StateMachineKind.Iterator && !YieldProtocol.IsIntact(bindings)) return null;
-        if (kind == StateMachineKind.Async && HasManagedCaller(input)) return null;
+        if (kind == StateMachineKind.Async && !projection.ManagedAsync && HasManagedCaller(input)) return null;
         var result = projection.Body;
         return result with { CompletedStages = result.CompletedStages.Add("StateMachineRecovery") };
     }
@@ -110,6 +144,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         internal StateMachineBindings? AsyncBody { get; set; }
         internal IrMethod? Resume { get; set; }
         internal BoundMethod Bound => field ??= new(input, null);
+        // 恢复的入口只保留签名。包装器中的 newobj、捕获写入和正文不共享依赖。
+        internal IEnumerable<BoundOperation[]> Sites => Iterator?.Operations ?? Bound.AllSites;
         internal bool Translated { get; set; }
     }
 
@@ -137,10 +173,13 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         IEnumerable<IrLocal> Locals) Dependencies(IrMethod input)
     {
         var method = registered[input];
-        // 恢复的入口只保留签名。包装器中的 newobj、捕获写入和正文不共享依赖。
-        return (method.Iterator?.Operations ?? method.Bound.AllSites,
+        return (method.Sites,
             method.Tree.Dependencies.Helpers(new(set, input.Instantiation)), method.Iterator?.Locals ?? input.Locals);
     }
+
+    /// <summary>类型归属已确定后核对全体已登记站点。只读现有绑定，无需重算各方法的运行时辅助依赖。</summary>
+    internal void VerifyMethodGroupCaches() =>
+        Bindings.MethodGroups.Verify(registered.Values.SelectMany(static method => method.Sites));
 
     internal sealed class TranslationFailure(string message) : Exception(message);
 
@@ -177,12 +216,23 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         return body.Tree;
     }
 
-    /// <summary>仅原生恢复成功的入口可以接管 MoveNext 中的局部函数。显式状态机仍从类方法调用。</summary>
+    /// <summary>恢复成结构化正文的入口接管 MoveNext 中的局部函数。显式状态机仍从类方法调用。</summary>
     internal LocalFunctions.ResumedOwner? PrepareOwner(IrMethod owner, MethodStructurer.ExceptionPlan? plan)
     {
         if (registered[owner].Resume is not { } resume) return null;
         var tree = finalized.TryGetValue(owner, out var result) ? result.Tree : Prepare(owner, plan, null, true);
         return tree.Suspension == StateMachineKind.Async ? new(resume, tree) : null;
+    }
+
+    /// <summary>所有模块先准备被托管代码直接调用的静态异步入口，再翻译只供 JS 使用的调用方。
+    /// 两类入口互斥，证明不依赖文件或方法声明顺序。后续局部函数分析和发射复用同一棵树。</summary>
+    internal void PrepareAsyncResult(IrMethod method, MethodStructurer.ExceptionPlan? plan, bool isExport)
+    {
+        if (method is not { IsInstance: false, GenericParameterCount: 0, Instantiation.IsEmpty: true, Assembly: { } image } ||
+            method.AsyncResult == null && registered[method].AsyncBody == null ||
+            UsesTaskSources || Bindings.Runtime?.RequiresContext != false || !called.ContainsKey((image, method.MethodHandle))) return;
+        var tree = finalized.TryGetValue(method, out var result) ? result.Tree : Prepare(method, plan, null, isExport);
+        Bindings.ObserveAsync(method, tree);
     }
 
     private StructuredMethodIr Prepare(IrMethod ir, MethodStructurer.ExceptionPlan? plan,
@@ -260,7 +310,8 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         method.Translated = true;
         StructuredMethodIr tree;
         var iterator = input.StateMachine?.Kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
-        if ((isExport || iterator) && ILAstTranslation.Recover(input, this, method.Iterator ?? method.AsyncBody, plan, out var recovered) is { } native)
+        if ((method.Iterator ?? method.AsyncBody) is { } machine &&
+            ILAstTranslation.Recover(input, this, machine, plan, out var recovered) is { } native)
         {
             tree = native;
             if (tree.Suspension != StateMachineKind.Async) NativeIterators.Add(input);

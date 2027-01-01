@@ -14,26 +14,9 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = new Probe$Lambdas;
-          }
-          $lambda$Run$0_0(n) {
-            return n * 2 | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          return (Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true))(x);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -49,18 +32,9 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(n) {
-            return n + this.x | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          return value.$lambda$Run$0(5);
+          return 5 + x | 0;
         }
 
         """u8,
@@ -79,24 +53,11 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0() {
-            const x = this.x;
-            this.x = x + 1 | 0;
-          }
-          $lambda$Run$1() {
-            return this.x;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value2 = new Probe$Closure0_0;
-          value2.x = x;
-          const value = value2.$lambda$Run$1();
-          value2.$lambda$Run$0();
-          return value * 10 + value2.$lambda$Run$1() | 0;
+          const value = x;
+          x = x + 1 | 0;
+          return value * 10 + x | 0;
         }
 
         """u8,
@@ -116,19 +77,10 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(n) {
-            const value = n + this.x | 0;
-            return Math.imul(value, value);
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          return value.$lambda$Run$0(2);
+          const value = 2 + x | 0;
+          return Math.imul(value, value);
         }
 
         """u8,
@@ -147,18 +99,9 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        class Probe$Closure0_0 {
-          x = 0;
-          $lambda$Run$0(n) {
-            return n + this.x | 0;
-          }
-        }
-
         export function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          return value.$lambda$Run$0(2);
+          return 2 + x | 0;
         }
 
         """u8,
@@ -322,11 +265,11 @@ public sealed class LambdaTests : SyntaxTest
         """
         class Box {
           constructor(n) {
-            this._3Cn_3EP = n | 0;
+            this.n = n | 0;
           }
-          _3Cn_3EP = 0;
+          n = 0;
           Add(y) {
-            return this._3Cn_3EP + y | 0;
+            return this.n + y | 0;
           }
         }
 
@@ -350,18 +293,12 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-
-        class Probe$Delegates {
-          static $cached$Next$0 = null;
-        }
-
         function Next(n) {
           return n + 1 | 0;
         }
         export function Run(x) {
           x |= 0;
-          return (Probe$Delegates.$cached$Next$0 ??= CreateDelegate(null, Next, "[Example]Probe::Next|0/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 1, 1))(x);
+          return Next(x);
         }
 
         """u8,

@@ -288,9 +288,9 @@ call CleanupCount()
 call CacheText("next", true)
 # @scenario readable.cache.reset-read | Reset invokes the initializer once.
 call CleanupCount()
-# @scenario readable.cache.delegate | Both calls share one newly created static delegate.
+# @scenario readable.cache.delegate | Invoke the same static method twice through a local delegate.
 call CachedMethod(4)
-# @scenario readable.cache.delegate-reuse | Subsequent method entry reuses the retained callback.
+# @scenario readable.cache.delegate-reuse | Repeat both calls with a fresh input on the next entry.
 call CachedMethod(7)
 # @scenario readable.delegate.virtual | The delegate dispatches to the override.
 call VirtualDelegate(true, 5)

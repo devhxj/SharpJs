@@ -249,93 +249,12 @@ public sealed class AsyncTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $lambda$Run$0(n) {
-            let value = new _3C_3CRun_3Eb__0_3Ed;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.n = n | 0;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
-          }
-        }
-
-        class _3C_3CRun_3Eb__0_3Ed {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0/<<Run>b__0>d", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], _3C_3CRun_3Eb__0_3Ed.prototype, _3C_3CRun_3Eb__0_3Ed.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          n = 0;
-          static $copy($source, $c) {
-            $c ??= new _3C_3CRun_3Eb__0_3Ed;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            $c.n = $source.n;
-            return $c;
-          }
-          MoveNext() {
-            let value3;
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              value3 = this.n + EnsureNotNull(value2).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const awaiter = GetAwaiter(value.$lambda$Run$0(3));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter);
+          return await (async n => {
+            await 0;
+            return n + x | 0;
+          })(3);
         }
 
         """u8,
@@ -356,90 +275,12 @@ public sealed class AsyncTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          $local$Run$Get$0() {
-            let value = new _3C_3CRun_3Eg__Get_7C0_3Ed;
-            value.$builder = CreateAsyncBuilder();
-            value.$receiver = this;
-            value.$state = -1;
-            StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-              value.$builder = $v;
-            }), value, $sm => $sm.MoveNext());
-            return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
-          }
-        }
-
-        class _3C_3CRun_3Eg__Get_7C0_3Ed {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0/<<Run>g__Get|0>d", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], _3C_3CRun_3Eg__Get_7C0_3Ed.prototype, _3C_3CRun_3Eg__Get_7C0_3Ed.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $receiver = null;
-          $state = 0;
-          static $copy($source, $c) {
-            $c ??= new _3C_3CRun_3Eg__Get_7C0_3Ed;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$receiver = $source.$receiver;
-            $c.$state = $source.$state;
-            return $c;
-          }
-          MoveNext() {
-            let x;
-            let result;
-            const value = this.$state;
-            const value2 = this.$receiver;
-            try {
-              if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              x = EnsureNotNull(value2).x;
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, x);
-          }
-        }
-
         export async function Run(x) {
           x |= 0;
-          const value = new Probe$Closure0_0;
-          value.x = x;
-          const awaiter = GetAwaiter(value.$local$Run$Get$0());
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter) + 1 | 0;
+          return await (async () => {
+            await 0;
+            return x;
+          })() + 1 | 0;
         }
 
         """u8,

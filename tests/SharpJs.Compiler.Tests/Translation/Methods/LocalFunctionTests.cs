@@ -7,6 +7,129 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class LocalFunctionTests : TranslationTest
 {
     [Fact]
+    public Task ConditionalCapturesUseOneBindingAndPreserveSnapshots() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Cell { public int? Value { get; set; } }
+            static int trace;
+            static int Record(int x) { trace = trace * 10 + (x & 7); return x; }
+            public static int Lifted(int x)
+            {
+                int? m = x < 0 ? null : x;
+                int? n = x == 0 ? null : 2;
+                int? Sum() => m + n;
+                return (Sum() ?? 17) * 11 + (Sum() ?? 7);
+            }
+            public static int Snapshot(int x)
+            {
+                trace = 0;
+                var cell = new Cell { Value = x < 0 ? null : Record(x) };
+                int? n = x == 0 ? null : Record(3);
+                int? Next() => cell.Value + (cell.Value = n);
+                int Read(int n) => (Next() ?? n) + n;
+                return Read(17) * 11 + Read(7) + trace;
+            }
+            static void Replace(ref int? value) => value = (value ?? 1) + 3;
+            public static int Address(int x)
+            {
+                int? n = x < 0 ? null : x;
+                int Read() => n ?? 7;
+                int before = Read();
+                Replace(ref n);
+                return before * 11 + Read();
+            }
+            public static int Reassigned(int x)
+            {
+                int? n = x < 0 ? null : x;
+                int? Next() => n++;
+                int Read() => n ?? 7;
+                return (Next() ?? 17) * 11 + Read();
+            }
+            public static int Throwing(int x)
+            {
+                trace = 0;
+                try
+                {
+                    int? n = x < 0 ? null : Record(3) / x;
+                    int? m = Record(4);
+                    int? Sum() => m + n;
+                    return (Sum() ?? 1) + trace;
+                }
+                catch (System.DivideByZeroException) { return trace; }
+            }
+        }
+        """, [int.MinValue, -1, 0, 1, 3, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            var sum = Assert.Single(methods["Lifted"].Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Empty(sum.Params);
+            Assert.IsType<ReturnStatement>(Assert.Single(sum.Body.Body));
+            Assert.Empty(Calls(methods["Lifted"], "CreateReference"));
+            Assert.Empty(Calls(methods["Snapshot"], "CreateReference"));
+            Assert.Single(MemberCalls(methods["Snapshot"], "get_Value"));
+            Assert.Equal(2, Calls(methods["Snapshot"], "Record").Count());
+            Assert.NotEmpty(Calls(methods["Address"], "CreateReference"));
+            AssertMutableCapture(methods["Reassigned"]);
+        });
+
+    private static void AssertMutableCapture(FunctionDeclaration method)
+    {
+        Assert.Empty(Calls(method, "CreateReference"));
+        var writes = Nodes(method).OfType<AssignmentExpression>().Select(a => a.Left).OfType<Identifier>();
+        Assert.Contains(method.Body.ChildNodes.OfType<VariableDeclaration>(), declaration =>
+            declaration.Kind == VariableDeclarationKind.Let && declaration.Declarations.Any(d =>
+                d.Id is Identifier target && d.Init != null && writes.Any(write => write.Name == target.Name)));
+    }
+
+    [Fact]
+    public Task WritesShareOneBindingAndInvalidateInitializerFacts() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Cell { public int Value; }
+            public static int Siblings(int seed)
+            {
+                var current = new Cell { Value = seed };
+                int Read() => current.Value;
+                void Replace() => current = null;
+                int before = Read();
+                Replace();
+                try { return Read(); }
+                catch (System.NullReferenceException) { return before + 17; }
+            }
+            public static int Recursive(int seed)
+            {
+                int x = seed + 1;
+                int y = x + 3;
+                int Step(int count) => count == 0 ? y++ : x++ + Step(count - 1) + x;
+                return Step(2) * 13 + x + y;
+            }
+            public static int Storage(int seed)
+            {
+                bool add = seed > 0;
+                float value = 16777216f;
+                void Advance()
+                {
+                    value += add ? 1f : -1f;
+                    add = !add;
+                }
+                int Read() => (int)value + (add ? 17 : 3);
+                Advance();
+                int first = Read();
+                Advance();
+                return first * 7 + Read();
+            }
+        }
+        """, [int.MinValue, -5, 0, 4, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            foreach (var method in new[] { "Siblings", "Recursive", "Storage" })
+                AssertMutableCapture(methods[method]);
+            Assert.NotEmpty(Calls(methods["Siblings"], "EnsureNotNull"));
+        });
+
+    [Fact]
     public Task CapturedArrayElementsObserveCallsInInitializerOrder() => CompareExports("""
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe
@@ -162,7 +285,7 @@ public sealed class LocalFunctionTests : TranslationTest
                 Assert.Empty(Calls(methods[name], "CreateReference"));
             }
             Assert.Equal(2, Calls(methods["Replace"], "Make").Count());
-            Assert.NotEmpty(Calls(methods["Replace"], "CreateReference"));
+            AssertMutableCapture(methods["Replace"]);
             Assert.NotEmpty(Calls(methods["Struct"], "CreateReference"));
         });
 
@@ -414,8 +537,9 @@ public sealed class LocalFunctionTests : TranslationTest
         """, [int.MinValue, -1, 0, 1, int.MaxValue], module =>
         {
             var methods = Functions(module);
-            foreach (var name in new[] { "Address", "Shadow", "Separate" })
+            foreach (var name in new[] { "Address", "Shadow" })
                 Assert.NotEmpty(Calls(methods[name], "CreateReference"));
+            AssertMutableCapture(methods["Separate"]);
         });
 
     [Fact]

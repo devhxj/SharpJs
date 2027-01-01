@@ -95,21 +95,22 @@ internal static partial class CollectionModule
         var types = new Array<string>();
         types.Push("System.Collections.IEnumerator");
         if (!IsArrayCarrier(source)) types.Push("System.IDisposable");
-        MetadataModule.Define(enumerator).Types = types;
+        var layout = MetadataModule.RegisterNew(enumerator);
+        layout.Types = types;
         var storage = UnwrapView(source);
         JsRuntime.Set(enumerator, "$source", storage);
         if (IsKeyProjection(source)) JsRuntime.Set(enumerator, "$projection", source);
         // 宿主迭代器只承诺标准协议。闭合元素类型和版本从私有登记表读取。
         if (RuntimeModule.IsString(source))
-            MetadataModule.Define(enumerator).ElementBox = "System.Char";
+            layout.ElementBox = "System.Char";
         else if (CarrierKind(source) != null)
         {
-            MetadataModule.Define(enumerator).ElementBox = MetadataModule.Read(source).ElementBox;
+            layout.ElementBox = MetadataModule.Read(source).ElementBox;
             if (CarrierKind(storage) != null)
                 CaptureVersion(enumerator, storage);
         }
         else if (IsSequenceCarrier(source))
-            MetadataModule.Define(enumerator).ElementBox = MetadataModule.Read(source).ElementBox;
+            layout.ElementBox = MetadataModule.Read(source).ElementBox;
         JsRuntime.Set(enumerator, "$current", JsRuntime.Undefined());
         JsRuntime.SetBoolean(enumerator, "$valid", false);
         return enumerator;

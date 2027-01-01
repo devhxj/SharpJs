@@ -1,18 +1,26 @@
 #!/usr/bin/env dotnet
 #:sdk Microsoft.NET.Sdk.Web
 #:package Microsoft.Playwright@1.66.1
+#:package Acornima@1.9.7
+#:include interop/BrowserMembers.cs
+#:include interop/BrowserMemberChecks.cs
 #:include interop/PreviewServer.cs
+#:include interop/BrowserGraph.cs
+#:include interop/BrowserRequests.cs
+#:include interop/BrowserTiming.cs
 #:property PublishAot=false
 using Microsoft.Playwright;
 using System.Text.Json;
 
-if (args is not [var chrome, ..] || !File.Exists(chrome) || args is not ([_] or [_, "--catalog" or "--measure" or "--compare"]))
-    throw new ArgumentException("Expected path to Chrome or Chromium and optional --catalog, --measure or --compare.");
+if (args is not [var chrome, ..] || !File.Exists(chrome) ||
+    args is not ([_] or [_, "--catalog" or "--measure" or "--network" or "--compare"]))
+    throw new ArgumentException("Expected path to Chrome or Chromium and optional --catalog, --measure, --network or --compare.");
 string directory = (string)AppContext.GetData("EntryPointFileDirectoryPath")!;
 var props = System.Xml.Linq.XDocument.Load(Path.Join(directory, "Directory.Build.props"));
 string version = props.Descendants("AwAUIVersion").Single().Value;
 string cache = Path.GetFullPath(Path.Join(directory, "../../artifacts/awaui/v" + version));
 bool compare = args is [_, "--compare"];
+bool network = args is [_, "--network"];
 string artifacts = Directory.CreateDirectory(Path.Join(cache, "browser", compare ? "compare" : "")).FullName;
 await using var app = PreviewServer.Create(directory, 0, requireBoth: args is not [_, "--catalog"]);
 await app.StartAsync();
@@ -46,7 +54,7 @@ if (args is [_, "--catalog"])
     await CheckCatalog();
     return;
 }
-if (args is [_, "--measure"])
+if (network || args is [_, "--measure"])
 {
     // 每轮为每个站点创建独立上下文，交替启动，不复用磁盘缓存和站点存储。
     var times = routes.ToDictionary(route => route, _ => new List<StartupMeasurement>());
@@ -55,25 +63,34 @@ if (args is [_, "--measure"])
             await Run(route, software: false, measurements: times[route]);
     foreach (var (route, values) in times)
     {
-        Check(values.Select(m => (m.Modules, m.DecodedBytes, m.BrotliBytes)).Distinct().Count() == 1,
+        Check(values.Select(m => (m.Modules, m.DecodedBytes, m.BrotliBytes, m.TotalBytes)).Distinct().Count() == 1,
             $"Startup modules changed between runs of {route}.");
         Console.WriteLine($"{route} medians: last JS {values.Select(m => m.LastScriptMs).Order().ElementAt(1)} ms, " +
             $"first frame {values.Select(m => m.FirstFrameMs).Order().ElementAt(1)} ms, " +
             $"loading removed {values.Select(m => m.LoadingRemovedMs).Order().ElementAt(1)} ms.");
+        if (network)
+            Console.WriteLine($"{route} first navigation: {values.Select(m => m.Navigation!.DownloadMs).Order().ElementAt(1)} ms download, " +
+                $"{values.Select(m => m.Navigation!.FrameMs).Order().ElementAt(1)} ms to frame, " +
+                $"{values.Select(m => m.Navigation!.SpreadMs).Order().ElementAt(1)} ms between first and last request.");
     }
-    File.WriteAllText(Path.Join(artifacts, "timings.json"), JsonSerializer.Serialize(new { browser.Version, times },
+    File.WriteAllText(Path.Join(artifacts, network ? "network.json" : "timings.json"), JsonSerializer.Serialize(new { browser.Version, times },
         new JsonSerializerOptions { WriteIndented = true }));
     return;
 }
+await BrowserMemberChecks.Run(browser, directory);
 foreach (bool software in new[] { false, true })
     foreach (string route in routes)
         await Run(route, software);
 await CheckFailures();
 
+BrowserGraph ReadGraph(string route) => new(Path.Join(directory, route == "workspace" ? "WorkspaceApp" : "ShadcnGallery",
+    "obj/Release/net11.0-browser/browser.files.json"));
+
 // 用上游的翻页按钮逐页访问。与原应用程序集在 CoreCLR 上生成的 Markdown 对照，
 // 也能发现延迟块遗漏的源码、变体以及多个页面共用的 Usage 资源。
 async Task CheckCatalog()
 {
+    var graph = ReadGraph("shadcn");
     string path = Path.Join(directory, "ShadcnGallery/bin/Release/net11.0-browser/ShadcnGallery.dll");
     var catalog = System.Reflection.Assembly.LoadFrom(path).GetType("ShadcnGallery.GalleryCatalog", throwOnError: true)!;
     var entries = (System.Collections.IEnumerable)catalog.GetProperty("Pages")!.GetValue(null)!;
@@ -88,7 +105,7 @@ async Task CheckCatalog()
     var page = await context.NewPageAsync();
     var errors = new List<string>();
     var imports = new List<string>();
-    int requests = 0;
+    var requests = new List<string>();
     string address = origin + "shadcn/";
     await page.AddInitScriptAsync("""
         // 框架会把多个组件异常合为 AggregateException。保留首个内部失败的栈以定位实际缺口。
@@ -108,7 +125,7 @@ async Task CheckCatalog()
     page.Response += (_, response) => { if (response.Status >= 400) errors.Add($"{response.Status} {response.Url}"); };
     page.Request += (_, request) =>
     {
-        requests++;
+        requests.Add(request.Url);
         if (request.Url.StartsWith(address + "page-", StringComparison.Ordinal)) imports.Add(request.Url[address.Length..]);
     };
     var visited = new List<string>();
@@ -116,8 +133,10 @@ async Task CheckCatalog()
     {
         await page.GotoAsync(address);
         await Ready(page);
+        graph.CheckStartup(address, requests, software: false);
         foreach (var (id, title, markdown) in pages)
         {
+            int start = requests.Count;
             if (visited.Count != 0) await Click(page, Id("sg-next"));
             await page.WaitForFunctionAsync("""
                 title => document.querySelector('[data-awaui-id=sg-page-title]')?.getAttribute('aria-label') === title
@@ -128,16 +147,17 @@ async Task CheckCatalog()
             Check(errors.Count == 0, string.Join("\n", errors));
             Check(imports.Count == visited.Count && (visited.Count == 0 ||
                 imports[^1][..imports[^1].LastIndexOf('-')] == "page-" + id), "Unexpected page imports for " + id);
+            if (visited.Count != 0) graph.CheckNavigation(address, id, requests, start);
 
             // 清空上一次的内容，以实际剪贴板写入为完成信号。仅统一系统剪贴板的 CRLF。
-            int before = requests;
+            int before = requests.Count;
             await page.EvaluateAsync("navigator.clipboard.writeText('')");
             await Click(page, Id("sg-copy-page"));
             await page.WaitForFunctionAsync("async () => (await navigator.clipboard.readText()).length > 0");
             string copy = await page.EvaluateAsync<string>("navigator.clipboard.readText()");
             await Paint(page);
             Check(copy.Replace("\r\n", "\n") == markdown.Replace("\r\n", "\n"), "Different Markdown for " + id);
-            Check(requests == before, "Unexpected request while copying " + id);
+            Check(requests.Count == before, "Unexpected request while copying " + id);
             Check(errors.Count == 0, string.Join("\n", errors));
             visited.Add(id);
             Console.WriteLine($"{visited.Count}/{pages.Length} {id} {title}");
@@ -164,6 +184,7 @@ async Task Run(string route, bool software, bool reference = false, int width = 
     string id = route + (software ? "-software" : "") + (mobile ? "-" + width : "");
     string name = (reference ? "reference-" : "") + id;
     string address = (reference ? "https://awaui.test/" : origin) + route + "/";
+    var graph = reference ? null : ReadGraph(route);
     await using var context = await browser.NewContextAsync(new()
     {
         ViewportSize = new() { Width = width, Height = height },
@@ -171,6 +192,7 @@ async Task Run(string route, bool software, bool reference = false, int width = 
         HasTouch = mobile
     });
     var page = await context.NewPageAsync();
+    await BrowserTiming.Observe(page, network);
     var errors = new List<string>();
     var requests = new List<string>();
     var steps = new List<string>();
@@ -211,13 +233,6 @@ async Task Run(string route, bool software, bool reference = false, int width = 
             }).observe(document, {childList: true, subtree: true});
             """);
     }
-    await page.AddInitScriptAsync("""
-        new MutationObserver((_, observer) => {
-            if (!document.querySelector("[data-awaui-a11y] [aria-label]")) return;
-            observer.disconnect();
-            requestAnimationFrame(() => requestAnimationFrame(() => window.firstFrame = performance.now()));
-        }).observe(document, {childList: true, subtree: true});
-        """);
     try
     {
         await page.GotoAsync(address + (software ? "?renderer=software" : ""));
@@ -239,13 +254,16 @@ async Task Run(string route, bool software, bool reference = false, int width = 
             Check(modules.Contains(address + "_framework/dotnet.js") && requests.Any(url => url.Contains(".wasm")),
                 "Missing .NET WebAssembly runtime.");
         else
+        {
+            graph!.CheckStartup(address, requests, software);
             Check(modules.Contains(address + "browser.js") && modules.Length > 1 && modules.SequenceEqual(initial.Order()) &&
                 !requests.Any(url => url.Contains("/page-")), "Startup graph mismatch");
+        }
         int time = await page.EvaluateAsync<int>("Math.round(window.firstFrame)");
         Log($"{renderer} first frame {time} ms, {requests.Count} requests");
         if (measurements != null)
         {
-            // 从同源资源计时记录中读取响应体长度。只统计首屏实际请求的 .js，不含 HTML、main.mjs 和响应头。
+            // 单列 .js，同时核算含 HTML、内嵌选页索引和 main.mjs 的首屏总量，均不计响应头。
             var sample = await page.EvaluateAsync<StartupMeasurement>("""
                 urls => {
                     const scripts = performance.getEntriesByType("resource").filter(file => urls.includes(file.name));
@@ -257,15 +275,60 @@ async Task Run(string route, bool software, bool reference = false, int width = 
                         LoadingRemovedMs: Math.round(window.loadingRemoved),
                         Modules: scripts.length,
                         DecodedBytes: scripts.reduce((sum, file) => sum + file.decodedBodySize, 0),
-                        BrotliBytes: scripts.reduce((sum, file) => sum + file.encodedBodySize, 0)
+                        BrotliBytes: scripts.reduce((sum, file) => sum + file.encodedBodySize, 0),
+                        TotalBytes: performance.getEntriesByType("resource").reduce((sum, file) => sum + file.encodedBodySize,
+                            performance.getEntriesByType("navigation")[0].encodedBodySize)
                     };
                 }
                 """, modules);
-            Check(sample.Modules == modules.Length && sample.DecodedBytes > 0 && sample.BrotliBytes > 0, "Missing module transfer sizes.");
+            Check(sample.Modules == modules.Length && sample.DecodedBytes > 0 && sample.BrotliBytes > 0 &&
+                sample.TotalBytes > sample.BrotliBytes, "Missing transfer sizes.");
             Check(sample.LastScriptMs > 0 && sample.LastScriptMs <= sample.FirstFrameMs &&
                 sample.LoadingRemovedMs >= sample.LastScriptMs, "Invalid startup timings.");
             Log($"{sample.Modules} JS modules, {sample.DecodedBytes} decoded bytes, {sample.BrotliBytes} Brotli bytes, " +
-                $"last JS {sample.LastScriptMs} ms, loading removed {sample.LoadingRemovedMs} ms");
+                $"{sample.TotalBytes} total bytes, last JS {sample.LastScriptMs} ms, loading removed {sample.LoadingRemovedMs} ms");
+            if (network)
+            {
+                var (target, ready, pageId) = route == "workspace"
+                    ? (Id("ws-nav-projects"), Label("Filter rows"), "projects")
+                    : (Button("Charts"), Title("Charts Showcase"), "charts-showcase");
+                // 由页面记录输入到目标内容出现后第二帧，不把 Playwright 的坐标查询和轮询算进来。
+                await page.EvaluateAsync("""
+                    selector => {
+                        addEventListener("pointerdown", () => {
+                            const start = performance.now();
+                            new MutationObserver((_, observer) => {
+                                if (!document.querySelector("[data-awaui-a11y] " + selector)) return;
+                                observer.disconnect();
+                                requestAnimationFrame(() => requestAnimationFrame(() => window.pageFrame = performance.now() - start));
+                            }).observe(document, {childList: true, attributes: true, subtree: true});
+                        }, {once: true, capture: true});
+                    }
+                    """, ready);
+                int before = requests.Count;
+                await Navigate(target, ready, pageId);
+                await page.WaitForFunctionAsync("() => !!window.pageFrame");
+                var (entry, _) = graph!.Page(pageId);
+                var timing = await page.EvaluateAsync<NavigationMeasurement>("""
+                    ([url, urls]) => {
+                        const scripts = performance.getEntriesByType("resource").filter(file => urls.includes(file.name));
+                        const entry = scripts.find(file => file.name === url);
+                        const first = Math.min(...scripts.map(file => file.startTime));
+                        return {
+                            Modules: scripts.length,
+                            Parallel: scripts.filter(file => file !== entry && file.startTime < entry.responseEnd).length,
+                            FrameMs: Math.round(window.pageFrame),
+                            DownloadMs: Math.round(Math.max(...scripts.map(file => file.responseEnd)) - first),
+                            SpreadMs: Math.round(Math.max(...scripts.map(file => file.startTime)) - first)
+                        };
+                    }
+                    """, new object[] { address + Path.GetFileName(entry), requests.Skip(before).ToArray() });
+                Check(timing.Modules == requests.Count - before && timing.Modules > 1 && timing.Parallel == timing.Modules - 1,
+                    $"Expected all shared modules to start before {entry} completed.");
+                Check(timing.DownloadMs > 0 && timing.FrameMs >= timing.DownloadMs, "Invalid navigation timing.");
+                sample.Navigation = timing;
+                Log($"{pageId} +{timing.Modules} JS, {timing.Parallel} in parallel, {timing.DownloadMs} ms download, {timing.FrameMs} ms to frame");
+            }
             CheckRequests();
             measurements.Add(sample);
             return;
@@ -371,9 +434,10 @@ async Task Run(string route, bool software, bool reference = false, int width = 
         await Paint(page);
         var fetched = requests.Skip(before).ToArray();
         Log($"{selector} +{fetched.Length}");
-        Check((reference || expected == null) ? fetched.Length == 0 :
-            fetched.Any(url => url.StartsWith(address + "page-" + expected + "-", StringComparison.Ordinal)),
-            $"Unexpected navigation imports for {selector}: {string.Join(", ", fetched)}");
+        if (reference || expected == null)
+            Check(fetched.Length == 0, $"Unexpected imports for {selector}: {string.Join(", ", fetched)}");
+        else
+            graph!.CheckNavigation(address, expected, requests, before);
     }
 
     // 从浏览器合成的 PNG 取样。WebGL 的默认帧缓冲在提交后可以清空，不能在任意帧外直接 readPixels。
@@ -435,28 +499,55 @@ async Task CheckFailures()
     var page = await context.NewPageAsync();
     var errors = new List<string>();
     page.PageError += (_, message) => errors.Add(message);
-    await page.GotoAsync(origin + "workspace/");
+    string address = origin + "workspace/";
+    await page.GotoAsync(address);
     await Ready(page);
+    // 拦住页面入口，确认共享块已经独立下载完成，而且下一页不用等它返回。
+    var graph = ReadGraph("workspace");
+    var (entry, dependencies) = graph.Page("projects");
+    var urls = dependencies.Select(path => address + Path.GetFileName(path)).ToArray();
+    Check(urls.Length != 0, "Expected a shared chunk for Projects.");
+    var requests = new List<string>();
+    page.Request += (_, request) => requests.Add(request.Url);
     var inFlight = new TaskCompletionSource<IRoute>(TaskCreationOptions.RunContinuationsAsynchronously);
-    await page.RouteAsync("**/page-projects-*.js", route => inFlight.TrySetResult(route));
+    string entryUrl = address + Path.GetFileName(entry);
+    await page.RouteAsync(entryUrl, route => inFlight.TrySetResult(route));
     await Click(page, Id("ws-nav-projects"));
     var pending = await inFlight.Task.WaitAsync(TimeSpan.FromSeconds(15));
+    await page.WaitForFunctionAsync("urls => urls.every(url => performance.getEntriesByName(url).some(e => e.responseEnd > 0))", urls);
     await Click(page, Id("ws-nav-schedule"));
-    await pending.AbortAsync();
     await page.Locator(Button("Next month")).First.WaitForAsync();
+    // 切回仍在加载的 Projects，再返回已完成的 Schedule。不得重复发起页面及共享块请求。
+    await Click(page, Id("ws-nav-projects"));
+    await Paint(page);
+    await Click(page, Id("ws-nav-schedule"));
+    await Paint(page);
+    Check(urls.Append(entryUrl).All(url => requests.Count(item => item == url) == 1), "Duplicate in-flight request.");
+    await pending.AbortAsync();
+    await Paint(page);
     Check(await page.Locator("#page-load-error").CountAsync() == 0, "Stale failure replaced the active page.");
-    await page.RouteAsync("**/page-settings-*.js", route => route.AbortAsync());
-    await Click(page, Id("ws-nav-settings"));
-    var reload = page.Locator("#page-load-error button");
-    await reload.WaitForAsync();
-    await page.UnrouteAllAsync();
-    await reload.ClickAsync();
-    await page.WaitForLoadStateAsync();
-    await Ready(page);
+
+    // 分别让页面入口和它依赖的共享块失败。第二次必须在重新加载后拦截，避免命中 ESM 缓存。
+    await FailAndReload(address + Path.GetFileName(graph.Page("settings").Entry), "settings");
+    await FailAndReload(urls[0], "projects");
+    await Click(page, Id("ws-nav-projects"));
+    await page.Locator(Label("Filter rows")).First.WaitForAsync();
     await Click(page, Id("ws-nav-settings"));
     await page.Locator(Label("Platform & Host")).First.WaitForAsync();
     Check(errors.Count == 0, string.Join("\n", errors));
-    Console.WriteLine("PASS interrupted navigation, failed import, reload and retry.");
+    Console.WriteLine("PASS parallel dependencies, interrupted navigation, failed entry and dependency, reload and retry.");
+
+    async Task FailAndReload(string url, string id)
+    {
+        await page.RouteAsync(url, route => route.AbortAsync());
+        await Click(page, Id("ws-nav-" + id));
+        var reload = page.Locator("#page-load-error button");
+        await reload.WaitForAsync();
+        await page.UnrouteAllAsync();
+        await reload.ClickAsync();
+        await page.WaitForLoadStateAsync();
+        await Ready(page);
+    }
 }
 
 static string Id(string id) => $"[data-awaui-id='{id}']";
@@ -499,4 +590,16 @@ internal sealed class StartupMeasurement
     public int Modules { get; init; }
     public long DecodedBytes { get; init; }
     public long BrotliBytes { get; init; }
+    public long TotalBytes { get; init; }
+    public NavigationMeasurement? Navigation { get; set; }
+}
+
+/// <summary>第一次导航的脚本请求数、入口响应结束前发起的依赖数、输入至目标帧时间及下载时间。</summary>
+internal sealed class NavigationMeasurement
+{
+    public int Modules { get; init; }
+    public int Parallel { get; init; }
+    public int FrameMs { get; init; }
+    public int DownloadMs { get; init; }
+    public int SpreadMs { get; init; }
 }

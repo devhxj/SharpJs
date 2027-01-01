@@ -68,9 +68,7 @@ public static partial class IrBuilder
         foreach (var variable in function.Variables)
         {
             if (variable.Kind != IL.VariableKind.Parameter || variable.Index is not int position) continue;
-            // ILSpy 保留入口 this 和原 MoveNext 的 this。只有前者来自状态机捕获字段。
-            var index = position + (entry.IsInstance ? 1 : 0);
-            if ((uint)index >= entry.Parameters.Length || position == -1 && variable.StateMachineField == null) continue;
+            if (result.ParameterIndex(variable) is not { } index) continue;
             var slot = entry.Parameters[index];
             result.BindStorage(variable,
                 position == -1 && slot.IsValueType ? new BoundMakeRef(new IrThisReferenceTarget(), slot.Marshal, null, true) :

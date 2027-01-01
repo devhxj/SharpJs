@@ -23,27 +23,20 @@ diff --git a/js/awaui-webgl.js b/js/awaui-webgl.js
 diff --git a/js/awaui-browser.js b/js/awaui-browser.js
 --- a/js/awaui-browser.js
 +++ b/js/awaui-browser.js
-@@ -217,8 +217,20 @@ export function detach(handle, removeCanvas) {
+@@ -217,9 +217,13 @@ export function detach(handle, removeCanvas) {
  // ------------------------------------------------------------------ 帧节拍与呈现
-+import { preparePage, showPageError } from './pages.js';
++import { preparePage } from './pages.js';
 
  export function requestFrame(handle) {
      const w = windows.get(handle);
      if (!w || w.raf) return;
      w.raf = requestAnimationFrame((t) => {
-+        const loading = preparePage();
-+        if (loading) {
-+            // 加载期间只保留这一帧，取消和卸载仍有效。下一帧重新检查选页并获取新时间戳。
-+            const frame = w.raf;
-+            loading.then(failure => {
-+                if (windows.get(handle) !== w || w.raf !== frame) return;
-+                w.raf = 0;
-+                if (!showPageError(failure)) requestFrame(handle);
-+            });
-+            return;
-+        }
          w.raf = 0;
++        const state = preparePage();
++        if (state === 'loading') return requestFrame(handle);
++        if (state === 'failed') return;
          w.inFrame = true;
+         try { cb.OnFrame(handle, t); }
 diff --git a/src/Browser/AwAUI.Browser/BrowserPlatform.cs b/src/Browser/AwAUI.Browser/BrowserPlatform.cs
 --- a/src/Browser/AwAUI.Browser/BrowserPlatform.cs
 +++ b/src/Browser/AwAUI.Browser/BrowserPlatform.cs

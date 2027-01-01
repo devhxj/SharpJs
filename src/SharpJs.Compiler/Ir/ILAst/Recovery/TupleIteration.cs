@@ -24,9 +24,7 @@ internal sealed partial class ComponentProjection
         ILVariable source, ILVariable index)
     {
         int length = source.LoadCount - 2;
-        // 非循环标签只允许向外 break，不提供绕过首项读取的入口。
-        var start = FlowSequence.First(loop.Body);
-        while (start is Label { Iteration: false } block) start = FlowSequence.First(block.Body);
+        var start = FlowSequence.Entry(loop.Body);
         if (length is <= 0 or > VectorInitializer.MaxElements || length >= stores.Count ||
             stores[^(length + 1)] is not { Variable: var array, Value: Instruction
                 { Operation: BoundNewArray { Rank: 1, InitializerCount: 0, Layout.ElementDefault: not null },
@@ -46,7 +44,7 @@ internal sealed partial class ComponentProjection
                     Children: [LdLoc receiver, Instruction { Operation: BoundLoadConst { Value: int position } }, var row] } }
                 || receiver.Variable != source || position != i || !ComponentProjection.ScalarTuple(row) ||
                 row.Children.Length < 4 || i > 0 && row.Children.Length != rows[0].Children.Length + 2) return null;
-            rows[i] = new IterationValues(row.Children[2..], row.Origin);
+            rows[i] = new ArrayValues(row.Children[2..], row.Origin);
         }
 
         var fields = new TupleReads(tuple, rows[0].Children.Length);
@@ -57,7 +55,7 @@ internal sealed partial class ComponentProjection
         function.Temporaries.AddRange(items.Reverse());
         source.LoadCount = source.StoreCount = tuple.LoadCount = tuple.StoreCount = index.StoreCount = index.LoadCount = 0;
         function.Rewrites++;
-        return new ForEach(items, new IterationValues(rows, allocation.Origin), loop.Body);
+        return new ForEach(items, new ArrayValues(rows, allocation.Origin), loop.Body);
     }
 
     private sealed class TupleReads(ILVariable tuple, int arity) : LexicalFlowVisitor

@@ -285,7 +285,8 @@ internal static partial class ArrayModule
     // Array.Copy 的逐项类型失败是 InvalidCastException。普通 stelem 和 HashSet.CopyTo 使用 ArrayTypeMismatchException。
     internal static void WriteCopiedElement(object? array, int index, bool copy, bool reference, object? value)
     {
-        if (reference && !AcceptsReference(array, value)) throw new InvalidCastException();
-        WriteElement(array, index, copy, value);
+        var layout = MetadataModule.Read(array);
+        if (reference && !AcceptsReference(layout, value)) throw new InvalidCastException();
+        WriteStorage(array, index, copy, value, layout);
     }
 }

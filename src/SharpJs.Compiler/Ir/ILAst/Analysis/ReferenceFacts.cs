@@ -92,7 +92,8 @@ internal static class ReferenceFacts
 
     /// <summary>证明正常求值后引用存在。跨方法事实仅用于同步直接调用，不能据此删除求值或改变异常顺序。</summary>
     internal static bool NonNull(ILInstruction value, bool nonNullThis = false,
-        Func<BoundCall, bool>? returnsNonNull = null, int depth = 0) => depth < 12 && value switch
+        Func<BoundCall, bool>? returnsNonNull = null, Func<ILVariable, bool>? requiresNonNull = null,
+        int depth = 0) => depth < 12 && value switch
     {
         ComparisonValue or ShortCircuitValue or Instruction { Operation: BoundLoadConst { Value: not null }
             or BoundBinary or BoundUnary } => true,
@@ -104,11 +105,12 @@ internal static class ReferenceFacts
             or StackType.Int64 or StackType.Float64 } } => true,
         LdLoc { Variable: { Kind: VariableKind.Parameter, Index: 0, StoreCount: 0, AddressCount: 0 } }
             when nonNullThis => true,
+        LdLoc { IsAddress: false, Variable.NonNullInput: true } => true,
         Instruction { Operation: BoundCall { Target: IrInlineCallTarget { Template.ProducesPrimitive: true } } } => true,
         // 仅读长度和元素时，正常返回的值来自初始化器。未知下标仍由读取指令检查越界。
         Instruction { Operation: BoundLoadElem { Type: StackType.Object, CloneStruct: false },
             Children: [var receiver, _] } when ReadOnlyLiteral(receiver) is { } vector =>
-            vector.Children.All(item => NonNull(item, nonNullThis, returnsNonNull, depth + 1)),
+            vector.Children.All(item => NonNull(item, nonNullThis, returnsNonNull, requiresNonNull, depth + 1)),
         Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadCallback or
             BoundCapture { Access: CaptureAccess.Load, ConstructedType: not null }
             or BoundBox { AlwaysAllocates: true } } or Instruction { NonNullResult: true } or
@@ -116,15 +118,17 @@ internal static class ReferenceFacts
                 { Member.Operation: Metadata.HostOperation.Literal } } } or
             DelegateValue or ExpressionFactoryValue or InterpolatedStringValue or LdLoc { NonNull: true } => true,
         Instruction { Operation: BoundCall call } => returnsNonNull?.Invoke(call) == true,
-        OrderedValue ordered => NonNull(ordered.Children[^1], nonNullThis, returnsNonNull, depth + 1),
-        AssignmentResult assignment => NonNull(assignment.Store.Value, nonNullThis, returnsNonNull, depth + 1),
-        NullCoalescingStore or NullCoalescingValue => NonNull(value.Children[1], nonNullThis, returnsNonNull, depth + 1),
+        LdLoc { IsAddress: false, Variable: { StableObject: true, Kind: VariableKind.Parameter, WrittenByCapture: false } input }
+            => requiresNonNull?.Invoke(input) == true,
+        OrderedValue ordered => NonNull(ordered.Children[^1], nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
+        AssignmentResult assignment => NonNull(assignment.Store.Value, nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
+        NullCoalescingStore or NullCoalescingValue => NonNull(value.Children[1], nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
         // castclass 成功时保留原引用。非空输入至多引发类型异常，不能在成功路径变成 null。
-        Instruction { Operation: BoundCastClass, Children: [var source] } => NonNull(source, nonNullThis, returnsNonNull, depth + 1),
-        ConditionalValue c => NonNull(c.WhenTrue, nonNullThis, returnsNonNull, depth + 1) &&
-            NonNull(c.WhenFalse, nonNullThis, returnsNonNull, depth + 1),
+        Instruction { Operation: BoundCastClass, Children: [var source] } => NonNull(source, nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
+        ConditionalValue c => NonNull(c.WhenTrue, nonNullThis, returnsNonNull, requiresNonNull, depth + 1) &&
+            NonNull(c.WhenFalse, nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
         LdLoc { Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var definition] } } =>
-            NonNull(definition.Value, nonNullThis, returnsNonNull, depth + 1),
+            NonNull(definition.Value, nonNullThis, returnsNonNull, requiresNonNull, depth + 1),
         _ => false
     };
 
@@ -141,7 +145,8 @@ internal static class ReferenceFacts
     /// <summary>内部构造值或显式 null 不会是 undefined。宿主属性和未知参数仍需空值归一化。</summary>
     internal static bool Defined(ILInstruction value, int depth = 0) => depth < 12 && value switch
     {
-        Instruction { Operation: BoundIsInst or BoundLoadConst { Value: null } } => true,
+        Instruction { Operation: BoundIsInst or BoundLoadConst { Value: null } or
+            BoundCapture { Access: CaptureAccess.Load, ReadOnly: true, Defined: true } } => true,
         // 只有直接使用模板结果时才能沿单次赋值传递证明。派发替换或入站映射可能产生其他值。
         Instruction { Operation: BoundCall { DispatchSlot: null, Target: IrInlineCallTarget
             { Template.CoalescesUndefined: true, Web: not { Result.NeedsInbound: true } } } } => true,

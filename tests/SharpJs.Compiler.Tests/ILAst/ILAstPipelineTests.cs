@@ -354,7 +354,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     }
 
     [Fact]
-    public void MethodGroupKeepsOneLazyCacheAndItsDelegateIdentity()
+    public void InvocationOnlyMethodGroupCallsDirectlyWhileEscapingGroupKeepsItsCache()
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/readable-structures",
             "bin/Release/net11.0/ReadableStructures.dll"));
@@ -366,19 +366,26 @@ public sealed class ILAstPipelineTests : TranslationTest
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var script = Assert.Single(result.Files, file => file.RelativePath == "readable-structures.js").Content;
-        var function = new Acornima.Parser().ParseModule(script).Body.OfType<Ast.ExportNamedDeclaration>()
+        var module = new Acornima.Parser().ParseModule(script);
+        var function = module.Body.OfType<Ast.ExportNamedDeclaration>()
             .Select(e => e.Declaration).OfType<Ast.FunctionDeclaration>().Single(f => f.Id?.Name == "CachedMethod");
-        var cache = Assert.Single(Descendants(function).OfType<Ast.AssignmentExpression>(),
+        Assert.Empty(Descendants(function).OfType<Ast.VariableDeclarator>());
+        Assert.Equal(["Record", "Record"], Descendants(function).OfType<Ast.CallExpression>()
+            .Select(call => Assert.IsType<Ast.Identifier>(call.Callee).Name));
+
+        // Replace 将委托发布到静态字段。此时外部可观察缓存身份和委托签名。
+        var replace = module.Body.OfType<Ast.FunctionDeclaration>().Single(f => f.Id?.Name == "Replace");
+        var cache = Assert.Single(Descendants(replace).OfType<Ast.AssignmentExpression>(),
             a => a.Operator == Operator.NullishCoalescingAssignment);
         Assert.IsType<Ast.MemberExpression>(cache.Left);
         var creation = Assert.IsType<Ast.CallExpression>(cache.Right);
         Assert.Equal("CreateDelegate", Assert.IsType<Ast.Identifier>(creation.Callee).Name);
         Assert.Equal(6, creation.Arguments.Count);
         Assert.IsType<Ast.NullLiteral>(creation.Arguments[0]);
-        Assert.Equal("Record", Assert.IsType<Ast.Identifier>(creation.Arguments[1]).Name);
-        Assert.Equal("[ReadableStructures]ReadableStructures::Record|0/0/1/int32<int32>|",
+        Assert.Equal("Observe", Assert.IsType<Ast.Identifier>(creation.Arguments[1]).Name);
+        Assert.Equal("[ReadableStructures]ReadableStructures::Observe|0/0/1/void<int32>|",
             Assert.IsType<Ast.StringLiteral>(creation.Arguments[2]).Value);
-        Assert.Equal("System.Func<System.Int32, System.Int32>", Assert.IsType<Ast.StringLiteral>(creation.Arguments[3]).Value);
+        Assert.Equal("System.Action<System.Int32>", Assert.IsType<Ast.StringLiteral>(creation.Arguments[3]).Value);
         Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[4]).Value);
         Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[5]).Value);
         Assert.Empty(Descendants(creation).OfType<Ast.CallExpression>());
