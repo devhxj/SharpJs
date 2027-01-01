@@ -44,6 +44,11 @@ internal static partial class LoopRecovery
                 return new Sequence(left, right);
             case While loop:
                 return AnnotateEnumeratorIteration(function, loop with { Body = Visit(loop.Body) });
+            case DoWhile post:
+                // 共享后继的最后一个块可能仍显式跳到测试。先看到整个循环体，再判断哪些路径绕过步进。
+                var body = Visit(post.Body);
+                return post with { Body = FlowSequence.Last(body) is LoopTransfer(true)
+                    ? ReturnTransform.RemoveRedundantContinue(body) : body };
             case Forever forever:
                 if (ExtractExit(forever.Body, out var guard, out var rest, out var exit) && rest != null &&
                     (exit == null || !ContainsTransfer(rest, false)))
@@ -72,6 +77,7 @@ internal static partial class LoopRecovery
                 result = (Flow?)MatchArrayIteration(function, prefix, translated) ?? translated;
                 return true;
             }
+            if (following is DoWhile post && RecoverPostTest(function, prefix, post)) return true;
             if (following is not While loop || ContainsTransfer(loop.Body, true) ||
                 FlowSequence.Last(loop.Body) is not Operations { Block: var tail } ||
                 CountedLoop(prefix.Statements, loop.Condition, tail.Statements.LastOrDefault(), loop.Body) is not { } counted)

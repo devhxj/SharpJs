@@ -124,6 +124,8 @@ public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitio
 
 public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeKey, string MethodJsName) : IrCallTarget
 {
+    /// <summary>调用点已解析的闭合实参。内建运算的分量类型不能从 JS 名称或格式化签名推断。</summary>
+    internal Instantiation Instance { get; init; } = Instantiation.Empty;
     /// <summary>由验证器解析的闭合签名，供结构化变换查找候选。发射器只读取 JS 名。</summary>
     internal string? Signature { get; init; }
     internal SignatureScope DeclaringScope { get; init; }
@@ -283,6 +285,9 @@ public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget
 /// <summary>已验证的自举操作。操作身份只在编译器与 BCL 之间传递。</summary>
 internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
+    /// <summary>calli 的独立签名。只在静态托管调用约定下与取址点比较。</summary>
+    internal StaticPointerSignature? PointerSignature { get; init; }
+
     /// <summary>不能由单个 TypedArray 表示的连续元素的已验证布局。发射时与绑定共用描述符。</summary>
     internal BinaryStorage? Storage { get; init; }
 
@@ -306,6 +311,25 @@ internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, Run
     public string? ElementTag { get; init; }
 }
 
+/// <summary>静态托管方法指针的闭合签名。取址和使用可以来自不同的元数据行。</summary>
+/// <remarks>MethodSpec 的泛型实参已经代入类型，calli 的独立签名不再声明这些形参。
+/// 仍须比较参数的确切类型和顺序，包括 byref、返回类型和可变参数分界。</remarks>
+internal sealed record StaticPointerSignature(SignatureIdentity Identity)
+{
+    internal static StaticPointerSignature? FromMethod(MethodSignature<TypeInfo> method)
+    {
+        if (method.Header.IsGeneric)
+            method = new(new SignatureHeader(method.Header.Kind, method.Header.CallingConvention,
+                method.Header.Attributes & ~SignatureAttributes.Generic), method.ReturnType,
+                method.RequiredParameterCount, 0, method.ParameterTypes);
+        return FromCall(method);
+    }
+
+    internal static StaticPointerSignature? FromCall(MethodSignature<TypeInfo> signature) =>
+        signature.Header is { CallingConvention: SignatureCallingConvention.Default, Attributes: SignatureAttributes.None }
+            ? new(new SignatureIdentity(signature)) : null;
+}
+
 /// <summary>取址仅记录捕获方式、闭合方法身份及每次间接调用时执行的操作。</summary>
 /// <remarks>静态接口按约束分派后的实现标识。适配保留原方法身份。虚方法在取址时消耗接收者并判空。
 /// 取址不绑定首参。每个使用者独立决定如何传入完整的调用参数。</remarks>
@@ -313,6 +337,7 @@ public sealed record IrLoadFunction(int Slot, bool IsInstance, string MethodKey,
     IrInvocation Invocation) : IrOp
 {
     public bool IsVirtual => VirtualReceiverSlot.HasValue;
+    internal StaticPointerSignature? PointerSignature { get; init; }
 
     /// <summary>从实际调用取得模块身份。局部函数与状态机恢复不能借用其他模块的同名导出。</summary>
     internal IrModuleCallTarget? ModuleMethod =>
@@ -374,7 +399,8 @@ public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bo
 
 public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrStorageAddress
 {
-    internal string LoadCoercion { get; init; } = "";
+    /// <summary>ldelema 的闭合元素布局。读出栈类别不足以区分布尔数组、窄整数视图和无符号视图。</summary>
+    internal PrimitiveStorage Storage { get; init; }
     /// <summary>可写引用必须精确匹配实际元素，跨映像比较保留完整的闭合元数据身份。</summary>
     internal TypeInfo? ExpectedElementType { get; init; }
 }

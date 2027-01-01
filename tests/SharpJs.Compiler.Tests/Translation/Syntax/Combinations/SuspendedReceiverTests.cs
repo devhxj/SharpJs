@@ -45,9 +45,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -107,9 +105,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -172,9 +168,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -240,9 +234,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -306,9 +298,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -371,9 +361,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -440,9 +428,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -509,9 +495,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -581,9 +565,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -644,7 +626,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -652,9 +633,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -663,7 +642,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.N = x;
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.N | 0;
@@ -714,7 +693,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -724,9 +703,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -786,9 +763,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -856,9 +831,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -920,9 +893,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -973,104 +944,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  c.N = this.x | 0;
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1078,25 +952,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.N = x;
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.N | 0;
         }
 
         """u8,
@@ -1143,9 +1014,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1208,9 +1077,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1356,9 +1223,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1537,9 +1402,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1598,9 +1461,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1662,9 +1523,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -2441,7 +2300,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -2449,7 +2308,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = new C;
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -2760,104 +2619,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = new C;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = Clone($source.$local$a$2, $c.$local$a$2);
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value4;
-            let copy = new C;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  copy = Clone(new C, copy);
-                  copy.N = this.x | 0;
-                  const value6 = Clone(copy);
-                  this.$local$a$2 = Clone(value6, this.$local$a$2);
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const value3 = Box("Probe/C", this.$local$a$2, true);
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(value3, "Probe/I");
-                if (i === null || !(value4 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + this.$local$a$2.N | 0;
-            } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value5);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2879,16 +2641,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
+          await 0;
+          const i = IsInstance(Box("Probe/C", a, true), "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.N | 0;
         }
 
         """u8,
@@ -4240,7 +4002,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4265,7 +4026,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.set_N(x);
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.get_N() | 0;
@@ -4317,7 +4078,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -4604,105 +4365,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  const x2 = this.x;
-                  c.set_N(x2);
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4725,16 +4388,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.set_N(x);
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6207,7 +5869,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -6215,7 +5877,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = new C;
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -6554,104 +6216,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = new C;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = Clone($source.$local$a$2, $c.$local$a$2);
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value4;
-            let copy = new C;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  copy = Clone(new C, copy);
-                  copy.set_N(this.x);
-                  const value6 = Clone(copy);
-                  this.$local$a$2 = Clone(value6, this.$local$a$2);
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const value3 = Box("Probe/C", this.$local$a$2, true);
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(value3, "Probe/I");
-                if (i === null || !(value4 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
-            } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value5);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -6679,16 +6244,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
+          await 0;
+          const i = IsInstance(Box("Probe/C", a, true), "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8099,7 +7664,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -8124,7 +7688,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.set_N(x);
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.get_N() | 0;
@@ -8176,7 +7740,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -8463,105 +8027,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  const x2 = this.x;
-                  c.set_N(x2);
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -8584,16 +8050,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.set_N(x);
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10066,7 +9531,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -10074,7 +9539,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = new C;
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -10413,104 +9878,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = new C;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = Clone($source.$local$a$2, $c.$local$a$2);
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value4;
-            let copy = new C;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  copy = Clone(new C, copy);
-                  copy.set_N(this.x);
-                  const value6 = Clone(copy);
-                  this.$local$a$2 = Clone(value6, this.$local$a$2);
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const value3 = Box("Probe/C", this.$local$a$2, true);
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(value3, "Probe/I");
-                if (i === null || !(value4 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
-            } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2;
-              SetAsyncException(this.$builder, value5);
-              return;
-            }
-            this.$state = -2;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -10538,16 +9906,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
+          await 0;
+          const i = IsInstance(Box("Probe/C", a, true), "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11968,7 +11336,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -11993,7 +11360,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.set_N(x);
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.get_N() | 0;
@@ -12046,7 +11413,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -12337,105 +11704,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  const x2 = this.x;
-                  c.set_N(x2);
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -12458,16 +11727,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.set_N(x);
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13161,9 +12429,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13224,9 +12490,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13290,9 +12554,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13359,9 +12621,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13426,9 +12686,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -13492,9 +12750,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -13562,9 +12818,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -13632,9 +12886,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -13705,9 +12957,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -13768,7 +13018,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -13777,9 +13026,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13788,7 +13035,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C(2);
           a.N = x;
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.N | 0;
@@ -13839,7 +13086,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -13850,9 +13097,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13913,9 +13158,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -13984,9 +13227,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14049,9 +13290,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14102,104 +13341,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C(2);
-                  c.N = this.x | 0;
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -14208,25 +13350,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C(2);
+          a.N = x;
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.N | 0;
         }
 
         """u8,
@@ -14274,9 +13413,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14340,9 +13477,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14489,9 +13624,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14673,9 +13806,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14735,9 +13866,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -14800,9 +13929,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -15525,7 +14652,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -15550,7 +14676,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.set_N(x);
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.get_N() | 0;
@@ -15602,7 +14728,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -15889,105 +15015,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  const x2 = this.x;
-                  c.set_N(x2);
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -16010,16 +15038,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.set_N(x);
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16706,9 +15733,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -16770,9 +15795,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -16837,9 +15860,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -16907,9 +15928,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -16975,9 +15994,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -17042,9 +16059,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -17113,9 +16128,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -17184,9 +16197,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -17258,9 +16269,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -17322,7 +16331,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -17331,9 +16339,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17342,7 +16348,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           const a = new C;
           a.N = x;
           await 0;
-          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(a, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
           const r = callback(1) * 10 + callback(2) | 0;
           await 0;
           return r * 10 + a.N | 0;
@@ -17394,7 +16400,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -17405,9 +16411,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17469,9 +16473,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17541,9 +16543,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17607,9 +16607,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17661,104 +16659,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State2 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__2", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State2.prototype, Probe$Run$State2.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $local$r$3 = 0;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State2;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$local$r$3 = $source.$local$r$3;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            const result$ref = CreateReference(() => result, $v => {
-              result = $v;
-            });
-            let value2;
-            let value3;
-            let result;
-            let result2;
-            let merged;
-            const value = this.$state;
-            try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1;
-                    break $join0;
-                  }
-                  const c = new C;
-                  c.N = this.x | 0;
-                  this.$local$a$2 = c;
-                  result2 = Yield();
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), result$ref, this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1;
-                }
-                GetAwaiterResult(result);
-                const a = this.$local$a$2;
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                const i = IsInstance(a, "Probe/I");
-                if (i === null || !(value3 = i, 1)) {
-                  merged = 0;
-                } else {
-                  const x = this.x;
-                  merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                }
-                reference.get().$local$r$3 = merged | 0;
-                result2 = Yield();
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), result$ref, this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              GetAwaiterResult(result);
-              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -17767,25 +16668,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State2;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = new C;
+          a.N = x;
+          await 0;
+          const i = IsInstance(a, "Probe/I");
+          const result = i === null ? 0 : i.$i$Example_Probe_2FI$Next(x);
+          await 0;
+          return result * 10 + a.N | 0;
         }
 
         """u8,
@@ -17834,9 +16732,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -17901,9 +16797,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -18051,9 +16945,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -18238,9 +17130,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -18301,9 +17191,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -18367,9 +17255,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 

@@ -4164,7 +4164,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -4194,7 +4194,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
             } finally {
               if ((value2 ?? null) !== null) {
-                typeof EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value2);
+                typeof value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value2);
               }
             }
           } catch ($caught) {
@@ -4366,7 +4366,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         """
         import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -4399,7 +4399,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
             } finally {
               if ((value3 ?? null) !== null) {
-                typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
+                typeof value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
               }
             }
           } catch ($caught) {
@@ -4574,7 +4574,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         """
         import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
@@ -4605,7 +4605,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
             } finally {
               if ((value3 ?? null) !== null) {
-                typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
+                typeof value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
               }
             }
           } catch ($caught) {
@@ -9001,9 +9001,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9081,9 +9080,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9163,9 +9161,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9245,9 +9242,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9333,9 +9329,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9419,9 +9414,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9514,9 +9508,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9594,9 +9587,8 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;

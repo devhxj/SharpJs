@@ -22,3 +22,24 @@ call AsyncResource(false)
 call AsyncResource(true)
 # @scenario asyncm12.token.state | Await CancelAsync and observe the registration state and the token exception.
 call TokenState(37)
+module: IteratorPatterns
+# @scenario asyncm12.tokens | Array iteration resumes between empty and nonempty string values.
+call Enumerate("a::b/c.d", false)
+# @scenario asyncm12.pairs | A list enumerator is disposed when its enclosing array iteration is closed.
+call Enumerate("x,y", true)
+# @scenario asyncm12.pairs.trace | Breaking at the third result does not visit the last element.
+field Trace
+# @scenario asyncm12.pattern.close | Closing an iterator also matches the value in its relocated finally.
+take 1 Walk()
+# @scenario asyncm12.pattern.close.trace | A successful reference test reads the input once before cleanup.
+field Trace
+# @scenario asyncm12.pattern.complete | Reference, value, null and a different reference type use distinct branches.
+take 5 Walk()
+# @scenario asyncm12.pattern.complete.trace | Each input is read once, including misses.
+field Trace
+# @scenario asyncm12.pattern.generic | Recover the same method parameter as both a class and a value type.
+call Generic()
+# @scenario asyncm12.pattern.await | The recovered async iterator checks the type before unboxing after await.
+take 4 AfterAwait()
+# @scenario asyncm12.pattern.await.trace | The failed null pattern still evaluates its operand once.
+field Trace

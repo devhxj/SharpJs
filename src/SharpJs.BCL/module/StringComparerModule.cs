@@ -3,7 +3,7 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>序号比较器按各自的单例身份参与直接调用、接口分派和集合操作。</summary>
+/// <summary>内置字符串比较器按各自的单例身份参与直接调用、接口分派和集合操作。</summary>
 /// <remarks>声明保留抽象基类的托管构造器，派生类仍可重写三个比较槽。</remarks>
 [SharpJs.Web.Chunk("bcl/StringComparerModule.js")]
 internal static class StringComparerModule
@@ -19,13 +19,37 @@ internal static class StringComparerModule
         FactoryType = typeof(StringComparer), DifferentialCase = "Collections.DictIgnoreCase")]
     public static object OrdinalIgnoreCase(string types) => StringComparerInstance(types, true);
 
+    private static object? _invariantIgnoreCase;
+    private static Intl.Collator? _invariantCollation;
+
+    [Jazor(Op.Import, "System.StringComparer System.StringComparer::get_InvariantCultureIgnoreCase()",
+        Note = "Invariant comparisons use the host ICU collation and Unicode version.",
+        FactoryType = typeof(StringComparer), DifferentialCase = "OrdinalText.Invariant")]
+    public static object InvariantIgnoreCase(string types)
+    {
+        if (_invariantIgnoreCase != null) return _invariantIgnoreCase;
+        var comparer = JsRuntime.NewObject();
+        MetadataModule.TagResult(comparer, types).BuiltinStringComparer = true;
+        return _invariantIgnoreCase = comparer;
+    }
+
+    internal static bool UsesCollation(object? comparer) =>
+        _invariantIgnoreCase != null && JsRuntime.StrictEquals(comparer, _invariantIgnoreCase);
+
+    /// <summary>固定排序区域，避免浏览器首选语言改变比较结果。忽略大小写，保留重音差异。</summary>
+    internal static int CompareInvariant(string left, string right)
+    {
+        var collation = _invariantCollation ??= new Intl.Collator("en", new Intl.CollatorOptions(Sensitivity: Intl.Sensitivity.Accent));
+        return collation.Compare(left, right);
+    }
+
     [Jazor(Op.Import, "instance bool System.StringComparer::Equals(string, string)", DifferentialCase = Case)]
     public static bool Equal(object? comparer, string? left, string? right) =>
-        OrdinalEquals(comparer, left, right);
+        StringEquals(comparer, left, right);
 
     [Jazor(Op.Import, "instance int32 System.StringComparer::GetHashCode(string)", DifferentialCase = Case)]
     public static int Hash(object? comparer, string? value) =>
-        OrdinalHash(comparer, value);
+        StringHash(comparer, value);
 
     private static object? _ordinal, _ordinalIgnoreCase;
 
@@ -36,7 +60,7 @@ internal static class StringComparerModule
         if (JsRuntime.IsNotNullish(value)) return value!;
         var comparer = JsRuntime.NewObject();
         var layout = MetadataModule.TagResult(comparer, types);
-        layout.OrdinalComparer = true;
+        layout.BuiltinStringComparer = true;
         if (ignoreCase)
         {
             layout.KeyNormalizer = JsRuntime.Function(&NormalizeKey);
@@ -58,6 +82,7 @@ internal static class StringComparerModule
         if (JsRuntime.StrictEquals(left, right)) return 0;
         if (JsRuntime.IsNullish(left)) return -1;
         if (JsRuntime.IsNullish(right)) return 1;
+        if (UsesCollation(comparer)) return CompareInvariant(left!, right!);
         bool ignoreCase = JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer);
         var a = ignoreCase ? StringModule.OrdinalUpper(left!) : left!;
         var b = ignoreCase ? StringModule.OrdinalUpper(right!) : right!;
@@ -96,18 +121,24 @@ internal static class StringComparerModule
         first is >= 0xd800 and <= 0xdbff && index + 1 < length &&
         JsRuntime.StringCharCodeAt(text, index + 1) is >= 0xdc00 and <= 0xdfff;
 
-    /// <summary>序号比较直接使用字符串表示，单独调用 StringComparer 时无需引用任意值类型的比较和散列。</summary>
-    internal static bool OrdinalEquals(object? comparer, object? left, object? right)
+    /// <summary>直接使用字符串表示，单独调用 StringComparer 时无需引用任意值类型的比较和散列。</summary>
+    internal static bool StringEquals(object? comparer, object? left, object? right)
     {
         RuntimeModule.EnsureNotNull(comparer);
+        if (UsesCollation(comparer))
+            return JsRuntime.StrictEquals(left, right) || JsRuntime.IsNotNullish(left) && JsRuntime.IsNotNullish(right) &&
+                CompareInvariant(JsRuntime.ObjectText(left), JsRuntime.ObjectText(right)) == 0;
         return JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer)
             ? JsRuntime.StrictEquals(NormalizeKey(left), NormalizeKey(right)) : JsRuntime.StrictEquals(left, right);
     }
 
-    internal static int OrdinalHash(object? comparer, object? value)
+    internal static int StringHash(object? comparer, object? value)
     {
         RuntimeModule.EnsureNotNull(comparer);
         if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("obj");
+        // Intl.Collator 不暴露 ICU 排序键。不能把简单大写当作等价键，例如规范组合和
+        // 可忽略字符可能不同。统一进入一个桶，由相同比较器判等，保留相等必同散列的约定。
+        if (UsesCollation(comparer)) return 0;
         if (JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer)) value = NormalizeKey(value);
         return HashCodeModule.TextHash(JsRuntime.ObjectText(value));
     }

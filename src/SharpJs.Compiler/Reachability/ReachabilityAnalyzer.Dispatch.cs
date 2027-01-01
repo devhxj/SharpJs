@@ -55,6 +55,11 @@ internal static partial class ReachabilityAnalyzer
             // 任意一个可能传入 null 的调用点都足以保留方法体内的解引用检查。
             if (opcode is ILOpCode.Call or ILOpCode.Ldftn && !attributes.HasFlag(MethodAttributes.Static))
             {
+                // 直接调用和实例方法指针引用声明类型的 prototype。即使整个闭包没有 newobj，
+                // calli 也可以传入 null 并执行方法体。仅保留声明，不能引入分配、虚槽或初始化边。
+                if (declaration.Definition.RelativeVirtualAddress != 0 && !FrameworkAssembly.IsFramework(target.Assembly))
+                    RecordType(target.Assembly, target.DeclaringType, target.Inst.TypeArgs);
+
                 var callee = (target.Assembly, target.Handle);
                 if (site.Receiver == ILAstSites.ReceiverOrigin.Unknown)
                     _uncheckedReceivers.Add(callee);

@@ -346,11 +346,13 @@ public sealed class SourceModuleTests : TranslationTest
                 """));
             Assert.Empty(result.Diagnostics);
             var entry = Parse(result, "Shop/Prices.js");
-            Assert.Equal(["Taxed"], ClassNames(entry));
-            Assert.Equal("Price", ImportedName(entry, "./Price.js", "Price"));
-            var child = Parse(result, "Shop/Taxed.js");
-            Assert.Equal("Price", ImportedName(child, "./Price.js", "Price"));
-            Assert.Equal(["Price"], ClassNames(Parse(result, "Shop/Price.js")));
+            // 同一文档内的两个闭合实例使文件形成环。沿继承边合并到独立文件，
+            // 两个导出仍须具有独立身份，不能依赖尚未完成的入口。
+            Assert.Empty(ClassNames(entry));
+            Assert.Equal("Taxed", ImportedName(entry, "./Price.js", "Taxed"));
+            Assert.Equal("Taxed$1", ImportedName(entry, "./Price.js", "Taxed$1"));
+            Assert.Equal(["Price", "Taxed", "Taxed$1"], ClassNames(Parse(result, "Shop/Price.js")));
+            Assert.DoesNotContain(result.Files, f => f.RelativePath == "Shop/Taxed.js");
             await Execute(directory, result, """
                 import { Read } from "./Shop/Prices.js";
                 import assert from "node:assert/strict";

@@ -163,6 +163,59 @@ public sealed class SessionReuseTests : TranslationTest
     }
 
     [Fact]
+    public async Task ReferencedIteratorRecoversItsOwnMoveNextAndCleanup()
+    {
+        using var fixture = new MetadataFixture();
+        var library = fixture.WriteAssembly("Sequences", _ => { });
+        var entry = fixture.WriteAssembly("Consumer", _ => { });
+        EmitAssembly(library, """
+            using System.Collections.Generic;
+            public static class Sequences
+            {
+                public static int Closed;
+                public static IEnumerable<string> Words(string text)
+                {
+                    try
+                    {
+                        foreach (var word in text.Split(',')) yield return word;
+                    }
+                    finally { Closed++; }
+                }
+            }
+            """);
+        EmitAssembly(entry, false, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(library)], """
+            [SharpJs.Web.Chunk("entry.js")]
+            public static class Consumer
+            {
+                public static int Run()
+                {
+                    int total = 0;
+                    foreach (var part in Sequences.Words("ab,c,de"))
+                    {
+                        total += part.Length;
+                        if (total == 3) break;
+                    }
+                    return total * 10 + Sequences.Closed;
+                }
+            }
+            """);
+        using var set = AssemblySet.Open(entry, TestRuntime.SearchDirectories(entry));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Contains(result.MethodTranslations, method => method.CompletedStages.Contains("NativeIterator"));
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./entry.js";
+                assert.equal(Run(), 31);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public void ReferencePipelineResolvesEnumsFromItsOwnDependencies()
     {
         using var fixture = new MetadataFixture();

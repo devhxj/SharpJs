@@ -79,7 +79,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -263,7 +262,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -863,7 +861,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -1047,7 +1044,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -1647,7 +1643,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -1831,7 +1826,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -2765,8 +2759,8 @@ public sealed class LoopFinallyTests : SyntaxTest
             try {
               $join0: {
                 const value = total2;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (value !== 1) {
+                  if (value !== 2) {
                     break $join0;
                   }
                 } else {
@@ -2826,8 +2820,8 @@ public sealed class LoopFinallyTests : SyntaxTest
             let total3 = total + i | 0;
             try {
               const value = total2;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (value <= x) {
+                if (value === 1) {
                   total3 = total3 + total2 | 0;
                 }
                 total3 = total3 * 7 + total2 + 1 | 0;
@@ -3080,7 +3074,7 @@ public sealed class LoopFinallyTests : SyntaxTest
             let total3 = total + i | 0;
             try {
               const value = total2;
-              if ((value | 0) > 0 && (value | 0) < 3) {
+              if (value > 0 && value < 3) {
                 total3 ^= x;
               }
               total3 = total3 * 7 + total2 + 1 | 0;
@@ -3298,7 +3292,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + total2 + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -3506,7 +3499,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + total2 + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -3633,8 +3625,8 @@ public sealed class LoopFinallyTests : SyntaxTest
             try {
               $join0: {
                 const value = total2;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (value !== 1) {
+                  if (value !== 2) {
                     break $join0;
                   }
                 } else {
@@ -3696,8 +3688,8 @@ public sealed class LoopFinallyTests : SyntaxTest
             }
             try {
               const value = total2;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (value <= x) {
+                if (value === 1) {
                   total = total + total2 | 0;
                 }
                 total = total * 7 + total2 + 1 | 0;
@@ -3960,7 +3952,7 @@ public sealed class LoopFinallyTests : SyntaxTest
             }
             try {
               const value = total2;
-              if ((value | 0) > 0 && (value | 0) < 3) {
+              if (value > 0 && value < 3) {
                 total ^= x;
               }
               total = total * 7 + total2 + 1 | 0;
@@ -4121,20 +4113,17 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if (!(total2 & 1)) {
-                total = total * 7 + total2 + 1 | 0;
+              if (!(i & 1)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4168,22 +4157,18 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if ((total2 | 0) === 1) {
+              if (i === 1) {
                 break;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-            continue;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4217,21 +4202,18 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if ((total2 | 0) === 2) {
-                return total + total2 | 0;
+              if (i === 2) {
+                return total + i | 0;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4267,23 +4249,20 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if (total2) {
-                if ((total2 | 0) > 2) {
+              if (i) {
+                if (i > 2) {
                   break;
                 }
-                total = total * 7 + total2 + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4321,23 +4300,20 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if ((total2 | 0) < 1) {
+              if (i < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (total2 | 0) === 2 ? total * 2 | 0 : total ^ total2;
+                total = i === 2 ? total * 2 | 0 : total ^ i;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4372,22 +4348,18 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if ((total2 | 0) === 1) {
+              if (i === 1) {
                 break;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-            continue;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4433,13 +4405,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
               $exit0: {
-                switch (total2 | 0) {
+                switch (i) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -4450,14 +4421,12 @@ public sealed class LoopFinallyTests : SyntaxTest
                   default:
                     total = total - 1 | 0;
                 }
-                total = total * 7 + total2 + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4499,15 +4468,14 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
               $join0: {
-                const value = total2;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                const value = i;
+                if (value !== 1) {
+                  if (value !== 2) {
                     break $join0;
                   }
                 } else {
@@ -4515,13 +4483,11 @@ public sealed class LoopFinallyTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4562,24 +4528,21 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              const value = total2;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
-                  total = total + total2 | 0;
+              const value = i;
+              if (value <= x) {
+                if (value === 1) {
+                  total = total + i | 0;
                 }
-                total = total * 7 + total2 + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               total = total + 13 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4613,13 +4576,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
               const value = total;
-              if ((total2 | 0) <= 1) {
+              if (i <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
@@ -4627,13 +4589,11 @@ public sealed class LoopFinallyTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4672,21 +4632,18 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              for (let i = 0; i < 3 && i !== (total2 | 0); i = i + 1 | 0) {
-                total = total + i | 0;
+              for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
+                total = total + j | 0;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4725,23 +4682,20 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              for (let i = 0; i < 3; i++) {
-                if (i !== (total2 | 0)) {
-                  total = total * 3 + i | 0;
+              for (let j = 0; j < 3; j++) {
+                if (j !== i) {
+                  total = total * 3 + j | 0;
                 }
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4775,19 +4729,16 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              total = total + (((total2 | 0) !== 1 ? total2 : null) ?? x) | 0;
-              total = total * 7 + total2 + 1 | 0;
+              total = total + ((i !== 1 ? i : null) ?? x) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4821,22 +4772,19 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              const value = total2;
-              if ((value | 0) > 0 && (value | 0) < 3) {
+              const value = i;
+              if (value > 0 && value < 3) {
                 total ^= x;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4872,20 +4820,17 @@ public sealed class LoopFinallyTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              if (!(total2 && DivideInt32(12, total2) > 4)) {
-                total = total * 7 + total2 + 1 | 0;
+              if (!(i && DivideInt32(12, i) > 4)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               total = total + 13 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -4941,20 +4886,17 @@ public sealed class LoopFinallyTests : SyntaxTest
             value = Clone($v, value);
           });
           let value = new Probe$Closure0_0;
-          let value2;
           value.x = x;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             try {
-              total = total + Adjust(total2, value$ref) | 0;
-              total = total * 7 + total2 + 1 | 0;
+              total = total + Adjust(i, value$ref) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               total = total + 13 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < (value.x | 0));
+          } while (++i < (value.x | 0));
           return total;
         }
 
@@ -5040,7 +4982,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -5232,7 +5173,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total = total * 7 + i + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -5813,8 +5753,7 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               if (!(item & 1)) {
                 total = total * 7 + item + 1 | 0;
@@ -5865,14 +5804,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) === 1) {
+              if (item === 1) {
                 break;
               }
               total = total * 7 + item + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -5919,10 +5856,9 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) === 2) {
+              if (item === 2) {
                 return total + item | 0;
               }
               total = total * 7 + item + 1 | 0;
@@ -5974,11 +5910,10 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               if (item) {
-                if ((item | 0) > 2) {
+                if (item > 2) {
                   break;
                 }
                 total = total * 7 + item + 1 | 0;
@@ -6033,13 +5968,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) < 1) {
+              if (item < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (item | 0) === 2 ? total * 2 | 0 : total ^ item;
+                total = item === 2 ? total * 2 | 0 : total ^ item;
               }
               total = total * 7 + item + 1 | 0;
             } finally {
@@ -6089,14 +6023,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) === 1) {
+              if (item === 1) {
                 break;
               }
               total = total * 7 + item + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -6155,11 +6087,10 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               $exit0: {
-                switch (item | 0) {
+                switch (item) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -6226,12 +6157,11 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               $join0: {
-                if ((item | 0) !== 1) {
-                  if ((item | 0) !== 2) {
+                if (item !== 1) {
+                  if (item !== 2) {
                     break $join0;
                   }
                 } else {
@@ -6293,11 +6223,10 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) <= x) {
-                if ((item | 0) === 1) {
+              if (item <= x) {
+                if (item === 1) {
                   total = total + item | 0;
                 }
                 total = total * 7 + item + 1 | 0;
@@ -6348,11 +6277,10 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let merged;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               const value = total;
-              if ((item | 0) <= 1) {
+              if (item <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
@@ -6412,10 +6340,9 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              for (let j = 0; j < 3 && j !== (item | 0); j = j + 1 | 0) {
+              for (let j = 0; j < 3 && j !== item; j = j + 1 | 0) {
                 total = total + j | 0;
               }
               total = total * 7 + item + 1 | 0;
@@ -6470,11 +6397,10 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               for (let j = 0; j < 3; j++) {
-                if (j !== (item | 0)) {
+                if (j !== item) {
                   total = total * 3 + j | 0;
                 }
               }
@@ -6525,10 +6451,9 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              total = total + (((item | 0) !== 1 ? item : null) ?? x) | 0;
+              total = total + ((item !== 1 ? item : null) ?? x) | 0;
               total = total * 7 + item + 1 | 0;
             } finally {
               total = total + 13 | 0;
@@ -6576,10 +6501,9 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
-              if ((item | 0) > 0 && (item | 0) < 3) {
+              if (item > 0 && item < 3) {
                 total ^= x;
               }
               total = total * 7 + item + 1 | 0;
@@ -6631,8 +6555,7 @@ public sealed class LoopFinallyTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             try {
               if (!(item && DivideInt32(12, item) > 4)) {
                 total = total * 7 + item + 1 | 0;
@@ -6839,7 +6762,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                   break;
                 }
                 total = total * 7 + value2 + 1 | 0;
-                continue;
               } finally {
                 total = total + 13 | 0;
               }
@@ -7115,7 +7037,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                   break;
                 }
                 total = total * 7 + value2 + 1 | 0;
-                continue;
               } finally {
                 total = total + 13 | 0;
               }
@@ -7900,7 +7821,7 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 if (!(j & 1)) {
@@ -7947,14 +7868,13 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) === 1) {
+                if (j === 1) {
                   break;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
-                continue;
               } finally {
                 total = total2 + 13 | 0;
               }
@@ -7996,10 +7916,10 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) === 2) {
+                if (j === 2) {
                   return total2 + j | 0;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
@@ -8046,11 +7966,11 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 if (j) {
-                  if ((j | 0) > 2) {
+                  if (j > 2) {
                     break;
                   }
                   total2 = total2 * 7 + j + 1 | 0;
@@ -8100,13 +8020,13 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) < 1) {
+                if (j < 1) {
                   total2 = total2 - 1 | 0;
                 } else {
-                  total2 = (j | 0) === 2 ? total2 * 2 | 0 : total2 ^ j;
+                  total2 = j === 2 ? total2 * 2 | 0 : total2 ^ j;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
               } finally {
@@ -8151,14 +8071,13 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           $exit0: for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) === 1) {
+                if (j === 1) {
                   break $exit0;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
-                continue;
               } finally {
                 total = total2 + 13 | 0;
               }
@@ -8212,11 +8131,11 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 $exit0: {
-                  switch (j | 0) {
+                  switch (j) {
                     case 0:
                       break $exit0;
                     case 1:
@@ -8278,12 +8197,12 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 $join0: {
-                  if ((j | 0) !== 1) {
-                    if ((j | 0) !== 2) {
+                  if (j !== 1) {
+                    if (j !== 2) {
                       break $join0;
                     }
                   } else {
@@ -8340,11 +8259,11 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) <= x) {
-                  if ((j | 0) === 1) {
+                if (j <= x) {
+                  if (j === 1) {
                     total2 = total2 + j | 0;
                   }
                   total2 = total2 * 7 + j + 1 | 0;
@@ -8390,11 +8309,11 @@ public sealed class LoopFinallyTests : SyntaxTest
           let merged;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 const value = total2;
-                if ((j | 0) <= 1) {
+                if (j <= 1) {
                   merged = total2 - 1 | 0;
                   total2 = merged;
                 } else {
@@ -8449,10 +8368,10 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                for (let k = 0; k < 3 && k !== (j | 0); k = k + 1 | 0) {
+                for (let k = 0; k < 3 && k !== j; k = k + 1 | 0) {
                   total2 = total2 + k | 0;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
@@ -8502,11 +8421,11 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 for (let k = 0; k < 3; k++) {
-                  if (k !== (j | 0)) {
+                  if (k !== j) {
                     total2 = total2 * 3 + k | 0;
                   }
                 }
@@ -8552,10 +8471,10 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                total2 = total2 + (((j | 0) !== 1 ? j : null) ?? x) | 0;
+                total2 = total2 + ((j !== 1 ? j : null) ?? x) | 0;
                 total2 = total2 * 7 + j + 1 | 0;
               } finally {
                 total = total2 + 13 | 0;
@@ -8598,10 +8517,10 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
-                if ((j | 0) > 0 && (j | 0) < 3) {
+                if (j > 0 && j < 3) {
                   total2 ^= x;
                 }
                 total2 = total2 * 7 + j + 1 | 0;
@@ -8648,7 +8567,7 @@ public sealed class LoopFinallyTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               try {
                 if (!(j && DivideInt32(12, j) > 4)) {
@@ -8718,7 +8637,7 @@ public sealed class LoopFinallyTests : SyntaxTest
           value.x = x;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < (value.x | 0); j = j + 1 | 0) {
+            for (let j = i; j < (value.x | 0); j++) {
               let total2 = total + i | 0;
               try {
                 total2 = total2 + Adjust(j, value$ref) | 0;
@@ -8827,7 +8746,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total2 = total2 * 7 + item + 1 | 0;
-              continue;
             } finally {
               total = total2 + 13 | 0;
             }
@@ -9047,7 +8965,6 @@ public sealed class LoopFinallyTests : SyntaxTest
                 break;
               }
               total2 = total2 * 7 + item + 1 | 0;
-              continue;
             } finally {
               total = total2 + 13 | 0;
             }
@@ -9686,14 +9603,12 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               if (!(ch & 1)) {
                 total = total * 7 + ch + 1 | 0;
@@ -9732,20 +9647,17 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) === 1) {
+              if (ch === 1) {
                 break;
               }
               total = total * 7 + ch + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -9780,16 +9692,14 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) === 2) {
+              if (ch === 2) {
                 return total + ch | 0;
               }
               total = total * 7 + ch + 1 | 0;
@@ -9829,17 +9739,15 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               if (ch) {
-                if ((ch | 0) > 2) {
+                if (ch > 2) {
                   break;
                 }
                 total = total * 7 + ch + 1 | 0;
@@ -9882,19 +9790,17 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) < 1) {
+              if (ch < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (ch | 0) === 2 ? total * 2 | 0 : total ^ ch;
+                total = ch === 2 ? total * 2 | 0 : total ^ ch;
               }
               total = total * 7 + ch + 1 | 0;
             } finally {
@@ -9932,20 +9838,17 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) === 1) {
+              if (ch === 1) {
                 break;
               }
               total = total * 7 + ch + 1 | 0;
-              continue;
             } finally {
               total = total + 13 | 0;
             }
@@ -9992,17 +9895,15 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               $exit0: {
-                switch (ch | 0) {
+                switch (ch) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -10057,18 +9958,16 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               $join0: {
-                if ((ch | 0) !== 1) {
-                  if ((ch | 0) !== 2) {
+                if (ch !== 1) {
+                  if (ch !== 2) {
                     break $join0;
                   }
                 } else {
@@ -10118,17 +10017,15 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) <= x) {
-                if ((ch | 0) === 1) {
+              if (ch <= x) {
+                if (ch === 1) {
                   total = total + ch | 0;
                 }
                 total = total * 7 + ch + 1 | 0;
@@ -10166,18 +10063,16 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let merged;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               const value = total;
-              if ((ch | 0) <= 1) {
+              if (ch <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
@@ -10225,16 +10120,14 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              for (let j = 0; j < 3 && j !== (ch | 0); j = j + 1 | 0) {
+              for (let j = 0; j < 3 && j !== ch; j = j + 1 | 0) {
                 total = total + j | 0;
               }
               total = total * 7 + ch + 1 | 0;
@@ -10277,17 +10170,15 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               for (let j = 0; j < 3; j++) {
-                if (j !== (ch | 0)) {
+                if (j !== ch) {
                   total = total * 3 + j | 0;
                 }
               }
@@ -10326,16 +10217,14 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              total = total + (((ch | 0) !== 1 ? ch : null) ?? x) | 0;
+              total = total + ((ch !== 1 ? ch : null) ?? x) | 0;
               total = total * 7 + ch + 1 | 0;
             } finally {
               total = total + 13 | 0;
@@ -10371,16 +10260,14 @@ public sealed class LoopFinallyTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
-              if ((ch | 0) > 0 && (ch | 0) < 3) {
+              if (ch > 0 && ch < 3) {
                 total ^= x;
               }
               total = total * 7 + ch + 1 | 0;
@@ -10419,14 +10306,13 @@ public sealed class LoopFinallyTests : SyntaxTest
         """,
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               if (!(ch && DivideInt32(12, ch) > 4)) {
                 total = total * 7 + ch + 1 | 0;
@@ -10467,7 +10353,6 @@ public sealed class LoopFinallyTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -10493,8 +10378,8 @@ public sealed class LoopFinallyTests : SyntaxTest
           value.x = x;
           let total = 0;
           const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             try {
               total = total + Adjust(ch, value$ref) | 0;
               total = total * 7 + ch + 1 | 0;

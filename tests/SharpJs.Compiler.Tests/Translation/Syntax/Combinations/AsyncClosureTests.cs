@@ -340,7 +340,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -1346,7 +1346,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -2364,7 +2364,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -2831,9 +2831,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            const value = Math.imul(EnsureNotNull(this).x, arg1.get().y);
-            this.x = value;
-            return value;
+            return this.x = Math.imul(EnsureNotNull(this).x, arg1.get().y);
           }
         }
 
@@ -3386,7 +3384,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -3849,9 +3847,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            const value = EnsureNotNull(this).x + (arg1.get().y + 1) | 0;
-            this.x = value;
-            return value;
+            return this.x = EnsureNotNull(this).x + (arg1.get().y + 1) | 0;
           }
         }
 
@@ -4436,7 +4432,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -5526,7 +5522,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -6012,9 +6008,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             if ((arg1.get().y | 0) <= 0) {
-              const value = EnsureNotNull(this).x - 1 | 0;
-              this.x = value;
-              return value;
+              return this.x = EnsureNotNull(this).x - 1 | 0;
             } else {
               const x = EnsureNotNull(this).x;
               this.x = x + 1 | 0;
@@ -6634,7 +6628,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -7163,16 +7157,10 @@ public sealed class AsyncClosureTests : SyntaxTest
             switch (arg1.get().y | 0) {
               case 0:
                 return EnsureNotNull(this).x;
-              case 1: {
-                const value2 = EnsureNotNull(this).x + 1 | 0;
-                this.x = value2;
-                return value2;
-              }
-              default: {
-                const value = EnsureNotNull(this).x - 1 | 0;
-                this.x = value;
-                return value;
-              }
+              case 1:
+                return this.x = EnsureNotNull(this).x + 1 | 0;
+              default:
+                return this.x = EnsureNotNull(this).x - 1 | 0;
             }
           }
         }
@@ -7738,7 +7726,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -8772,7 +8760,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -9822,7 +9810,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -10837,7 +10825,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -11841,7 +11829,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -12853,7 +12841,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }
@@ -13880,7 +13868,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = value5, (() => {
                   throw value6;
                 })())));
               }

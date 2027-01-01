@@ -117,7 +117,7 @@ public static partial class IrBuilder
         ctx.Ops.Add(new IrArrayElemRef(ctx.Push(StackType.ManagedRef, exactType: typeInfo), arrSlot, idxSlot, isStruct)
         {
             ValueStorage = ValueStorage(ref ctx, typeInfo, isStruct),
-            LoadCoercion = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(typeInfo) ?? typeInfo).LoadCoercion,
+            Storage = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(typeInfo) ?? typeInfo),
             ExpectedElementType = WritableElementType(ref ctx, typeInfo)
         });
         return true;

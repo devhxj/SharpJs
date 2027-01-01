@@ -3,12 +3,12 @@ using SharpJs.BCL.Contracts;
 
 namespace SharpJs.BCL;
 
-/// <summary>数字格式化共用的固定区域性。保持 InvariantCulture 的单例身份。</summary>
+/// <summary>共享固定区域性实例，按需取得托管数字格式和显式支持的日期格式。</summary>
 /// <remarks>当前运行时缺省使用固定区域性。未知提供程序可能定义自有符号，不能静默套用默认格式。</remarks>
 [Jazor(Op.Allowed, "System.Globalization.CultureInfo")]
 [Jazor(Op.Allowed, "System.IFormatProvider")]
 [SharpJs.Web.Chunk("bcl/CultureInfoModule.js")]
-internal static class CultureInfoModule
+internal static partial class CultureInfoModule
 {
     private static object? _invariant;
     private static NumberFormatInfo? _numbers;
@@ -42,9 +42,9 @@ internal static class CultureInfoModule
     [Jazor(Op.Import, "instance object System.Globalization.CultureInfo::GetFormat(System.Type)", DifferentialCase = "GenericNumbers.Provider")]
     public static object? GetFormat(object? provider, Type? format)
     {
-        RequireInvariant(RuntimeModule.EnsureNotNull(provider));
-        if (format == typeof(NumberFormatInfo)) return CurrentNumbers();
-        if (format == typeof(DateTimeFormatInfo)) throw new NotSupportedException("Date and time format metadata is unavailable.");
+        RuntimeModule.EnsureNotNull(provider);
+        if (format == typeof(DateTimeFormatInfo)) return Dates(provider);
+        if (format == typeof(NumberFormatInfo)) return Numbers(provider);
         return null;
     }
 
@@ -64,11 +64,8 @@ internal static class CultureInfoModule
     }
 
     [Jazor(Op.Import, "instance string System.Globalization.CultureInfo::get_Name()", DifferentialCase = "CompositeText.Culture")]
-    public static string Name(object? culture)
-    {
-        RequireInvariant(RuntimeModule.EnsureNotNull(culture));
-        return "";
-    }
+    public static string Name(object? culture) => JsRuntime.StrictEquals(RuntimeModule.EnsureNotNull(culture), _invariant)
+        ? "" : Dates(culture).Name;
 
     internal static void RequireInvariant(object? provider)
     {

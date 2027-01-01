@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <Version>$(AwAUIVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0626</NoWarn>
+    <!-- 保留上游针对静态模块的启动方式。仅浏览器互操作被替换为 SharpJs 绑定。 -->
+    <DefineConstants>$(DefineConstants);AWAUI_NETWASM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Upstream)/src/Shared/Polyfills/HashCodeCompat.cs" />
+  </ItemGroup>
+</Project>

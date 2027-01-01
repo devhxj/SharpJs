@@ -3003,7 +3003,7 @@ public sealed class FixedPointerTests : SyntaxTest
             try {
               reference = MemoryReference(value3, 4, "Float32");
               const value = reference.get();
-              reference.set(Math.fround(Math.fround(value + 1)));
+              reference.set(Math.fround(value + 1));
               return (Math.min(Math.max(MemoryLoad(value3, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value3 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value3 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value2, true);

@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Text.StringBuilder bindings built over <see cref="SharpJs.Web.Array{T}"/> and <see cref="JsRuntime"/>.</summary>
 [SharpJs.Web.Chunk("bcl/StringBuilderModule.js")]
-internal static class StringBuilderModule
+internal static partial class StringBuilderModule
 {
     private const int DefaultCapacity = 16;
     private const int MaxChunk = 8000;
@@ -233,18 +233,7 @@ internal static class StringBuilderModule
     public static object _9d51d559cc83d608(object sb)
     {
         if (sb is null) throw new NullReferenceException();
-        // Clear 跨过块边界时会合并存储。CoreLib 为后续追加保留原长度的 120%，
-        // 至少保留最后一块的大小，且不超过原有容量。单块容量不变。
-        int capacity = Capacity(sb);
-        int last = JsRuntime.GetInt32(sb, "$lastChunk");
-        if (last < capacity)
-        {
-            capacity = Math.Min(capacity, Math.Max(GetLen(sb) * 6 / 5, last));
-            JsRuntime.SetInt32(sb, "$capacity", capacity);
-            JsRuntime.SetInt32(sb, "$lastChunk", capacity);
-        }
-        GetParts(sb).Clear();
-        SetLen(sb, 0);
+        SetLength(sb, 0);
         return sb;
     }
 

@@ -83,7 +83,7 @@ public static partial class JsEmitter
                 if (!KnownNonNull(value)) text = Logical(Operator.NullishCoalescing, text, Literal(""));
             }
             else if (format.Type == PrimitiveTypeCode.Char)
-                text = Invoke(Member(Global("String"), "fromCharCode"), Lower(value));
+                text = CharacterValue(Lower(value));
             else if (format.Type == PrimitiveTypeCode.Boolean)
                 text = new ConditionalExpression(LowerBoolean(value), Literal("True"), Literal("False"));
             else text = IntegerText(value, format, single || format.Alignment != 0);
@@ -170,8 +170,15 @@ public static partial class JsEmitter
     private static CallExpression NumberCall(Expression argument) =>
         Invoke(Global("Number"), argument);
 
-    private static CallExpression MathMethod(string name, params Expression[] arguments) =>
-        Invoke(Member(Global("Math"), name), arguments);
+    private static CallExpression MathMethod(string name, params Expression[] arguments)
+    {
+        // Single 算术与字段写入都要求舍入。相邻的两次全局 fround 之间没有新运算，保留内层即可。
+        if (name == "fround" && arguments is [CallExpression { Optional: false, Arguments.Count: 1,
+                Callee: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "Math" } math,
+                    Property: Identifier { Name: "fround" } } } rounded] && Bindings.JsGlobal.IsReference(math))
+            return rounded;
+        return Invoke(Member(Global("Math"), name), arguments);
+    }
 
     /// <summary>Accumulates AST statements in emission order; no JavaScript text is concatenated here.</summary>
     private sealed class StatementBuilder

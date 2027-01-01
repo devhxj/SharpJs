@@ -24,21 +24,13 @@ internal static partial class MethodStructurer
                 if (tail is Operations head &&
                     NullExpressionTransform.TryRewrite(function, head.Block, after) is { } simplified)
                     return new Sequence(before, simplified);
-                if (tail is Selection selection && Returned(after) is LdLoc load &&
+                if (tail is Selection selection && FlowSequence.Returned(after) is LdLoc load &&
                     ReturnTransform.InlineReturns(function, selection, load.Variable))
                     return before;
                 return flow;
             case Choice(var test, { } yes, { } no):
                 if (MergeGuard(test, yes, no) is { } selectionWithGuard) return selectionWithGuard;
-                if (Returned(yes) is { } a && Returned(no) is { } b)
-                    return new ReturnValue(Select(test, a, b));
-                if (Assigned(yes) is { Variable: { AddressCount: 0 } variable } l &&
-                    Assigned(no) is { } r && r.Variable == variable && variable.Kind is VariableKind.Merge or VariableKind.Local)
-                {
-                    variable.StoreCount--;
-                    return new AssignValue(new StLoc(variable, Select(test, l.Value, r.Value), test.Origin));
-                }
-                return ReturnTransform.ReduceNesting(test, yes, no);
+                return FlowSequence.JoinValues(test, yes, no, Select) ?? ReturnTransform.ReduceNesting(test, yes, no);
             default: return flow;
         }
 
@@ -54,19 +46,5 @@ internal static partial class MethodStructurer
             }
             return BooleanFacts.Conditional(function, test, yes, no);
         }
-
-        static ILInstruction? Returned(Flow f) => f switch
-        {
-            Operations { Block: { Statements.Count: 0, Exit: { End: MethodReturn, Children: [var value] } } } => value,
-            ReturnValue r => r.Value,
-            Sequence(Operations { Block.Statements.Count: 0 }, var tail) => Returned(tail),
-            _ => null
-        };
-        static StLoc? Assigned(Flow f) => f switch
-        {
-            Operations { Block: { Statements: [var store], Exit.End: FallThrough } } => store,
-            AssignValue a => a.Store,
-            _ => null
-        };
     }
 }

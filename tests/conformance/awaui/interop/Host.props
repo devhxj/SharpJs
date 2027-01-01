@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net11.0-browser</TargetFramework>
     <Version>0.4.0</Version>
+    <!-- 宿主输入由项目显式列出。展示副本里的旧源文件不能与共享的封送代码重复参与编译。 -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);CS0626</NoWarn>

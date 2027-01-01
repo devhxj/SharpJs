@@ -9,6 +9,9 @@ namespace SharpJs.BCL;
 [Jazor(Op.Allowed, "System.RuntimeFieldHandle")]
 internal static partial class RuntimeModule
 {
+    /// <summary>JS 原始字符串在类型检查、装箱和闭合比较器中共用的 CLR 标识。</summary>
+    internal const string StringTypeName = "System.String";
+
     internal static string BoxType(object? box) => IsString(box) ? JsRuntime.ObjectText(box) : JsRuntime.GetText(box, "type");
 
     [Jazor(Op.Import, RuntimeOp.CreateObject)]
@@ -23,7 +26,7 @@ internal static partial class RuntimeModule
     {
         var target = Deref(value);
         if (JsRuntime.IsNullish(target)) throw new NullReferenceException();
-        if (JsRuntime.Equal(JsRuntime.TypeOf(target), "string")) return "System.String";
+        if (JsRuntime.Equal(JsRuntime.TypeOf(target), "string")) return StringTypeName;
         var tag = MetadataModule.Read(target).TypeName;
         if (JsRuntime.IsNotNullish(tag)) return tag;
         return "System.Object";
@@ -101,6 +104,7 @@ internal static partial class RuntimeModule
     {
         if (JsRuntime.Equal(tag, "System.Index")) return IndexModule.Format(item);
         if (JsRuntime.Equal(tag, "System.Range")) return RangeModule.Format(item);
+        if (JsRuntime.Equal(tag, "System.DateTime")) return DateTimeModule.General(item);
         if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
         if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
         return JsRuntime.ObjectText(IntegerPayload(item, tag));

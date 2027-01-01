@@ -631,7 +631,6 @@ public sealed class SpreadTests : SyntaxTest
         """,
         """
         import { CreateArray, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { CopySpanTo, GetSpanLength, SliceSpan, SpanFromArray, WritableSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
@@ -639,7 +638,7 @@ public sealed class SpreadTests : SyntaxTest
           let array3;
           let array4;
           const array = x >= 0 ? (array4 = CreateArray(Int32Array, 2, "System.Int32", null), SetArrayElement(array4, 0, 1, false), SetArrayElement(array4, 1, x, false), array4) : (array3 = CreateArray(Int32Array, 1, "System.Int32", null), SetArrayElement(array3, 0, x, false), array3);
-          const array2 = CreateArray(Int32Array, 1 + EnsureNotNull(array).length | 0, "System.Int32", null);
+          const array2 = CreateArray(Int32Array, 1 + array.length | 0, "System.Int32", null);
           const value = SpanFromArray(array);
           CopySpanTo(value, SliceSpan(WritableSpan(array2, null), 0, GetSpanLength(value)));
           SetArrayElement(array2, 0 + GetSpanLength(value) | 0, x, false);
@@ -677,7 +676,6 @@ public sealed class SpreadTests : SyntaxTest
         """,
         """
         import { CreateArray, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { CopySpanTo, GetSpanLength, SliceSpan, SpanFromArray, WritableSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
@@ -685,7 +683,7 @@ public sealed class SpreadTests : SyntaxTest
           let array3;
           let array4;
           const array = x >= 0 ? (array4 = CreateArray(Int32Array, 2, "System.Int32", null), SetArrayElement(array4, 0, 1, false), SetArrayElement(array4, 1, x, false), array4) : (array3 = CreateArray(Int32Array, 1, "System.Int32", null), SetArrayElement(array3, 0, x, false), array3);
-          const array2 = CreateArray(Int32Array, 1 + EnsureNotNull(array).length | 0, "System.Int32", null);
+          const array2 = CreateArray(Int32Array, 1 + array.length | 0, "System.Int32", null);
           SetArrayElement(array2, 0, x, false);
           const value = SpanFromArray(array);
           CopySpanTo(value, SliceSpan(WritableSpan(array2, null), 1, GetSpanLength(value)));
@@ -739,17 +737,15 @@ public sealed class SpreadTests : SyntaxTest
             merged = CreateArray(Int32Array, 1, "System.Int32", null);
             SetArrayElement(merged, 0, x, false);
           }
-          const array = merged;
-          const array2 = CreateArray(Int32Array, 2 + EnsureNotNull(array).length | 0, "System.Int32", null);
-          SetArrayElement(array2, 0, x, false);
-          value = SpanFromArray(array);
+          const array = CreateArray(Int32Array, 2 + EnsureNotNull(merged).length | 0, "System.Int32", null);
+          SetArrayElement(array, 0, x, false);
+          value = SpanFromArray(merged);
           CopySpanTo(CreateReference(() => value, $v => {
             value = $v;
-          }), SliceSpan(WritableSpan(array2, null), 1, GetSpanLength(value)));
-          const value2 = 1 + GetSpanLength(value) | 0;
-          SetArrayElement(array2, value2, x + 1 | 0, false);
+          }), SliceSpan(WritableSpan(array, null), 1, GetSpanLength(value)));
+          SetArrayElement(array, 1 + GetSpanLength(value) | 0, x + 1 | 0, false);
           let total = 0;
-          for (const item of array2) {
+          for (const item of array) {
             total = total * 7 + item | 0;
           }
           return total;
@@ -791,7 +787,7 @@ public sealed class SpreadTests : SyntaxTest
           let array3;
           let array4;
           const value5 = array = x >= 0 ? (array4 = CreateArray(Int32Array, 2, "System.Int32", null), SetArrayElement(array4, 0, 1, false), SetArrayElement(array4, 1, x, false), array4) : (array3 = CreateArray(Int32Array, 1, "System.Int32", null), SetArrayElement(array3, 0, x, false), array3);
-          const array2 = CreateArray(Int32Array, 1 + (EnsureNotNull(array).length + EnsureNotNull(value5).length) | 0, "System.Int32", null);
+          const array2 = CreateArray(Int32Array, 1 + (EnsureNotNull(array).length + value5.length) | 0, "System.Int32", null);
           const value = SpanFromArray(array);
           CopySpanTo(value, SliceSpan(WritableSpan(array2, null), 0, GetSpanLength(value)));
           const value3 = 0 + GetSpanLength(value) | 0;
@@ -838,7 +834,6 @@ public sealed class SpreadTests : SyntaxTest
         """,
         """
         import { CreateArray, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { CopySpanTo, GetSpanLength, SliceSpan, SpanFromArray, WritableSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
@@ -847,7 +842,7 @@ public sealed class SpreadTests : SyntaxTest
           let array5;
           const array = x >= 0 ? (array5 = CreateArray(Int32Array, 2, "System.Int32", null), SetArrayElement(array5, 0, 1, false), SetArrayElement(array5, 1, x, false), array5) : (array4 = CreateArray(Int32Array, 1, "System.Int32", null), SetArrayElement(array4, 0, x, false), array4);
           const array2 = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
-          const array3 = CreateArray(Int32Array, 1 + (EnsureNotNull(array).length + array2.length) | 0, "System.Int32", null);
+          const array3 = CreateArray(Int32Array, 1 + (array.length + array2.length) | 0, "System.Int32", null);
           const value = SpanFromArray(array);
           CopySpanTo(value, SliceSpan(WritableSpan(array3, null), 0, GetSpanLength(value)));
           const value3 = 0 + GetSpanLength(value) | 0;
@@ -907,21 +902,20 @@ public sealed class SpreadTests : SyntaxTest
             merged = CreateArray(Int32Array, 1, "System.Int32", null);
             SetArrayElement(merged, 0, x, false);
           }
-          const array = merged;
-          const array3 = CreateArray(Int32Array, 1, "System.Int32", [x]);
-          const array2 = CreateArray(Int32Array, 1 + (array3.length + EnsureNotNull(array).length) | 0, "System.Int32", null);
-          value = SpanFromArray(array3);
+          const array2 = CreateArray(Int32Array, 1, "System.Int32", [x]);
+          const array = CreateArray(Int32Array, 1 + (array2.length + EnsureNotNull(merged).length) | 0, "System.Int32", null);
+          value = SpanFromArray(array2);
           CopySpanTo(CreateReference(() => value, $v => {
             value = $v;
-          }), SliceSpan(WritableSpan(array2, null), 0, GetSpanLength(value)));
+          }), SliceSpan(WritableSpan(array, null), 0, GetSpanLength(value)));
           const value3 = 0 + GetSpanLength(value) | 0;
-          value2 = SpanFromArray(array);
+          value2 = SpanFromArray(merged);
           CopySpanTo(CreateReference(() => value2, $v => {
             value2 = $v;
-          }), SliceSpan(WritableSpan(array2, null), value3, GetSpanLength(value2)));
-          SetArrayElement(array2, value3 + GetSpanLength(value2) | 0, x + 1 | 0, false);
+          }), SliceSpan(WritableSpan(array, null), value3, GetSpanLength(value2)));
+          SetArrayElement(array, value3 + GetSpanLength(value2) | 0, x + 1 | 0, false);
           let total = 0;
-          for (const item of array2) {
+          for (const item of array) {
             total = total * 7 + item | 0;
           }
           return total;

@@ -196,9 +196,15 @@ internal static class ModulePruning
         var importers = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var effects = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Stack<(string Path, Node Node)>();
+        bool synchronous = true;
         foreach (var document in documents)
         {
             var path = document.Path;
+            if (document.HasTopLevelAwait)
+            {
+                synchronous = false;
+                effects.Add(path);
+            }
             foreach (var statement in document.Program.Body)
             {
                 if (statement is ImportDeclaration import)
@@ -207,6 +213,7 @@ internal static class ModulePruning
                     if (ModuleGraph.Resolve(path, import.Source.Value) is not { } target || !paths.Contains(target))
                     {
                         effects.Add(path);
+                        synchronous = false;
                         continue;
                     }
                     if (!importers.TryGetValue(target, out var sources)) importers[target] = sources = new(StringComparer.Ordinal);
@@ -270,6 +277,7 @@ internal static class ModulePruning
             }
         }
 
+        List<ModuleDocument>? forwarders = null;
         for (int index = 0; index < documents.Count; index++)
         {
             var path = documents[index].Path;
@@ -295,7 +303,12 @@ internal static class ModulePruning
                 return statement is ExportNamedDeclaration export && !exports.Contains((path, definition.Name))
                     ? export.Declaration : statement;
             });
+            var body = documents[index].Program.Body;
+            if (synchronous && !entries.Contains(path) && body.Count > 0 &&
+                body.All(s => s is ImportDeclaration { Specifiers.Count: 0 }))
+                (forwarders ??= []).Add(documents[index]);
         }
+        if (forwarders != null) PruneForwarders(documents, paths, importers, forwarders);
 
         static (string Name, Node Body)? Definition(Statement statement) =>
             (statement is ExportNamedDeclaration export ? export.Declaration : statement) switch
@@ -306,6 +319,46 @@ internal static class ModulePruning
                     (id.Name, value),
                 _ => null
             };
+    }
+
+    /// <summary>移除裁剪后仅重复加载先前依赖的内部模块。保留首次求值的位置和所有环上的边。</summary>
+    /// <remarks>仅用于封闭同步图。异步依赖经由中间模块传播完成信号，删边可能改变恢复顺序。
+    /// 使用裁剪前的图保守排除环，最终由链接器按实际剩余的导入决定哪些文件可以丢弃。</remarks>
+    private static void PruneForwarders(List<ModuleDocument> documents, HashSet<string> paths,
+        Dictionary<string, HashSet<string>> importers, List<ModuleDocument> forwarders)
+    {
+        var components = ModuleGraph.Components(paths,
+            importers.SelectMany(p => p.Value.Select(source => (source, p.Key))), StringComparer.Ordinal);
+        var targets = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var callers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var doc in forwarders)
+        {
+            if (components[doc.Path].Count != 1 || !importers.TryGetValue(doc.Path, out var sources) ||
+                sources.Contains(doc.Path)) continue;
+            var dependencies = doc.Program.Body.Cast<ImportDeclaration>().Select(i => Target(doc.Path, i)).OfType<string>().ToArray();
+            if (dependencies.Length != doc.Program.Body.Count) continue;
+            targets.Add(doc.Path, dependencies);
+            callers.UnionWith(sources);
+        }
+        for (int i = 0; i < documents.Count; i++)
+        {
+            var doc = documents[i];
+            if (!callers.Contains(doc.Path)) continue;
+            var earlier = new HashSet<string>(StringComparer.Ordinal);
+            documents[i] = Filter(doc, statement =>
+            {
+                if (statement is not ImportDeclaration import || Target(doc.Path, import) is not { } target) return statement;
+                if (import.Specifiers.Count == 0 && targets.TryGetValue(target, out var dependencies) &&
+                    dependencies.All(earlier.Contains)) return null;
+                earlier.Add(target);
+                return statement;
+            });
+        }
+
+        // 带查询、片段、不同转义或导入属性的 URL 可以实例化另一份模块。
+        static string? Target(string from, ImportDeclaration import) =>
+            import.Attributes.Count == 0 && ModuleGraph.Resolve(from, import.Source.Value) is { } target &&
+            import.Source.Value == JsNaming.RelativeSpecifier(from, target) ? target : null;
     }
 
     // 收集求值位置。obj.name、{ name: value } 和方法名都不会读取局部变量 name。

@@ -80,10 +80,9 @@ internal sealed class FrameworkBodies
         var owner = field.GetDeclaringType();
         if ((field.Attributes & FieldAttributes.Static) == 0)
             return RegisterLayout(set, bindings, assembly, owner, inst, formatter);
-        // ThreadStatic、RVA 和原生存储不能退化成 JS 类字段。RVA 数据由专用指令读取。
+        // 框架字段由每个 Worker 的 ESM 实例持有，和应用的 ThreadStatic 一样不登记共享槽。
+        // RVA 数据由专用指令读取，不能退化成普通 JS 类字段。
         if (assembly.IsReferenceImage || field.GetRelativeVirtualAddress() != 0 ||
-            field.GetCustomAttributes().Any(a => assembly.AttributeTypeName(reader.GetCustomAttribute(a).Constructor) ==
-                typeof(ThreadStaticAttribute).FullName) ||
             !HasFieldRepresentation(set, bindings, assembly, field.DecodeSignature(formatter, inst), formatter)) return false;
         owners.Add((assembly, owner, inst.Key));
         fields.Add((assembly, handle, inst.Key));
@@ -180,6 +179,13 @@ internal sealed class FrameworkBodies
     {
         if (TypeShapeInfo.IsSZArray(type, out var element) || TypeShapeInfo.IsByReference(type, out element))
             return HasDirectRepresentation(set, element, formatter);
+        // 这里只判断字段、参数能否保存值。已有投影使用自身的默认值和复制规则，
+        // 不授予访问 DateTime 等类型的 CLR 私有布局的权限。
+        if (BindingTable.Carrier(set, type) != null) return true;
+        if (type.Owner != null && FrameworkTypeInfo.IsValueTuple(set, type.Owner, type, out _))
+            return type.Args.All(t => HasDirectRepresentation(set, t, formatter) ||
+                (t.IsNamed && t.Owner != null && TypeFacts.TryResolve(set, t.Owner, t, out var image, out var definition) &&
+                 !TypeFacts.IsValueTypeDefinition(set, image, definition, formatter)));
         return TypeShapeInfo.PrimitiveCode(type) is not (0 or PrimitiveTypeCode.TypedReference) ||
             formatter.EnumStorage(type) != null;
     }
@@ -193,11 +199,13 @@ internal sealed class FrameworkBodies
         TypeInfo type, TypeNameFormatter formatter)
     {
         if (HasDirectRepresentation(set, type, formatter)) return true;
+        // 静态数组只持有引用。结构体元素仍需和方法签名中的数组一样登记可复制的布局。
+        if (TypeShapeInfo.IsSZArray(type, out var element)) return CanRepresent(set, bindings, element, formatter);
         if (!type.IsNamed || type.Owner is null || !TypeFacts.TryResolve(set, assembly, type, out var fieldAssembly, out var definition) ||
             !FrameworkAssembly.IsFramework(fieldAssembly))
             return false;
         if (!TypeFacts.IsValueTypeDefinition(set, fieldAssembly, definition, formatter))
-            return TryDescribeLayout(set, bindings, fieldAssembly, definition, new(type.Args, []), formatter, out _);
+            return !TypeFacts.IsOpenGeneric(type.Args);
         return RegisterLayout(set, bindings, fieldAssembly, definition, new(type.Args, []), formatter);
     }
 
@@ -268,6 +276,8 @@ internal sealed class FrameworkBodies
             NullableTypeInfo.TryGetUnderlying(set, type, out element))
             return CanRepresent(set, bindings, element, formatter);
         if (HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type)) return true;
+        if (type.Owner != null && FrameworkTypeInfo.IsValueTuple(set, type.Owner, type, out _))
+            return type.Args.All(t => CanRepresent(set, bindings, t, formatter));
         if (!type.IsNamed || type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def))
             return false;
         // 传递已闭合的对象引用只需要引用身份。构造、读写实例字段和进入实例方法
@@ -281,21 +291,6 @@ internal sealed class FrameworkBodies
     private static string? IntrinsicLimitation(LoadedAssembly assembly, MethodDefinition method, ILAstMethodResult tree)
     {
         if (tree.Function is not { Body: IL.BlockContainer { Blocks: [var block] } } function) return null;
-        // CoreLib 的 IntrinsicAttribute 是内部契约。方法或声明类型均可携带，不能让同名业务特性生效。
-        bool Marked(CustomAttributeHandleCollection attributes)
-        {
-            // 该特性不公开，必须从实际框架映像中找到定义，并用该类型的构造器核实特性来源。
-            if (!assembly.TryFindType("System.Runtime.CompilerServices.IntrinsicAttribute", out var marker)) return false;
-            var metadata = assembly.Metadata;
-            foreach (var handle in attributes)
-            {
-                var constructor = metadata.GetCustomAttribute(handle).Constructor;
-                if (constructor.Kind == HandleKind.MethodDefinition &&
-                    metadata.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType() == marker)
-                    return true;
-            }
-            return false;
-        }
 
         // 部分 VM 原语只有 throw 占位。例如 IsBitwiseEquatable<T> 以 InvalidOperationException
         // 标记必须由 VM 替换的调用。普通业务或框架方法仍可有意抛出这两种异常。
@@ -303,7 +298,7 @@ internal sealed class FrameworkBodies
             (error.Method.DeclaringType.FullName == typeof(PlatformNotSupportedException).FullName ||
                 error.Method.DeclaringType.FullName == typeof(InvalidOperationException).FullName) &&
             ILSpyImageResolver.Matches(error.Method.ParentModule?.MetadataFile, assembly) &&
-            FrameworkAssembly.IsCoreDefinition(assembly) && Marked(method.GetCustomAttributes()))
+            FrameworkAssembly.IsCoreDefinition(assembly) && FrameworkAssembly.IsIntrinsic(assembly, method.GetCustomAttributes()))
             return $"IL_{error.StartILOffset:X4} 是需要 VM 替换的异常占位体";
 
         var call = block.Instructions switch
@@ -318,8 +313,8 @@ internal sealed class FrameworkBodies
         for (int i = 0; i < call.Arguments.Count; i++)
             if (call.Arguments[i] is not IL.LdLoc { Variable.Kind: IL.VariableKind.Parameter } arg ||
                 arg.Variable.Index != first + i) return null;
-        if (!Marked(method.GetCustomAttributes()) &&
-            !Marked(assembly.Metadata.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes())) return null;
+        if (!FrameworkAssembly.IsIntrinsic(assembly, method.GetCustomAttributes()) &&
+            !FrameworkAssembly.IsIntrinsic(assembly, assembly.Metadata.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes())) return null;
         return $"IL_{call.StartILOffset:X4} 是需要 VM 替换的递归内建占位体";
     }
 }

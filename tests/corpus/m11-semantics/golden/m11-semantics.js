@@ -2,13 +2,12 @@ import { GenericBox as GenericBox$1 } from "./GenericBox%241.js";
 import { GenericBox as GenericBox$2 } from "./GenericBox.js";
 import { GenericPair as GenericPair$1 } from "./GenericPair.js";
 import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+import { BindDelegate, CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
 import { BeforeUnwind, CreateException, EnterHandler, GetExceptionMessage, LeaveHandler, MatchHandler, ResumeHandlers, ResumeUnwind } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { NullableDefault } from "./bcl/NullableModule.js";
 import { DivideInt32 } from "./bcl/NumericModule.js";
 import { Box, CastClass, Clone, CreateReference, EnsureNotNull, IsInstance, UnboxAny, UnboxValue } from "./bcl/RuntimeModule.js";
-import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
 class Counter {
   constructor() {
@@ -305,9 +304,7 @@ class Semantics$Closure35_0 {
 class Semantics$Closure36_0 {
   total = 0;
   $lambda$MutableClosureCombination$0(value) {
-    const value2 = this.total + value | 0;
-    this.total = value2;
-    return value2;
+    return this.total = this.total + value | 0;
   }
 }
 
@@ -499,7 +496,7 @@ export function CombinedSemantics(seed, divisor, useDerived) {
     try {
       try {
         const value = useDerived ? new DispatchDerived : DispatchBase.$new();
-        const callback = CreateDelegate(value, ($t, ...$a) => EnsureNotNull($t).Compute(...$a), "[Example]DispatchBase::Compute|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+        const callback = CreateDelegate(value, ($t, ...$a) => $t.Compute(...$a), "[Example]DispatchBase::Compute|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
         const value2 = DivideInt32(Next(2), divisor);
         return callback(value2) * 10000 + genericPair.First.Value * 100 + genericPair2.First.Value * 10 + value.Direct(1) + Trace.get_Value() | 0;
       } finally {
@@ -536,8 +533,8 @@ export function DelegateIdentityAndCombine(seed) {
   seed |= 0;
   const value = new Semantics$Closure37_0;
   value.seed = seed;
-  const callback = CreateDelegate(value, ($t, ...$a) => Semantics$Closure37_0.prototype.$lambda$DelegateIdentityAndCombine$0.call($t, ...$a), "[Example]Semantics/<>c__DisplayClass37_0::<DelegateIdentityAndCombine>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-  const callback2 = Semantics$Lambdas.$callback37_1 ??= CreateDelegate(Semantics$Lambdas.$singleton, ($t, ...$a) => Semantics$Lambdas.prototype.$lambda$DelegateIdentityAndCombine$37_1.call($t, ...$a), "[Example]Semantics/<>c::<DelegateIdentityAndCombine>b__37_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+  const callback = BindDelegate(value, value.$lambda$DelegateIdentityAndCombine$0, "[Example]Semantics/<>c__DisplayClass37_0::<DelegateIdentityAndCombine>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
+  const callback2 = Semantics$Lambdas.$callback37_1 ??= CreateDelegate(Semantics$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$DelegateIdentityAndCombine$37_1(...$a), "[Example]Semantics/<>c::<DelegateIdentityAndCombine>b__37_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true);
   return EnsureNotNull(CastClass(CombineDelegates(CastClass(CombineDelegates(null, callback), "System.Func<System.Int32, System.Int32>"), callback2), "System.Func<System.Int32, System.Int32>"))(3) * 10 + callback(3) | 0;
 }
 export function ExplicitInterfaceAlias() {
@@ -549,11 +546,11 @@ export function ExplicitInterfaceAlias() {
 }
 function Filter(error, mode) {
   Trace.Record(1);
-  switch (mode | 0) {
+  switch (mode) {
     case 2:
       throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "filter", null, null);
     case 1:
-      return (_108a0cebdc4430d6(GetExceptionMessage(error)) | 0) > 0 ? 1 : 0;
+      return EnsureNotNull(GetExceptionMessage(error)).length > 0 ? 1 : 0;
     default:
       return 0;
   }
@@ -581,7 +578,7 @@ export function FilteredException(mode) {
                 try {
                   if ((() => {
                     const invalidOperationException = IsInstance($caught, "System.InvalidOperationException");
-                    const result = invalidOperationException !== null && (Filter(invalidOperationException, mode) | 0) !== 0 ? 1 : 0;
+                    const result = invalidOperationException !== null && Filter(invalidOperationException, mode) ? 1 : 0;
                     return result;
                   })()) {
                     return 0;
@@ -663,7 +660,7 @@ export function ForeachAndDispose(limit, fail) {
           } finally {
             {
               if ((enumerator ?? null) !== null) {
-                EnsureNotNull(enumerator).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+                enumerator.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
             if ($unwind !== null) {
@@ -699,7 +696,7 @@ export function GenericReferenceAndValue(value, text) {
   genericBox2.Set(value3);
   const value2 = (genericBox.Get() ?? "") + "!";
   genericBox.Set(value2);
-  return genericBox2.Get() * 1000 + _108a0cebdc4430d6(genericBox.Get()) | 0;
+  return genericBox2.Get() * 1000 + EnsureNotNull(genericBox.Get()).length | 0;
 }
 export function GenericStructCopies(first, second) {
   first |= 0;
@@ -756,7 +753,7 @@ export function LocalFunctionCombination(seed, delta) {
   return Step(delta, value$ref) * 1000 + Step(delta + 1 | 0, value$ref) * 10 + value.total | 0;
 }
 function Maybe(value) {
-  if ((value | 0) >= 0) {
+  if (value >= 0) {
     return value;
   }
   return null;
@@ -912,7 +909,7 @@ export function UsingAndFilteredThrow(fail, filterThrows) {
           if (invalidOperationException === null) {
             merged = 0;
           } else {
-            merged = (Filter(invalidOperationException, filterThrows ? 2 : 1) | 0) !== 0 ? 1 : 0;
+            merged = Filter(invalidOperationException, filterThrows ? 2 : 1) ? 1 : 0;
           }
           return merged;
         })()) {

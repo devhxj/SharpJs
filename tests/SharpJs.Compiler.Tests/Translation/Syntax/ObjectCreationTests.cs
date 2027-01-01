@@ -225,8 +225,7 @@ public sealed class ObjectCreationTests : SyntaxTest
 
         class Outer {
           constructor() {
-            const box = new Box;
-            this.$backing$Inner = box;
+            this.$backing$Inner = new Box;
           }
           $backing$Inner = null;
           get_Inner() {
@@ -351,9 +350,7 @@ public sealed class ObjectCreationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = n + x | 0;
-          n = value;
-          return value;
+          return n = n + x | 0;
         }
 
         """u8,

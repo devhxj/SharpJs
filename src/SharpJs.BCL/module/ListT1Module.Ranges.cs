@@ -36,12 +36,17 @@ internal static partial class ListT1Module
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.List<T>::Exists(System.Predicate<T>)", DifferentialCase = "ListMutations.Search")]
     public static bool Exists(object? list, IInvocationCallback? predicate)
+        => FindIndex(list, predicate) >= 0;
+
+    [Jazor(Op.Import, "instance int32 System.Collections.Generic.List<T>::FindIndex(System.Predicate<T>)",
+        DifferentialCase = "CollectionFactories.Snapshot")]
+    public static int FindIndex(object? list, IInvocationCallback? predicate)
     {
         int count = Count(list);
         if (JsRuntime.IsNullish(predicate)) throw new ArgumentNullException("match");
         for (int i = 0; i < count; ++i)
-            if (JsRuntime.Truthy(JsRuntime.Invoke1(predicate, RuntimeModule.ValueArgument(JsRuntime.GetIndex(list, i))))) return true;
-        return false;
+            if (JsRuntime.Truthy(JsRuntime.Invoke1(predicate, RuntimeModule.ValueArgument(JsRuntime.GetIndex(list, i))))) return i;
+        return -1;
     }
 
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.List<T>::BinarySearch(T)",

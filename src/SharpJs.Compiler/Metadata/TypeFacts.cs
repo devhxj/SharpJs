@@ -232,10 +232,8 @@ internal static class TypeFacts
         if (!tests.Values.Any(test => test.IsNamed && FrameworkAssembly.IsCoreScope(test) &&
             TryResolve(set, test.Owner ?? set.Main, test, out var owner, out var definition) &&
             IsInterfaceDefinition(owner, definition))) return result;
-        foreach (var code in Enum.GetValues<PrimitiveTypeCode>())
+        foreach (var tag in ScalarTags().Distinct(StringComparer.Ordinal))
         {
-            if (!PrimitiveSignature.IsValue(code) && code != PrimitiveTypeCode.String) continue;
-            var tag = RuntimeTypeTag(PrimitiveSignature.Decode(code));
             if (!FrameworkTypeInfo.TryFindCoreType(set, tag, out var image, out var handle)) continue;
             var types = AssignableTypes(set, image, handle, formatter, [], interfacesOnly: true);
             foreach (var name in ProjectTypeTags(set, formatter, types, tests, false, out _).Skip(1))
@@ -245,6 +243,19 @@ internal static class TypeFacts
             }
         }
         return result;
+
+        // 由内置声明和框架元数据共同决定哪些标量可以命中接口，不能从 JS 的 typeof
+        // 推断。枚举的具体名称保留在箱上，接口图由共同基类 System.Enum 提供。
+        static IEnumerable<string> ScalarTags()
+        {
+            foreach (var code in Enum.GetValues<PrimitiveTypeCode>())
+                if (PrimitiveSignature.IsValue(code) || code == PrimitiveTypeCode.String)
+                    yield return RuntimeTypeTag(PrimitiveSignature.Decode(code));
+            yield return typeof(Enum).FullName!;
+            foreach (var (type, carrier) in WhiteList.Bcl.Carriers.OrderBy(row => row.Key, StringComparer.Ordinal))
+                if (carrier is ValueCarrier.Number or ValueCarrier.BigInt or ValueCarrier.Decimal or ValueCarrier.String)
+                    yield return type;
+        }
     }
 
     /// <summary>为托管布局保留完整的声明图。自举载体只保留身份及可达操作实际观察的类型。</summary>

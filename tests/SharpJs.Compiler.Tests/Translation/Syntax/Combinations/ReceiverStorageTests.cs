@@ -37,7 +37,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -45,9 +44,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -55,7 +52,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
@@ -109,9 +106,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -181,9 +176,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -254,9 +247,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -309,9 +300,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -360,9 +349,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -420,9 +407,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -472,9 +457,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -621,9 +604,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -672,9 +653,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1542,7 +1521,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1566,7 +1544,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.set_N(x);
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
@@ -3218,7 +3196,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3242,7 +3219,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.set_N(x);
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
@@ -4895,7 +4872,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4919,7 +4895,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.set_N(x);
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
@@ -5677,7 +5653,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -5686,9 +5661,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5696,7 +5669,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C(2);
           c.N = x;
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
@@ -5751,9 +5724,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5824,9 +5795,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5898,9 +5867,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5956,9 +5923,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6010,9 +5975,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6071,9 +6034,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6126,9 +6087,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6284,9 +6243,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6338,9 +6295,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6391,7 +6346,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -6415,7 +6369,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.set_N(x);
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
@@ -7163,7 +7117,6 @@ public sealed class ReceiverStorageTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7172,9 +7125,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7182,7 +7133,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const callback = CreateDelegate(c, ($t, ...$a) => $t.Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
           return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
@@ -7238,9 +7189,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7312,9 +7261,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7387,9 +7334,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7444,9 +7389,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7497,9 +7440,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7559,9 +7500,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7613,9 +7552,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7768,9 +7705,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7821,9 +7756,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 

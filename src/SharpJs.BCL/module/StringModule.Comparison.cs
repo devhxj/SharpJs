@@ -7,6 +7,45 @@ internal static partial class StringModule
 {
     internal static string OrdinalUpper(string text) => ChangeCase(text, upper: true, ordinal: true);
 
+    [Jazor(Op.Import, "int32 System.String::CompareOrdinal(string, string)", DifferentialCase = "TextEditing.Window")]
+    public static int CompareOrdinal(string? left, string? right)
+    {
+        if (left == null || right == null) return left != null ? 1 : right != null ? -1 : 0;
+        // CoreLib 首先比较两个码元（包括短字符串的终止零）。例如 "a" 与 "ab" 返回 -98，
+        // 两个码元已经相同的 "ab" 与 "abc" 则返回长度差 -1。
+        for (int i = 0; i < 2; i++)
+        {
+            int x = i < JsRuntime.StringLength(left) ? JsRuntime.CharCodeAt(left, i) : 0;
+            int y = i < JsRuntime.StringLength(right) ? JsRuntime.CharCodeAt(right, i) : 0;
+            if (x != y) return x - y;
+        }
+        return CompareOrdinalRange(left, 0, right, 0, int.MaxValue);
+    }
+
+    [Jazor(Op.Import, "instance string System.String::Replace(string, string, System.StringComparison)",
+        DifferentialCase = "TextEditing.Replace")]
+    public static string ReplaceComparison(string text, string before, string? after, int comparison)
+    {
+        if (text is null) throw new NullReferenceException();
+        if (comparison < 0 || comparison > (int)StringComparison.OrdinalIgnoreCase)
+            throw new ArgumentException(FrameworkResources.Argument_InvalidArgumentForComparison, "comparisonType");
+        if (before is null) throw new ArgumentNullException("oldValue");
+        if (JsRuntime.StringLength(before) == 0) throw new ArgumentException(FrameworkResources.Argument_EmptyString, "oldValue");
+        if (!IgnoreCase(comparison)) return ReplaceLiteral(text, before, after);
+        // OrdinalUpper 保持 UTF-16 长度。用折叠后的索引截取原文，保留未命中部分的大小写。
+        var folded = OrdinalUpper(text);
+        var pattern = OrdinalUpper(before);
+        int start = 0;
+        var result = "";
+        while (true)
+        {
+            int index = SearchFrom(folded, pattern, start);
+            if (index < 0) return result + JsRuntime.SliceText(text, start, JsRuntime.StringLength(text) - start);
+            result += JsRuntime.SliceText(text, start, index - start) + after;
+            start = index + JsRuntime.StringLength(before);
+        }
+    }
+
     [Jazor(Op.Import, "char System.Char::ToUpperInvariant(char)", DifferentialCase = "TextWindows.CharCase")]
     public static char UpperChar(char value) =>
         (char)JsRuntime.CharCodeAt(ChangeCase(JsRuntime.FromCharCode(value), upper: true, ordinal: false), 0);
@@ -170,6 +209,9 @@ internal static partial class StringModule
         DifferentialCase = "OrdinalText.StaticEquals")]
     public static bool StaticEqualsComparison(string? text, string? value, int comparison)
     {
+        if (comparison == (int)StringComparison.InvariantCultureIgnoreCase)
+            return JsRuntime.Equal(text, value) || text != null && value != null &&
+                StringComparerModule.CompareInvariant(text, value) == 0;
         var fold = IgnoreCase(comparison);
         if (JsRuntime.Equal(text, value)) return true;
         if (!fold || JsRuntime.IsNullish(text) || JsRuntime.IsNullish(value)) return false;

@@ -351,8 +351,7 @@ public sealed class ExceptionTests : SyntaxTest
 
         function Read(x) {
           try {
-            n = x | 0;
-            return x;
+            return n = x;
           } finally {
             n = n + 1 | 0;
           }
@@ -439,14 +438,13 @@ public sealed class ExceptionTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = CreateException(["System.Exception", "System.Object"], "Exception of type 'System.Exception' was thrown.", null, null);
           try {
             try {
-              throw EnsureNotNull(value);
+              throw value;
             } catch ($caught) {
               x = x + 1 | 0;
               throw $caught;

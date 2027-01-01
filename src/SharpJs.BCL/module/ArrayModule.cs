@@ -29,7 +29,14 @@ internal static partial class ArrayModule
         }
         // 引用数组、可空值数组均以 null 表示初值。bool[] 用普通 JS 数组存布尔值。
         // fill 直接接收 JS 基元。经 object 参数隐式装箱会把 false 变成真值对象。
-        if (JsRuntime.IsTypedArray(array)) FillRange(array, JsRuntime.RawNumber(0), index, index + length);
+        if (JsRuntime.IsTypedArray(array))
+        {
+            // BigInt 视图拒绝 Number，普通数值视图也拒绝 BigInt。已验证范围非空，
+            // 直接检查元素的原生表示，避免跨 Realm 的构造器身份差异和可替换的类型标签。
+            object zero = JsRuntime.Equal(JsRuntime.TypeOf(JsRuntime.GetIndex(array, index)), "bigint")
+                ? SharpJs.Web.BigInt.Zero : JsRuntime.RawNumber(0);
+            FillRange(array, zero, index, index + length);
+        }
         else if (!layout.NullableElement && JsRuntime.StrictEquals(layout.ElementBox, "System.Boolean"))
             FillRange(array, JsRuntime.LiftBool(false), index, index + length);
         else FillRange(array, null, index, index + length);

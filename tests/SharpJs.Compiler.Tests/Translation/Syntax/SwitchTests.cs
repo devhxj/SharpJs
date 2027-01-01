@@ -275,10 +275,10 @@ public sealed class SwitchTests : SyntaxTest
           } else {
             text = null;
           }
-          if ((text ?? null) === null) {
+          if (text === null) {
             return 1;
           }
-          if ((text ?? null) !== null && !text.length) {
+          if (!text.length) {
             return 2;
           }
           return text === "one" ? 3 : 4;
@@ -338,15 +338,13 @@ public sealed class SwitchTests : SyntaxTest
         }
         """,
         """
-        import { NullableValue } from "./bcl/NullableModule.js";
-
         export function Run(x) {
           x |= 0;
           const value = x >= 0 ? x : null;
           if (value === null) {
             return 9;
           }
-          return value ? NullableValue(value) : 3;
+          return value ? value : 3;
         }
 
         """u8,

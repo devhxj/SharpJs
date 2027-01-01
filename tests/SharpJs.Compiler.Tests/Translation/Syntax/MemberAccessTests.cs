@@ -203,7 +203,7 @@ public sealed class MemberAccessTests : SyntaxTest
           return $backing$Value;
         }
         function set_Value(value) {
-          $backing$Value = value | 0;
+          $backing$Value = value;
         }
 
         """u8,
@@ -226,10 +226,10 @@ public sealed class MemberAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure3_0 {
           constructor() {
@@ -237,7 +237,7 @@ public sealed class MemberAccessTests : SyntaxTest
           }
           n = 0;
           $local$Run$Add$0(y) {
-            const n = EnsureNotNull(this).n;
+            const n = this.n;
             this.n = n + y | 0;
           }
         }
@@ -248,9 +248,9 @@ public sealed class MemberAccessTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure3_0;
           value.n = 0;
-          add_Changed(CreateDelegate(value, ($t, ...$a) => Probe$Closure3_0.prototype.$local$Run$Add$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass3_0::<Run>g__Add|0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1));
+          add_Changed(BindDelegate(value, value.$local$Run$Add$0, "[Example]Probe/<>c__DisplayClass3_0::<Run>g__Add|0|32/0/1/void<int32>|", "System.Action<System.Int32>"));
           Changed?.(x);
-          remove_Changed(CreateDelegate(value, ($t, ...$a) => Probe$Closure3_0.prototype.$local$Run$Add$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass3_0::<Run>g__Add|0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1));
+          remove_Changed(BindDelegate(value, value.$local$Run$Add$0, "[Example]Probe/<>c__DisplayClass3_0::<Run>g__Add|0|32/0/1/void<int32>|", "System.Action<System.Int32>"));
           Changed?.(5);
           return value.n;
         }
@@ -298,7 +298,7 @@ public sealed class MemberAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -319,7 +319,7 @@ public sealed class MemberAccessTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure4_0;
           value.n = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           add_Changed(callback);
           EnsureNotNull(handlers)(x);
           remove_Changed(callback);

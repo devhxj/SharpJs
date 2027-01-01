@@ -31,6 +31,7 @@ public static partial class JsEmitter
         public List<Statement> Classes { get; } = [];
         public List<DynamicModulePlan> Dynamic { get; } = [];
         public List<Statement> StaticDefaults { get; } = [];
+        public List<string> ModuleConstructors { get; } = [];
         public List<Statement> TypeInitializers { get; } = [];
         // 仅分配 null 或数值零的静态存储不会执行用户代码。需要工厂或布局的默认值则可能抛出或观察状态。
         public bool HasInitializer => Initializers.Count != 0 || HasTopLevelAwait || ConstructsDefault;

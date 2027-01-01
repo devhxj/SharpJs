@@ -85,7 +85,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
           return $backing$Value;
         }
         function set_Value(value) {
-          $backing$Value = value | 0;
+          $backing$Value = value;
         }
 
         """));
@@ -104,9 +104,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
 
         export function Next() {
           calls ??= 0;
-          const value = calls + 1 | 0;
-          calls = value;
-          return value;
+          return calls = calls + 1 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -287,7 +285,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         """,
         """
         import { Twice } from "./apply.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class Probe$Closure0_0 {
@@ -306,7 +304,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          return Twice(CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), value.x);
+          return Twice(BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"), value.x);
         }
 
         """u8,

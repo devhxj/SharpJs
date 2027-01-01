@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Host.props" />
+  <ItemGroup>
+    <ProjectReference Include="$(Upstream)/src/AwAUI.Render/AwAUI.Render.csproj" />
+    <Compile Include="$(HostSource)/src/Rhi/AwAUI.Rhi.WebGL/**/*.cs" />
+  </ItemGroup>
+</Project>

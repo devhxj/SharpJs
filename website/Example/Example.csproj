@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SharpJs.Web/SharpJs.Web.csproj" />
+    <Compile Include="../../tests/corpus/greetings/Greetings.cs" Link="Greetings.cs" />
+  </ItemGroup>
+  <Import Project="../../src/SharpJs.Sdk/bin/$(Configuration)/net11.0/SharpJs.targets" />
+</Project>

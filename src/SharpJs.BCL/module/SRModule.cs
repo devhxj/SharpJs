@@ -13,6 +13,9 @@ internal static partial class SRModule
     [Jazor(Op.Import, "string System.SR::Format(string, object)", TargetAssembly = "System.Private.CoreLib", DifferentialCase = MessageCase)]
     public static string Format(string format, object? first) => StringModule.FormatOne(format, first);
 
+    [Jazor(Op.Import, "string System.SR::Format(string, object)", TargetAssembly = "System.Net.Mail", DifferentialCase = "TextEditing.Address")]
+    public static string MailFormat(string format, object? first) => StringModule.FormatOne(format, first);
+
     [Jazor(Op.Import, "string System.SR::Format(string, object, object)", TargetAssembly = "System.Private.CoreLib", DifferentialCase = MessageCase)]
     public static string Format(string format, object? first, object? second) => StringModule.FormatTwo(format, first, second);
 

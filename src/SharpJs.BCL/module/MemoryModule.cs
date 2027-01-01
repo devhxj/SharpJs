@@ -232,6 +232,23 @@ internal static partial class MemoryModule
         return JsRuntime.RawNumber(RegisterBytes(data));
     }
 
+    /// <summary>仅替换 CoreLib 取种子的本机调用，保留 Random 的托管状态、采样和上下界检查。</summary>
+    /// <remarks>宿主只接收已验证字节区间的小视图，单次 getRandomValues 最多写 65536 字节。</remarks>
+    [Jazor(Op.Import, "void Interop/Sys::GetNonCryptographicallySecureRandomBytes(uint8*, int32)",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "NumericText.RandomRange")]
+    public static void FillRandomBytes(object destination, int length)
+    {
+        if (length == 0) return;
+        var bytes = BytesAt(destination, length);
+        for (int start = 0; start < length;)
+        {
+            int end = length - start > 65536 ? start + 65536 : length;
+            JsRuntime.FillRandomBytes(bytes, start, end);
+            start = end;
+        }
+        ArrayModule.TransferBytes(bytes, 0, length, true);
+    }
+
     [Jazor(Op.Import, RuntimeOp.MemoryBlockCopy)]
     public static void BlockCopy(object? destination, object? source, object? byteCount)
     {

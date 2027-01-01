@@ -45,7 +45,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -53,7 +52,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x + y | 0;
+            return this.x + y | 0;
           }
         }
 
@@ -88,7 +87,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -96,7 +94,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x + y | 0;
+            return this.x + y | 0;
           }
         }
 
@@ -129,7 +127,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -137,7 +134,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return EnsureNotNull(this).x + y | 0;
+            return this.x + y | 0;
           }
         }
 
@@ -169,7 +166,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -182,7 +179,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -300,7 +297,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -310,7 +307,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return this.x + y | 0;
@@ -444,7 +441,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -452,7 +448,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -489,7 +485,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -497,7 +492,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -532,7 +527,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -540,7 +534,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -574,7 +568,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -587,7 +581,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -713,7 +707,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -723,7 +717,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             const x = this.x;
@@ -865,7 +859,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -873,9 +866,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const value = Math.imul(EnsureNotNull(this).x, y);
-            this.x = value;
-            return value;
+            return this.x = Math.imul(this.x, y);
           }
         }
 
@@ -911,7 +902,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -919,9 +909,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const value = Math.imul(EnsureNotNull(this).x, y);
-            this.x = value;
-            return value;
+            return this.x = Math.imul(this.x, y);
           }
         }
 
@@ -955,7 +943,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -963,9 +950,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            const value = Math.imul(EnsureNotNull(this).x, y);
-            this.x = value;
-            return value;
+            return this.x = Math.imul(this.x, y);
           }
         }
 
@@ -998,7 +983,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1011,7 +996,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -1136,7 +1121,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1146,12 +1131,10 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
-            const value = Math.imul(this.x, y);
-            this.x = value;
-            return value;
+            return this.x = Math.imul(this.x, y);
           }
         }
 
@@ -1287,7 +1270,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1295,9 +1277,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const value = EnsureNotNull(this).x + (y + 1) | 0;
-            this.x = value;
-            return value;
+            return this.x = this.x + (y + 1) | 0;
           }
         }
 
@@ -1332,7 +1312,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1340,9 +1319,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const value = EnsureNotNull(this).x + (y + 1) | 0;
-            this.x = value;
-            return value;
+            return this.x = this.x + (y + 1) | 0;
           }
         }
 
@@ -1375,7 +1352,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1383,9 +1359,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            const value = EnsureNotNull(this).x + (y + 1) | 0;
-            this.x = value;
-            return value;
+            return this.x = this.x + (y + 1) | 0;
           }
         }
 
@@ -1417,7 +1391,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1430,7 +1404,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -1555,7 +1529,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1565,12 +1539,10 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
-            const value = this.x + (y + 1) | 0;
-            this.x = value;
-            return value;
+            return this.x = this.x + (y + 1) | 0;
           }
         }
 
@@ -1712,7 +1684,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1720,14 +1691,14 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            if ((EnsureNotNull(this).x | 0) > 0) {
-              const value = EnsureNotNull(this).x + 1 | 0;
+            if ((this.x | 0) > 0) {
+              const value = this.x + 1 | 0;
               this.x = value;
               if (value > 1) {
                 return y;
               }
             }
-            return EnsureNotNull(this).x;
+            return this.x;
           }
         }
 
@@ -1762,7 +1733,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1770,14 +1740,14 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            if ((EnsureNotNull(this).x | 0) > 0) {
-              const value = EnsureNotNull(this).x + 1 | 0;
+            if ((this.x | 0) > 0) {
+              const value = this.x + 1 | 0;
               this.x = value;
               if (value > 1) {
                 return y;
               }
             }
-            return EnsureNotNull(this).x;
+            return this.x;
           }
         }
 
@@ -1810,7 +1780,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1818,14 +1787,14 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            if ((EnsureNotNull(this).x | 0) > 0) {
-              const value = EnsureNotNull(this).x + 1 | 0;
+            if ((this.x | 0) > 0) {
+              const value = this.x + 1 | 0;
               this.x = value;
               if (value > 1) {
                 return y;
               }
             }
-            return EnsureNotNull(this).x;
+            return this.x;
           }
         }
 
@@ -1857,7 +1826,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1870,7 +1839,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -2023,7 +1992,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2033,7 +2002,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             if ((this.x | 0) > 0) {
@@ -2207,7 +2176,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2216,11 +2184,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
-              const value = EnsureNotNull(this).x - 1 | 0;
-              this.x = value;
-              return value;
+              return this.x = this.x - 1 | 0;
             } else {
-              const x = EnsureNotNull(this).x;
+              const x = this.x;
               this.x = x + 1 | 0;
               return x;
             }
@@ -2258,7 +2224,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2267,11 +2232,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
-              const value = EnsureNotNull(this).x - 1 | 0;
-              this.x = value;
-              return value;
+              return this.x = this.x - 1 | 0;
             } else {
-              const x = EnsureNotNull(this).x;
+              const x = this.x;
               this.x = x + 1 | 0;
               return x;
             }
@@ -2307,7 +2270,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2316,11 +2278,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             if ((y | 0) <= 0) {
-              const value = EnsureNotNull(this).x - 1 | 0;
-              this.x = value;
-              return value;
+              return this.x = this.x - 1 | 0;
             } else {
-              const x = EnsureNotNull(this).x;
+              const x = this.x;
               this.x = x + 1 | 0;
               return x;
             }
@@ -2355,7 +2315,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2368,7 +2328,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -2514,7 +2474,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2524,13 +2484,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             if ((y | 0) <= 0) {
-              const value = this.x - 1 | 0;
-              this.x = value;
-              return value;
+              return this.x = this.x - 1 | 0;
             } else {
               const x = this.x;
               this.x = x + 1 | 0;
@@ -2705,7 +2663,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2715,17 +2672,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             switch (y | 0) {
               case 0:
-                return EnsureNotNull(this).x;
-              case 1: {
-                const value2 = EnsureNotNull(this).x + 1 | 0;
-                this.x = value2;
-                return value2;
-              }
-              default: {
-                const value = EnsureNotNull(this).x - 1 | 0;
-                this.x = value;
-                return value;
-              }
+                return this.x;
+              case 1:
+                return this.x = this.x + 1 | 0;
+              default:
+                return this.x = this.x - 1 | 0;
             }
           }
         }
@@ -2766,7 +2717,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2776,17 +2726,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             switch (y | 0) {
               case 0:
-                return EnsureNotNull(this).x;
-              case 1: {
-                const value2 = EnsureNotNull(this).x + 1 | 0;
-                this.x = value2;
-                return value2;
-              }
-              default: {
-                const value = EnsureNotNull(this).x - 1 | 0;
-                this.x = value;
-                return value;
-              }
+                return this.x;
+              case 1:
+                return this.x = this.x + 1 | 0;
+              default:
+                return this.x = this.x - 1 | 0;
             }
           }
         }
@@ -2825,7 +2769,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2835,17 +2778,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $local$Run$Next$0(y) {
             switch (y | 0) {
               case 0:
-                return EnsureNotNull(this).x;
-              case 1: {
-                const value2 = EnsureNotNull(this).x + 1 | 0;
-                this.x = value2;
-                return value2;
-              }
-              default: {
-                const value = EnsureNotNull(this).x - 1 | 0;
-                this.x = value;
-                return value;
-              }
+                return this.x;
+              case 1:
+                return this.x = this.x + 1 | 0;
+              default:
+                return this.x = this.x - 1 | 0;
             }
           }
         }
@@ -2883,7 +2820,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2896,7 +2833,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -3072,7 +3009,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3082,22 +3019,16 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             switch (y | 0) {
               case 0:
                 return this.x;
-              case 1: {
-                const value2 = this.x + 1 | 0;
-                this.x = value2;
-                return value2;
-              }
-              default: {
-                const value = this.x - 1 | 0;
-                this.x = value;
-                return value;
-              }
+              case 1:
+                return this.x = this.x + 1 | 0;
+              default:
+                return this.x = this.x - 1 | 0;
             }
           }
         }
@@ -3265,7 +3196,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3273,7 +3203,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
+            return Math.imul(this.x + y, this.x - y);
           }
         }
 
@@ -3308,7 +3238,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3316,7 +3245,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
+            return Math.imul(this.x + y, this.x - y);
           }
         }
 
@@ -3349,7 +3278,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3357,7 +3285,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
+            return Math.imul(this.x + y, this.x - y);
           }
         }
 
@@ -3389,7 +3317,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3402,7 +3330,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -3520,7 +3448,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3530,7 +3458,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return Math.imul(this.x + y, this.x - y);
@@ -3662,7 +3590,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3670,7 +3597,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
+            return ((this.x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -3705,7 +3632,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3713,7 +3639,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
+            return ((this.x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -3746,7 +3672,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -3754,7 +3679,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
+            return ((this.x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -3786,7 +3711,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3799,7 +3724,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -3917,7 +3842,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3927,7 +3852,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return ((this.x | 0) >= 0 ? this.x : null) ?? y;
@@ -4073,7 +3998,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4081,7 +4005,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -4118,7 +4042,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4126,7 +4049,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -4161,7 +4084,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4169,7 +4091,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return x + y | 0;
           }
@@ -4203,7 +4125,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -4216,7 +4138,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -4342,7 +4264,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -4352,7 +4274,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             const x = this.x;
@@ -4494,7 +4416,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4502,7 +4423,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x << y ^ this.x;
+            return this.x << y ^ this.x;
           }
         }
 
@@ -4537,7 +4458,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4545,7 +4465,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x << y ^ this.x;
+            return this.x << y ^ this.x;
           }
         }
 
@@ -4578,7 +4498,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4586,7 +4505,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return EnsureNotNull(this).x << y ^ this.x;
+            return this.x << y ^ this.x;
           }
         }
 
@@ -4618,7 +4537,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -4631,7 +4550,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -4749,7 +4668,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -4759,7 +4678,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return this.x << y ^ this.x;
@@ -4891,7 +4810,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4899,7 +4817,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
+            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 
@@ -4934,7 +4852,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4942,7 +4859,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
+            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 
@@ -4975,7 +4892,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -4983,7 +4899,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
+            return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 
@@ -5015,7 +4931,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -5028,7 +4944,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -5146,7 +5062,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -5156,7 +5072,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return (this.x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
@@ -5295,7 +5211,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5303,7 +5218,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             const value = this.x + y | 0;
             this.x = value;
@@ -5342,7 +5257,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5350,7 +5264,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             const value = this.x + y | 0;
             this.x = value;
@@ -5387,7 +5301,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5395,7 +5308,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             const value = this.x + y | 0;
             this.x = value;
@@ -5431,7 +5344,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -5444,7 +5357,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -5577,7 +5490,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -5587,7 +5500,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             const x = this.x;
@@ -5738,7 +5651,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5746,7 +5658,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return y ? DivideInt32(EnsureNotNull(this).x, y) : EnsureNotNull(this).x;
+            return y ? DivideInt32(this.x, y) : this.x;
           }
         }
 
@@ -5782,7 +5694,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5790,7 +5701,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return y ? DivideInt32(EnsureNotNull(this).x, y) : EnsureNotNull(this).x;
+            return y ? DivideInt32(this.x, y) : this.x;
           }
         }
 
@@ -5824,7 +5735,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5832,7 +5742,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return y ? DivideInt32(EnsureNotNull(this).x, y) : EnsureNotNull(this).x;
+            return y ? DivideInt32(this.x, y) : this.x;
           }
         }
 
@@ -5864,7 +5774,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -5878,7 +5788,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.k = k | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -6000,7 +5910,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -6011,7 +5921,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Make$0() {
-            return CreateDelegate(this, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(this, this.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
           $lambda$Run$1(y) {
             return y ? DivideInt32(this.x, y) : this.x;

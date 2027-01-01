@@ -76,6 +76,7 @@ internal static class DefaultInterpolatedStringHandlerModule
         if (layout.EnumMap is { } map) return EnumModule.Format(item, map, format);
         if (format is not null && JsRuntime.StringLength(format) > 0)
         {
+            if (JsRuntime.Equal(tag, "System.DateTime")) return DateTimeModule.FormatDefault(item, format);
             if (NumericModule.IntegerTextWidth(tag) != 0) return NumericModule.FormatInteger(item, format, tag);
             if (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single"))
                 return NumericModule.FormatNumber(item, format, tag);
@@ -100,6 +101,11 @@ internal static class DefaultInterpolatedStringHandlerModule
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32, System.IFormatProvider, System.Span<char>)",
         DifferentialCase = "NumericText.Interpolate")]
     public static object? CreateWithBuffer(int literalLength, int formattedCount, object? provider, object? buffer)
+        => CreateWithProvider(literalLength, formattedCount, provider);
+
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32, System.IFormatProvider)",
+        DifferentialCase = "TextEditing.Interpolation")]
+    public static object? CreateWithProvider(int literalLength, int formattedCount, object? provider)
     {
         CultureInfoModule.RequireInvariant(provider);
         return Create(literalLength, formattedCount);

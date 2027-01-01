@@ -337,7 +337,9 @@ public sealed class RecoveredTypeTests : TranslationTest
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
         Assert.Matches(@"\.n\$[0-9a-f]+\s*\+", js);
-        Assert.Contains("ResolveFunctionPointer(", js);
+        var order = Functions(Parse(result, "probe.js"))["Order"];
+        Assert.Equal(2, Calls(order, "GetRank").Count());
+        Assert.DoesNotContain("ResolveFunctionPointer", js);
         var dir = Directory.CreateTempSubdirectory();
         try
         {

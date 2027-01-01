@@ -30,6 +30,9 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
+    private static UpdateExpression CounterUpdate(Expression target, IrBinaryOp step, bool prefix) =>
+        new(step == IrBinaryOp.Add ? Operator.Increment : Operator.Decrement, target, prefix);
+
     private sealed partial class MethodWriter
     {
         /// <summary>相邻标签可以共用一次常量赋值或返回。只在发射时按目标 number 表示比较，避免改变 CIL 分析结果。</summary>
@@ -97,22 +100,10 @@ public static partial class JsEmitter
 
         private Expression CounterStep(StLoc start, Guard guard, StLoc step)
         {
-            // JS ++ and -- do not wrap at i4 bounds. A strict signed guard
-            // proves the update stays in range only when the counter cannot
-            // change between test and step. HighLevelLoops checks both stores.
             var variable = start.Variable!;
-            if (Expressions.IsSignedStorage(variable) &&
-                guard.Test.End is Comparison { OperandType: StackType.Int32 } comparison &&
-                guard.Test.Children[0] is LdLoc load && load.Variable == variable &&
-                step.Value is Instruction { Operation: BoundBinary { Type: StackType.Int32 } binary,
-                    Children: [_, Instruction { Operation: BoundLoadConst { Value: 1 } }] })
-            {
-                var positive = guard.Positive;
-                if (binary.Op == IrBinaryOp.Add && comparison.Kind == (positive ? IrCmpKind.Lt : IrCmpKind.Ge))
-                    return new UpdateExpression(Operator.Increment, Name(variable), prefix: false);
-                if (binary.Op == IrBinaryOp.Sub && comparison.Kind == (positive ? IrCmpKind.Gt : IrCmpKind.Le))
-                    return new UpdateExpression(Operator.Decrement, Name(variable), prefix: false);
-            }
+            if (guard.Test.Children is [LdLoc load, _] && load.Variable == variable &&
+                Expressions.IsSignedStorage(variable) && LoopRecovery.UnitStep(variable, guard, step) is { } op)
+                return CounterUpdate(Name(variable), op, prefix: false);
             return Assign(Name(variable), Value(step.Value));
         }
     }

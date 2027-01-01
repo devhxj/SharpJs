@@ -246,7 +246,6 @@ public sealed class ArrayTests : SyntaxTest
         import { CreateArray, GetArrayElement, GetSubArray } from "./bcl/ArrayModule.js";
         import { End, FromStart } from "./bcl/IndexModule.js";
         import { Create } from "./bcl/RangeModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Range {
           static StartAt(start) {
@@ -257,7 +256,7 @@ public sealed class ArrayTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = GetSubArray(CreateArray(Int32Array, 4, "System.Int32", [1, 2, 3, 4]), Range.StartAt(FromStart(x)), "System.Int32[]", $array$int32);
-          return (GetArrayElement(array, 0, false) | 0) * 10 + EnsureNotNull(array).length | 0;
+          return (GetArrayElement(array, 0, false) | 0) * 10 + array.length | 0;
         }
 
         function $array$int32($length) {

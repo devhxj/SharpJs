@@ -143,16 +143,62 @@ internal static class ILInlining
     {
         for (int i = stores.Count - 1; i > 0; i--)
         {
-            if (stores[i].Value is not Instruction { Operation: BoundStoreField } write ||
+            if (stores[i].Value is not Instruction { Operation: BoundStoreField or
+                    BoundCall { Target: IrHostCallTarget { Member.Operation: Metadata.HostOperation.Write } } } write ||
                 stores[i - 1] is not { Variable: { Kind: VariableKind.StackSlot, DeclareAtStore: true,
                     IsSingleDefinition: true, LoadCount: 1, StackType: StackType.Int32 or StackType.Int64 or
-                        StackType.Float64 } slot, Value: not AssignmentResult } temp ||
-                !TryInline(write, slot, temp.Value)) continue;
+                        StackType.Float64 or StackType.Object } slot, Value: not AssignmentResult } temp) continue;
+            // 构造器里的 this 已分配。调用或 newarr 的异常顺序不会被左侧判空改变。
+            // 其它接收者依旧由普通内联器核对，尤其不能把右值移到可能失败的解引用之后。
+            if (function.Method is { IsInstance: true, IsConstructor: true } &&
+                write.Operation is BoundStoreField { ReceiverIsByRef: false, NeedsClone: false } && write.Children is
+                    [LdLoc { IsAddress: false, Variable: { Kind: VariableKind.Parameter, Index: 0, StableObject: true } },
+                     LdLoc { IsAddress: false } input] && input.Variable == slot)
+                write.Children[1] = temp.Value;
+            else if (!TryInline(write, slot, temp.Value)) continue;
             stores.RemoveAt(i - 1);
             slot.LoadCount = slot.StoreCount = 0;
             slot.Definitions?.Clear();
             function.Rewrites++;
         }
+    }
+
+    /// <summary>将字段或捕获槽写入和紧接着的同值返回恢复为赋值表达式。右值仍留在原位，交给内联器核对顺序。</summary>
+    /// <remarks>跨模块的 setter 未承诺返回写入值。布尔、浮点收窄、结构体复制和边界投影也可能改变该值。
+    /// 不从写入位置重读，即使写入的是同名字段，读取也可能触发额外的类型初始化或宿主访问。</remarks>
+    internal static bool FoldReturnedStore(StructuredMethodIr function, ILBlock block)
+    {
+        if (block.Exit is not { End: MethodReturn, Children: [LdLoc { IsAddress: false } result] } ||
+            block.Statements is not [.., { Variable: null, Value: Instruction
+                { Children: [.., LdLoc { IsAddress: false } input] } write }] ||
+            input.Variable != result.Variable || result.Variable is not
+                ({ Kind: VariableKind.StackSlot, IsSingleDefinition: true } or
+                 { Kind: VariableKind.Parameter, AddressCount: 0, StoreCount: 0 })) return false;
+
+        var type = result.Variable.StackType;
+        BoundOperation? assignment = write.Operation switch
+        {
+            BoundCapture { Access: CaptureAccess.Store } capture
+                when capture.StackType == type && capture.Marshal.Kind != Emit.ValueKind.Boolean =>
+                capture with { Access = CaptureAccess.Assign },
+            BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false, NeedsClone: false } field
+                when PreservesValue(field.FieldMarshal, type) => field with { AssignedType = type },
+            BoundStoreStaticField { IsCrossModule: false, NeedsClone: false } field
+                when field.Type == type && PreservesValue(field.FieldMarshal, type) => field with { AssignedType = type },
+            _ => null
+        };
+        if (assignment == null) return false;
+        block.Exit.Children[0] = new Instruction(assignment, type, write.Children, write.Origin);
+        result.Variable.LoadCount--;
+        block.Statements.RemoveAt(block.Statements.Count - 1);
+        function.Rewrites++;
+        return true;
+
+        static bool PreservesValue(Emit.MarshalSpec spec, StackType type) =>
+            !spec.StoresBoundaryValue && spec.TextEnum == null && (type, spec.Kind) is
+                (StackType.Int32, Emit.ValueKind.Int32 or Emit.ValueKind.UInt32 or Emit.ValueKind.Char) or
+                (StackType.Int64, Emit.ValueKind.Int64) or (StackType.Float64, Emit.ValueKind.Float64) or
+                (StackType.Object, Emit.ValueKind.Object or Emit.ValueKind.String);
     }
 
     /// <summary>在结构恢复之后只合并仍会执行的相邻语句。失效的原基本块可能仍引用相同的变量，
@@ -174,21 +220,8 @@ internal static class ILInlining
             // 只有原地的 ret 仍由此块拥有。被结构化节点接管的出口可能只在部分路径上执行。
             var exit = block.Exit.End is MethodReturn ? block.Exit : null;
             var stores = block.Statements;
-            // dup 把同一个右值既写入捕获字段又直接返回。赋值表达式自身交付写入值。
-            // bool 在存储位置规范为 JS boolean，不能代替原来的 i4 返回值。
-            if (exit is { Children: [LdLoc { IsAddress: false } result] } &&
-                stores is [.., { Variable: null, Value: Instruction
-                    { Operation: BoundCapture { Access: CaptureAccess.Store } capture,
-                        Children: [LdLoc { IsAddress: false } input] } write }] &&
-                input.Variable == result.Variable && input.Variable is { Kind: VariableKind.StackSlot, IsSingleDefinition: true } &&
-                capture.StackType == result.ResultType && capture.Marshal.Kind != Emit.ValueKind.Boolean)
-            {
-                exit.Children[0] = new Instruction(capture with { Access = CaptureAccess.Assign }, result.ResultType,
-                    [input], write.Origin);
-                result.Variable.LoadCount--;
-                stores.RemoveAt(stores.Count - 1);
-                function.Rewrites++;
-            }
+            // 消去闭包帧后，捕获的局部也能交付同一个赋值结果。
+            FoldReturnedStore(function, block);
             for (int i = stores.Count - 1; i >= 0; i--)
             {
                 if (stores[i] is { Variable: null } discarded && SemanticHelper.IsPure(discarded.Value.Flags))
@@ -210,7 +243,11 @@ internal static class ILInlining
                     }
                     RemoveReads(store.Value);
                 }
-                else if (slot.Kind != VariableKind.StackSlot || slot.LoadCount != 1 ||
+                // 取址消除后，原本会越过 ref setter 的标量只剩一次普通读取。复用与首次内联
+                // 相同的求值顺序检查，保留捕获、地址以及依赖声明位置的循环变量。
+                else if (slot.LoadCount != 1 || slot.Kind != VariableKind.StackSlot &&
+                    (slot.StackType is not (StackType.Int32 or StackType.Int64 or StackType.Float64) ||
+                     slot.Index == function.CapturedLocal || slot.IsIterationVariable || slot.LoopScoped || slot.LambdaScoped) ||
                     !InlineIntoFollowing(stores, exit, i, slot, store.Value)) continue;
                 stores.RemoveAt(i);
                 function.Rewrites++;
@@ -226,10 +263,16 @@ internal static class ILInlining
             return false;
         }
         // 委托正文可能被多次调用，也可能根本不执行。不能把树构造时的取值移到正文中。
-        if (next is ExpressionFactoryValue or AssignmentResult or
-            OptionalAccess or NullCoalescingStore or NullableRegion) return false;
+        if (next is ExpressionFactoryValue or AssignmentResult or NullCoalescingStore or NullableRegion) return false;
         // 短路表达式只有测试或首操作数必然执行。允许在原点内联它，不能把求值推迟到可跳过的分支。
         int count = next is LogicalTest or ConditionalValue or ShortCircuitValue or NullCoalescingValue ? 1 : next.Children.Length;
+        if (next is OptionalAccess optional)
+        {
+            // 可选访问必定读取接收者一次，但不会在空路径计算实参。委托目标还必须避免隐式绑定 this。
+            if (optional.Access.Operation is BoundInvokeDelegate) return false;
+            next = optional.Access;
+            count = 1;
+        }
         for (int i = 0; i < count; i++)
         {
             var child = next.Children[i];
@@ -272,6 +315,13 @@ internal static class ILInlining
     internal static bool NeedsSnapshot(BoundOperation operation, int index, ILInstruction? receiver, ILInstruction value)
     {
         if (!RequiresSnapshot(operation, index, receiver) || IsStable(value)) return false;
+        // 对同一不可重绑定的引用做复合赋值。原右值第一步就是解引用，左值的判空不会超过任何其它操作。
+        if (operation is BoundStoreField { ReceiverIsByRef: false, NeedsClone: false } &&
+            receiver is LdLoc { IsAddress: false, Variable.StableObject: true } target &&
+            value is Instruction { Operation: BoundBinary or BoundUnary, Children:
+                [Instruction { Operation: BoundLoadField { ReceiverIsByRef: false },
+                    Children: [LdLoc { IsAddress: false } source] }, ..] } &&
+            source.Variable == target.Variable) return false;
         return operation is not (BoundStoreField { ReceiverIsByRef: false } or
             BoundCall { DispatchSlot: null, Target: IrInstanceCallTarget { HasManagedOwner: true, NativeReceiver: false,
                 ReceiverIsByRef: false, ConstrainedNeedsBox: false } }) || !SemanticHelper.IsPure(value.Flags);
@@ -293,6 +343,11 @@ internal static class ILInlining
         // 非空事实，因为被内联的恰好可能就是那条语句，右值的副作用必须先于可能失败的判空。
         BoundStoreField { ReceiverIsByRef: false, NeedsClone: false } when receiver is
             LdLoc { IsAddress: false, Variable.StableObject: true } && ReferenceFacts.ConstructedType(receiver) != null => false,
+        // 新建 Shape 的属性写入只读取右值一次。不能仅凭某个读点非空就移动宿主调用的实参。
+        BoundCall { Target: IrHostCallTarget { Member: { Operation: Metadata.HostOperation.Write, Property: not null } } }
+            when index == 1 && receiver is LdLoc &&
+            ReferenceFacts.Source(receiver) is Instruction { Operation: BoundCall
+                { Target: IrHostCallTarget { Member.Operation: Metadata.HostOperation.Literal } } } => false,
         // 结构体局部、this 及其字段链均直接访问原存储。后续实参的整值写回也会更新该位置。
         BoundStoreField or BoundStoreIndirect or BoundCall { Target: IrInstanceCallTarget
             { DeclaredOnStruct: true, NativeReceiver: false, HasManagedOwner: true, ConstrainedNeedsBox: false } }

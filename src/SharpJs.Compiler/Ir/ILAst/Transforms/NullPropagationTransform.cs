@@ -49,13 +49,8 @@ internal static partial class NullExpressionTransform
         {
             var present = branch.BranchWhenTrue ? value.WhenTrue : value.WhenFalse;
             var fallback = branch.BranchWhenTrue ? value.WhenFalse : value.WhenTrue;
-            // A nullable member could trigger the fallback on a non-null receiver.
-            // Also keep managed null distinct from JS undefined for reference results.
-            if (present is not Instruction access ||
-                !(access.ResultType is StackType.Int32 or StackType.Int64 or StackType.Float64 or StackType.NativeInt ||
-                  access.ResultType == StackType.Object &&
-                  fallback is Instruction { Operation: BoundLoadConst { Value: null } }) ||
-                fallback.ResultType != access.ResultType || !MatchReceiver(access)) return null;
+            if (present is not Instruction access || !NullableFacts.CanGuardResult(access, fallback) ||
+                !MatchReceiver(access)) return null;
             return new NullCoalescingValue(new OptionalAccess(access, test.Origin), fallback, test.Origin);
         }
 

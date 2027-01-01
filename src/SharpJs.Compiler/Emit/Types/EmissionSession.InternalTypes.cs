@@ -26,6 +26,7 @@ public static partial class JsEmitter
             public string Name { get; set; } = TypePlan.InternalTypeJsName(Type.Assembly, Type.Handle);
             public bool Exported { get; set; }
             public bool ArrayValue { get; init; }
+            public bool PrivateSlot { get; init; }
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
             public Initialization Initializer { get; private set; }
@@ -48,7 +49,12 @@ public static partial class JsEmitter
             /// <summary>合成成员没有对应的调用指令。类方法确定后，在依赖闭包收敛前登记它们的操作。</summary>
             public void PlanGeneratedMembers(ReachabilityResult graph)
             {
-                if (RegistersInstances && !ArrayValue)
+                if (PrivateSlot && (!RegistersInstances || ArrayValue || BaseKey != null || IsStruct ||
+                    !Type.Assembly.Metadata.GetTypeDefinition(Type.Handle).Attributes.HasFlag(System.Reflection.TypeAttributes.Sealed) ||
+                    InstanceFields.Count != 0 || StaticFields.Count != 0 || Bridges.Count != 0 ||
+                    Methods is not [{ Factory: not null } factory] || !VerifiedMethodSemantics.Read(factory.Method).IsEmptyConstructor))
+                    throw new InvalidDataException($"Expected a sealed, stateless private slot carrier: {Key}.");
+                if (RegistersInstances && !ArrayValue && !PrivateSlot)
                 {
                     // 单一构造器的参数可能与合成的登记调用处于同一作用域。
                     // 在分配导入别名前登记这次使用，避免形参遮蔽运行时函数。
@@ -115,7 +121,8 @@ public static partial class JsEmitter
                 var item = new InternalTypePlan(type, typeKey, baseKey, hasLayout, isStruct, preciseInitialization,
                     typeTags, moduleImports, PlanBridges(bridges[typeKey], moduleImports), instanceFields, staticFields)
                 {
-                    ArrayValue = bindings.ImplementsBuiltIn<IArrayValue>(asm, type.Handle)
+                    ArrayValue = bindings.ImplementsBuiltIn<IArrayValue>(asm, type.Handle),
+                    PrivateSlot = bindings.ImplementsBuiltIn<IPrivateSlot>(asm, type.Handle)
                 };
                 result.Add(item);
                 if (baseKey != null) moduleImports.ReferencedTypes.Add(baseKey);
@@ -219,6 +226,7 @@ public static partial class JsEmitter
                 if (item.RegistersInstances)
                 {
                     var body = constructorBody = new List<Statement>();
+                    if (item.PrivateSlot) members.Add(PrivateSlotKey());
                     if (item.ArrayValue)
                     {
                         // ArraySpeciesCreate 默认按结果长度调用派生构造器。固定布局的值只允许自身工厂构造。
@@ -229,7 +237,7 @@ public static partial class JsEmitter
                         body.Add(new NonSpecialExpressionStatement(Invoke(new Super())));
                 }
                 // 原生构造器本身不能证明 this 不逃逸。只有全部使用点均在本地时才可省略登记。
-                if (constructorBody != null && !item.ArrayValue && !instances.LocalOnly(item.Key))
+                if (constructorBody != null && !item.ArrayValue && !item.PrivateSlot && !instances.LocalOnly(item.Key))
                 {
                     var tags = new ArrayExpression(NodeList.From<Expression?>(
                         typeTags.Select(static t => (Expression?)Literal(t)).ToArray()));

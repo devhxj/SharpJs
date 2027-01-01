@@ -39,7 +39,8 @@ public static partial class JsEmitter
             // 从可达的实现定义识别写入。自举模块既能经框架绑定进入，也能直接调用同一实现。
             bool Reaches(RuntimeOp operation) => bindings.Operations.TryGetValue(operation, out var implementation) &&
                 reachability.Methods.Any(method => method.Assembly == implementation.Assembly && method.Handle == implementation.Handle);
-            bool ambient = Reaches(RuntimeOp.SetAsyncLocal) || Reaches(RuntimeOp.SetSynchronizationContext);
+            bool ambient = Reaches(RuntimeOp.SetAsyncLocal) || Reaches(RuntimeOp.SetSynchronizationContext) ||
+                Reaches(RuntimeOp.SuppressExecutionFlow);
             frontend.Bindings.Runtime!.RequiresContext = ambient;
             requirements.Workers = Reaches(RuntimeOp.DispatchWorker);
             frontend.Bindings.Runtime.ComparesAddresses = Reaches(RuntimeOp.SameStorage);

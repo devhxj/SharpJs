@@ -437,7 +437,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -1042,7 +1042,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -1647,7 +1647,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -2258,7 +2258,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -2871,7 +2871,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -3478,7 +3478,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -4083,7 +4083,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
@@ -4688,7 +4688,7 @@ public sealed class OperatorRecordTests : SyntaxTest
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
-          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
+          const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone($t.$lambda$Run$0(...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
           const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));

@@ -38,9 +38,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -95,9 +93,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -155,9 +151,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -218,9 +212,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -279,9 +271,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -339,9 +329,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -403,9 +391,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -467,9 +453,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -534,9 +518,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -593,9 +575,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         class C {
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -641,7 +621,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -649,9 +629,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -660,11 +638,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.N = x;
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -710,9 +687,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -1430,7 +1405,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1454,12 +1429,11 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           let c2 = new C;
           c2.N = x;
           const c = Clone(c2);
           const i = IsInstance(Box("Probe/C", c, true), "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -2238,7 +2212,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2263,11 +2237,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.set_N(x);
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3111,7 +3084,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3141,12 +3114,11 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const i = IsInstance(Box("Probe/C", c, true), "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3932,7 +3904,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3957,11 +3929,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.set_N(x);
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4805,7 +4776,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4835,12 +4806,11 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const i = IsInstance(Box("Probe/C", c, true), "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5637,7 +5607,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5662,11 +5632,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.set_N(x);
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5775,9 +5744,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5833,9 +5800,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5894,9 +5859,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -5958,9 +5921,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6020,9 +5981,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6081,9 +6040,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6146,9 +6103,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6211,9 +6166,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6279,9 +6232,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6341,9 +6292,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -6389,7 +6338,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -6398,9 +6347,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -6409,11 +6356,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C(2);
           c.N = x;
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -6460,9 +6406,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7186,7 +7130,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7211,11 +7155,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.set_N(x);
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7322,9 +7265,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7381,9 +7322,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7443,9 +7382,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7508,9 +7445,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7571,9 +7506,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7633,9 +7566,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7699,9 +7630,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7765,9 +7694,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7834,9 +7761,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7895,9 +7820,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 
@@ -7944,7 +7867,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7953,9 +7876,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
@@ -7964,11 +7885,10 @@ public sealed class ReceiverDispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           const c = new C;
           c.N = x;
           const i = IsInstance(c, "Probe/I");
-          return (i === null || !(value = i, 1) ? 0 : EnsureNotNull(value).$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
+          return (i === null ? 0 : i.$i$Example_Probe_2FI$Next(x)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8016,9 +7936,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value = this.N + v | 0;
-            this.N = value;
-            return value;
+            return this.N = this.N + v | 0;
           }
         }
 

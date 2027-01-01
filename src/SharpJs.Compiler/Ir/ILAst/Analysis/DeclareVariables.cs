@@ -28,10 +28,10 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// 依赖最后一次变量计数。先读右值再登记写入，避免把读取旧值的初始化移入 JS 的暂时性死区。
 /// 取址变量和捕获单元必须在所有迭代中保持同一存储位置。
 /// </remarks>
-internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlowVisitor
+internal sealed class DeclareVariables(StructuredMethodIr function) : ReferenceFlowVisitor
 {
     private readonly Dictionary<ILVariable, string?> facts = [];
-    private readonly HashSet<ILVariable> defined = [];
+    private readonly HashSet<ILVariable> rootStores = [];
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
     private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
     private ImmutableHashSet<ILVariable> checkedReceivers = [];
@@ -56,10 +56,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             if (initializer is null || addressed && first != Root ||
                 variable.Kind == VariableKind.Local && function.Method.Locals[variable.Index].IsByRef)
                 continue;
-            variable.LoopScoped = variable.IsCounter && first == common && !addressed;
+            bool inHeader = variable.LoopScoped;
+            variable.LoopScoped = inHeader && first == common && !addressed;
             // At method entry the initializer dominates every later address.
             // Keep the binding mutable when a byref can replace its contents.
-            variable.DeclareAtStore = first == common || variable.IsCounter && first.Parent == common;
+            variable.DeclareAtStore = first == common || inHeader && first.Parent == common;
         }
     }
 
@@ -70,7 +71,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     protected override void Visit(Flow? flow, Scope scope)
     {
         checkedReceivers = [];
-        base.Visit(flow, scope);
+        // do 的后置测试也可识别出计数器，但只有 for 初始化器拥有独立的循环头作用域。
+        if (flow is For { Start.Variable: { } counter }) counter.LoopScoped = true;
+        if (flow is Sequence(var first, var tail) && FlowSequence.JoinedReference(first) is { } slot)
+            VisitJoin(slot, first, tail, scope);
+        else if (!VisitGuardedTail(flow, scope)) base.Visit(flow, scope);
         checkedReceivers = [];
     }
 
@@ -96,6 +101,13 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     private void VisitGuarded(Transfer test, bool positive, Action visit)
     {
+        if (test is { End: Predicate or Comparison, Children: [var first, ..] } &&
+            (LengthFacts.VectorReceiver(first) ??
+                (test.Children.Length == 2 ? LengthFacts.VectorReceiver(test.Children[1]) : null)) is { } vector)
+        {
+            Remember(vector, null, visit);
+            return;
+        }
         if (test.End is Predicate branch &&
             branch.BranchWhenTrue == positive && test.Children is [var expression])
         {
@@ -117,8 +129,12 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
         void Remember(LdLoc? read, string? tag, Action body)
         {
+            // 测试已经登记为一次读取。首次出现是写点且公共作用域未上移，说明该定义也支配
+            // 循环或嵌套分支中的这个测试。兄弟分支写入、先读后写及回边重赋值都不能借用。
             if (read?.Variable is { AddressCount: 0 } variable &&
-                (variable.Kind == VariableKind.Parameter ? variable.StoreCount == 0 : variable.IsSingleDefinition && defined.Contains(variable)))
+                (variable.Kind == VariableKind.Parameter ? variable.StoreCount == 0 : read.AfterJoin ||
+                    variable.IsSingleDefinition && points.TryGetValue(variable, out var point) &&
+                    point.Initializer != null && point.First == point.Common))
             {
                 // 内层非空检查保留外层 isinst 的类型，离开该分支后不能把新事实带入兄弟分支。
                 var restore = facts.TryGetValue(variable, out var old);
@@ -151,6 +167,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         if (instruction is LdLoc load)
         {
             Use(load.Variable, scope);
+            load.AfterJoin = AfterJoin(load.Variable);
             load.NonNull = facts.TryGetValue(load.Variable, out var tag) ||
                 checkedReceivers.Contains(load.Variable);
             load.TestedType = tag;
@@ -179,23 +196,35 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             Use(slot, scope);
         foreach (var child in instruction.Children) Read(child, scope);
         // 必须在参数全部求值后登记。call 可把 null 传进方法体，只有要求判空的操作提供证据。
-        if (instruction is Instruction { Operation: BoundArrayLength or BoundInvokeDelegate or
-                BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
-                BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
-                BoundMakeFieldRef { ReceiverIsByRef: false, ReceiverIsValueType: false } or
-                BoundCall { DispatchSlot: null, Target: IrHostCallTarget { RequiresNullCheck: true } or
-                    IrInstanceCallTarget { RequiresNullCheck: true, ReceiverIsByRef: false, ReceiverIsValueType: false } },
-                Children: [LdLoc { IsAddress: false, Variable: { StableObject: true } receiver }, ..] })
+        if (instruction is Instruction { Children: [LdLoc { IsAddress: false, Variable: { StableObject: true } receiver }, ..] } node &&
+            ChecksReceiver(node.Operation))
             checkedReceivers = checkedReceivers.Add(receiver);
     }
+
+    private bool ChecksReceiver(BoundOperation operation) => operation switch
+    {
+        BoundArrayLength or BoundLoadElem or BoundStoreElem or BoundArrayElemRef or BoundInvokeDelegate or
+        BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+        BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+        BoundMakeFieldRef { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+        BoundCall { DispatchSlot: null, Target: IrHostCallTarget { RequiresNullCheck: true } or
+            IrInstanceCallTarget { RequiresNullCheck: true, ReceiverIsByRef: false, ReceiverIsValueType: false } } => true,
+        // 由实际方法体证明的判空对保留调用和随后内联的读取都有效。
+        BoundCall { DispatchSlot: null, Target: IrBoundCallTarget { Binding: { SelfHosted.IsBuiltIn: true } entry } } =>
+            function.Bindings?.For(entry).ChecksStringReceiver == true,
+        _ => false
+    };
 
     protected override void Store(StLoc store, Scope scope)
     {
         Read(store.Value, scope);
         if (store.Variable is { } variable)
         {
-            if (scope == Root && !defined.Add(variable) &&
-                variable is { Kind: VariableKind.Local, StoreCount: 2, AddressCount: 0 } &&
+            // 两臂各写一次且已用尽所有写点。另一臂可写 null，只在分配所在的直线代码内复用。
+            if (Initializing(variable) && store.Value is Instruction { Operation: BoundNewObj or BoundNewArray })
+                checkedReceivers = checkedReceivers.Add(variable);
+            if (scope == Root && variable is { Kind: VariableKind.Local, StoreCount: 2, AddressCount: 0 } &&
+                !rootStores.Add(variable) &&
                 store.Value is NullCoalescingValue { Children: [LdLoc read, _] } && read.Variable == variable &&
                 ReferenceFacts.NonNull(store.Value))
                 // 两次写入均在根作用域，且已到达最后一次写入。之后读取的 Value 无需再做缺值检查。

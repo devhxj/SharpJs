@@ -71,6 +71,19 @@ internal static partial class ReachabilityAnalyzer
             RecordBindingHit(factory.FullSignature, factory, fromModule);
         }
 
+        private readonly HashSet<LoadedAssembly> _initializedImages = [];
+
+        /// <summary>只有进入托管应用映像的方法或访问其静态存储才引入模块构造器。
+        /// 读取签名或 typeof 不执行模块代码。框架和自举映像的进程初始化由宿主负责。</summary>
+        private void QueueModuleConstructor(LoadedAssembly assembly, ModuleRecord fromModule)
+        {
+            if (!_initializedImages.Add(assembly) || FrameworkAssembly.IsFramework(assembly) || bindings.IsProducer(assembly))
+                return;
+            var module = assembly.ModuleType;
+            if (!module.IsNil && TypeFacts.HasStaticInitializer(assembly.Metadata, assembly.Metadata.GetTypeDefinition(module)))
+                QueueStaticConstructor(assembly, module, Instantiation.Empty, fromModule);
+        }
+
         private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule)
         {
             if (CheckShape(target.Assembly, target.DeclaringType, target.Handle)) return;
@@ -82,6 +95,7 @@ internal static partial class ReachabilityAnalyzer
             var module = RecordDependency(fromModule, target.Assembly, target.DeclaringType, display);
             if (existing is not null) return;
             _methods.Add(key, new ReachedMethod(target.Assembly, target.Handle, token, display, target.Inst, reason));
+            QueueModuleConstructor(target.Assembly, module ?? fromModule);
 
             // 自举声明不是导出根。首个实际调用也要触发所属模块静态字段和初始化器的依赖发现。
             if (module != null && bindings.IsProducer(target.Assembly))
@@ -141,7 +155,10 @@ internal static partial class ReachabilityAnalyzer
             var managed = !FrameworkAssembly.IsFramework(assembly) ||
                 _frameworkBodies.RegisterField(set, bindings, assembly, handle, inst, _formatter);
             if (managed && field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
+            {
+                QueueModuleConstructor(assembly, module ?? fromModule);
                 QueueStaticConstructor(assembly, declaring, inst, module ?? fromModule);
+            }
             // 字段已经登记模块边。仅补类型行，避免额外产生类型边。
             MarkOwner(owner, null);
         }
@@ -197,7 +214,7 @@ internal static partial class ReachabilityAnalyzer
                 foreach (var field in def.GetFields())
                 {
                     var member = assembly.Metadata.GetFieldDefinition(field);
-                    if (!member.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
+                    if (!member.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal) && member.GetRelativeVirtualAddress() == 0)
                         RecordConstructedDefault(member.DecodeSignature(_formatter, inst), fromModule);
                 }
             foreach (var mh in def.GetMethods())

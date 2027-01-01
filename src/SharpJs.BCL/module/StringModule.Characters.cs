@@ -148,6 +148,22 @@ internal static partial class StringModule
         return JsRuntime.LastIndexOf(text, JsRuntime.FromCharCode(value));
     }
 
+    [Jazor(Op.Import, "instance int32 System.String::LastIndexOf(char, int32)", DifferentialCase = "TextEditing.Window")]
+    public static int LastIndexOfCharFrom(string text, char value, int start)
+    {
+        if (text is null) throw new NullReferenceException();
+        if (JsRuntime.StringLength(text) == 0) return -1;
+        if (start < 0 || start >= JsRuntime.StringLength(text)) throw new ArgumentOutOfRangeException("startIndex");
+        return JsRuntime.LastIndexOf(JsRuntime.SliceText(text, 0, start + 1), JsRuntime.FromCharCode(value));
+    }
+
+    [Jazor(Op.Import, "instance bool System.String::TryCopyTo(System.Span<char>)", DifferentialCase = "TextEditing.Window")]
+    public static bool TryCopyTo(string text, object? destination)
+    {
+        if (text is null) throw new NullReferenceException();
+        return SpanModule.TryCopySpanTo(SpanModule.MakeSpan(text, 0, JsRuntime.StringLength(text), true), destination);
+    }
+
     [Jazor(Op.Import, "instance bool System.String::Contains(char)", DifferentialCase = "OrdinalText.Character")]
     public static bool ContainsChar(string text, char value) => IndexOfChar(text, value) >= 0;
 

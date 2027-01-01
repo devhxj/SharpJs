@@ -55,6 +55,10 @@ internal static partial class JsRuntime
     [Snippet("__arg1.bind(null, __arg2)")]
     public static extern object BindReceiver(object callback, object? receiver);
 
+    /// <summary>托管实例方法以原生 this 接收目标。显式首参适配器继续使用 BindReceiver。</summary>
+    [Snippet("__arg1.bind(__arg2)")]
+    public static extern object BindInstance(object method, object receiver);
+
     [Snippet("__arg1.bind(null)")]
     public static extern object BindFunction(object callback);
 
@@ -146,7 +150,7 @@ internal static partial class JsRuntime
     [Snippet("String.fromCharCode((__arg1) & 65535)")]
     public static extern string FromCharCode(int value);
 
-    [Snippet("(__arg1).slice((__arg2) | 0, ((__arg2) | 0) + ((__arg3) | 0))")]
+    [Snippet(Contracts.StringExpressions.Slice)]
     public static extern string SliceText(object? text, int start, int length);
 
     [Snippet("(__arg1).repeat((__arg2) | 0)")]

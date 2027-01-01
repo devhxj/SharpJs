@@ -45,7 +45,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "instance char System.String::get_Chars(int32)",
         Note = "Returns UTF-16 code unit; throws NullReferenceException on null or IndexOutOfRangeException when out of bounds.",
-        DifferentialCase = "Ranges.StringFromEnd")]
+        Optimize = ScalarRewrite.StringCharacter, DifferentialCase = "Ranges.StringFromEnd")]
     public static char _c1eba4adc0194ef4(string s, int index)
     {
         if (s is null) throw new NullReferenceException();
@@ -175,10 +175,20 @@ internal static partial class StringModule
     public static string _b3781958dfa71c6e(string? separator, string?[] values)
     {
         if (values is null) throw new ArgumentNullException("values");
-        if (values.Length == 0) return "";
+        return JoinRange(separator, values, 0, values.Length);
+    }
+
+    [Jazor(Op.Import, "string System.String::Join(string, string[], int32, int32)", DifferentialCase = "TextEditing.Fields")]
+    public static string JoinRange(string? separator, string?[] values, int start, int count)
+    {
+        if (values is null) throw new ArgumentNullException("value");
+        if (start < 0) throw new ArgumentOutOfRangeException("startIndex");
+        if (count < 0) throw new ArgumentOutOfRangeException("count");
+        if (start > values.Length - count) throw new ArgumentOutOfRangeException("startIndex");
+        if (count == 0) return "";
         var sep = separator ?? "";
-        var result = values[0] ?? "";
-        for (var i = 1; i < values.Length; i++)
+        var result = values[start] ?? "";
+        for (var i = start + 1; i < start + count; i++)
             result = JsRuntime.Concat2(JsRuntime.Concat2(result, sep), values[i]);
         return result;
     }
@@ -236,11 +246,22 @@ internal static partial class StringModule
     [Snippet("(__arg1).split(__arg2).join(__arg3 ?? \"\")")]
     private static extern string ReplaceLiteral(string value, string oldValue, string? newValue);
 
+    [Jazor(Op.Import, "instance string System.String::Remove(int32, int32)", DifferentialCase = "TextEditing.Window")]
+    public static string RemoveRange(string text, int start, int count)
+    {
+        if (text is null) throw new NullReferenceException();
+        int length = JsRuntime.StringLength(text);
+        if (start < 0) throw new ArgumentOutOfRangeException("startIndex");
+        if (count < 0 || start > length - count) throw new ArgumentOutOfRangeException("count");
+        return count == 0 ? text : JsRuntime.Concat2(JsRuntime.SliceText(text, 0, start),
+            JsRuntime.SliceText(text, start + count, length - start - count));
+    }
+
     /// <summary>instance string System.String::Substring(int32)</summary>
     [Jazor(Op.Import,
         "instance string System.String::Substring(int32)",
         Note = "Self-hosted C# binding over JsRuntime.Slice; throws ArgumentOutOfRangeException outside [0, Length].",
-        DifferentialCase = "Strings.Substring1")]
+        Optimize = ScalarRewrite.StringSlice, DifferentialCase = "Strings.Substring1")]
     public static string _d4513492f3afc741(string s, int start)
     {
         if (s is null) throw new NullReferenceException();
@@ -253,7 +274,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "instance string System.String::Substring(int32, int32)",
         Note = "Self-hosted C# binding with overflow-safe bounds check over JsRuntime.Slice.",
-        DifferentialCase = "Strings.Substring")]
+        Optimize = ScalarRewrite.StringSlice, DifferentialCase = "Strings.Substring")]
     public static string _7aecef16f5f90368(string s, int start, int length)
     {
         if (s is null) throw new NullReferenceException();
@@ -291,7 +312,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "bool System.String::IsNullOrEmpty(string)",
         Note = "Self-hosted C# binding over JsRuntime.Length; exact match for null or empty string.",
-        DifferentialCase = "Strings.NullChecks")]
+        Optimize = ScalarRewrite.StringNullOrEmpty, DifferentialCase = "Strings.NullChecks")]
     public static bool _12fb2fe624432eb1(string? s)
     {
         if (s is null) return true;
@@ -302,7 +323,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "bool System.String::op_Inequality(string, string)",
         Note = "Self-hosted C# binding over JsRuntime.Equal; exact ordinal inequality.",
-        DifferentialCase = "Strings.CompareEq")]
+        Optimize = ScalarRewrite.StringInequality, DifferentialCase = "Strings.CompareEq")]
     public static bool _a4879e29d219af22(string? a, string? b)
         => !JsRuntime.Equal(a, b);
 

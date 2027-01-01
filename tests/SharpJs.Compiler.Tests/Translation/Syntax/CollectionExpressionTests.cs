@@ -229,8 +229,7 @@ public sealed class CollectionExpressionTests : SyntaxTest
 
         class Box {
           constructor() {
-            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            this.$backing$Values = value;
+            this.$backing$Values = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
           }
           $backing$Values = null;
           get_Values() {

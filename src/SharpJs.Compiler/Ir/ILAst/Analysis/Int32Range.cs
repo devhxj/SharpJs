@@ -1,3 +1,5 @@
+using SharpJs.Compiler.Metadata;
+
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>由已绑定的 i4 运算推导闭区间。用于判断截断、数组长度和下标检查是否必要。</summary>
@@ -5,6 +7,26 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// 未知范围与任意 JS 值不同，不能据此假定一个布尔槽已经是整数。</remarks>
 internal readonly record struct Int32Range(int Min, int Max)
 {
+    /// <summary>原生向量读取完成后的 i4 区间。调用方须保留 ldelem 的补充转换，或已证明无需转换。</summary>
+    /// <remarks>窄视图按原语布局提供精确范围。重解释读取及枚举只承诺栈槽的有符号范围，
+    /// 包括需要先把 Uint32Array 读值恢复成 i4 位模式的情况。</remarks>
+    internal static Int32Range? VectorItem(IrArrayLayout layout, string? requested = null)
+    {
+        var storage = layout.Storage;
+        if (!storage.TruncatesInt32) return null;
+        if (storage.IsNarrowInteger && PrimitiveStorage.FromType(layout.Element) == storage &&
+            (requested == null || requested == storage.LoadCoercion) &&
+            NumericConversion.Select(TypeShapeInfo.PrimitiveCode(layout.Element), StackType.Int32, false, false) is { } kind)
+            return Converted(kind);
+        return new(int.MinValue, int.MaxValue);
+    }
+
+    private static Int32Range Converted(IrConvKind kind)
+    {
+        var bounds = NumericConversion.For(kind);
+        return new((int)bounds.Minimum, (int)bounds.Maximum);
+    }
+
     /// <summary>i4 除余只有在排除零除和有符号最小值除以 -1 后才可用原生运算。</summary>
     internal static bool CanDivide(IrBinaryOp operation, ILInstruction left, ILInstruction right) =>
         Of(right) is { } divisor && (divisor.Min > 0 || divisor.Max < 0) &&
@@ -21,6 +43,52 @@ internal readonly record struct Int32Range(int Min, int Max)
         _ => false
     };
 
+    /// <summary>无符号比较同时检查两端，带符号比较需要额外证明非负。等于长度只允许作为切片端点。</summary>
+    /// <remarks>调用方必须验证上界确实是接收者的非负长度。未识别的比较不能建立事实。</remarks>
+    internal static (ILVariable Index, ILInstruction Limit, bool Strict)? CheckedIndex(Transfer test, bool positive)
+    {
+        if (test.Children is [LogicalTest logical] && logical.And == positive)
+        {
+            // 此处只分析必定都成立的两个条件，测试顺序和两个表达式的实际求值位置不变。
+            var left = logical.Left.UnderlyingCondition(positive);
+            var right = logical.Right.UnderlyingCondition(logical.RightPositive == positive);
+            if (NonNegative(left.Test, left.Positive) is { } first)
+                return Upper(right.Test, right.Positive, first);
+            if (NonNegative(right.Test, right.Positive) is { } second)
+                return Upper(left.Test, left.Positive, second);
+            return null;
+        }
+        return Upper(test, positive, null);
+    }
+
+    private static ILVariable? NonNegative(Transfer test, bool positive)
+    {
+        if (test is not { End: Comparison { OperandType: StackType.Int32 } cmp, Children: [var left, var right] })
+            return null;
+        if (cmp.Kind == (positive ? IrCmpKind.Le : IrCmpKind.Gt)) (left, right) = (right, left);
+        else if (cmp.Kind != (positive ? IrCmpKind.Ge : IrCmpKind.Lt)) return null;
+        return left is LdLoc { IsAddress: false } read && right is Instruction { Operation: BoundLoadConst { Value: 0 } }
+            ? read.Variable : null;
+    }
+
+    private static (ILVariable, ILInstruction, bool)? Upper(Transfer test, bool positive, ILVariable? nonNegative)
+    {
+        if (test is not { End: Comparison { OperandType: StackType.Int32 } cmp, Children: [var left, var right] })
+            return null;
+        if (cmp.Kind is IrCmpKind.Eq or IrCmpKind.NeUn) return null;
+        bool unsigned = cmp.Kind is IrCmpKind.GtUn or IrCmpKind.LeUn or IrCmpKind.LtUn or IrCmpKind.GeUn;
+        bool greater = cmp.Kind is IrCmpKind.Gt or IrCmpKind.GtUn or IrCmpKind.Ge or IrCmpKind.GeUn;
+        bool strict = cmp.Kind is IrCmpKind.Lt or IrCmpKind.LtUn or IrCmpKind.Gt or IrCmpKind.GtUn;
+        if (greater == positive) (left, right) = (right, left);
+        if (left is not LdLoc { IsAddress: false, Variable: { AddressCount: 0 } index } ||
+            !(index.Kind == VariableKind.Parameter ? index.StoreCount == 0 : index.IsSingleDefinition && index.DeclareAtStore))
+            return null;
+        // 已独立证明的条件由逐项访问处理，组合条件只补充同一下标缺少的下界。
+        if (nonNegative != null ? unsigned || index != nonNegative : !unsigned && Of(left) is not { Min: >= 0 })
+            return null;
+        return (index, right, strict == positive);
+    }
+
     internal static Int32Range? Of(ILInstruction value, int depth = 0,
         IReadOnlyDictionary<ILVariable, Int32Range>? counters = null, Func<ILInstruction, ILInstruction>? rewrite = null)
     {
@@ -30,6 +98,11 @@ internal readonly record struct Int32Range(int Min, int Max)
         {
             case Instruction { Operation: BoundLoadConst { Value: int literal } }:
                 return new(literal, literal);
+            case Instruction { Operation: BoundCall { IntegerRange: { } result } }:
+                return result;
+            // ldlen 在托管向量上落入 [0, int.MaxValue]。仅对明确回到 i4 的长度使用该事实。
+            case Instruction { Operation: BoundConv } when LengthFacts.Vector(value) != null:
+                return new(0, int.MaxValue);
             case CapturedValue input:
                 return input.InputRange;
             case LdLoc { IsAddress: false, Variable: { IterationRange: { } iteration, IsSingleDefinition: true } }:
@@ -44,8 +117,7 @@ internal readonly record struct Int32Range(int Min, int Max)
                 Children: [_, Instruction { Operation: BoundLoadConst { Value: int mask } }] } when mask >= 0:
                 return new(0, mask);
             case Instruction { Operation: BoundConv { Kind: IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 } conversion }:
-                var bounds = NumericConversion.For(conversion.Kind);
-                return new((int)bounds.Minimum, (int)bounds.Maximum);
+                return Converted(conversion.Kind);
             case Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add or IrBinaryOp.Sub } binary,
                 Children: [var left, var right] }:
                 if (Of(left, depth + 1, counters, rewrite) is not { } a ||

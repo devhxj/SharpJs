@@ -10,7 +10,10 @@ namespace SharpJs.Compiler.Ir;
 internal sealed record MethodSignature(string DisplayName, bool IsInstance, TypeInfo ReturnType,
     MarshalSpec ReturnMarshal, ImmutableArray<IrParameter> Parameters, ImmutableArray<IrLocal> Locals,
     ImmutableArray<IrExceptionRegion> ExceptionRegions, SourceSymbols.MethodPoints? Symbols,
-    Modules.ModuleRecord? OwnerModule = null);
+    Modules.ModuleRecord? OwnerModule = null)
+{
+    internal bool IsConstructor { get; init; }
+}
 
 /// <summary>把验证后的操作投影为按 CIL 偏移索引的、无栈槽的方法语义。</summary>
 /// <remarks>
@@ -60,7 +63,8 @@ internal sealed class BoundMethod
         var marshal = input.AsyncResult == null ? input.ReturnMarshal :
             input.ReturnMarshal.PromiseResult ?? MarshallingTable.For(result);
         Signature = new(input.DisplayName, input.IsInstance, result, marshal,
-            input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols, input.OwnerModule);
+            input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols, input.OwnerModule)
+            { IsConstructor = input.IsConstructor };
         RemovedLocal = projection?.RemovedLocal;
         Sites.EnsureCapacity(includedSites?.Count ?? input.Blocks.Sum(block => block.Ops.Length));
         foreach (var block in input.Blocks)

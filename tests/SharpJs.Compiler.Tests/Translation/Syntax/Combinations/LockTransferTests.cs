@@ -240,7 +240,6 @@ public sealed class LockTransferTests : SyntaxTest
                   break;
                 }
                 total = total + i | 0;
-                continue;
               } finally {
                 MonitorExit(value);
               }
@@ -327,7 +326,6 @@ public sealed class LockTransferTests : SyntaxTest
                 }
                 const value3 = value;
                 value3.sum = value3.sum + i | 0;
-                continue;
               } finally {
                 MonitorExit(value4);
               }
@@ -383,7 +381,6 @@ public sealed class LockTransferTests : SyntaxTest
                   break;
                 }
                 total = total + i | 0;
-                continue;
               } finally {
                 MonitorExit(value);
               }
@@ -631,7 +628,6 @@ public sealed class LockTransferTests : SyntaxTest
                   break;
                 }
                 total = total + i | 0;
-                continue;
               } finally {
                 MonitorExit(value);
               }
@@ -719,7 +715,6 @@ public sealed class LockTransferTests : SyntaxTest
                 }
                 const value3 = value;
                 value3.sum = value3.sum + i | 0;
-                continue;
               } finally {
                 MonitorExit(value4);
               }
@@ -776,7 +771,6 @@ public sealed class LockTransferTests : SyntaxTest
                   break;
                 }
                 total = total + i | 0;
-                continue;
               } finally {
                 MonitorExit(value);
               }

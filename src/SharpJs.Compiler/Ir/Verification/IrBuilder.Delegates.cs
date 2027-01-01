@@ -65,7 +65,7 @@ public static partial class IrBuilder
         else return false;
 
         ctx.Ops.Add(new IrLoadFunction(ctx.Push(StackType.NativeInt), instance, key, virtualSlot,
-            new(parameters, call.Ops.ToImmutable())));
+            new(parameters, call.Ops.ToImmutable())) { PointerSignature = StaticPointerSignature.FromMethod(signature) });
         return true;
     }
 

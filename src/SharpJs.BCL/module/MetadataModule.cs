@@ -4,12 +4,13 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>托管类型与数组布局按 JS 对象身份保存。宿主对象的属性不参与类型判断。</summary>
-/// <remarks>同一个对象可以有多个托管地址，地址还会随赋值指向其他对象。弱表随对象回收，
-/// 查询不读业务属性，不触发 getter，也不要求数组、函数或外部对象可扩展。</remarks>
+/// <remarks>编译器新建的托管实例在自己的私有字段中保存布局。数组、函数和宿主对象由 WeakMap
+/// 关联，允许不可扩展的输入。两种查询都不读业务属性，也不触发 getter 或 Proxy 的属性陷阱。</remarks>
 [SharpJs.Web.Chunk("bcl/MetadataModule.js")]
 internal static class MetadataModule
 {
     private static WeakMap<object, ManagedLayout>? _layouts;
+    private static PrivateSlot? _instances;
     private static ManagedLayout? _empty;
 
     /// <summary>对象和函数按引用区分身份。基元只能使用值键，不能作为 WeakMap 的对象键。</summary>
@@ -18,9 +19,15 @@ internal static class MetadataModule
 
     private static ManagedLayout NewLayout() => new();
 
+    // 只有编译器生成的类实例会登记私有槽。基元、函数和外部对象仍可查询弱表。
+    private static ManagedLayout? Instance(object? value) =>
+        _instances != null && value != null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object")
+            ? PrivateSlot.Read<ManagedLayout>(_instances, value) : null;
+
     /// <summary>只读查询。外部对象和基元没有布局，也不会因为一次查询而被登记。</summary>
     internal static ManagedLayout Read(object? value)
     {
+        if (Instance(value) is { } instance) return instance;
         if (_layouts != null && JsRuntime.GetIdentity(_layouts, value) is { } layout) return layout;
         return _empty ??= NewLayout();
     }
@@ -28,6 +35,7 @@ internal static class MetadataModule
     /// <summary>仅供分配点登记和补齐闭合类型信息。共享布局的切片不会再修改源布局。</summary>
     internal static ManagedLayout Define(object? value)
     {
+        if (Instance(value) is { } instance) return instance;
         var layouts = _layouts ??= new WeakMap<object, ManagedLayout>();
         if (JsRuntime.GetIdentity(layouts, value) is { } known) return known;
         var layout = NewLayout();
@@ -50,7 +58,15 @@ internal static class MetadataModule
     public static void RegisterType(object instance, Array<string> types, object prototype, object? copy, string? display = null,
         Array<string>? valueFields = null)
     {
-        var layout = Define(instance);
+        // super() 已登记时原位补全派生类型。每个对象只初始化一次私有字段，
+        // 不让短命的结构体副本逐个进入全局弱表。可变的附加信息不能在同类型实例间共享。
+        var slots = _instances ??= new PrivateSlot();
+        var layout = PrivateSlot.Read<ManagedLayout>(slots, instance);
+        if (layout == null)
+        {
+            layout = NewLayout();
+            PrivateSlot.Attach(slots, instance, layout);
+        }
         layout.TypeName = types[0];
         layout.DisplayName = display;
         layout.Types = types;
@@ -98,7 +114,7 @@ internal sealed class ManagedLayout : IShapeObject
     public object? Prototype { get; set; }
     /// <summary>默认比较器的闭合元素身份。只由默认工厂登记，用户比较器始终按虚槽调用。</summary>
     public string? DefaultComparisonType { get; set; }
-    public bool OrdinalComparer { get; set; }
+    public bool BuiltinStringComparer { get; set; }
     public object? KeyNormalizer { get; set; }
     /// <summary>只共享闭合的比较规则。每次枚举的键和桶仍保存在各自的索引中。</summary>
     public KeyComparison? KeyComparison { get; set; }

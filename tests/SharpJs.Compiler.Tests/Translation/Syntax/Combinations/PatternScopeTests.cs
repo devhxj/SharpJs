@@ -97,7 +97,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.a = x;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -315,7 +315,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.a = x;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -344,7 +344,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            total = x !== 2 && (x !== 4 && x !== -1) ? total - 1 | 0 : total + (i + x) | 0;
+            total = x !== 2 && x !== 4 && x !== -1 ? total - 1 | 0 : total + (i + x) | 0;
           }
           return total;
         }
@@ -370,7 +370,7 @@ public sealed class PatternScopeTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let result;
-          if (x !== 2 && (x !== 4 && x !== -1)) {
+          if (x !== 2 && x !== 4 && x !== -1) {
             x = x - 1 | 0;
             result = x;
           } else {
@@ -410,7 +410,7 @@ public sealed class PatternScopeTests : SyntaxTest
           try {
             total = total * 2 | 0;
           } finally {
-            if (!(x !== 2 && (x !== 4 && x !== -1))) {
+            if (!(x !== 2 && x !== 4 && x !== -1)) {
               total = total + 1 | 0;
             }
           }
@@ -434,7 +434,7 @@ public sealed class PatternScopeTests : SyntaxTest
         export async function Run(x) {
           x |= 0;
           await 0;
-          return x !== 2 && (x !== 4 && x !== -1) ? -1 : x + 1 | 0;
+          return x !== 2 && x !== 4 && x !== -1 ? -1 : x + 1 | 0;
         }
 
         """u8,
@@ -474,7 +474,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = (x && x !== 1 ? 1 : 0) !== 0 ? 1 : 0;
+                    merged = x && x !== 1 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -533,7 +533,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.a = x;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -693,7 +693,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = value !== null && (value | 0) > 0 ? 1 : 0;
+                    merged = value !== null && value > 0 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -737,7 +737,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -745,7 +744,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && ((this.a ?? 0) | 0) > 0 ? 1 : 0;
+            return (this.a ?? null) !== null && ((this.a ?? 0) | 0) > 0 ? 1 : 0;
           }
         }
 
@@ -753,7 +752,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.a = x >= 0 ? x : null;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -783,7 +782,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = x >= 0 ? x : null;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            total = value !== null && (value | 0) > 0 ? total + (i + x) | 0 : total - 1 | 0;
+            total = value !== null && value > 0 ? total + (i + x) | 0 : total - 1 | 0;
           }
           return total;
         }
@@ -810,7 +809,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           let result;
           const value = x >= 0 ? x : null;
-          if ((value ?? null) !== null && (value | 0) > 0) {
+          if (value !== null && value > 0) {
             result = x;
             x = x + 1 | 0;
           } else {
@@ -851,7 +850,7 @@ public sealed class PatternScopeTests : SyntaxTest
           try {
             total = total * 2 | 0;
           } finally {
-            if (value !== null && (value | 0) > 0) {
+            if (value !== null && value > 0) {
               total = total + 1 | 0;
             }
           }
@@ -876,7 +875,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const a = x >= 0 ? x : null;
           await 0;
-          return a !== null && (a | 0) > 0 ? x + 1 | 0 : -1;
+          return a !== null && a > 0 ? x + 1 | 0 : -1;
         }
 
         """u8,
@@ -956,7 +955,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -964,7 +962,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) === null ? 1 : 0;
+            return (this.a ?? null) === null ? 1 : 0;
           }
         }
 
@@ -972,7 +970,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.a = x >= 0 ? x : null;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -1028,7 +1026,7 @@ public sealed class PatternScopeTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let result;
-          if (((x >= 0 ? x : null) ?? null) === null) {
+          if ((x >= 0 ? x : null) === null) {
             result = x;
             x = x + 1 | 0;
           } else {
@@ -1179,7 +1177,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, EnsureNotNull, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1187,7 +1185,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return IsInstance(EnsureNotNull(this).a, "System.Int32") !== null && (UnboxAny(this.a, "System.Int32", true) | 0) > 0 ? 1 : 0;
+            return IsInstance(this.a, "System.Int32") !== null && (UnboxAny(this.a, "System.Int32", true) | 0) > 0 ? 1 : 0;
           }
         }
 
@@ -1196,7 +1194,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = new Probe$Closure0_0;
           const result = x >= 0 ? Box("System.Int32", x, true) : null;
           value.a = result;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -1356,18 +1354,11 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateException, EnterHandler, LeaveHandler, MatchHandler } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
           x |= 0;
-          let result;
-          let text;
           let merged;
-          if (x >= 0) {
-            result = x ? "hi" : "";
-          } else {
-            result = null;
-          }
+          const value = x < 0 ? null : x ? "hi" : "";
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -1375,8 +1366,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    const string = IsInstance(result, "System.String");
-                    merged = (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? 1 : 0) !== 0 ? 1 : 0;
+                    merged = value ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -1420,8 +1410,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1429,23 +1418,16 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            let text;
-            const string = IsInstance(EnsureNotNull(this).a, "System.String");
-            return string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? 1 : 0;
+            const string = IsInstance(this.a, "System.String");
+            return string ? 1 : 0;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          let merged;
           const value = new Probe$Closure0_0;
-          if (x >= 0) {
-            merged = x ? "hi" : "";
-          } else {
-            merged = null;
-          }
-          value.a = merged;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          value.a = x < 0 ? null : x ? "hi" : "";
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -1470,22 +1452,12 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let result;
-          let text;
-          if (x >= 0) {
-            result = x ? "hi" : "";
-          } else {
-            result = null;
-          }
+          const value = x < 0 ? null : x ? "hi" : "";
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            const string = IsInstance(result, "System.String");
-            total = string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? total + (i + x) | 0 : total - 1 | 0;
+            total = value ? total + (i + x) | 0 : total - 1 | 0;
           }
           return total;
         }
@@ -1508,21 +1480,11 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let text;
           let result;
-          let merged;
-          if (x >= 0) {
-            merged = x ? "hi" : "";
-          } else {
-            merged = null;
-          }
-          const string = IsInstance(merged, "System.String");
-          if (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0) {
+          const text = x < 0 ? null : x ? "hi" : "";
+          if (text) {
             result = x;
             x = x + 1 | 0;
           } else {
@@ -1556,24 +1518,14 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let result;
-          let text;
-          if (x >= 0) {
-            result = x ? "hi" : "";
-          } else {
-            result = null;
-          }
+          const value = x < 0 ? null : x ? "hi" : "";
           let total = x;
           try {
             total = total * 2 | 0;
           } finally {
-            const string = IsInstance(result, "System.String");
-            if (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0) {
+            if (value) {
               total = total + 1 | 0;
             }
           }
@@ -1594,88 +1546,11 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$a$2 = null;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$a$2 = $source.$local$a$2;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let text;
-            let merged;
-            const value = this.$state;
-            try {
-              if (value) {
-                const reference = CreateReference(() => this, $v => {
-                  Clone($v, this);
-                });
-                if ((this.x | 0) >= 0) {
-                  merged = this.x ? "hi" : "";
-                } else {
-                  merged = null;
-                }
-                reference.get().$local$a$2 = merged;
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 0;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              } else {
-                result = this.$awaiter1;
-                this.$awaiter1 = null;
-                this.$state = -1;
-              }
-              GetAwaiterResult(result);
-              const string = IsInstance(this.$local$a$2, "System.String");
-              value2 = string === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0 ? -1 : this.x + 1 | 0;
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2;
-              this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2;
-            this.$local$a$2 = null;
-            SetAsyncResult(this.$builder, value2);
-          }
-        }
-
-        export function Run(x) {
+        export async function Run(x) {
           x |= 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x;
-          value.$state = -1;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const a = x < 0 ? null : x ? "hi" : "";
+          await 0;
+          return a ? x + 1 | 0 : -1;
         }
 
         """u8,
@@ -1755,7 +1630,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -1763,7 +1638,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return IsInstance(EnsureNotNull(this).a, "System.String") === null ? 1 : 0;
+            return IsInstance(this.a, "System.String") === null ? 1 : 0;
           }
         }
 
@@ -1772,7 +1647,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = new Probe$Closure0_0;
           const result = x >= 0 ? Box("System.Int32", x, true) : "a";
           value.a = result;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -2006,7 +1881,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value2 = new Probe$Closure0_0;
           const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
           value2.a = Clone(value, value2.a);
-          return CreateDelegate(value2, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value2, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -2240,7 +2115,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value2 = new Probe$Closure0_0;
           const value = TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]);
           value2.a = Clone(value, value2.a);
-          return CreateDelegate(value2, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value2, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -2412,7 +2287,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = array !== null && (array.length === 3 && (array[0] >= 0 && array[1] === 2)) && array[2] > 1 ? 1 : 0;
+                    merged = array[0] >= 0 && array[1] === 2 && array[2] > 1 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -2465,16 +2340,15 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (this.a ?? null) !== null && (EnsureNotNull(this.a).length === 3 && ((GetArrayElement(this.a, 0, false) | 0) >= 0 && (GetArrayElement(this.a, 1, false) | 0) === 2)) && (GetArrayElement(this.a, 2, false) | 0) > 1 ? 1 : 0;
+            return (this.a ?? null) !== null && EnsureNotNull(this.a).length === 3 && (GetArrayElement(this.a, 0, false) | 0) >= 0 && (GetArrayElement(this.a, 1, false) | 0) === 2 && (GetArrayElement(this.a, 2, false) | 0) > 1 ? 1 : 0;
           }
         }
 
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure0_0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", [x, 2, x + 1]);
-          value.a = array;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          value.a = CreateArray(Int32Array, 3, "System.Int32", [x, 2, x + 1]);
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -2504,7 +2378,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const array = Int32Array.of(x, 2, x + 1);
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            total = array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1))) ? total + (i + x) | 0 : total - 1 | 0;
+            total = array[0] >= 0 && array[1] === 2 && array[2] > 1 ? total + (i + x) | 0 : total - 1 | 0;
           }
           return total;
         }
@@ -2531,7 +2405,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           let result;
           const array = Int32Array.of(x, 2, x + 1);
-          if (array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1)))) {
+          if (array[0] >= 0 && array[1] === 2 && array[2] > 1) {
             result = x;
             x = x + 1 | 0;
           } else {
@@ -2572,7 +2446,7 @@ public sealed class PatternScopeTests : SyntaxTest
           try {
             total = total * 2 | 0;
           } finally {
-            if (array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1)))) {
+            if (array[0] >= 0 && array[1] === 2 && array[2] > 1) {
               total = total + 1 | 0;
             }
           }
@@ -2597,7 +2471,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const a = Int32Array.of(x, 2, x + 1);
           await 0;
-          return a !== null && (a.length === 3 && (a[0] >= 0 && (a[1] === 2 && a[2] > 1))) ? x + 1 | 0 : -1;
+          return a !== null && a.length === 3 && a[0] >= 0 && a[1] === 2 && a[2] > 1 ? x + 1 | 0 : -1;
         }
 
         """u8,
@@ -2646,7 +2520,7 @@ public sealed class PatternScopeTests : SyntaxTest
                       if ((array ?? null) !== null) {
                         const value = array.length;
                         if (value >= 2 && (GetArrayElement(array, 0, false) | 0) === 1) {
-                          merged2 = (GetArrayElement(array, value - 1 | 0, false) | 0) === 2 ? 1 : 0;
+                          merged2 = (GetArrayElement(array, value - 1, false) | 0) === 2 ? 1 : 0;
                           break $join0;
                         }
                       }
@@ -2709,10 +2583,10 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            if ((EnsureNotNull(this).a ?? null) !== null) {
-              const value = EnsureNotNull(EnsureNotNull(this).a).length;
-              if (value >= 2 && (GetArrayElement(EnsureNotNull(this).a, 0, false) | 0) === 1) {
-                return (GetArrayElement(EnsureNotNull(this).a, value - 1 | 0, false) | 0) === 2 ? 1 : 0;
+            if ((this.a ?? null) !== null) {
+              const value = EnsureNotNull(this.a).length;
+              if (value >= 2 && (GetArrayElement(this.a, 0, false) | 0) === 1) {
+                return (GetArrayElement(this.a, value - 1, false) | 0) === 2 ? 1 : 0;
               }
             }
             return 0;
@@ -2724,7 +2598,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = new Probe$Closure0_0;
           const result = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           value.a = result;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         function $array$int32($length) {
@@ -2762,7 +2636,7 @@ public sealed class PatternScopeTests : SyntaxTest
           for (let i = 0; i < 3; i++) {
             if ((array ?? null) !== null) {
               const value = array.length;
-              if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              if (value >= 2 && (GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1, false) | 0) === 2) {
                 total = total + (i + x) | 0;
                 continue;
               }
@@ -2795,7 +2669,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -2803,8 +2676,8 @@ public sealed class PatternScopeTests : SyntaxTest
           $join0: {
             const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
             if ((array ?? null) !== null) {
-              const value = EnsureNotNull(array).length;
-              if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              const value = array.length;
+              if (value >= 2 && (GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1, false) | 0) === 2) {
                 result = x;
                 x = x + 1 | 0;
                 break $join0;
@@ -2855,7 +2728,7 @@ public sealed class PatternScopeTests : SyntaxTest
           } finally {
             if ((array ?? null) !== null) {
               const value = array.length;
-              if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              if (value >= 2 && (GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1, false) | 0) === 2) {
                 total = total + 1 | 0;
               }
             }
@@ -2882,7 +2755,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export async function Run(x) {
           x |= 0;
@@ -2897,11 +2769,10 @@ public sealed class PatternScopeTests : SyntaxTest
             } else {
               merged = Empty("System.Int32[]", $array$int32);
             }
-            const a = merged;
             await 0;
-            if ((a ?? null) !== null) {
-              const value = EnsureNotNull(a).length;
-              if (value >= 2 && ((GetArrayElement(a, 0, false) | 0) === 1 && (GetArrayElement(a, value - 1 | 0, false) | 0) === 2)) {
+            if ((merged ?? null) !== null) {
+              const value = merged.length;
+              if (value >= 2 && (GetArrayElement(merged, 0, false) | 0) === 1 && (GetArrayElement(merged, value - 1, false) | 0) === 2) {
                 merged2 = x + 1 | 0;
                 break $join0;
               }
@@ -2945,13 +2816,8 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let array;
           let merged;
-          if (x >= 0) {
-            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
-          } else {
-            array = null;
-          }
+          const array = x < 0 ? null : x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -3016,21 +2882,16 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && EnsureNotNull(this.a).length === 1 ? 1 : 0;
+            return (this.a ?? null) !== null && EnsureNotNull(this.a).length === 1 ? 1 : 0;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          let merged;
           const value = new Probe$Closure0_0;
-          if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
-          } else {
-            merged = null;
-          }
-          value.a = merged;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          const result = x < 0 ? null : x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+          value.a = result;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         function $array$int32($length) {
@@ -3063,12 +2924,7 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let array;
-          if (x >= 0) {
-            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
-          } else {
-            array = null;
-          }
+          const array = x < 0 ? null : x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           let total = 0;
           for (let i = 0; i < 3; i++) {
             total = (array ?? null) !== null && array.length === 1 ? total + (i + x) | 0 : total - 1 | 0;
@@ -3102,13 +2958,8 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let array;
           let result;
-          if (x >= 0) {
-            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
-          } else {
-            array = null;
-          }
+          const array = x < 0 ? null : x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null && array.length === 1) {
             result = x;
             x = x + 1 | 0;
@@ -3151,12 +3002,7 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let array;
-          if (x >= 0) {
-            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
-          } else {
-            array = null;
-          }
+          const array = x < 0 ? null : x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           let total = x;
           try {
             total = total * 2 | 0;
@@ -3255,7 +3101,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = (value ?? null) !== null && ((Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) ? 1 : 0;
+                    merged = (value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -3325,7 +3171,7 @@ public sealed class PatternScopeTests : SyntaxTest
           Add(value, x);
           Add(value, 2);
           value2.a = value;
-          return CreateDelegate(value2, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value2, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -3374,7 +3220,6 @@ public sealed class PatternScopeTests : SyntaxTest
             }
             total = flag ? total + (total2 + x) | 0 : total - 1 | 0;
             total2 = total2 + 1 | 0;
-            continue;
           }
           return total;
         }
@@ -3579,7 +3424,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = (result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1 ? 1 : 0;
+                    merged = result !== null && (result.N - 1 | 0) >>> 0 <= 1 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -3639,7 +3484,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            if ((EnsureNotNull(this).a ?? null) !== null && (EnsureNotNull(this.a).N - 1 | 0) >>> 0 <= 1) {
+            if ((this.a ?? null) !== null && (EnsureNotNull(this.a).N - 1 | 0) >>> 0 <= 1) {
               return 1;
             }
             return 0;
@@ -3658,14 +3503,13 @@ public sealed class PatternScopeTests : SyntaxTest
           let c;
           const value = new Probe$Closure1_0;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            c = new C;
+            c.N = x;
           } else {
             c = null;
           }
           value.a = c;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -3712,9 +3556,8 @@ public sealed class PatternScopeTests : SyntaxTest
           let result;
           let flag;
           if (x >= 0) {
-            const c = new C;
-            c.N = x;
-            result = c;
+            result = new C;
+            result.N = x;
           } else {
             result = null;
           }
@@ -3722,7 +3565,7 @@ public sealed class PatternScopeTests : SyntaxTest
           let total2 = 0;
           while (total2 < 3) {
             $join0: {
-              if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
+              if (result !== null && (result.N - 1 | 0) >>> 0 <= 1) {
                 flag = 1;
                 break $join0;
               }
@@ -3730,7 +3573,6 @@ public sealed class PatternScopeTests : SyntaxTest
             }
             total = flag ? total + (total2 + x) | 0 : total - 1 | 0;
             total2 = total2 + 1 | 0;
-            continue;
           }
           return total;
         }
@@ -3762,7 +3604,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3778,13 +3619,12 @@ public sealed class PatternScopeTests : SyntaxTest
           let result2;
           $join0: {
             if (x >= 0) {
-              const c = new C;
-              c.N = x;
-              result = c;
+              result = new C;
+              result.N = x;
             } else {
               result = null;
             }
-            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
+            if (result !== null && (result.N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -3857,7 +3697,7 @@ public sealed class PatternScopeTests : SyntaxTest
             total = total * 2 | 0;
           } finally {
             $join0: {
-              if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
+              if (result !== null && (result.N - 1 | 0) >>> 0 <= 1) {
                 flag = 1;
                 break $join0;
               }
@@ -3893,7 +3733,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3909,13 +3748,12 @@ public sealed class PatternScopeTests : SyntaxTest
           $join0: {
             if (x >= 0) {
               c = new C;
-              EnsureNotNull(c).N = x;
+              c.N = x;
             } else {
               c = null;
             }
-            const a = c;
             await 0;
-            if ((a ?? null) !== null && (EnsureNotNull(a).N - 1 | 0) >>> 0 <= 1) {
+            if (c !== null && (c.N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -3958,8 +3796,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateException, EnterHandler, LeaveHandler, MatchHandler } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3975,11 +3812,10 @@ public sealed class PatternScopeTests : SyntaxTest
           let merged2;
           if (x >= 0) {
             c = new C;
-            EnsureNotNull(c).S = x ? "a" : null;
+            c.S = x ? "a" : null;
           } else {
             c = null;
           }
-          const value = c;
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -3990,10 +3826,10 @@ public sealed class PatternScopeTests : SyntaxTest
                         merged = 0;
                         break $join1;
                       }
-                      if ((value ?? null) !== null) {
-                        const s = value.S;
+                      if (c !== null) {
+                        const s = c.S;
                         if ((s ?? null) !== null) {
-                          merged2 = (_108a0cebdc4430d6(s) | 0) === 1 ? 1 : 0;
+                          merged2 = s.length === 1 ? 1 : 0;
                           break $join0;
                         }
                       }
@@ -4052,7 +3888,6 @@ public sealed class PatternScopeTests : SyntaxTest
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -4060,10 +3895,10 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            if ((EnsureNotNull(this).a ?? null) !== null) {
-              const s = EnsureNotNull(EnsureNotNull(this).a).S;
+            if ((this.a ?? null) !== null) {
+              const s = EnsureNotNull(this.a).S;
               if ((s ?? null) !== null) {
-                return (_108a0cebdc4430d6(s) | 0) === 1 ? 1 : 0;
+                return s.length === 1 ? 1 : 0;
               }
             }
             return 0;
@@ -4083,12 +3918,12 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = new Probe$Closure1_0;
           if (x >= 0) {
             c = new C;
-            EnsureNotNull(c).S = x ? "a" : null;
+            c.S = x ? "a" : null;
           } else {
             c = null;
           }
           value.a = c;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -4122,8 +3957,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class C {
           constructor() {
@@ -4137,16 +3970,15 @@ public sealed class PatternScopeTests : SyntaxTest
           let c;
           if (x >= 0) {
             c = new C;
-            EnsureNotNull(c).S = x ? "a" : null;
+            c.S = x ? "a" : null;
           } else {
             c = null;
           }
-          const value = c;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            if ((value ?? null) !== null) {
-              const s = value.S;
-              if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
+            if (c !== null) {
+              const s = c.S;
+              if ((s ?? null) !== null && s.length === 1) {
                 total = total + (i + x) | 0;
                 continue;
               }
@@ -4183,8 +4015,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class C {
           constructor() {
@@ -4200,14 +4030,13 @@ public sealed class PatternScopeTests : SyntaxTest
           $join0: {
             if (x >= 0) {
               c = new C;
-              EnsureNotNull(c).S = x ? "a" : null;
+              c.S = x ? "a" : null;
             } else {
               c = null;
             }
-            const value = c;
-            if ((value ?? null) !== null) {
-              const s = EnsureNotNull(value).S;
-              if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
+            if (c !== null) {
+              const s = c.S;
+              if ((s ?? null) !== null && s.length === 1) {
                 result = x;
                 x = x + 1 | 0;
                 break $join0;
@@ -4252,8 +4081,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class C {
           constructor() {
@@ -4267,18 +4094,17 @@ public sealed class PatternScopeTests : SyntaxTest
           let c;
           if (x >= 0) {
             c = new C;
-            EnsureNotNull(c).S = x ? "a" : null;
+            c.S = x ? "a" : null;
           } else {
             c = null;
           }
-          const value = c;
           let total = x;
           try {
             total = total * 2 | 0;
           } finally {
-            if ((value ?? null) !== null) {
-              const s = value.S;
-              if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
+            if (c !== null) {
+              const s = c.S;
+              if ((s ?? null) !== null && s.length === 1) {
                 total = total + 1 | 0;
               }
             }
@@ -4309,8 +4135,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class C {
           constructor() {
@@ -4326,15 +4150,14 @@ public sealed class PatternScopeTests : SyntaxTest
           $join0: {
             if (x >= 0) {
               c = new C;
-              EnsureNotNull(c).S = x ? "a" : null;
+              c.S = x ? "a" : null;
             } else {
               c = null;
             }
-            const a = c;
             await 0;
-            if ((a ?? null) !== null) {
-              const s = EnsureNotNull(a).S;
-              if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
+            if (c !== null) {
+              const s = c.S;
+              if ((s ?? null) !== null && s.length === 1) {
                 merged = x + 1 | 0;
                 break $join0;
               }
@@ -4482,8 +4305,8 @@ public sealed class PatternScopeTests : SyntaxTest
           $lambda$Run$0() {
             let value;
             let value2;
-            if ((EnsureNotNull(this).a ?? null) !== null) {
-              const a = EnsureNotNull(this).a;
+            if ((this.a ?? null) !== null) {
+              const a = this.a;
               const reference2 = CreateReference(() => value, $v => {
                 value = $v | 0;
               });
@@ -4524,7 +4347,7 @@ public sealed class PatternScopeTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const result = x >= 0 ? new C(x, 2) : null;
           value.a = result;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -4621,7 +4444,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(Left, Right) {
@@ -4657,7 +4480,7 @@ public sealed class PatternScopeTests : SyntaxTest
               const reference = CreateReference(() => value3, $v => {
                 value3 = $v | 0;
               });
-              EnsureNotNull(value).Deconstruct(reference2, reference);
+              value.Deconstruct(reference2, reference);
               if ((value2 | 0) > 0 && (value3 | 0) === 2) {
                 result = x;
                 x = x + 1 | 0;
@@ -4761,7 +4584,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(Left, Right) {
@@ -4798,7 +4621,7 @@ public sealed class PatternScopeTests : SyntaxTest
               const reference = CreateReference(() => value, $v => {
                 value = $v | 0;
               });
-              EnsureNotNull(a).Deconstruct(reference2, reference);
+              a.Deconstruct(reference2, reference);
               if ((value2 | 0) > 0 && (value | 0) === 2) {
                 merged = x + 1 | 0;
                 break $join0;
@@ -4919,7 +4742,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure1_0;
           value.a = x;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -4989,7 +4812,7 @@ public sealed class PatternScopeTests : SyntaxTest
           x |= 0;
           let result;
           const value = x;
-          if ((value | 0) !== 1 && (value | 0) !== 2) {
+          if (value !== 1 && value !== 2) {
             x = x - 1 | 0;
             result = x;
           } else {
@@ -5096,17 +4919,11 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateException, EnterHandler, LeaveHandler, MatchHandler } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
           x |= 0;
-          let text;
           let merged;
-          if (x >= 0) {
-            text = x ? "ab" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ab" : "";
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -5114,7 +4931,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = (text ?? null) !== null && (text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97 ? 1 : 0;
+                    merged = text && text.charCodeAt(0) === 97 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -5159,7 +4976,7 @@ public sealed class PatternScopeTests : SyntaxTest
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -5167,21 +4984,15 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && (_108a0cebdc4430d6(this.a) | 0) >= 1 && (_c1eba4adc0194ef4(this.a, 0) | 0) === 97 ? 1 : 0;
+            return (this.a ?? null) !== null && EnsureNotNull(this.a).length >= 1 && (_c1eba4adc0194ef4(this.a, 0) | 0) === 97 ? 1 : 0;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          let merged;
           const value = new Probe$Closure0_0;
-          if (x >= 0) {
-            merged = x ? "ab" : "";
-          } else {
-            merged = null;
-          }
-          value.a = merged;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          value.a = x < 0 ? null : x ? "ab" : "";
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -5206,19 +5017,12 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ab" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ab" : "";
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            total = (text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97) ? total + (i + x) | 0 : total - 1 | 0;
+            total = text && text.charCodeAt(0) === 97 ? total + (i + x) | 0 : total - 1 | 0;
           }
           return total;
         }
@@ -5241,18 +5045,11 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let text;
           let result;
-          if (x >= 0) {
-            text = x ? "ab" : "";
-          } else {
-            text = null;
-          }
-          if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
+          const text = x < 0 ? null : x ? "ab" : "";
+          if (text && text.charCodeAt(0) === 97) {
             result = x;
             x = x + 1 | 0;
           } else {
@@ -5286,21 +5083,14 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ab" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ab" : "";
           let total = x;
           try {
             total = total * 2 | 0;
           } finally {
-            if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
+            if (text && text.charCodeAt(0) === 97) {
               total = total + 1 | 0;
             }
           }
@@ -5321,18 +5111,11 @@ public sealed class PatternScopeTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
           x |= 0;
-          let a;
-          if (x >= 0) {
-            a = x ? "ab" : "";
-          } else {
-            a = null;
-          }
+          const a = x < 0 ? null : x ? "ab" : "";
           await 0;
-          return (a ?? null) !== null && ((a.length | 0) >= 1 && (_c1eba4adc0194ef4(a, 0) | 0) === 97) ? x + 1 | 0 : -1;
+          return a !== null && a.length >= 1 && a.charCodeAt(0) === 97 ? x + 1 | 0 : -1;
         }
 
         """u8,
@@ -5361,7 +5144,7 @@ public sealed class PatternScopeTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { CreateException, EnterHandler, LeaveHandler, MatchHandler } from "./bcl/ExceptionModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -5380,12 +5163,12 @@ public sealed class PatternScopeTests : SyntaxTest
                         merged = 0;
                         break $join1;
                       }
-                      if (array3 !== null && array3.length === 2) {
+                      if (array3.length === 2) {
                         const array = GetArrayElement(array3, 0, false);
-                        if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+                        if ((array ?? null) !== null && array.length === 1 && (array[0] | 0) > 0) {
                           const array2 = GetArrayElement(array3, 1, false);
-                          if ((array2 ?? null) !== null && EnsureNotNull(array2).length >= 1) {
-                            merged2 = (GetArrayElement(array2, 0, false) | 0) === 1 ? 1 : 0;
+                          if ((array2 ?? null) !== null && array2.length >= 1) {
+                            merged2 = (array2[0] | 0) === 1 ? 1 : 0;
                             break $join0;
                           }
                         }
@@ -5447,10 +5230,10 @@ public sealed class PatternScopeTests : SyntaxTest
           $lambda$Run$0() {
             if ((this.a ?? null) !== null && EnsureNotNull(this.a).length === 2) {
               const array = GetArrayElement(this.a, 0, false);
-              if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              if ((array ?? null) !== null && array.length === 1 && (array[0] | 0) > 0) {
                 const array2 = GetArrayElement(this.a, 1, false);
-                if ((array2 ?? null) !== null && EnsureNotNull(array2).length >= 1) {
-                  return (GetArrayElement(array2, 0, false) | 0) === 1 ? 1 : 0;
+                if ((array2 ?? null) !== null && array2.length >= 1) {
+                  return (array2[0] | 0) === 1 ? 1 : 0;
                 }
               }
             }
@@ -5465,7 +5248,7 @@ public sealed class PatternScopeTests : SyntaxTest
           SetArrayElement(array, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
           SetArrayElement(array, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
           value.a = array;
-          return CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
+          return CreateDelegate(value, ($t, ...$a) => Boolean($t.$lambda$Run$0(...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/bool|", "System.Func<System.Boolean>", 1, 0)() ? x : 7;
         }
 
         """u8,
@@ -5491,7 +5274,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -5500,11 +5282,11 @@ public sealed class PatternScopeTests : SyntaxTest
           SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            if (array3 !== null && array3.length === 2) {
+            if (array3.length === 2) {
               const array = GetArrayElement(array3, 0, false);
-              if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              if ((array ?? null) !== null && array.length === 1 && (array[0] | 0) > 0) {
                 const array2 = GetArrayElement(array3, 1, false);
-                if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                if ((array2 ?? null) !== null && array2.length >= 1 && (array2[0] | 0) === 1) {
                   total = total + (i + x) | 0;
                   continue;
                 }
@@ -5534,7 +5316,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -5543,11 +5324,11 @@ public sealed class PatternScopeTests : SyntaxTest
             const array3 = CreateArray(null, 2, "System.Int32[]", null);
             SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
             SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
-            if (array3 !== null && array3.length === 2) {
+            if (array3.length === 2) {
               const array = GetArrayElement(array3, 0, false);
-              if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              if ((array ?? null) !== null && array.length === 1 && (array[0] | 0) > 0) {
                 const array2 = GetArrayElement(array3, 1, false);
-                if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                if ((array2 ?? null) !== null && array2.length >= 1 && (array2[0] | 0) === 1) {
                   result = x;
                   x = x + 1 | 0;
                   break $join0;
@@ -5585,7 +5366,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -5596,11 +5376,11 @@ public sealed class PatternScopeTests : SyntaxTest
           try {
             total = total * 2 | 0;
           } finally {
-            if (array3 !== null && array3.length === 2) {
+            if (array3.length === 2) {
               const array = GetArrayElement(array3, 0, false);
-              if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              if ((array ?? null) !== null && array.length === 1 && (array[0] | 0) > 0) {
                 const array2 = GetArrayElement(array3, 1, false);
-                if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                if ((array2 ?? null) !== null && array2.length >= 1 && (array2[0] | 0) === 1) {
                   total = total + 1 | 0;
                 }
               }
@@ -5624,7 +5404,6 @@ public sealed class PatternScopeTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export async function Run(x) {
           x |= 0;
@@ -5634,11 +5413,11 @@ public sealed class PatternScopeTests : SyntaxTest
             SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
             SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
             await 0;
-            if (array3 !== null && array3.length === 2) {
+            if (array3.length === 2) {
               const array2 = GetArrayElement(array3, 0, false);
-              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length === 1 && (GetArrayElement(array2, 0, false) | 0) > 0)) {
+              if ((array2 ?? null) !== null && array2.length === 1 && (array2[0] | 0) > 0) {
                 const array = GetArrayElement(array3, 1, false);
-                if ((array ?? null) !== null && (EnsureNotNull(array).length >= 1 && (GetArrayElement(array, 0, false) | 0) === 1)) {
+                if ((array ?? null) !== null && array.length >= 1 && (array[0] | 0) === 1) {
                   merged = x + 1 | 0;
                   break $join0;
                 }

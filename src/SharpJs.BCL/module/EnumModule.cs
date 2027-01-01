@@ -4,6 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>枚举标记、装箱及名称表格式化。</summary>
+[Jazor(Op.Allowed, "System.Enum")]
 [SharpJs.Web.Chunk("bcl/EnumModule.js")]
 internal static partial class EnumModule
 {
@@ -30,12 +31,16 @@ internal static partial class EnumModule
             throw new ArgumentException("Object must be the same enum type.");
         var map = type.EnumMap!;
         int width = JsRuntime.GetInt32(map, "width");
-        bool unsigned = JsRuntime.GetBoolean(map, "unsigned");
-        var a = JsRuntime.ToBigInt(RuntimeModule.ReadBox(box));
-        var b = JsRuntime.ToBigInt(RuntimeModule.ReadBox(other));
-        a = unsigned ? BigInt.AsUintN(width, a) : BigInt.AsIntN(width, a);
-        b = unsigned ? BigInt.AsUintN(width, b) : BigInt.AsIntN(width, b);
+        var a = UnderlyingValue(RuntimeModule.ReadBox(box), map);
+        var b = UnderlyingValue(RuntimeModule.ReadBox(other), map);
         return width < 32 ? (int)JsRuntime.ToNumber(a - b) : a < b ? -1 : a > b ? 1 : 0;
+    }
+
+    internal static BigInt UnderlyingValue(object? value, object map)
+    {
+        int width = JsRuntime.GetInt32(map, "width");
+        var bits = JsRuntime.ToBigInt(value);
+        return JsRuntime.GetBoolean(map, "unsigned") ? BigInt.AsUintN(width, bits) : BigInt.AsIntN(width, bits);
     }
 
     /// <summary>两个箱必须来自同一个枚举定义。JS 的按位操作本身无法区分同值枚举。</summary>
@@ -85,13 +90,10 @@ internal static partial class EnumModule
             int width = JsRuntime.GetInt32(map, "width");
             if (code == 'x' || code == 'X')
                 return NumericModule.RadixText(JsRuntime.ToBigInt(value), width, 'X', width / 4);
-            if (code == 'd' || code == 'D') return DecimalText(JsRuntime.ToBigInt(value), width, map);
+            if (code == 'd' || code == 'D') return JsRuntime.ObjectText(UnderlyingValue(value, map));
         }
         throw new FormatException("Invalid enum format specifier.");
     }
-
-    private static string DecimalText(BigInt number, int width, object map) =>
-        JsRuntime.ObjectText(JsRuntime.GetBoolean(map, "unsigned") ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number));
 
     /// <summary>名称和掩码由编译器按无符号位模式排序，保留同值成员的声明顺序。</summary>
     [Jazor(Op.Import, RuntimeOp.EnumToString)]
@@ -108,7 +110,7 @@ internal static partial class EnumModule
         {
             for (int i = 0; i < values.Length; i++)
                 if (JsRuntime.StrictEquals(values[i], original)) return names[i];
-            return DecimalText(original, width, map);
+            return JsRuntime.ObjectText(UnderlyingValue(original, map));
         }
         var bits = original;
         var result = "";
@@ -124,6 +126,6 @@ internal static partial class EnumModule
             }
         }
         if (JsRuntime.StringLength(result) != 0 && JsRuntime.IsZero(bits)) return result;
-        return DecimalText(original, width, map);
+        return JsRuntime.ObjectText(UnderlyingValue(original, map));
     }
 }

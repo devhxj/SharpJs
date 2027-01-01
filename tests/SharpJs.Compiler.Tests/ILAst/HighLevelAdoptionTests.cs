@@ -66,6 +66,38 @@ public sealed class HighLevelAdoptionTests : TranslationTest
     }
 
     [Fact]
+    public void RecoveredIteratorKeepsTypeTestsFromMoveNextAndFinally()
+    {
+        var result = Compile("""
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("patterns.js")]
+            public static class Patterns
+            {
+                private sealed class Entry(int id) { public int Id => id; }
+                private static object Read(int id) => id > 0 ? new Entry(id) : id;
+                public static int Trace;
+                public static IEnumerable<int> Matches(int id)
+                {
+                    try
+                    {
+                        if (Read(id) is Entry entry) yield return entry.Id;
+                    }
+                    finally
+                    {
+                        if (Read(-id) is int value) Trace = value;
+                    }
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var method = Assert.Single(result.MethodTranslations, t =>
+            t.Assembly == "Example" && t.Method.Contains(" Matches(", StringComparison.Ordinal));
+        Assert.Contains("MatchInstruction", method.VisitedNodes);
+        Assert.Contains("native: Iterator", method.Decisions);
+        Assert.DoesNotContain(result.MethodTranslations, t => t.Assembly == "Example" && t.Method.Contains(" MoveNext("));
+    }
+
+    [Fact]
     public void HighLevelSourceMatchesCompleteReadableModules()
     {
         const string path = "high-level.js";

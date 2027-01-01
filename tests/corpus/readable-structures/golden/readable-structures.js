@@ -1,4 +1,4 @@
-import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+import { BindDelegate, CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { DivideInt32, SubtractCheckedInt32 } from "./bcl/NumericModule.js";
 import { CastClass, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
@@ -87,9 +87,7 @@ class ReadableStructures$Closure76_0 {
 class ReadableStructures$Closure77_0 {
   value = 0;
   $lambda$SharedCapture$0() {
-    const value = this.value + 1 | 0;
-    this.value = value;
-    return value;
+    return this.value = this.value + 1 | 0;
   }
   $lambda$SharedCapture$1() {
     return this.value;
@@ -390,7 +388,7 @@ export function IterationCaptures(count) {
   for (let i = 0; i < count; i++) {
     const value = new ReadableStructures$Closure76_0;
     value.item = i + 1 | 0;
-    result = CastClass(CombineDelegates(result, CreateDelegate(value, ($t, ...$a) => ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0.call($t, ...$a), "[Example]ReadableStructures/<>c__DisplayClass76_0::<IterationCaptures>b__0|32/0/0/void|", "System.Action", 1, 0)), "System.Action");
+    result = CastClass(CombineDelegates(result, BindDelegate(value, value.$lambda$IterationCaptures$0, "[Example]ReadableStructures/<>c__DisplayClass76_0::<IterationCaptures>b__0|32/0/0/void|", "System.Action")), "System.Action");
   }
   result?.();
   return calls;
@@ -520,9 +518,8 @@ export function OptionalLabel(present, text) {
   let accumulator;
   calls = 0;
   if (present) {
-    const accumulator2 = Accumulator.$new(0);
-    accumulator2.Label = text;
-    accumulator = accumulator2;
+    accumulator = Accumulator.$new(0);
+    accumulator.Label = text;
   } else {
     accumulator = null;
   }
@@ -557,7 +554,7 @@ function Pick(receiver) {
 }
 function Probe(value) {
   calls = calls + 1 | 0;
-  return (value | 0) > 0 ? 1 : 0;
+  return value > 0 ? 1 : 0;
 }
 export function Protected(value) {
   value |= 0;
@@ -821,7 +818,6 @@ export function StepAndExit(limit, stop) {
       Record(3);
     }
     total2 = total2 + (total2 & 1 ? Record(2) : Record(1)) | 0;
-    continue;
   }
   return total * 100000 + calls | 0;
 }
@@ -881,26 +877,19 @@ export function SumArray(first, second) {
   first |= 0;
   second |= 0;
   let total = 0;
-  const array = Int32Array.of(first, second);
-  for (const item of array) {
+  for (const item of [first, second]) {
     total = total + item | 0;
   }
   return total;
 }
 export function SumEmpty() {
-  let total = 0;
-  const array = new Int32Array(0);
-  for (const item of array) {
-    total = total + item | 0;
-  }
-  return total;
+  return 0;
 }
 export function SumSingles(left, right) {
   left = Math.fround(left);
   right = Math.fround(right);
   let total = 0;
-  const array = Float32Array.of(left, right);
-  for (const item of array) {
+  for (const item of Float32Array.of(left, right)) {
     total = Math.fround(total + item);
   }
   return Math.fround(total);
@@ -909,8 +898,7 @@ export function SumUnsigned(left, right) {
   left |= 0;
   right |= 0;
   let total = 0;
-  const array = Uint32Array.of(left, right);
-  for (const item of array) {
+  for (const item of [left, right]) {
     total = total + item | 0;
   }
   return total;
@@ -919,8 +907,7 @@ export function SumWide(left, right) {
   left = BigInt.asIntN(64, left);
   right = BigInt.asIntN(64, right);
   let total = 0n;
-  const array = BigUint64Array.of(left, right);
-  for (const item of array) {
+  for (const item of BigUint64Array.of(left, right)) {
     total = BigInt.asIntN(64, total + item);
   }
   return total;
@@ -1028,7 +1015,7 @@ export function UseText(text) {
 export function VirtualDelegate(present, amount) {
   amount |= 0;
   calls = 0;
-  const callback = CreateDelegate(EnsureNotNull(present ? new DoubleAccumulator(3) : null), ($t, ...$a) => EnsureNotNull($t).Adjust(...$a), "[Example]Accumulator::Adjust|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+  const callback = CreateDelegate(EnsureNotNull(present ? new DoubleAccumulator(3) : null), ($t, ...$a) => $t.Adjust(...$a), "[Example]Accumulator::Adjust|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
   const value = Record(amount);
   return callback(value);
 }

@@ -108,13 +108,12 @@ internal sealed class ShapeProjection(ILAstSession session, AssemblySet set)
             var omitNull = optional?.Contains(name) == true;
             var writable = !setter.IsNil && (metadata.GetMethodDefinition(setter).Attributes &
                 MethodAttributes.MemberAccessMask) == MethodAttributes.Public;
-            shape.Properties.Add(name, new(new(key, spread, omitNull), propertyType, writable, image, handle));
+            var entry = new ShapeEntry(key, spread, omitNull);
+            shape.Properties.Add(name, new(entry, propertyType, writable, image, handle));
             // 展开后没有可恢复的原对象。读取该属性时由调用站点报告冲突。
-            if (!spread)
-                shape.Members[getter] = new(omitNull ? HostOperation.ReadOptional : HostOperation.Read, null, key);
+            if (!spread) shape.Members[getter] = new(HostOperation.Read, entry);
             if (!setter.IsNil)
-                shape.Members[setter] = new(spread ? HostOperation.Spread :
-                    omitNull ? HostOperation.WriteOptional : HostOperation.Write, null, key);
+                shape.Members[setter] = new(spread ? HostOperation.Spread : HostOperation.Write, entry);
         }
 
         // 不允许托管字段或捕获的主构造器形参在投影时悄悄消失。

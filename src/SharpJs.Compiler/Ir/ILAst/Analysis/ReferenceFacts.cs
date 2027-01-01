@@ -12,6 +12,16 @@ internal static class ReferenceFacts
         address is { CloneStruct: false, ExpectedElementType: { } type } && function.Bindings?.Assemblies is { } set &&
         FrameworkTypeInfo.SameType(set, layout.Element.Owner ?? set.Main, layout.Element, type);
 
+    /// <summary>只有实际分配的引用元素类型接受该写入时，才可把初始化器直接展开为宿主实参。</summary>
+    internal static bool AcceptsDeclaredElement(StructuredMethodIr function, IrArrayLayout layout, BoundStoreElem write)
+    {
+        if (!layout.HasReferenceElements || write.CloneStruct || function.Bindings?.Assemblies is not { } set)
+            return false;
+        var owner = layout.Element.Owner ?? set.Main;
+        return FrameworkTypeInfo.IsObject(set, owner, layout.Element) ||
+            write.ValueType is { } type && FrameworkTypeInfo.SameType(set, owner, layout.Element, type);
+    }
+
     /// <summary>依据实际 newarr 元素和写入值证明一次引用赋值无需协变检查。</summary>
     /// <remarks>object[] 视角也可以指向 string[]。静态类型只用来约束写入值，
     /// 目标始终取分配点的布局。缺少类型时仍可追溯原始构造或字面量。</remarks>
@@ -25,10 +35,8 @@ internal static class ReferenceFacts
         var source = Source(value);
         if (layout.HasReferenceElements)
         {
-            if (FrameworkTypeInfo.IsObject(set, owner, layout.Element) ||
+            if (AcceptsDeclaredElement(function, layout, write) ||
                 source is Instruction { Operation: BoundLoadConst { Value: null } }) return true;
-            if (write.ValueType is { } type && FrameworkTypeInfo.SameType(set, owner, layout.Element, type))
-                return true;
             if (source is InterpolatedStringValue or Instruction { Operation: BoundLoadConst { Value: string } })
                 return FrameworkTypeInfo.IsString(set, owner, layout.Element);
             // 条件表达式合流后的栈可能只记得 object。两臂都能安全写入才可省略协变检查。
@@ -50,6 +58,23 @@ internal static class ReferenceFacts
         _ => null
     };
 
+    /// <summary>只有每条路径都交付同一闭合类型或显式 null，isinst 与 castclass 才能直接保留原值。</summary>
+    /// <remarks>这里证明的是测试不会改变值。含 null 的路径不能用来消除实例调用判空，
+    /// 也不能把未验证的外部参数当作已构造实例，尤其是宿主可能传入的 undefined。</remarks>
+    internal static bool PreservesTypeTest(ILInstruction value, string key, BindingFacts? facts, int depth = 0) =>
+        depth < 12 && Source(value) switch
+        {
+            Instruction { Operation: BoundLoadConst { Value: null } } => true,
+            Instruction { Operation: BoundLoadConst { Value: string } } or InterpolatedStringValue =>
+                facts?.StringTypeKey == key,
+            ConditionalValue choice => PreservesTypeTest(choice.WhenTrue, key, facts, depth + 1) &&
+                PreservesTypeTest(choice.WhenFalse, key, facts, depth + 1),
+            Instruction { Operation: BoundIsInst test } => test.TargetTypeKey == key,
+            Instruction { Operation: BoundCastClass cast } => cast.TargetTypeKey == key,
+            { } source => ConstructedType(source) == key,
+            _ => false
+        };
+
     internal static ILInstruction? Source(ILInstruction value)
     {
         // 极长的别名链也要追溯到源头，否则逃逸分析会漏掉链末端的读取。
@@ -65,10 +90,16 @@ internal static class ReferenceFacts
         return value;
     }
 
-    internal static bool NonNull(ILInstruction value, bool nonNullThis = false, int depth = 0) => depth < 12 && value switch
+    /// <summary>证明正常求值后引用存在。跨方法事实仅用于同步直接调用，不能据此删除求值或改变异常顺序。</summary>
+    internal static bool NonNull(ILInstruction value, bool nonNullThis = false,
+        Func<BoundCall, bool>? returnsNonNull = null, int depth = 0) => depth < 12 && value switch
     {
         ComparisonValue or ShortCircuitValue or Instruction { Operation: BoundLoadConst { Value: not null }
             or BoundBinary or BoundUnary } => true,
+        Instruction { Operation: BoundConv } when LengthFacts.Vector(value) != null => true,
+        // 自举方法按验证后的 CIL 返回基元，失败时传播异常。宿主表达式和可空载体无此保证。
+        Instruction { Operation: BoundCall { DispatchSlot: null, Target: IrBoundCallTarget { Binding.SelfHosted.IsBuiltIn: true },
+            ResultType: StackType.Int32 or StackType.Int64 or StackType.Float64 } } => true,
         LdLoc { IsAddress: false, Variable: { Kind: VariableKind.Parameter, AddressCount: 0, StoreCount: 0, StackType: StackType.Int32
             or StackType.Int64 or StackType.Float64 } } => true,
         LdLoc { Variable: { Kind: VariableKind.Parameter, Index: 0, StoreCount: 0, AddressCount: 0 } }
@@ -77,21 +108,23 @@ internal static class ReferenceFacts
         // 仅读长度和元素时，正常返回的值来自初始化器。未知下标仍由读取指令检查越界。
         Instruction { Operation: BoundLoadElem { Type: StackType.Object, CloneStruct: false },
             Children: [var receiver, _] } when ReadOnlyLiteral(receiver) is { } vector =>
-            vector.Children.All(item => NonNull(item, nonNullThis, depth + 1)),
-        Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or
+            vector.Children.All(item => NonNull(item, nonNullThis, returnsNonNull, depth + 1)),
+        Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadCallback or
             BoundCapture { Access: CaptureAccess.Load, ConstructedType: not null }
             or BoundBox { AlwaysAllocates: true } } or Instruction { NonNullResult: true } or
             Instruction { Operation: BoundCall { Target: IrHostCallTarget
                 { Member.Operation: Metadata.HostOperation.Literal } } } or
             DelegateValue or ExpressionFactoryValue or InterpolatedStringValue or LdLoc { NonNull: true } => true,
-        OrderedValue ordered => NonNull(ordered.Children[^1], nonNullThis, depth + 1),
-        AssignmentResult assignment => NonNull(assignment.Store.Value, nonNullThis, depth + 1),
-        NullCoalescingStore or NullCoalescingValue => NonNull(value.Children[1], nonNullThis, depth + 1),
+        Instruction { Operation: BoundCall call } => returnsNonNull?.Invoke(call) == true,
+        OrderedValue ordered => NonNull(ordered.Children[^1], nonNullThis, returnsNonNull, depth + 1),
+        AssignmentResult assignment => NonNull(assignment.Store.Value, nonNullThis, returnsNonNull, depth + 1),
+        NullCoalescingStore or NullCoalescingValue => NonNull(value.Children[1], nonNullThis, returnsNonNull, depth + 1),
         // castclass 成功时保留原引用。非空输入至多引发类型异常，不能在成功路径变成 null。
-        Instruction { Operation: BoundCastClass, Children: [var source] } => NonNull(source, nonNullThis, depth + 1),
-        ConditionalValue c => NonNull(c.WhenTrue, nonNullThis, depth + 1) && NonNull(c.WhenFalse, nonNullThis, depth + 1),
+        Instruction { Operation: BoundCastClass, Children: [var source] } => NonNull(source, nonNullThis, returnsNonNull, depth + 1),
+        ConditionalValue c => NonNull(c.WhenTrue, nonNullThis, returnsNonNull, depth + 1) &&
+            NonNull(c.WhenFalse, nonNullThis, returnsNonNull, depth + 1),
         LdLoc { Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var definition] } } =>
-            NonNull(definition.Value, nonNullThis, depth + 1),
+            NonNull(definition.Value, nonNullThis, returnsNonNull, depth + 1),
         _ => false
     };
 
@@ -113,6 +146,9 @@ internal static class ReferenceFacts
         Instruction { Operation: BoundCall { DispatchSlot: null, Target: IrInlineCallTarget
             { Template.CoalescesUndefined: true, Web: not { Result.NeedsInbound: true } } } } => true,
         ConditionalValue c => Defined(c.WhenTrue, depth + 1) && Defined(c.WhenFalse, depth + 1),
+        // 合流点仍可能接收宿主返回的 undefined。仅在所有写入都已知有定义时省略归一化。
+        LdLoc { IsAddress: false, AfterJoin: true, Variable: { AddressCount: 0, Definitions: { Count: > 0 } writes } } =>
+            writes.All(store => Defined(store.Value, depth + 1)),
         LdLoc { IsAddress: false, Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var definition] } } =>
             Defined(definition.Value, depth + 1),
         _ => NonNull(value)

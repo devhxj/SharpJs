@@ -18,22 +18,12 @@ public sealed class IndirectInvocationTests : SyntaxTest
         }
         """,
         """
-        import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
-
         function Negate(n) {
           return -n | 0;
         }
         export function Run(x) {
           x |= 0;
-          return ResolveFunctionPointer(x >= 0 ? {
-            fn: Twice,
-            arity: 1,
-            key: "[Example]Probe::Twice|0/0/1/int32<int32>|"
-          } : {
-            fn: Negate,
-            arity: 1,
-            key: "[Example]Probe::Negate|0/0/1/int32<int32>|"
-          })(x);
+          return (x >= 0 ? Twice : Negate)(x);
         }
         function Twice(n) {
           return n * 2 | 0;
@@ -133,22 +123,12 @@ public sealed class IndirectInvocationTests : SyntaxTest
         }
         """,
         """
-        import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
-
         function Negate(n) {
           return -n | 0;
         }
         export function Run(x) {
           x |= 0;
-          return ResolveFunctionPointer({
-            fn: Negate,
-            arity: 1,
-            key: "[Example]Probe::Negate|0/0/1/int32<int32>|"
-          })(x) * 10 + ResolveFunctionPointer({
-            fn: Twice,
-            arity: 1,
-            key: "[Example]Probe::Twice|0/0/1/int32<int32>|"
-          })(x) | 0;
+          return Negate(x) * 10 + Twice(x) | 0;
         }
         function Twice(n) {
           return n * 2 | 0;
@@ -173,7 +153,6 @@ public sealed class IndirectInvocationTests : SyntaxTest
         }
         """,
         """
-        import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function $local$Run$Inc$2_0(n) {
@@ -184,11 +163,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           const reference = CreateReference(() => x, $v => {
             x = $v | 0;
           });
-          ResolveFunctionPointer({
-            fn: $local$Run$Inc$2_0,
-            arity: 1,
-            key: "[Example]Probe::<Run>g__Inc|2_0|0/0/1/void<int32&>|"
-          })(reference);
+          $local$Run$Inc$2_0(reference);
           return x;
         }
 
@@ -210,18 +185,12 @@ public sealed class IndirectInvocationTests : SyntaxTest
         }
         """,
         """
-        import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
-
         function $local$Run$Identity$2_0(n) {
           return n;
         }
         export function Run(x) {
           x |= 0;
-          return ResolveFunctionPointer({
-            fn: $local$Run$Identity$2_0,
-            arity: 1,
-            key: "[Example]Probe::<Run>g__Identity|2_0|16/1/1/!!0<!!0>|::<int32>"
-          })(x);
+          return $local$Run$Identity$2_0(x);
         }
 
         """u8,

@@ -20,18 +20,67 @@ internal static class NullableFacts
     internal static bool CanDefer(ILInstruction fallback) =>
         fallback.ResultType != StackType.ManagedRef && SemanticHelper.IsPure(fallback.Flags);
 
-    /// <summary>只有一臂必空、另一臂必有值时，才能把 ?? 的右值直接放到空分支中。</summary>
-    internal static ConditionalValue? SubstituteMissing(ILInstruction value, ILInstruction fallback)
+    /// <summary>可空载体用 null 表示缺值，有值一臂可以直接交付基元。
+    /// 引用成员本身也可能为 null，此时不能让 ?? 触发只属于空接收者的另一条路径。</summary>
+    internal static bool CanGuardResult(Instruction access, ILInstruction fallback)
     {
-        if (value is not ConditionalValue conditional) return null;
+        var missing = fallback is Instruction { Operation: BoundLoadConst { Value: null } };
+        return access.ResultType switch
+        {
+            StackType.Object => missing,
+            StackType.Int32 or StackType.Int64 or StackType.Float64 or StackType.NativeInt =>
+                missing || access.ResultType == fallback.ResultType,
+            _ => false
+        };
+    }
+
+    /// <summary>从内向外恢复同一接收者的连续判空。每层只能消费紧邻的一次解引用。</summary>
+    internal static NullCoalescingValue? GuardedAccess(Transfer test, ILInstruction yes, ILInstruction no)
+    {
+        if (test is not { End: Predicate { ConditionType: StackType.Object } branch,
+            Children: [LdLoc { IsAddress: false, Variable.AddressCount: 0 } input] }) return null;
+        var present = branch.BranchWhenTrue ? yes : no;
+        var fallback = branch.BranchWhenTrue ? no : yes;
+        if (LengthFacts.Receiver(present)?.Variable == input.Variable)
+            return new(LengthFacts.OptionalRead(input, present), fallback, test.Origin);
+
+        // a?.Child?.N 的两次缺值都交付 null。a?.Child.N 仍须在 Child 为空时抛出，
+        // a == null ? 1 : a.Child?.N ?? 2 也不能把两个不同的回退合并。
+        if (fallback is not Instruction { Operation: BoundLoadConst { Value: null } } ||
+            present is not NullCoalescingValue { Children: [var guarded,
+                Instruction { Operation: BoundLoadConst { Value: null } }] } chain) return null;
+        var first = guarded switch
+        {
+            Instruction length when LengthFacts.IsOptional(length) => length,
+            OptionalAccess access => access.Access,
+            _ => null
+        };
+        if (first == null) return null;
+        while (first.Children[0] is OptionalAccess part) first = part.Access;
+        // 委托从字段取出后调用，不能让可选链给它绑定一个隐式的 JS this。
+        if (first.Operation is BoundInvokeDelegate ||
+            first.Children[0] is not Instruction { Children: [LdLoc { IsAddress: false } receiver, ..] } member ||
+            receiver.Variable != input.Variable || !CallTargetFacts.CanUseOptionalAccess(member.Operation)) return null;
+        first.Children[0] = new OptionalAccess(member, test.Origin);
+        return chain;
+    }
+
+    /// <summary>只有一臂必空、另一臂必有值时，才允许把回退或出站转换放入对应的分支。</summary>
+    internal static ILInstruction? PresentArm(ConditionalValue conditional)
+    {
         if (conditional.WhenTrue is Instruction { Operation: BoundLoadConst { Value: null } } &&
             ReferenceFacts.NonNull(conditional.WhenFalse))
-            return new(conditional.Test, fallback, conditional.WhenFalse);
+            return conditional.WhenFalse;
         if (conditional.WhenFalse is Instruction { Operation: BoundLoadConst { Value: null } } &&
             ReferenceFacts.NonNull(conditional.WhenTrue))
-            return new(conditional.Test, conditional.WhenTrue, fallback);
+            return conditional.WhenTrue;
         return null;
     }
+
+    internal static ConditionalValue? SubstituteMissing(ILInstruction value, ILInstruction fallback) =>
+        value is ConditionalValue choice && PresentArm(choice) is { } arm
+            ? arm == choice.WhenTrue ? new(choice.Test, arm, fallback) : new(choice.Test, fallback, arm)
+            : null;
 
     /// <summary>仅配对同一未取址局部的状态测试和取值。两个自定义默认值可能不同，不能视为空值相等。</summary>
     internal static LdLoc? GuardedInteger(ILInstruction test, ILInstruction value) =>

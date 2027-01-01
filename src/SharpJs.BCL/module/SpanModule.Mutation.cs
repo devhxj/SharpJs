@@ -98,6 +98,8 @@ internal static partial class SpanModule
         }
         else if (MetadataModule.Read(input).Alias != null || MetadataModule.Read(output).Alias != null)
         {
+            if (MetadataModule.Read(input).Alias is { } sourceView &&
+                UnsafeModule.TryCopyBytes(sourceView, start, output, target, count)) return true;
             // 两次 Cast 可能创建不同窗口，却指向相互重叠的结构体字段。先复制全部源值，
             // 防止后续写入影响尚未借用的字段。普通数组和 TypedArray 仍使用原地复制。
             var snapshot = JsRuntime.NewArray();

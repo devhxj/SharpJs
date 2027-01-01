@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Host.props" />
+  <ItemGroup>
+    <ProjectReference Include="$(Upstream)/src/AwAUI.Platform/AwAUI.Platform.csproj" />
+    <Compile Include="$(HostSource)/src/Browser/AwAUI.Browser/**/*.cs" />
+    <InternalsVisibleTo Include="AwAUI.Browser.App" />
+  </ItemGroup>
+</Project>

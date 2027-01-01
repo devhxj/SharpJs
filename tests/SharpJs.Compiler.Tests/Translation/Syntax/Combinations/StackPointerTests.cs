@@ -3085,7 +3085,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value2 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
             reference = MemoryReference(value2, 4, "Float32");
             const value = reference.get();
-            reference.set(Math.fround(Math.fround(value + 1)));
+            reference.set(Math.fround(value + 1));
             return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
           } finally {
             MemoryRelease($memoryMark);

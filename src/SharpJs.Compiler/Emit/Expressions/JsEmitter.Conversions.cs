@@ -62,6 +62,12 @@ public static partial class JsEmitter
         _ => Invoke(Global("Boolean"), value)
     };
 
+    /// <summary>char 的静态码元可直接写成字面量。JsQuote 会单独转义孤立的 UTF-16 代理项。</summary>
+    private static Expression CharacterValue(Expression value) =>
+        value is NumericLiteral { Value: >= char.MinValue and <= char.MaxValue } code && double.IsInteger(code.Value)
+            ? Literal(((char)code.Value).ToString())
+            : Invoke(Member(Global("String"), "fromCharCode"), value);
+
     /// <summary>依据最终 JS 运算符判断结果是否必为 boolean，供边界转换与 ESTree 简化共用。</summary>
     internal static bool IsBooleanExpression(Expression value) => value switch
     {
@@ -121,8 +127,8 @@ public static partial class JsEmitter
             _ when spec.ArrayElement is { } element => ProjectArray(value, element, inbound: false, arrays),
             _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
             ValueKind.Boolean => BooleanValue(value),
-            ValueKind.Char => Invoke(Member(Global("String"), "fromCharCode"), value),
-            ValueKind.UInt32 => Binary(Operator.UnsignedRightShift, value, Integer(0)),
+            ValueKind.Char => CharacterValue(value),
+            ValueKind.UInt32 => Uint32Value(value),
             ValueKind.UInt64 => UnsignedWide(value),
             ValueKind.NativeUInt => UnsignedNative(value),
             ValueKind.Float32 => MathMethod("fround", value),

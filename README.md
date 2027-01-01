@@ -11,6 +11,8 @@
 
 **简体中文** · [English](README.en.md)　|　**[快速开始](#快速开始)** · [示例](tests/corpus/) · [SDK 指南](docs/SDK.md) · [设计](docs/GOAL.md) · [版本日志](CHANGELOG.md)
 
+[本地预览 SharpJs 官网](website/README.md)，修改名字直接调用编译出的 JS，也可以打开 [AwAUI 示例](samples/AwAUI/README.md)，在 ShadcnGallery 中查看组件源码，在 WorkspaceApp 中筛选项目。两个示例都按页面加载代码。
+
 ## 在 JavaScript 中调用 C#
 
 在 [Greetings 示例](tests/corpus/greetings/Greetings.cs)中，`[Chunk]` 指定模块路径，公开的静态方法 `Create` 成为具名导出。
@@ -68,8 +70,8 @@ C# 字符串插值将 `null` 视为空字符串。生成的 `name ?? ""` 保留�
 使用 [`global.json`](global.json) 指定的 .NET 11 SDK 构建项目，使用 Node.js 运行示例。在仓库根目录执行以下命令，先生成两个本地 NuGet 包，再构建并运行 [Greetings](samples/Greetings/)。
 
 ```sh
-dotnet pack src/SharpJs.Sdk -c Release -o artifacts/packages
-dotnet pack src/SharpJs.Web -c Release -o artifacts/packages
+dotnet pack src/SharpJs.Sdk -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
+dotnet pack src/SharpJs.Web -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
 dotnet build samples/Greetings -c Release
 node samples/Greetings/demo.mjs
 ```

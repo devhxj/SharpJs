@@ -7,6 +7,7 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     internal void Run() => Visit(function.Body, Root);
     internal bool HasVectorView { get; private set; }
     internal bool HasComponents { get; private set; }
+    internal bool FoldedStores { get; private set; }
 
     /// <summary>常量传播前先还原值载体的即时读取，使反复用于 default 的局部不必一直被视为逃逸地址。</summary>
     /// <remarks>此时只消去槽自身的取址。只读元组字段不需要原位写入，必须在决定声明位置前识别。
@@ -42,9 +43,17 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
         if (BorrowStorage(access)) function.Rewrites++;
     }
 
+    protected override void Visit(MethodStructurer.Flow? flow, Scope scope)
+    {
+        if (flow is MethodStructurer.Operations(var block))
+            FoldedStores |= ILInlining.FoldReturnedStore(function, block);
+        base.Visit(flow, scope);
+    }
+
     protected override void VisitStores(List<StLoc> stores, Scope scope)
     {
         ILInlining.InlineFieldStores(function, stores);
+        FoldedStores |= ShapeInitializer.Fold(function, stores);
         base.VisitStores(stores, scope);
     }
 

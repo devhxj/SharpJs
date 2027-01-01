@@ -133,8 +133,8 @@ public sealed class VerifiedSemanticsTests
     public void BindingProofsRemainSlotSensitiveAtTheVerificationBoundary()
     {
         Assert.True(InlineTemplate.TryParse("(__arg1).length | 0", 1, out var template, out var error), error);
-        Assert.Equal(new VerifiedBindingFacts(false, false, true, false),
-            VerifiedBindingFacts.Read(LengthMethod(template, 0, 0)));
+        Assert.True(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0)).StringLength);
+        Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0, checkNull: false)).ChecksStringReceiver);
         Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 1, 0)).StringLength);
         Assert.False(VerifiedBindingFacts.Read(LengthMethod(template, 0, 1)).StringLength);
         Assert.True(VerifiedBindingFacts.Read(LengthMethod(template, 0, 0, resultId: 17, target: 17)).StringLength);
@@ -157,7 +157,8 @@ public sealed class VerifiedSemanticsTests
         Assert.False(facts.HasOrdinalEquality);
 
         static IrMethod LengthMethod(InlineTemplate template, int loadSlot, int callArg,
-            LoadedAssembly? assembly = null, MethodDefinitionHandle handle = default, int resultId = 2, int target = 2) => new()
+            LoadedAssembly? assembly = null, MethodDefinitionHandle handle = default, int resultId = 2, int target = 2,
+            bool checkNull = true) => new()
         {
             DisplayName = "get_Length", JsName = "get_Length", IsInstance = false, IsConstructor = false,
             GenericParameterCount = 0, ReturnType = new("int32", TypeSource.Other),
@@ -168,8 +169,12 @@ public sealed class VerifiedSemanticsTests
             Blocks = [
                 new IrBlock(0, 0, [
                     new IrLoadArg(loadSlot, StackType.Object, 0, "value", false)
-                ], new IrBranchIf(loadSlot, true, target, 1)) { InstructionOffsets = [0] },
-                new IrBlock(1, 2, [], new IrJump(resultId)) { InstructionOffsets = [] },
+                ], new IrBranchIf(loadSlot, true, target, 1, StackType.Object)) { InstructionOffsets = [0] },
+                checkNull ? new IrBlock(1, 2, [
+                    new IrNewException(0, [typeof(NullReferenceException).FullName!], null, null, null, null),
+                    new IrThrow(0)
+                ], new IrReturn(null)) { InstructionOffsets = [2, 3] } :
+                    new IrBlock(1, 2, [], new IrJump(resultId)) { InstructionOffsets = [] },
                 new IrBlock(resultId, 4, [
                     new IrLoadArg(loadSlot, StackType.Object, 0, "value", false),
                     new IrCall(0, StackType.Int32, new IrInlineCallTarget(template), [callArg], false)

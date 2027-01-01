@@ -444,10 +444,8 @@ public sealed class ValueTypeTests : SyntaxTest
             return $o;
           }
           $ctor$224e16e7764f9228(original) {
-            const a = EnsureNotNull(original).$backing$A;
-            this.$backing$A = a | 0;
-            const b = original.$backing$B;
-            this.$backing$B = b | 0;
+            this.$backing$A = EnsureNotNull(original).$backing$A | 0;
+            this.$backing$B = original.$backing$B | 0;
           }
         }
 

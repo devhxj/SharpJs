@@ -44,15 +44,8 @@ internal sealed partial class LocalFunctions
 
         foreach (var edit in edits) edit();
         outer.CapturedLocal = frame.Local;
-        foreach (var member in frame.Functions.Values)
-        {
-            if (!Projections.TryGetValue(member, out var projection))
-                Projections.Add(member, projection = new());
-            projection.OmittedFrameCount++;
-        }
-        // 组内共用可见名称集合。计数器、异常变量或字段读取快照不能遮蔽外层形参。
-        foreach (var parameter in fields.Values) visible[frame.Owner].Add(parameter.Name);
-        foreach (var reference in plan.References.Values) visible[frame.Owner].Add(reference.Name);
+        outer.CapturedNames = [.. fields.Values.Select(p => p.Name), .. plan.References.Values.Select(r => r.Name)];
+        ApplyCaptures(frame, outer);
         foreach (var member in members.Append(frame.Owner))
         {
             var function = body(member);
@@ -69,6 +62,21 @@ internal sealed partial class LocalFunctions
             function.Temporaries.RemoveAll(v => v.StoreCount + v.LoadCount + v.AddressCount == 0);
             function.Complete(nameof(ProjectCaptures));
         }
+    }
+
+    /// <summary>局部函数声明和调用必须省略相同的帧参数。依赖扩张会重建名称作用域，
+    /// 但已改写的调用不再包含帧地址，不能在缓存树上重跑捕获分析。</summary>
+    internal void ApplyCaptures(Frame frame, StructuredMethodIr outer)
+    {
+        if (outer.CapturedLocal != frame.Local || outer.CapturedNames == null) return;
+        foreach (var member in frame.Functions.Values)
+        {
+            if (!Projections.TryGetValue(member, out var projection))
+                Projections.Add(member, projection = new());
+            projection.OmittedFrameCount++;
+        }
+        // 组内共用可见名称集合。计数器、异常变量或字段读取快照不能遮蔽外层形参。
+        visible[frame.Owner].UnionWith(outer.CapturedNames);
     }
 
     private sealed record CapturePlan(Frame Frame, JsNameScope Names, Dictionary<IrMethod, int> Arities, List<Action> Edits)

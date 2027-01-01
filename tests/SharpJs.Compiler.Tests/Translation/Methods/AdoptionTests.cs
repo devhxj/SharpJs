@@ -54,21 +54,30 @@ public sealed class AdoptionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData("SumUnsigned", "Uint32Array")]
+    [InlineData("SumArray", null)]
+    [InlineData("SumUnsigned", null)]
     [InlineData("SumWide", "BigUint64Array")]
     [InlineData("SumSingles", "Float32Array")]
-    [InlineData("SumEmpty", "Int32Array")]
-    public void FreshBuffersHaveOneIterationBindingAndNoIndexRead(string method, string constructor)
+    public void FreshBuffersHaveOneIterationBindingAndNoIndexRead(string method, string? constructor)
     {
         var function = Function(method);
         var loop = Assert.Single(Nodes(function).OfType<ForOfStatement>());
         var item = Assert.IsType<VariableDeclaration>(loop.Left);
         Assert.Equal(VariableDeclarationKind.Const, item.Kind);
-        Assert.Contains(Nodes(function), n => n is Identifier id && id.Name == constructor);
+        if (constructor == null)
+            Assert.Equal(2, Assert.IsType<ArrayExpression>(loop.Right).Elements.Count);
+        else Assert.Contains(Nodes(loop.Right), n => n is Identifier id && id.Name == constructor);
         Assert.Empty(Calls(loop.Body, "GetArrayElement"));
         var translation = Assert.Single(Readable.Value.MethodTranslations, t => t.Method.Contains(" " + method + "(", StringComparison.Ordinal));
         Assert.Equal(1, translation.IterationBindings);
         Assert.Equal(0, translation.Spills);
+    }
+
+    [Fact]
+    public void EmptyLiteralNeedsNoAllocationOrLoop()
+    {
+        var result = Assert.IsType<ReturnStatement>(Assert.Single(Function("SumEmpty").Body.Body));
+        Assert.Equal(0, Assert.IsType<NumericLiteral>(result.Argument).Value);
     }
 
     [Fact]

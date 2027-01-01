@@ -1,12 +1,12 @@
 import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-import { CreateDelegate } from "./bcl/DelegateModule.js";
+import { BindDelegate, CreateDelegate } from "./bcl/DelegateModule.js";
 import { Create as Create$1, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 import { Aggregate, OrderBy, ThenBy } from "./bcl/EnumerableModule.js";
 import { CreateException, CreateTypeInitializationError, GetInnerException } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { AddCheckedUInt32, ConvertChecked } from "./bcl/NumericModule.js";
-import { Box, Clone, CreateObject, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+import { Box, Clone, CreateObject, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromException, TaskFromResult, WhenAny } from "./bcl/TaskModule.js";
 
 class Composition$Closure11_0 {
@@ -15,8 +15,7 @@ class Composition$Closure11_0 {
   }
   count = 0;
   $lambda$OrderedFold$1(i) {
-    const value = EnsureNotNull(this).count + 1 | 0;
-    this.count = value;
+    this.count = this.count + 1 | 0;
     return i;
   }
 }
@@ -230,7 +229,7 @@ export function OrderedFold(n) {
   n |= 0;
   const value = new Composition$Closure11_0;
   value.count = 0;
-  return Aggregate(ThenBy(OrderBy(TagArray(CreateArray(Int32Array, 6, "System.Int32", [2, n, 3, 0, n, 1]), ["System.Collections.Generic.IEnumerable<System.Int32>"]), i => i & 1), CreateDelegate(value, ($t, ...$a) => Composition$Closure11_0.prototype.$lambda$OrderedFold$1.call($t, ...$a), "[Example]Composition/<>c__DisplayClass11_0::<OrderedFold>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), 0, (a, b) => a * 10 + b | 0) * 10 + value.count | 0;
+  return Aggregate(ThenBy(OrderBy(TagArray(CreateArray(Int32Array, 6, "System.Int32", [2, n, 3, 0, n, 1]), ["System.Collections.Generic.IEnumerable<System.Int32>"]), i => i & 1, "System.Int32", null), BindDelegate(value, value.$lambda$OrderedFold$1, "[Example]Composition/<>c__DisplayClass11_0::<OrderedFold>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>"), "System.Int32", null), 0, (a, b) => a * 10 + b | 0) * 10 + value.count | 0;
 }
 function Replace(whole, field, x) {
   let pair = new Pair;

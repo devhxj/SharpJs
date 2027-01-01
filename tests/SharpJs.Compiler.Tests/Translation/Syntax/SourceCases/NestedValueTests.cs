@@ -91,7 +91,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -193,7 +193,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -296,7 +296,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -402,7 +402,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -511,7 +511,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -617,7 +617,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -721,7 +721,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -824,7 +824,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -929,7 +929,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -1035,7 +1035,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -1146,7 +1146,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -1250,7 +1250,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -1308,7 +1308,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -1350,7 +1350,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1359,7 +1359,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          return EnsureNotNull(value).Item.Child.Next() * 31 + value.Item.Child.N | 0;
+          return value.Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1405,7 +1405,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -1447,7 +1447,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1456,7 +1456,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          return EnsureNotNull(CastClass(value, "Probe/Box")).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return CastClass(value, "Probe/Box").Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1503,7 +1503,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -1545,7 +1545,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1554,7 +1554,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          const child = EnsureNotNull(value).Item.Child;
+          const child = value.Item.Child;
           child.N = child.N + 2 | 0;
           return value.Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
@@ -1605,7 +1605,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -1647,7 +1647,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1656,7 +1656,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return value.Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1749,7 +1749,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1761,7 +1761,7 @@ public sealed class NestedValueTests : SyntaxTest
           const array = [value];
           const child = EnsureNotNull(array[0]).Item.Child;
           array[0] = Make(7);
-          return (child.Next() + EnsureNotNull(array[0]).Item.Child.N * 10) * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return (child.Next() + EnsureNotNull(array[0]).Item.Child.N * 10) * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1850,7 +1850,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1912,7 +1912,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -1949,7 +1949,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -1960,7 +1960,7 @@ public sealed class NestedValueTests : SyntaxTest
           const value = Make(x);
           Write(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value).Item.Child));
+          }))(value.Item.Child));
           return value.Item.Child.N * 31 + value.Item.Child.N | 0;
         }
         function Write(n) {
@@ -2011,7 +2011,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -2048,7 +2048,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -2056,11 +2056,11 @@ public sealed class NestedValueTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const child = EnsureNotNull(Make(x)).Item.Child;
+          const child = Make(x).Item.Child;
           const value = Make(7);
           const value2 = child.N + 1 | 0;
           child.N = value2;
-          return value2 * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return value2 * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -2106,7 +2106,7 @@ public sealed class NestedValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -2148,7 +2148,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -2157,7 +2157,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return value.Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -2249,7 +2249,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -2260,7 +2260,7 @@ public sealed class NestedValueTests : SyntaxTest
           const value = Make(x);
           const value2 = Create("System.Collections.Generic.List<Probe/Box>", null);
           Add(value2, value);
-          return EnsureNotNull(GetItem(value2, 0)).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(GetItem(value2, 0)).Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -2355,7 +2355,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -2364,8 +2364,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure4_0;
-          const value2 = Make(x);
-          value.a = value2;
+          value.a = Make(x);
           return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + EnsureNotNull(value.a).Item.Child.N | 0;
         }
 
@@ -2413,7 +2412,7 @@ public sealed class NestedValueTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box as Box$1, Clone, EnsureNotNull, UnboxReference } from "./bcl/RuntimeModule.js";
+        import { Box as Box$1, Clone, UnboxReference } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -2455,7 +2454,7 @@ public sealed class NestedValueTests : SyntaxTest
           const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           const value = Clone(middle);
           box.Item = Clone(value, box.Item);
@@ -2464,7 +2463,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          const callback = CreateDelegate(Box$1("Probe/Leaf", EnsureNotNull(value).Item.Child, true), $t => {
+          const callback = CreateDelegate(Box$1("Probe/Leaf", value.Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
           }, "[Example]Probe/Leaf::Next|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
@@ -2561,7 +2560,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -2663,7 +2662,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -2766,7 +2765,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -2872,7 +2871,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -2981,7 +2980,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3087,7 +3086,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3191,7 +3190,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3294,7 +3293,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3399,7 +3398,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3505,7 +3504,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3616,7 +3615,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);
@@ -3720,7 +3719,7 @@ public sealed class NestedValueTests : SyntaxTest
           let box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
-          leaf.N = n | 0;
+          leaf.N = n;
           middle.Child = Clone(leaf, middle.Child);
           box.Item = Clone(middle, box.Item);
           return Clone(box);

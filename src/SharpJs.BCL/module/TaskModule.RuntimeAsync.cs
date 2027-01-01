@@ -29,7 +29,7 @@ internal static partial class TaskModule
         if (type != null) TagTask(task, type);
         var invocation = new AsyncInvocation(iterator, task, projection);
         var move = JsRuntime.Function<AsyncInvocation>(&ResumeAsync);
-        JsRuntime.Invoke1(ContextModule.CaptureCallback(move, CallbackDispatch.Caller), invocation);
+        JsRuntime.Invoke1(ContextModule.CaptureCallback(move, CallbackDispatch.Start), invocation);
         return task;
     }
 

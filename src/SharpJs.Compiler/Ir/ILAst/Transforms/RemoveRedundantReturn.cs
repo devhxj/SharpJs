@@ -40,25 +40,37 @@ internal static partial class ReturnTransform
             Operations { Block.Statements.Count: > 1 };
     }
 
-    internal static Flow RemoveRedundantReturn(Flow flow)
+    internal static Flow RemoveRedundantReturn(Flow flow) => TrimTail(flow, iteration: false);
+
+    /// <summary>只删除自然落到本轮末尾的 continue。循环步进和 do 的后置条件仍由循环自身执行。</summary>
+    internal static Flow RemoveRedundantContinue(Flow body) => TrimTail(body, iteration: true);
+
+    private static Flow TrimTail(Flow flow, bool iteration)
     {
         switch (flow)
         {
-            case Operations { Block: { Exit.End: MethodReturn { HasValue: false }, Terminates: false } } tail:
+            case Operations { Block: { Exit.End: MethodReturn { HasValue: false }, Terminates: false } } tail when !iteration:
                 return tail with { FallThrough = true };
+            case LoopTransfer(true) when iteration:
+                return new Operations(new ILBlock([], new Transfer(new FallThrough(), [], null)));
             case Sequence(var first, var next):
-                var last = RemoveRedundantReturn(next);
-                return Empty(last) ? RemoveRedundantReturn(first) : new Sequence(first, last);
+                var last = TrimTail(next, iteration);
+                return Empty(last) ? TrimTail(first, iteration) : new Sequence(first, last);
             case Choice choice:
-                var yes = choice.Yes is null ? null : RemoveRedundantReturn(choice.Yes);
-                var no = choice.No is null ? null : RemoveRedundantReturn(choice.No);
+                var yes = choice.Yes is null ? null : TrimTail(choice.Yes, iteration);
+                var no = choice.No is null ? null : TrimTail(choice.No, iteration);
                 return SimplifyChoice(choice with { Yes = yes, No = no });
+            case Protected region when iteration:
+                // try 或 catch 正常完成与尾部 continue 经过同一 finally，不可改变过滤器、
+                // 清理体或命名跳转。switch 的分支仍可能顺序落入下一段，也不能递归。
+                return region with
+                {
+                    Body = RemoveRedundantContinue(region.Body),
+                    Handlers = [.. region.Handlers.Select(h => h with { Body = RemoveRedundantContinue(h.Body) })]
+                };
             default:
-                // Neither loops, switches nor labelled regions have a single
-                // implicit return at the end of each nested block.
                 return flow;
         }
-
     }
 
     /// <summary>删除自然落到同一后继的空分支。若条件可能抛错或写入，保留它的唯一一次求值。</summary>

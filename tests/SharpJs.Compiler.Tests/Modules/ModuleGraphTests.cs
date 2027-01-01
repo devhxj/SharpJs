@@ -85,6 +85,59 @@ public sealed class ModuleGraphTests
     }
 
     [Theory]
+    [InlineData("import { run } from './init.js'; import './lib/forward.js'; run();", "", false)]
+    [InlineData("import './lib/forward.js'; import { run } from './init.js'; run();", "", true)]
+    [InlineData("import './init.js?other'; import './lib/forward.js';", "", true)]
+    [InlineData("import './init.js'; import './lib/forward.js';", "import '../later.js';", true)]
+    [InlineData("import './init.js'; import './lib/forward.js';", "import 'external';", true)]
+    [InlineData("import './init.js'; import './lib/forward.js';", "init();", true)]
+    public void EmptyProducerOnlyDisappearsAfterEveryDependencyWasLoaded(string entry, string extra, bool keep)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule(entry), false, null),
+            new("lib/forward.js", parser.ParseModule("""
+                import { run } from '../init.js';
+                export function unused() { run(); }
+                """ + extra), false, null),
+            new("init.js", parser.ParseModule("register(); export function run() {}"), false, null),
+            new("later.js", parser.ParseModule("later();"), false, null)
+        };
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
+        var diagnostics = new List<Diagnostic>();
+        var edges = ModuleGraph.Link(documents, diagnostics, new GeneratedModules(["init.js", "lib/forward.js", "later.js"]));
+        Assert.Empty(diagnostics);
+        Assert.Contains(new ModuleDependency("app.js", "init.js"), edges);
+        Assert.Equal(keep, edges.Contains(new ModuleDependency("app.js", "lib/forward.js")));
+        Assert.Equal(keep, documents.Any(d => d.Path == "lib/forward.js"));
+        if (keep)
+            Assert.Equal(parser.ParseModule(entry).Body.OfType<Acornima.Ast.ImportDeclaration>().Select(i => i.Source.Value),
+                documents[0].Program.Body.OfType<Acornima.Ast.ImportDeclaration>().Select(i => i.Source.Value));
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void EmptyProducerKeepsAsyncOrderingAndCycleDiagnostics(bool cycle, bool asyncDependency)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("import './init.js'; import './bridge.js';"), false, null),
+            new("bridge.js", parser.ParseModule("import './init.js';"), false, null),
+            new("init.js", parser.ParseModule((cycle ? "import './app.js';" : "") +
+                (asyncDependency ? "await initialize();" : "initialize();")), asyncDependency, null)
+        };
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
+        var diagnostics = new List<Diagnostic>();
+        var edges = ModuleGraph.Link(documents, diagnostics, new GeneratedModules(["init.js", "bridge.js"]));
+        Assert.Contains(new ModuleDependency("app.js", "bridge.js"), edges);
+        Assert.Equal(cycle && asyncDependency, diagnostics.Any(d => d.Id == DiagnosticIds.TlaInCycle));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void ProducerClosureFollowsUsedExportsAndKeepsLiveRecursion(bool includeInitializer)

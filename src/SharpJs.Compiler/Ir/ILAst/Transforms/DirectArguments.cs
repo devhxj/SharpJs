@@ -3,10 +3,10 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>在模块内证明私有函数只借用向量，求所有实参共有的元素布局和长度下界。</summary>
+/// <summary>在模块内按所有实参证明私有函数收到的 i4 表示，以及借用向量的元素布局和长度下界。</summary>
 /// <remarks>验证阶段登记的调用点必须全部出现在结构化树中。方法指针、动态入口和模块外引用已由调用方排除。
 /// 只传递存储证明，不移动调用、实参或数组写入。按实参位置分别分析，不能把相邻的数组也当成借用。</remarks>
-internal sealed class VectorArguments(AssemblySet set)
+internal sealed class DirectArguments(AssemblySet set)
 {
     private sealed class CandidateMethod(IEnumerable<IrParameter> parameters, HashSet<IrModuleCallTarget> sites)
     {
@@ -22,19 +22,20 @@ internal sealed class VectorArguments(AssemblySet set)
     internal void Candidate(LoadedAssembly image, MethodDefinitionHandle handle, IEnumerable<IrParameter> parameters,
         HashSet<IrModuleCallTarget> sites)
     {
-        var arrays = parameters.Where(p => !p.IsByRef && TypeShapeInfo.IsSZArray(p.Type, out _)).ToArray();
-        if (arrays.Length > 0 && sites.All(s => !s.IsCrossModule && !s.IsBoundary))
-            methods.Add((image, handle), new(arrays, sites));
+        var inputs = parameters.Where(p => !p.IsByRef && (TypeShapeInfo.IsSZArray(p.Type, out _) ||
+            p is { StackType: StackType.Int32, Marshal.Kind: Emit.ValueKind.Int32 or Emit.ValueKind.UInt32 })).ToArray();
+        if (inputs.Length > 0 && sites.All(s => !s.IsCrossModule && !s.IsBoundary))
+            methods.Add((image, handle), new(inputs, sites));
     }
 
-    internal void Observe(LoadedAssembly image, MethodDefinitionHandle handle, StructuredMethodIr function)
+    internal void Observe(LoadedAssembly image, MethodDefinitionHandle handle, StructuredMethodIr function, bool export)
     {
-        var body = new Body(function, this);
+        var body = new Body(function, this, export);
         if (methods.TryGetValue((image, handle), out var method)) method.Definition = body;
         body.Scan();
     }
 
-    internal void Run()
+    internal void Run(DirectCallFacts facts)
     {
         HashSet<Body> changed = [];
         foreach (var ((image, _), method) in methods)
@@ -43,6 +44,14 @@ internal sealed class VectorArguments(AssemblySet set)
             foreach (var parameter in method.Parameters)
             {
                 var input = body.Function.Parameters[parameter.Index];
+                if (parameter.StackType == StackType.Int32)
+                {
+                    if (input is { AddressCount: 0, LoadCount: > 0 } &&
+                        method.Calls.All(site => parameter.Index < site.Call.Children.Length))
+                        facts.ObserveInput(input, method.Calls.Select(site =>
+                            (site.Owner.Function, site.Owner.Export, site.Call.Children[parameter.Index])));
+                    continue;
+                }
                 if (input is not { StoreCount: 0, AddressCount: 0 } ||
                     !TypeShapeInfo.IsSZArray(parameter.Type, out var element)) continue;
                 IrArrayLayout? layout = null;
@@ -72,28 +81,15 @@ internal sealed class VectorArguments(AssemblySet set)
         foreach (var body in changed) body.Apply();
     }
 
-    private sealed class Body(StructuredMethodIr function, VectorArguments group) : LexicalFlowVisitor
+    private sealed class Body(StructuredMethodIr function, DirectArguments group, bool export) : LexicalFlowVisitor
     {
         private readonly Dictionary<ILVariable, int> uses = [];
         private readonly Dictionary<ILVariable, int> elementAddresses = [];
-        private readonly Dictionary<ILVariable, List<(List<StLoc> Stores, StLoc Address)>> addresses = [];
-        private readonly List<Action> edits = [];
-        private readonly LocalArrayAccess arrays = new(function);
+        private LocalArrayAccess? arrays;
         internal StructuredMethodIr Function => function;
+        internal bool Export => export;
 
         internal void Scan() => Visit(function.Body, Root);
-
-        protected override void VisitStores(List<StLoc> stores, Scope scope)
-        {
-            foreach (var store in stores)
-                if (store.Value is Instruction { Operation: BoundArrayElemRef, Children: [LdLoc { IsAddress: false,
-                    Variable: { Kind: VariableKind.Parameter } parameter }, _] })
-                {
-                    if (!addresses.TryGetValue(parameter, out var list)) addresses.Add(parameter, list = []);
-                    list.Add((stores, store));
-                }
-            base.VisitStores(stores, scope);
-        }
 
         protected override void Read(ILInstruction instruction, Scope scope)
         {
@@ -130,24 +126,12 @@ internal sealed class VectorArguments(AssemblySet set)
 
         internal bool Borrow(ILVariable input, IrArrayLayout layout, int minimum)
         {
-            var cells = addresses.GetValueOrDefault(input);
             // 返回 ref 只把元素位置交给调用方。元素地址自己检查范围，可以保留该检查并省掉
             // 向量的身份登记。原生整数的内存解释仍要依赖登记的字节格式。
             int positions = elementAddresses.GetValueOrDefault(input);
             if (input.LoadCount != uses.GetValueOrDefault(input) + positions ||
-                positions > (cells?.Count ?? 0) && layout.Storage.RequiresByteConversion) return false;
-            if (cells != null)
-            {
-                List<Action> replacements = [];
-                foreach (var (stores, address) in cells)
-                {
-                    if (Int32Range.Of(address.Value.Children[1]) is not { Min: >= 0 } index || index.Max >= minimum ||
-                        CopyPropagation.BorrowElement(stores, address) is not { } replace) return false;
-                    replacements.Add(replace);
-                }
-                edits.AddRange(replacements);
-            }
-            arrays.Parameter(input, layout, minimum);
+                positions > 0 && layout.Storage.RequiresByteConversion) return false;
+            (arrays ??= new(function)).Parameter(input, layout, minimum);
             return true;
         }
 
@@ -159,21 +143,16 @@ internal sealed class VectorArguments(AssemblySet set)
                 var zero = new Instruction(new BoundLoadConst(StackType.Int32, 0), StackType.Int32, [], empty.Origin);
                 empty.Rewrite(new BoundNewArray(1, layout), [zero]);
             }
-            arrays.Borrow(call, 1, index);
+            (arrays ??= new(function)).Borrow(call, 1, index);
         }
 
         internal void Apply()
         {
-            if (edits.Count > 0)
-            {
-                foreach (var edit in edits) edit();
-                new VariableAnalysis(function).Recount();
-                new ILInlining.Neighbors(function, _ => false).Run();
-                new VariableAnalysis(function).Recount();
-                function.Temporaries.RemoveAll(v => v.LoadCount + v.StoreCount == 0);
-            }
-            arrays.Run();
-            function.Complete(nameof(VectorArguments));
+            arrays!.Run();
+            function.Temporaries.RemoveAll(v => v.LoadCount + v.StoreCount == 0);
+            // 调用点提供的布局可能让此前不能展开的取址变成局部读写，新快照仍走统一命名。
+            if (function.Temporaries.Any(v => v.Name == null)) AssignVariableNames.Run(function);
+            function.Complete(nameof(DirectArguments));
         }
     }
 }

@@ -3,7 +3,7 @@
 #:package AwAUI.Platform@0.4.0
 #:package AwAUI.Render@0.4.0
 #:property PublishAot=false
-#:include interop/Browser/FrameBytes.cs
+#:include ../../../samples/AwAUI/interop/Browser/FrameBytes.cs
 #:include obj/interop/src/Rhi/AwAUI.Rhi.WebGL/Encoder/WebGLCommandWriter.cs
 #:include obj/interop/src/Rhi/AwAUI.Rhi.WebGL/Encoder/WebGLEncoder.cs
 #:include obj/interop/src/Rhi/AwAUI.Rhi.WebGL/Encoder/WebGLOpcode.cs

@@ -2094,8 +2094,8 @@ public sealed class LoopTransferTests : SyntaxTest
             $step0: {
               total3 = total + i | 0;
               const value = total2;
-              if ((value | 0) !== 1) {
-                if ((value | 0) !== 2) {
+              if (value !== 1) {
+                if (value !== 2) {
                   break $step0;
                 }
               } else {
@@ -2144,8 +2144,8 @@ public sealed class LoopTransferTests : SyntaxTest
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
             const value = total2;
-            if ((value | 0) <= x) {
-              if ((value | 0) === 1) {
+            if (value <= x) {
+              if (value === 1) {
                 total = total + total2 | 0;
               }
               total = total * 7 + total2 + 1 | 0;
@@ -2331,7 +2331,7 @@ public sealed class LoopTransferTests : SyntaxTest
           for (let i = x; total2 < i; i = i - 1 | 0) {
             let total3 = total + i | 0;
             const value = total2;
-            if ((value | 0) > 0 && (value | 0) < 3) {
+            if (value > 0 && value < 3) {
               total3 ^= x;
             }
             total = total3 * 7 + total2 + 1 | 0;
@@ -2764,8 +2764,8 @@ public sealed class LoopTransferTests : SyntaxTest
                 break;
               }
               const value = total2;
-              if ((value | 0) !== 1) {
-                if ((value | 0) !== 2) {
+              if (value !== 1) {
+                if (value !== 2) {
                   break $join0;
                 }
               } else {
@@ -2774,7 +2774,6 @@ public sealed class LoopTransferTests : SyntaxTest
               total = total + 3 | 0;
             }
             total = total * 7 + total2 + 1 | 0;
-            continue;
           }
           return total;
         }
@@ -2817,8 +2816,8 @@ public sealed class LoopTransferTests : SyntaxTest
               break;
             }
             const value = total2;
-            if ((value | 0) <= x) {
-              if ((value | 0) === 1) {
+            if (value <= x) {
+              if (value === 1) {
                 total = total + total2 | 0;
               }
               total = total * 7 + total2 + 1 | 0;
@@ -3015,7 +3014,7 @@ public sealed class LoopTransferTests : SyntaxTest
               break;
             }
             const value = total2;
-            if ((value | 0) > 0 && (value | 0) < 3) {
+            if (value > 0 && value < 3) {
               total ^= x;
             }
             total = total * 7 + total2 + 1 | 0;
@@ -3143,16 +3142,13 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            if (!(total2 & 1)) {
-              total = total * 7 + total2 + 1 | 0;
+            if (!(i & 1)) {
+              total = total * 7 + i + 1 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -3214,17 +3210,14 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            if ((total2 | 0) === 2) {
-              return total + total2 | 0;
+            if (i === 2) {
+              return total + i | 0;
             }
-            total = total * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = total * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3253,19 +3246,16 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            if (total2) {
-              if ((total2 | 0) > 2) {
+            if (i) {
+              if (i > 2) {
                 break;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -3297,19 +3287,16 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let result;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            if ((total2 | 0) < 1) {
+            if (i < 1) {
               result = total - 1 | 0;
             } else {
-              result = (total2 | 0) === 2 ? total * 2 | 0 : total ^ total2;
+              result = i === 2 ? total * 2 | 0 : total ^ i;
             }
-            total = result * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = result * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3385,12 +3372,11 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let result;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             $join0: {
-              switch (total2 | 0) {
+              switch (i) {
                 case 1:
                   result = total + 4 | 0;
                   break;
@@ -3401,12 +3387,9 @@ public sealed class LoopTransferTests : SyntaxTest
                 default:
                   result = total - 1 | 0;
               }
-              total = result * 7 + total2 + 1 | 0;
+              total = result * 7 + i + 1 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-            continue;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -3441,14 +3424,13 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
             $join0: {
-              const value = total2;
-              if ((value | 0) !== 1) {
-                if ((value | 0) !== 2) {
+              const value = i;
+              if (value !== 1) {
+                if (value !== 2) {
                   break $join0;
                 }
               } else {
@@ -3456,11 +3438,8 @@ public sealed class LoopTransferTests : SyntaxTest
               }
               total = total + 3 | 0;
             }
-            total = total * 7 + total2 + 1 | 0;
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-            continue;
-          } while ((value2 | 0) < x);
+            total = total * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3494,20 +3473,17 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            const value = total2;
-            if ((value | 0) <= x) {
-              if ((value | 0) === 1) {
-                total = total + total2 | 0;
+            const value = i;
+            if (value <= x) {
+              if (value === 1) {
+                total = total + i | 0;
               }
-              total = total * 7 + total2 + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             }
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -3533,14 +3509,11 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            total = (total + ((total2 | 0) <= 1 ? total - 1 | 0 : total)) * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = (total + (i <= 1 ? total - 1 | 0 : total)) * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3572,17 +3545,14 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            for (let i = 0; i < 3 && i !== (total2 | 0); i = i + 1 | 0) {
-              total = total + i | 0;
+            for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
+              total = total + j | 0;
             }
-            total = total * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = total * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3614,19 +3584,16 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            for (let i = 0; i < 3; i++) {
-              if (i !== (total2 | 0)) {
-                total = total * 3 + i | 0;
+            for (let j = 0; j < 3; j++) {
+              if (j !== i) {
+                total = total * 3 + j | 0;
               }
             }
-            total = total * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = total * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3653,14 +3620,11 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            total = (total + (((total2 | 0) !== 1 ? total2 : null) ?? x)) * 7 + total2 + 1 | 0;
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+            total = (total + ((i !== 1 ? i : null) ?? x)) * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3687,18 +3651,15 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value2;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            const value = total2;
-            if ((value | 0) > 0 && (value | 0) < 3) {
+            const value = i;
+            if (value > 0 && value < 3) {
               total ^= x;
             }
-            total = total * 7 + total2 + 1 | 0;
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < x);
+            total = total * 7 + i + 1 | 0;
+          } while (++i < x);
           return total;
         }
 
@@ -3727,16 +3688,13 @@ public sealed class LoopTransferTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            if (!(total2 && DivideInt32(12, total2) > 4)) {
-              total = total * 7 + total2 + 1 | 0;
+            if (!(i && DivideInt32(12, i) > 4)) {
+              total = total * 7 + i + 1 | 0;
             }
-            value = total2 + 1 | 0;
-            total2 = value;
-          } while ((value | 0) < x);
+          } while (++i < x);
           return total;
         }
 
@@ -3785,15 +3743,12 @@ public sealed class LoopTransferTests : SyntaxTest
             value = Clone($v, value);
           });
           let value = new Probe$Closure0_0;
-          let value2;
           value.x = x;
           let total = 0;
-          let total2 = 0;
+          let i = 0;
           do {
-            total = (total + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
-            value2 = total2 + 1 | 0;
-            total2 = value2;
-          } while ((value2 | 0) < (value.x | 0));
+            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
+          } while (++i < (value.x | 0));
           return total;
         }
 
@@ -4449,8 +4404,7 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             if (!(item & 1)) {
               total = total * 7 + item + 1 | 0;
             }
@@ -4490,9 +4444,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) === 1) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item === 1) {
               break;
             }
             total = total * 7 + item + 1 | 0;
@@ -4532,9 +4485,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) === 2) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item === 2) {
               return total + item | 0;
             }
             total = total * 7 + item + 1 | 0;
@@ -4576,10 +4528,9 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             if (item) {
-              if ((item | 0) > 2) {
+              if (item > 2) {
                 break;
               }
               total = total * 7 + item + 1 | 0;
@@ -4625,12 +4576,11 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let result;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) < 1) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item < 1) {
               result = total - 1 | 0;
             } else {
-              result = (item | 0) === 2 ? total * 2 | 0 : total ^ item;
+              result = item === 2 ? total * 2 | 0 : total ^ item;
             }
             total = result * 7 + item + 1 | 0;
           }
@@ -4670,9 +4620,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) === 1) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item === 1) {
               break;
             }
             total = total * 7 + item + 1 | 0;
@@ -4725,9 +4674,8 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let result;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            switch (item | 0) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            switch (item) {
               case 1:
                 result = total + 4 | 0;
                 break;
@@ -4842,10 +4790,9 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) <= x) {
-              if ((item | 0) === 1) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item <= x) {
+              if (item === 1) {
                 total = total + item | 0;
               }
               total = total * 7 + item + 1 | 0;
@@ -4885,9 +4832,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            total = (total + ((item | 0) <= 1 ? total - 1 | 0 : total)) * 7 + item + 1 | 0;
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            total = (total + (item <= 1 ? total - 1 | 0 : total)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -4929,9 +4875,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            for (let j = 0; j < 3 && j !== (item | 0); j = j + 1 | 0) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            for (let j = 0; j < 3 && j !== item; j = j + 1 | 0) {
               total = total + j | 0;
             }
             total = total * 7 + item + 1 | 0;
@@ -4976,10 +4921,9 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             for (let j = 0; j < 3; j++) {
-              if (j !== (item | 0)) {
+              if (j !== item) {
                 total = total * 3 + j | 0;
               }
             }
@@ -5020,9 +4964,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            total = (total + (((item | 0) !== 1 ? item : null) ?? x)) * 7 + item + 1 | 0;
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            total = (total + ((item !== 1 ? item : null) ?? x)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -5059,9 +5002,8 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
-            if ((item | 0) > 0 && (item | 0) < 3) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
+            if (item > 0 && item < 3) {
               total ^= x;
             }
             total = total * 7 + item + 1 | 0;
@@ -5103,8 +5045,7 @@ public sealed class LoopTransferTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(0, x, 1, x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, x, 1, x + 1 | 0, 2]) {
             if (!(item && DivideInt32(12, item) > 4)) {
               total = total * 7 + item + 1 | 0;
             }
@@ -5167,8 +5108,7 @@ public sealed class LoopTransferTests : SyntaxTest
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
-          const array = Int32Array.of(0, value.x, 1, value.x + 1, 2);
-          for (const item of array) {
+          for (const item of [0, value.x | 0, 1, value.x + 1 | 0, 2]) {
             total = (total + Adjust(item, value$ref)) * 7 + item + 1 | 0;
           }
           return total;
@@ -6161,7 +6101,7 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
               if (!(j & 1)) {
                 total = total * 7 + j + 1 | 0;
@@ -6197,9 +6137,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
-              if ((j | 0) === 1) {
+              if (j === 1) {
                 break;
               }
               total = total * 7 + j + 1 | 0;
@@ -6234,9 +6174,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               const value = total + i | 0;
-              if ((j | 0) === 2) {
+              if (j === 2) {
                 return value + j | 0;
               }
               total = value * 7 + j + 1 | 0;
@@ -6273,10 +6213,10 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
               if (j) {
-                if ((j | 0) > 2) {
+                if (j > 2) {
                   break;
                 }
                 total = total * 7 + j + 1 | 0;
@@ -6317,12 +6257,12 @@ public sealed class LoopTransferTests : SyntaxTest
           let result;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               const value = total + i | 0;
-              if ((j | 0) < 1) {
+              if (j < 1) {
                 result = value - 1 | 0;
               } else {
-                result = (j | 0) === 2 ? value * 2 | 0 : value ^ j;
+                result = j === 2 ? value * 2 | 0 : value ^ j;
               }
               total = result * 7 + j + 1 | 0;
             }
@@ -6357,9 +6297,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           $exit0: for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
-              if ((j | 0) === 1) {
+              if (j === 1) {
                 break $exit0;
               }
               total = total * 7 + j + 1 | 0;
@@ -6407,9 +6347,9 @@ public sealed class LoopTransferTests : SyntaxTest
           let result;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
-              switch (j | 0) {
+              switch (j) {
                 case 1:
                   result = total + 4 | 0;
                   break;
@@ -6461,11 +6401,11 @@ public sealed class LoopTransferTests : SyntaxTest
           let total2;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               $step0: {
                 total2 = total + i | 0;
-                if ((j | 0) !== 1) {
-                  if ((j | 0) !== 2) {
+                if (j !== 1) {
+                  if (j !== 2) {
                     break $step0;
                   }
                 } else {
@@ -6512,10 +6452,10 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
-              if ((j | 0) <= x) {
-                if ((j | 0) === 1) {
+              if (j <= x) {
+                if (j === 1) {
                   total = total + j | 0;
                 }
                 total = total * 7 + j + 1 | 0;
@@ -6550,9 +6490,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               const value = total + i | 0;
-              total = (value + ((j | 0) <= 1 ? value - 1 | 0 : value)) * 7 + j + 1 | 0;
+              total = (value + (j <= 1 ? value - 1 | 0 : value)) * 7 + j + 1 | 0;
             }
           }
           return total;
@@ -6589,9 +6529,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
-              for (let k = 0; k < 3 && k !== (j | 0); k = k + 1 | 0) {
+              for (let k = 0; k < 3 && k !== j; k = k + 1 | 0) {
                 total2 = total2 + k | 0;
               }
               total = total2 * 7 + j + 1 | 0;
@@ -6631,10 +6571,10 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
               for (let k = 0; k < 3; k++) {
-                if (k !== (j | 0)) {
+                if (k !== j) {
                   total2 = total2 * 3 + k | 0;
                 }
               }
@@ -6670,8 +6610,8 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
-              total = (total + i + (((j | 0) !== 1 ? j : null) ?? x)) * 7 + j + 1 | 0;
+            for (let j = i; j < x; j++) {
+              total = (total + i + ((j !== 1 ? j : null) ?? x)) * 7 + j + 1 | 0;
             }
           }
           return total;
@@ -6703,9 +6643,9 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               let total2 = total + i | 0;
-              if ((j | 0) > 0 && (j | 0) < 3) {
+              if (j > 0 && j < 3) {
                 total2 ^= x;
               }
               total = total2 * 7 + j + 1 | 0;
@@ -6742,7 +6682,7 @@ public sealed class LoopTransferTests : SyntaxTest
           x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < x; j = j + 1 | 0) {
+            for (let j = i; j < x; j++) {
               total = total + i | 0;
               if (!(j && DivideInt32(12, j) > 4)) {
                 total = total * 7 + j + 1 | 0;
@@ -6801,7 +6741,7 @@ public sealed class LoopTransferTests : SyntaxTest
           value.x = x;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            for (let j = i; (j | 0) < (value.x | 0); j = j + 1 | 0) {
+            for (let j = i; j < (value.x | 0); j++) {
               total = (total + i + Adjust(j, value$ref)) * 7 + j + 1 | 0;
             }
           }
@@ -7568,14 +7508,12 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             if (!(ch & 1)) {
               total = total * 7 + ch + 1 | 0;
             }
@@ -7603,15 +7541,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) === 1) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch === 1) {
               break;
             }
             total = total * 7 + ch + 1 | 0;
@@ -7639,15 +7575,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) === 2) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch === 2) {
               return total + ch | 0;
             }
             total = total * 7 + ch + 1 | 0;
@@ -7677,16 +7611,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             if (ch) {
-              if ((ch | 0) > 2) {
+              if (ch > 2) {
                 break;
               }
               total = total * 7 + ch + 1 | 0;
@@ -7719,19 +7651,17 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let result;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) < 1) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch < 1) {
               result = total - 1 | 0;
             } else {
-              result = (ch | 0) === 2 ? total * 2 | 0 : total ^ ch;
+              result = ch === 2 ? total * 2 | 0 : total ^ ch;
             }
             total = result * 7 + ch + 1 | 0;
           }
@@ -7759,15 +7689,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) === 1) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch === 1) {
               break;
             }
             total = total * 7 + ch + 1 | 0;
@@ -7807,16 +7735,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let result;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            switch (ch | 0) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            switch (ch) {
               case 1:
                 result = total + 4 | 0;
                 break;
@@ -7860,16 +7786,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let ch;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
+          for (let i = 0; i < text.length; i++) {
             $step0: {
-              ch = _c1eba4adc0194ef4(text, i);
+              ch = text.charCodeAt(i);
               const value = ch;
               if ((value | 0) !== 1) {
                 if ((value | 0) !== 2) {
@@ -7912,16 +7836,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) <= x) {
-              if ((ch | 0) === 1) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch <= x) {
+              if (ch === 1) {
                 total = total + ch | 0;
               }
               total = total * 7 + ch + 1 | 0;
@@ -7949,15 +7871,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            total = (total + ((ch | 0) <= 1 ? total - 1 | 0 : total)) * 7 + ch + 1 | 0;
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            total = (total + (ch <= 1 ? total - 1 | 0 : total)) * 7 + ch + 1 | 0;
           }
           return total;
         }
@@ -7987,15 +7907,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            for (let j = 0; j < 3 && j !== (ch | 0); j = j + 1 | 0) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            for (let j = 0; j < 3 && j !== ch; j = j + 1 | 0) {
               total = total + j | 0;
             }
             total = total * 7 + ch + 1 | 0;
@@ -8028,16 +7946,14 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             for (let j = 0; j < 3; j++) {
-              if (j !== (ch | 0)) {
+              if (j !== ch) {
                 total = total * 3 + j | 0;
               }
             }
@@ -8066,15 +7982,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            total = (total + (((ch | 0) !== 1 ? ch : null) ?? x)) * 7 + ch + 1 | 0;
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            total = (total + ((ch !== 1 ? ch : null) ?? x)) * 7 + ch + 1 | 0;
           }
           return total;
         }
@@ -8099,15 +8013,13 @@ public sealed class LoopTransferTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
-            if ((ch | 0) > 0 && (ch | 0) < 3) {
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            if (ch > 0 && ch < 3) {
               total ^= x;
             }
             total = total * 7 + ch + 1 | 0;
@@ -8136,14 +8048,13 @@ public sealed class LoopTransferTests : SyntaxTest
         """,
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             if (!(ch && DivideInt32(12, ch) > 4)) {
               total = total * 7 + ch + 1 | 0;
             }
@@ -8173,7 +8084,6 @@ public sealed class LoopTransferTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -8199,8 +8109,8 @@ public sealed class LoopTransferTests : SyntaxTest
           value.x = x;
           let total = 0;
           const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (text.length | 0); i++) {
-            const ch = _c1eba4adc0194ef4(text, i);
+          for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
             total = (total + Adjust(ch, value$ref)) * 7 + ch + 1 | 0;
           }
           return total;

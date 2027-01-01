@@ -93,7 +93,9 @@ public sealed class LocalFunctionTests : TranslationTest
         """, [int.MinValue, -1, 0, 7, int.MaxValue], module =>
         {
             var methods = Functions(module);
-            Assert.False(methods["Escape"].Async);
+            Assert.True(methods["Escape"].Async);
+            Assert.Single(Calls(methods["Escape"], "IsInstance"));
+            Assert.Single(methods["Escape"].Body.ChildNodes.OfType<FunctionDeclaration>());
             Assert.True(methods["Publish"].Async);
             Assert.Empty(Calls(methods["Publish"], "CreateReference"));
             Assert.Single(methods["Publish"].Body.ChildNodes.OfType<FunctionDeclaration>());

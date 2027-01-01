@@ -72,9 +72,10 @@ internal static partial class RuntimeModule
 
     // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
     private static object? _boxes;
-    private static object? _references;
+    private static PrivateSlot? _references;
 
-    internal static bool IsReference(object? value) => _references != null && JsRuntime.HasKey(_references, value);
+    internal static bool IsReference(object? value) => _references != null && value != null &&
+        JsRuntime.Equal(JsRuntime.TypeOf(value), "object") && PrivateSlot.Read<object>(_references, value) != null;
 
     /// <summary>只承认由 Box 登记的对象。动态运算、格式化和原生参数投影共享这一身份判断。</summary>
     internal static bool IsBox(object? value) => _boxes != null && JsRuntime.HasKey(_boxes, value);
@@ -216,8 +217,9 @@ internal static partial class RuntimeModule
         // 字符串以 JS 原语传递，其他基元只承认由托管运行时创建的箱。接口集合由闭合元数据给出。
         var text = JsRuntime.Equal(JsRuntime.TypeOf(value), "string");
         if (JsRuntime.IsNotNullish(primitiveSources) && (text || IsBox(value)) &&
-            JsRuntime.ArrayIncludes(primitiveSources, text ? "System.String" : layout.TypeName)) return value;
-        if (text) return JsRuntime.Equal(typeName, "System.String") ? value : null;
+            JsRuntime.ArrayIncludes(primitiveSources, text ? StringTypeName :
+                layout.EnumMap != null ? "System.Enum" : layout.TypeName)) return value;
+        if (text) return JsRuntime.Equal(typeName, StringTypeName) ? value : null;
         if (layout.Task != null &&
             JsRuntime.Equal(typeName, "System.Threading.Tasks.Task"))
             return value;
@@ -262,8 +264,8 @@ internal static partial class RuntimeModule
             return copy;
         }
         if (value is not null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object") &&
-            JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy))
-            return JsRuntime.Invoke2(MetadataModule.Read(value).Copy, value, destination);
+            MetadataModule.Read(value).Copy is { } copier)
+            return JsRuntime.Invoke2(copier, value, destination);
         return value;
     }
 
@@ -279,7 +281,8 @@ internal static partial class RuntimeModule
     public static object? CreateReference(object? get, object? set)
     {
         var cell = JsRuntime.NewObject();
-        JsRuntime.SetAdd(_references ??= JsRuntime.NewWeakSet(), cell);
+        // 单元由这里独立分配。私有名与实例布局相互独立，复制 get/set 属性不能伪造托管引用。
+        PrivateSlot.Attach(_references ??= new PrivateSlot(), cell, cell);
         JsRuntime.Set(cell, "get", get);
         JsRuntime.Set(cell, "set", set);
         return cell;

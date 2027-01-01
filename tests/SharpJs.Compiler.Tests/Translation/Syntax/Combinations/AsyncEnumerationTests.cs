@@ -1505,7 +1505,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -1701,7 +1701,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -1899,7 +1899,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value2 ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value2.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -2278,7 +2278,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -2498,7 +2498,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -2720,7 +2720,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value2 ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value2.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -4411,7 +4411,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -4637,7 +4637,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -4865,7 +4865,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
               }
             } finally {
               if ((value2 ?? null) !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
+                const awaiter = GetAwaiter(value2.$i$System_2EPrivate_2ECoreLib_System_2EIAsyncDisposable$DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;
@@ -5722,8 +5722,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -5800,8 +5799,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -5880,8 +5878,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -5960,8 +5957,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -6046,8 +6042,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -6130,8 +6125,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -6223,8 +6217,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -6301,8 +6294,7 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
-            const array = Int32Array.of(x, x + 1, 3);
-            for (const item of array) {
+            for (const item of [x | 0, x + 1 | 0, 3]) {
               await 0;
               yield item;
             }
@@ -9382,9 +9374,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9464,9 +9455,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9548,9 +9538,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9632,9 +9621,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9722,9 +9710,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9810,9 +9797,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9907,9 +9893,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;
@@ -9989,9 +9974,8 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
             await 0;
-            const array = Int32Array.of(x, 0);
-            for (const item of array) {
-              if ((item | 0) < 0) {
+            for (const item of [x | 0, 0]) {
+              if (item < 0) {
                 return;
               }
               yield item;

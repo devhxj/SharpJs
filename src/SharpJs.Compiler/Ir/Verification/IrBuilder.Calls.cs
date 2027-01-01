@@ -318,6 +318,7 @@ public static partial class IrBuilder
                     TypePlan.InternalTypeKey(targetAsm, declaringType, targetInst.TypeArgs),
                     ctx.Session.MemberNames.Slot(targetAsm, targetHandle, targetInst))
                 {
+                    Instance = targetInst,
                     Signature = fullSig,
                     DeclaringScope = new(targetAsm.Name, framework)
                 };

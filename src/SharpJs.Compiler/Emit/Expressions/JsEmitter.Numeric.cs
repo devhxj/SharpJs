@@ -148,20 +148,25 @@ public static partial class JsEmitter
             || value is NumericLiteral { Value: >= 0 and <= int.MaxValue } number && number.Value == Math.Truncate(number.Value)
             ? value : Binary(Operator.BitwiseOr, value, Integer(0));
 
-    private static Expression Uint32Value(Expression value) =>
-        value is NumericLiteral { Value: >= 0 and <= uint.MaxValue } number && number.Value == Math.Truncate(number.Value)
-            ? value : Binary(Operator.UnsignedRightShift, value, Integer(0));
+    private static Expression Uint32Value(Expression value) => value switch
+    {
+        NumericLiteral { Value: >= 0 and <= uint.MaxValue } number when double.IsInteger(number.Value) => value,
+        UnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral { Value: <= -(double)int.MinValue } magnitude }
+            when double.IsInteger(magnitude.Value) => FloatingPoint(unchecked((uint)-(long)magnitude.Value)),
+        BinaryExpression { Operator: Operator.UnsignedRightShift } => value,
+        _ => Binary(Operator.UnsignedRightShift, value, Integer(0))
+    };
 
     private sealed partial class StructuredExpressionLowerer
     {
-        /// <summary>下标和 for-of 绑定的 Uint32Array 元素已经是无符号数。低字写回和无符号除余
-        /// 可以直接消费这个读值。范围检查、符号比较和其他视图仍走普通加载。</summary>
-        private Expression? UnsignedWord(ILInstruction value) => value switch
+        /// <summary>仅读低字时，Int32Array 和 Uint32Array 的符号解释不影响结果。
+        /// 无符号除余则必须有实际视图的证明，不能仅凭 ldelema 的声明类型。</summary>
+        private Expression? ArrayWord(ILInstruction value, bool unsigned) => value switch
         {
             LdLoc { IsAddress: false, Variable.IterationCoercion: "i4" } item => Variable(item.Variable),
-            Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true },
-                Children: [var array, var index] } =>
-                new MemberExpression(Lower(array), Lower(index), computed: true, optional: false),
+            Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4" } element,
+                Children: [var array, var index] } when !unsigned || element.Storage is { IsUInt32: true } =>
+                VectorPosition(array, index),
             _ => null
         };
 
@@ -177,7 +182,7 @@ public static partial class JsEmitter
             {
                 if (!unsigned) return Signed(value);
                 if (Int32Range.Of(value) is { Min: >= 0 }) return Lower(value);
-                return UnsignedWord(value) ?? Uint32Value(Lower(value));
+                return ArrayWord(value, unsigned: true) ?? Uint32Value(Lower(value));
             }
             var result = Binary(op, Operand(left), Operand(right));
             // 非负 i4 求余不可能产生 -0 或超出有符号范围。其他路径仍须恢复 i4 位模式。
@@ -275,7 +280,7 @@ public static partial class JsEmitter
             else if (value is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.ShrUn } shift })
                 result = new(Binary(Operator.UnsignedRightShift, LowInt32Bits(value.Children[0]),
                     LowInt32Bits(ShiftCount(shift, value.Children[1]))), uint.MaxValue);
-            else if (UnsignedWord(value) is { } word)
+            else if (ArrayWord(value, unsigned: false) is { } word)
                 result = new(word, uint.MaxValue);
             else if (value is ComparisonValue or Instruction { Operation: BoundBinary { ComparisonKind: not null } })
                 return new(LowerBoolean(value), 1);
@@ -335,13 +340,36 @@ public static partial class JsEmitter
     // 标记挂在被调用的成员上，调用节点仍可承载 Source Map 位置。
     private static readonly object IntegerTruncation = new();
 
-    private static Expression LowBits(Expression value, int width) =>
-        value is CallExpression { Callee.UserData: var marker, Arguments: [NumericLiteral bits, Expression operand] }
-            && marker == IntegerTruncation && bits.Value >= width ? operand : value;
-
-    private static Expression TruncateBigInt(int width, Expression value, bool unsigned)
+    private static Expression LowBits(Expression value, int width)
     {
-        value = LowBits(value, width);
+        if (value is CallExpression { Callee.UserData: var marker, Arguments: [NumericLiteral bits, Expression operand] }
+            && marker == IntegerTruncation && bits.Value >= width) return operand;
+        // 按位运算的低位仅由相同位置的输入位决定。只在外层已经截断时移除内层扩展，
+        // 右移、比较、除余和检查算术都必须看到原来的符号和宽度。
+        Expression result;
+        if (value is NonLogicalBinaryExpression { Operator: Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor } binary)
+        {
+            var left = LowBits(binary.Left, width);
+            var right = LowBits(binary.Right, width);
+            if (left == binary.Left && right == binary.Right) return value;
+            result = Binary(binary.Operator, left, right);
+        }
+        else if (value is NonUpdateUnaryExpression { Operator: Operator.BitwiseNot } not)
+        {
+            var input = LowBits(not.Argument, width);
+            if (input == not.Argument) return value;
+            result = Unary(not.Operator, input);
+        }
+        else return value;
+        result.UserData = value.UserData;
+        return result;
+    }
+
+    private static Expression TruncateBigInt(int width, Expression value, bool unsigned, bool combineOnly = false)
+    {
+        var bitsValue = LowBits(value, width);
+        if (combineOnly && bitsValue == value) return value;
+        value = bitsValue;
         BigInteger? constant = value switch
         {
             BigIntLiteral literal => literal.Value,

@@ -50,6 +50,20 @@ internal static partial class UnsafeModule
         return At(origin, JsRuntime.IntegerValue(index) * origin.Output.Size, origin.Output);
     }
 
+    /// <summary>把按字节投影的托管存储复制到字节视图。先完成快照，再写目标，以保留重叠语义。</summary>
+    /// <remarks>切片可能落在结构体中间。首尾只复制指定字节，每个覆盖的源元素只编码一次。
+    /// 布尔值需要归一化，其他宽度还涉及元素转换，均由原有逐元素路径处理。</remarks>
+    internal static bool TryCopyBytes(ReinterpretedAddress source, int start, object? output, int target, int count)
+    {
+        if (source.Window != null || source.Output.Size != 1 || source.Output.Boolean ||
+            source.Output.Format == null || !JsRuntime.IsBufferView(output) || ArrayModule.ViewStride(output) != 1)
+            return false;
+        int offset = source.Offset + start;
+        var view = Snapshot(source, offset, count, false);
+        ArrayModule.CopyView(output, target, JsRuntime.AsBytes(view), offset % source.Input.Size, count);
+        return true;
+    }
+
     private static object? ReadProjected(object? view, object? index) => Borrow(ProjectedAt(view, index));
     private static void WriteProjected(object? view, object? index, object? value)
         => Transfer(ProjectedAt(view, index), value, true);

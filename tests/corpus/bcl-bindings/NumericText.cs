@@ -4,6 +4,32 @@ using SharpJs.Web;
 [Chunk("numeric-text.js")]
 public static class NumericText
 {
+    public static string NativeInteger(double value) =>
+        double.ConvertToIntegerNative<int>(value) + "/" + float.ConvertToIntegerNative<int>((float)value);
+
+    public static int Integer(string text) => int.Parse(text, CultureInfo.InvariantCulture);
+    public static int StyledInteger(string text, int style) =>
+        int.Parse(text, (NumberStyles)style, CultureInfo.InvariantCulture);
+    public static long WideInteger(string text) => long.Parse(text, CultureInfo.InvariantCulture);
+
+    public static bool RandomRange(int bound)
+    {
+        var local = new Random();
+        for (int i = 0; i < 16; i++)
+        {
+            int a = local.Next(bound);
+            int b = Random.Shared.Next(bound);
+            if (bound == 0 ? a != 0 || b != 0 : a < 0 || a >= bound || b < 0 || b >= bound) return false;
+        }
+        return true;
+    }
+
+    public static int SeededRandom(int seed)
+    {
+        var random = new Random(seed);
+        return random.Next(999) * 1000 + random.Next(999);
+    }
+
     public static string Defaults(uint u, float f, double d)
     {
         var culture = CultureInfo.InvariantCulture;
@@ -16,6 +42,14 @@ public static class NumericText
         return ((float)value).ToString(spec, culture) + "/" + value.ToString(spec, culture) +
             "/" + value.ToString(spec) + "/" + (-15).ToString("x4", culture);
     }
+
+    public static string GroupInteger(int value) =>
+        value.ToString("N0", CultureInfo.InvariantCulture) + "/" + value.ToString("n")
+        + "/" + value.ToString("N4") + "/" + value.ToString("F2");
+
+    public static string FormattedLabels(int index, double amount) =>
+        $"[{index:00}] {amount:C0}" + "/" + index.ToString("0000", CultureInfo.InvariantCulture)
+        + "/" + index.ToString("c", CultureInfo.InvariantCulture);
 
     public static string Buffer(int size)
     {

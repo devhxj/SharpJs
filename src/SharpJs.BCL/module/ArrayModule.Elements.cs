@@ -53,7 +53,9 @@ internal static partial class ArrayModule
     [Jazor(Op.Import, RuntimeOp.ArrayBoundsFailure)]
     public static object? ThrowIndexOutOfRange() => throw new IndexOutOfRangeException();
 
-    private static int CheckArrayIndex(object? arr, object? idx)
+    /// <summary>在取址点检查位置。仅当索引有效时才会继续求值复合赋值的右操作数。</summary>
+    [Jazor(Op.Import, RuntimeOp.CheckArrayIndex)]
+    public static int CheckArrayIndex(object? arr, object? idx)
     {
         RuntimeModule.EnsureNotNull(arr);
         var raw = JsRuntime.ToNumber(idx);

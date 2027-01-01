@@ -37,7 +37,9 @@ public static partial class IrBuilder
             case ILOpCode.Ldstr:
             {
                 var value = ctx.OwnerAssembly.Metadata.GetUserString((UserStringHandle)insn.Reference);
-                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Object), StackType.Object, value));
+                // ldstr 的栈类别是引用，但实际类型恒为 string。保留它供 stelem.ref 等写入验证使用。
+                var slot = ctx.Push(StackType.Object, exactType: PrimitiveSignature.Decode(PrimitiveTypeCode.String));
+                ctx.Ops.Add(new IrLoadConst(slot, StackType.Object, value));
                 return true;
             }
 

@@ -60,6 +60,8 @@ public static partial class JsEmitter
                 if (instruction is Instruction { Operation: BoundLoadConst { Value: ReflectionInput data } })
                     module.UseReflection(data, parent);
                 if (!visited.Add(instruction)) return;
+                if (!module.UsesWorkers && instruction is DelegateValue { FixedMethod: not null })
+                    module.UseHelper(RuntimeOp.DelegateBindInstance);
                 if (instruction is Instruction node)
                 {
                     module.CollectOperation(node.Operation, observeCall: false);

@@ -149,7 +149,7 @@ public sealed class StatementFormTests : SyntaxTest
           while (x > 0) {
             const value = total;
             total = value + 1 | 0;
-            if ((value | 0) >= x) {
+            if (value >= x) {
               break;
             }
           }

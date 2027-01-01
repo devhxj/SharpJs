@@ -82,7 +82,7 @@ public sealed class ReferenceTests : SyntaxTest
 
         function Get(a, b) {
           b.set(a * 2 | 0);
-          return (a | 0) > 0 ? 1 : 0;
+          return a > 0 ? 1 : 0;
         }
         export function Run(x) {
           x |= 0;

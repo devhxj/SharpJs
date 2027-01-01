@@ -13,6 +13,10 @@ internal sealed class BindingFacts(RuntimeCallFacts? runtime = null, AssemblySet
 {
     internal RuntimeCallFacts? Runtime { get; } = runtime;
     internal AssemblySet? Assemblies { get; } = assemblies;
+    // 字符串字面量没有构造指令。仅在需要核对类型测试时解析一次当前编译的核心库定义。
+    internal string? StringTypeKey => field ??= Assemblies != null &&
+        FrameworkTypeInfo.TryFindCoreType(Assemblies, typeof(string).FullName!, out var image, out var definition)
+        ? Emit.TypePlan.InternalTypeKey(image, definition, default) : null;
     internal LambdaBodies Lambdas { get; } = new();
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), IteratorSource> iterators = [];
     internal readonly record struct IteratorSource(AsyncIterationProtocol? Async, bool HasCleanup);
@@ -35,15 +39,24 @@ internal sealed class BindingFacts(RuntimeCallFacts? runtime = null, AssemblySet
     internal VerifiedBindingFacts Managed(IrInternalStaticCallTarget target) =>
         managed.GetValueOrDefault((target.Assembly, target.Handle));
 
+    // 归约和布局转换可能跨越多个 CoreLib 方法。只记录不需要泛型上下文、无异常区域且直接返回
+    // 的已验证方法。证明按实际被调用的定义读取，无需重新反编译，也不依赖发射顺序。
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), VerifiedOperationList> coreBodies = [];
+    internal VerifiedOperationList? CoreBody(LoadedAssembly image, MethodDefinitionHandle handle) =>
+        coreBodies.TryGetValue((image, handle), out var body) ? body : null;
+
     /// <summary>从普通托管方法提取事实。初始化器可能抛出异常，不能随调用一起省略。</summary>
     internal void ObserveManaged(IrMethod implementation)
     {
-        if (implementation.Assembly is not { } assembly || !implementation.Instantiation.IsEmpty ||
-            implementation.IsInstance) return;
+        if (implementation.Assembly is not { } assembly || !implementation.Instantiation.IsEmpty) return;
         var reader = assembly.Metadata;
         var owner = reader.GetMethodDefinition(implementation.MethodHandle).GetDeclaringType();
         if (TypeFacts.HasPreciseInitializer(reader, reader.GetTypeDefinition(owner))) return;
-        var facts = VerifiedMethodSemantics.Read(implementation).ReadBindingFacts();
+        var body = VerifiedMethodSemantics.Read(implementation);
+        if (implementation.IsSingleBlock && FrameworkAssembly.IsCoreDefinition(assembly))
+            coreBodies[(assembly, implementation.MethodHandle)] = body.Blocks[0].Operations;
+        if (implementation.IsInstance) return;
+        var facts = body.ReadBindingFacts();
         if (facts.Rewrite != ScalarRewrite.None)
             managed[(assembly, implementation.MethodHandle)] = facts;
     }
@@ -57,20 +70,6 @@ internal sealed class BindingFacts(RuntimeCallFacts? runtime = null, AssemblySet
             implementation.MethodHandle != source.Handle) return;
         var method = VerifiedMethodSemantics.Read(implementation);
         var facts = method.ReadBindingFacts();
-        // 直接检查实现的参数表示和已验证的操作。绑定签名只负责找到实现，不能替代行为证明。
-        facts = facts with
-        {
-            OrdinalEquality = facts.OrdinalEquality && implementation.HasPrimitiveSignature(
-                PrimitiveTypeCode.Boolean, PrimitiveTypeCode.String, PrimitiveTypeCode.String),
-            StringLength = facts.StringLength && implementation.HasPrimitiveSignature(
-                PrimitiveTypeCode.Int32, PrimitiveTypeCode.String),
-            StringCharacter = facts.StringCharacter && implementation.HasPrimitiveSignature(
-                PrimitiveTypeCode.Char, PrimitiveTypeCode.String, PrimitiveTypeCode.Int32)
-        };
-        // 只有完整方法体及 CLR 参数签名同时匹配，才允许当前行申请对应的字符串变换。
-        if (facts.OrdinalEquality) facts = facts with { Rewrite = ScalarRewrite.StringEquality };
-        else if (facts.Concatenation) facts = facts with { Rewrite = ScalarRewrite.Concatenate };
-        else if (facts.StringLength) facts = facts with { Rewrite = ScalarRewrite.StringLength };
         if (facts == default) return;
         implementations[entry] = facts;
         HasConcatenation |= facts.Concatenation;

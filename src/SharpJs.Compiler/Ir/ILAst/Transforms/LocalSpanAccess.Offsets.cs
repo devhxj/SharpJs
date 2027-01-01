@@ -107,20 +107,20 @@ internal sealed partial class LocalSpanAccess
     private ILInstruction Shift(ILInstruction index, int start, Instruction site)
     {
         if (start == 0) return index;
-        if (Constant(index) is { } offset) return Number(start + offset, site);
+        if (Constant(index) is { } offset) return Instruction.Int32(start + offset, site);
         if (index is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Sub },
             Children: [Instruction { Operation: BoundLoadConst { Value: int length } }, var amount] })
             return Difference(unchecked(start + length), amount, site);
-        return Add(index, Number(start, site), site);
+        return Add(index, Instruction.Int32(start, site), site);
     }
 
     private ILInstruction Difference(int length, ILInstruction amount, Instruction site)
     {
-        if (Constant(amount) is { } count) return Number(unchecked(length - count), site);
+        if (Constant(amount) is { } count) return Instruction.Int32(unchecked(length - count), site);
         if (amount is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add },
                 Children: [Instruction { Operation: BoundLoadConst { Value: int prefix } }, var tail] })
             return Difference(unchecked(length - prefix), tail, site);
         return new Instruction(new BoundBinary(StackType.Int32, IrBinaryOp.Sub, false), StackType.Int32,
-            [Number(length, site), amount], site.Origin);
+            [Instruction.Int32(length, site), amount], site.Origin);
     }
 }

@@ -80,7 +80,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           function Sum(n) {
-            return (n | 0) > 0 ? n + Sum(n - 1 | 0) | 0 : 0;
+            return n > 0 ? n + Sum(n - 1 | 0) | 0 : 0;
           }
           return Sum(x);
         }
@@ -200,12 +200,12 @@ public sealed class LocalFunctionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           function Even(n) {
-            return ((n | 0) <= 0 || Odd(n - 1 | 0)) | 0;
+            return (n <= 0 || Odd(n - 1 | 0)) | 0;
           }
           function Odd(n) {
-            return ((n | 0) > 0 && Even(n - 1 | 0)) | 0;
+            return (n > 0 && Even(n - 1 | 0)) | 0;
           }
-          return (Even(x) | 0) !== 0 ? 1 : 0;
+          return Even(x) ? 1 : 0;
         }
 
         """u8,

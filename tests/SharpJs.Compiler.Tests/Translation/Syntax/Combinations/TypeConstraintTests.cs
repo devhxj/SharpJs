@@ -418,7 +418,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => $t.$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
           return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
@@ -821,8 +821,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value = null;
-          return value?.$i$Example_Probe_2FI$Get() ?? EnsureNotNull(a).$i$Example_Probe_2FI$Get();
+          return null?.$i$Example_Probe_2FI$Get() ?? EnsureNotNull(a).$i$Example_Probe_2FI$Get();
         }
         export function Run(x) {
           x |= 0;
@@ -1346,7 +1345,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class S {
           constructor() {
@@ -1372,7 +1371,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => $t.$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
           return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
@@ -2462,7 +2461,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => $t.$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
           return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
@@ -3706,7 +3705,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).Get(...$a), "[Example]Probe/C::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => $t.Get(...$a), "[Example]Probe/C::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
           return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
@@ -4179,8 +4178,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value = null;
-          return value?.Get() ?? EnsureNotNull(a).Get();
+          return null?.Get() ?? EnsureNotNull(a).Get();
         }
         export function Run(x) {
           x |= 0;
@@ -4718,7 +4716,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class S {
           constructor() {
@@ -4744,7 +4742,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => $t.$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
           return callback() * 10 + callback() | 0;
         }
         export function Run(x) {

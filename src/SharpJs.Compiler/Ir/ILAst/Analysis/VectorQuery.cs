@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Ir.ILAst;
 internal readonly record struct VectorQuery(ILInstruction Source, BoundNewArray Vector,
     ExpressionFactoryValue Callback, RuntimeCallFacts.Projection Shape)
 {
-    internal Int32Range? ElementRange => Vector.Layout.Storage.TruncatesInt32 ? new(int.MinValue, int.MaxValue) : null;
+    internal Int32Range? ElementRange => Int32Range.VectorItem(Vector.Layout);
     internal Int32Range? IndexRange => Vector.InitializerCount > 0 ? new(0, Vector.InitializerCount - 1) : null;
 
     /// <summary>仅在确定采用原生向量方法之后标记本次独占的回调表达式。</summary>

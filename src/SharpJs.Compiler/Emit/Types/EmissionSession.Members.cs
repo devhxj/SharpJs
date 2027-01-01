@@ -36,6 +36,10 @@ public static partial class JsEmitter
                     continue;
                 var f = metadata.GetFieldDefinition(fh);
                 var isStatic = f.Attributes.HasFlag(FieldAttributes.Static);
+                // ldtoken 和 ldsflda 所需的 RVA 字节已经由原映像投影。不能为未访问的
+                // 数据块再构造一个全零结构体，尤其不能在循环导入期间读取它的类声明。
+                if (isStatic && f.GetRelativeVirtualAddress() != 0 &&
+                    !reachability.Fields.Any(field => field.Assembly == asm && field.Handle == fh)) continue;
                 if (!hasLayout && !isStatic) continue;
                 var fType = f.DecodeSignature(formatter, typeInst);
                 var isVt = TypeFacts.NeedsValueCopy(set, fType, formatter);

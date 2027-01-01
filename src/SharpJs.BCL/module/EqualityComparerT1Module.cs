@@ -20,8 +20,8 @@ internal static class EqualityComparerT1Module
         if (JsRuntime.StrictEquals(left, right)) return true;
         if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right)) return false;
         var layout = MetadataModule.Read(comparer);
-        if (layout.OrdinalComparer)
-            return RuntimeModule.IsString(left) && RuntimeModule.IsString(right) ? StringComparerModule.OrdinalEquals(comparer, left, right) :
+        if (layout.BuiltinStringComparer)
+            return RuntimeModule.IsString(left) && RuntimeModule.IsString(right) ? StringComparerModule.StringEquals(comparer, left, right) :
                 RuntimeModule.FieldEquals(left, right, "System.Object");
         var tag = layout.DefaultComparisonType!;
         return RuntimeModule.ValueEquals(ComparerArgument(left, tag), ComparerArgument(right, tag), tag);
@@ -33,8 +33,8 @@ internal static class EqualityComparerT1Module
     {
         RuntimeModule.EnsureNotNull(comparer);
         var layout = MetadataModule.Read(comparer);
-        if (layout.OrdinalComparer)
-            return JsRuntime.IsNullish(value) || RuntimeModule.IsString(value) ? StringComparerModule.OrdinalHash(comparer, value) :
+        if (layout.BuiltinStringComparer)
+            return JsRuntime.IsNullish(value) || RuntimeModule.IsString(value) ? StringComparerModule.StringHash(comparer, value) :
                 HashCodeModule.ValueHash(value, "System.Object");
         if (JsRuntime.IsNullish(value)) return 0;
         var tag = layout.DefaultComparisonType!;
@@ -67,7 +67,7 @@ internal static class EqualityComparerT1Module
     {
         RuntimeModule.EnsureNotNull(comparer);
         var layout = MetadataModule.Read(comparer);
-        if (layout.OrdinalComparer) return StringComparerModule.OrdinalEquals(comparer, left, right);
+        if (layout.BuiltinStringComparer) return StringComparerModule.StringEquals(comparer, left, right);
         return RuntimeModule.ValueEquals(left, right, layout.DefaultComparisonType ?? tag);
     }
 
@@ -79,7 +79,7 @@ internal static class EqualityComparerT1Module
     {
         RuntimeModule.EnsureNotNull(comparer);
         var layout = MetadataModule.Read(comparer);
-        if (layout.OrdinalComparer) return StringComparerModule.OrdinalHash(comparer, value);
+        if (layout.BuiltinStringComparer) return StringComparerModule.StringHash(comparer, value);
         return HashCodeModule.ValueHash(value, layout.DefaultComparisonType ?? tag);
     }
 }

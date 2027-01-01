@@ -179,7 +179,7 @@ internal sealed class InlineTemplate(Expression root)
                 // 与算术降低使用的 Math 内建函数相同。只穿过全局纯运算的首实参，不把普通属性访问提前。
                 case CallExpression { Optional: false,
                     Callee: MemberExpression { Object: Identifier { Name: "Math" } math, Computed: false, Optional: false,
-                        Property: Identifier { Name: "min" or "max" } } } call when JsGlobal.IsReference(math) &&
+                        Property: Identifier { Name: "min" or "max" or "sqrt" or "fround" } } } call when JsGlobal.IsReference(math) &&
                         call.Arguments.Count > 0 && call.Arguments[0] is Expression first:
                     expression = first;
                     break;

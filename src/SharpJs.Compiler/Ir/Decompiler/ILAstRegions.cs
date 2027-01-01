@@ -270,13 +270,13 @@ internal sealed partial class ILAstTranslation
         // particular a transfer from a case or a loop still needs a break.
         private Flow JoinLabel(string name, Flow body)
         {
-            bool needed = false;
+            int jumps = 0;
             Flow Trim(Flow node, bool tail)
             {
                 if (node is Exit jump && jump.Name == name)
                 {
                     if (tail && !jump.Continue) return Group([]);
-                    needed = true;
+                    jumps++;
                     return jump;
                 }
                 if (node is Sequence pair)
@@ -291,7 +291,38 @@ internal sealed partial class ILAstTranslation
                 return RewriteChildren(node, child => Trim(child, false));
             }
             var trimmed = Trim(body, true);
-            return needed ? new Label(name, trimmed) : trimmed;
+            if (jumps == 0) return trimmed;
+            return SwitchContinuation(name, trimmed, jumps) ?? new Label(name, trimmed);
+        }
+
+        /// <summary>还原 switch 中跳到公共后继的 break 和跳过后继的 continue。</summary>
+        /// <remarks>要求有 default，且每条命名跳转都在分支末尾。只允许跨越无处理器的
+        /// try/finally，此时两种跳转仍各自执行一次清理。catch 正常返回也可能到达原来的
+        /// continue，不能把它只放在 switch 内。循环的非平凡步进随后仍由 BeforeStep 接管。</remarks>
+        private Flow? SwitchContinuation(string name, Flow body, int jumps)
+        {
+            if (body is not Sequence(var first, LoopTransfer { Continue: true } step)) return null;
+            var selection = first switch
+            {
+                Selection direct => direct,
+                Protected { Body: Selection inner, Handlers.Length: 0, Fault: false, Search: false,
+                    Register: false } => inner,
+                _ => null
+            };
+            if (selection == null || !selection.Arms.Any(a => a.Labels is [null])) return null;
+            foreach (var arm in selection.Arms)
+            {
+                if (arm.Break) continue;
+                var end = arm.Body is Sequence pair ? pair.Next : arm.Body;
+                if (end is not Exit { Continue: false } jump || jump.Name != name) return null;
+                jumps--;
+            }
+            if (jumps != 0) return null;
+
+            var result = selection with { Arms = [.. selection.Arms.Select(arm => arm.Break
+                ? arm with { Break = false, Body = ReturnTransform.Empty(arm.Body) ? step : new Sequence(arm.Body, step) }
+                : arm with { Break = true, Body = arm.Body is Sequence pair ? pair.First : Group([]) })] };
+            return first is Protected region ? region with { Body = result } : result;
         }
 
         // A continue in a lowered for must execute the whole increment,

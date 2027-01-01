@@ -97,6 +97,15 @@ internal sealed class DelegateValue(BoundLoadFunction method, BoundNewDelegate c
 {
     public BoundLoadFunction Method { get; } = method;
     public BoundNewDelegate Creation { get; } = creation;
+    /// <summary>只有不含参数适配、结果复制和虚分派的封闭引用类型方法可直接绑定 JS this。</summary>
+    /// <remarks>接收者的非空性在构造点核实。需要 Worker 入口的模块须保留接收显式首参的适配器。</remarks>
+    internal IrInstanceCallTarget? InstanceMethod => Creation.Boundary == null &&
+        Method.Arity == Creation.InvokeArity + 1 && Method.Invocation.Receiver != null &&
+        Method.ForwardedCall?.Target is IrInstanceCallTarget { IsConstructorCall: false, ReceiverIsByRef: false,
+            ReceiverIsValueType: false, ConstrainedNeedsBox: false, NativeReceiver: false } target ? target : null;
+
+    internal IrInstanceCallTarget? FixedMethod =>
+        InstanceMethod is { HasManagedOwner: true, FixedImplementation: true } method ? method : null;
     public override ILInstruction[] Children { get; } = [target];
     public override InstructionFlags DirectFlags => InstructionFlags.SideEffect | InstructionFlags.MayThrow;
 }
@@ -141,6 +150,8 @@ internal sealed class OrderedValue(List<StLoc> prefix, ILInstruction value) : IL
 
 internal sealed class AssignmentResult(StLoc store) : ILInstruction(store.Variable!.StackType, store.Origin)
 {
+    /// <summary>循环恢复已证明这一步不可能溢出。保留完整存储，供后续读写与作用域分析使用。</summary>
+    internal (IrBinaryOp Operation, bool Prefix)? UnitStep { get; init; }
     public override ILInstruction[] Children { get; } = [store];
     public StLoc Store => (StLoc)Children[0];
     public override InstructionFlags DirectFlags => InstructionFlags.MayWriteLocals;

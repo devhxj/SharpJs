@@ -65,20 +65,25 @@ internal static partial class MethodStructurer
         variables.Recount();
         if (new RecoveredStores(function).Run()) variables.Recount();
         new DeclareVariables(function).Run(function.Body);
+        // C# 会在求值含写入的实参之前保存调用目标。只有合并了不可重绑定的别名，
+        // 才能逐项核对原委托或指针的全部用途，保留真正可能变化的目标快照。
+        if (new StableAliases(function).Run()) variables.Recount();
         var delegates = new LocalDelegateCalls(function);
-        if (delegates.Run()) variables.Recount();
+        bool callsChanged = delegates.Run();
+        if (callsChanged) variables.Recount();
         if (delegates.ProjectedFrame)
         {
             VectorInitializer.Complete(function, local: false);
             InlineComponents(_ => false);
         }
-        if (function.Bindings != null && new EnumeratorRecovery(function).Run())
-            variables.Recount();
-        if (new StableAliases(function).Run()) variables.Recount();
+        bool loopsChanged = function.Bindings != null && new EnumeratorRecovery(function).Run();
+        if (loopsChanged) variables.Recount();
+        if ((loopsChanged || callsChanged) && new StableAliases(function).Run()) variables.Recount();
         if (new IntegerLocals(function).Run()) InlineComponents(_ => false);
         copies.Run();
-        if (copies.HasComponents || copies.HasVectorView) variables.Recount();
-        if (copies.HasComponents && new ComponentProjection(function).Run()) InlineComponents(_ => false);
+        if (copies.HasComponents || copies.HasVectorView || copies.FoldedStores) variables.Recount();
+        if (copies.HasComponents && new ComponentProjection(function).Run() || copies.FoldedStores)
+            InlineComponents(_ => false);
         var arrays = new LocalArrayAccess(function);
         if (copies.HasVectorView)
         {

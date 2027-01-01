@@ -88,7 +88,54 @@ public sealed class LocalDelegateTests : TranslationTest
             var functions = Functions(module);
             Assert.Single(Calls(functions["Virtual"], "CreateDelegate"));
             Assert.Single(Calls(functions["Boundary"], "CreateDelegate"));
-            Assert.Single(Calls(functions["Identity"], "CreateDelegate"));
-            Assert.Single(Calls(functions["Make"], "CreateDelegate"));
+            Assert.Single(Calls(functions["Identity"], "BindDelegate"));
+            Assert.Single(Calls(functions["Make"], "BindDelegate"));
+        });
+
+    [Fact]
+    public Task FixedSlotsBindOnceAndRetainTheirDelegateIdentity() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            private sealed class Counter(int value)
+            {
+                public int Next(int n) => value += n;
+            }
+            public static int SameTarget(int x)
+            {
+                var counter = new Counter(x);
+                Func<int, int> first = counter.Next, second = counter.Next;
+                if (first != second || ReferenceEquals(first, second)) return -1;
+                return first(x) + second(3);
+            }
+            public static int DifferentTargets(int x)
+            {
+                Func<int, int> first = new Counter(x++).Next, second = new Counter(x++).Next;
+                if (first == second) return -1;
+                return first(x) * 10 + second(x);
+            }
+            public static int MutableCapture(int x)
+            {
+                int Add(int n) => x += n;
+                return Add(1) * 10 + Add(2);
+            }
+        }
+        """, [int.MinValue, -7, 0, 4, int.MaxValue], module =>
+        {
+            var functions = Functions(module);
+            foreach (var name in new[] { "SameTarget", "DifferentTargets" })
+            {
+                var method = functions[name];
+                Assert.Equal(2, Calls(method, "BindDelegate").Count());
+                Assert.Empty(Nodes(method).OfType<ArrowFunctionExpression>());
+                Assert.Equal(name == "SameTarget" ? 1 : 2, Nodes(method).OfType<NewExpression>().Count());
+            }
+            // 新的绑定依赖会让模块重新规划。缓存调用和重新生成的声明都必须省略捕获帧。
+            var capture = functions["MutableCapture"];
+            var add = Assert.Single(capture.Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Single(add.Params);
+            Assert.Equal(2, Calls(capture, add.Id!.Name).Count());
+            Assert.All(Calls(capture, add.Id.Name), call => Assert.Single(call.Arguments));
         });
 }

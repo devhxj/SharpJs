@@ -7,6 +7,14 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/NumericModule.js")]
 internal static partial class NumericModule
 {
+    // CoreCLR 在原语分支递归调用自身，由 JIT 替换。Native 使用目标宿主的截断语义。
+    // 只匹配闭合的 Int32，其他位宽和返回自定义整数的分支不能套用 ToInt32。
+    [Jazor(Op.Inline, "generic<1> int32 System.Double::ConvertToIntegerNative(float64)", "__arg1 | 0",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "NumericText.NativeInteger")]
+    [Jazor(Op.Inline, "generic<1> int32 System.Single::ConvertToIntegerNative(float32)", "__arg1 | 0",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "NumericText.NativeInteger")]
+    public static extern int NativeIntegerFromFloat(double value);
+
     [Jazor(Op.Import, "instance string System.Int32::ToString(System.IFormatProvider)",
         DifferentialCase = "language:bcl/DecimalRounding.cs")]
     [Jazor(Op.Import, "instance string System.Int64::ToString(System.IFormatProvider)",

@@ -5,7 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>ES2022 的逐值运算没有原生向量指令。TensorPrimitives 的 Wasm 批量内核独立探测能力。</summary>
 [Chunk("bcl/VectorModule.js")]
-internal static class VectorModule
+internal static partial class VectorModule
 {
     [Jazor(Op.Inline, "bool System.Numerics.Vector::get_IsHardwareAccelerated()", "false", DifferentialCase = "VectorCapabilities.Validate")]
     [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.Vector64::get_IsHardwareAccelerated()", "false", DifferentialCase = "VectorCapabilities.Validate")]

@@ -94,6 +94,16 @@ internal static partial class TaskModule
 
     internal static object? ResolveTask(object? task, object? value) => CompleteTask(task, value, null);
 
+    // 读完成记录方能区分取消和异常，并保留嵌套 Task 的 CLR 返回值及 WhenAll 的完整异常集。
+    private static void ForwardCompletion(object? input, object output, BoundaryProjection? projection)
+    {
+        var completion = Completion(input);
+        if (completion.Status == ValueTaskSourceStatus.Succeeded)
+            CompleteTask(output, completion.Result, projection);
+        else
+            FailTask(output, completion.Error, completion.Status == ValueTaskSourceStatus.Canceled, completion.Errors);
+    }
+
     /// <summary>保留 CLR 结果的身份，在同一 Promise 的完成点投影 JS 结果。</summary>
     /// <remarks>直接 resolve 另一个 Task 会采纳它的完成状态。嵌套任务只通知外层的继续执行，
     /// 等待器通过私有状态取得真正的内层任务。失败、取消和未完成都不应阻塞外层。</remarks>
@@ -311,7 +321,7 @@ internal static partial class TaskModule
     public static object? StartAsyncBuilder(object? builder, object? stateMachine, Action<object?> moveNext)
     {
         var sm = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(stateMachine));
-        JsRuntime.Invoke1(ContextModule.CaptureCallback(moveNext, CallbackDispatch.Caller), sm);
+        JsRuntime.Invoke1(ContextModule.CaptureCallback(moveNext, CallbackDispatch.Start), sm);
         return JsRuntime.Undefined();
     }
 

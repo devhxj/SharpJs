@@ -32,11 +32,12 @@ public static partial class JsEmitter
     /// <summary>按值、条件或布尔边界消费结构化 IR，构造带源码位置的 ESTree 表达式。</summary>
     /// <remarks>表达式中的语句区域交回当前 MethodWriter，沿用外层方法的变量、捕获和导入别名。</remarks>
     private sealed partial class StructuredExpressionLowerer(StructuredMethodIr function, ModuleScope imports, bool isExport,
-        MethodWriter writer, Dictionary<string, string>? bindings = null)
+        MethodWriter writer, Dictionary<string, string>? bindings = null, ILInstruction? checkedReceiver = null)
     {
         // 方法指针和表达式树的参数名是 ILAst 内部的绑定键。进入独立箭头函数时再分配
         // JS 标识符，不能改写共享的 ILAst，也不能把外层闭包的捕获名一起重命名。
-        private StructuredExpressionLowerer Child(IEnumerable<(string Key, string Name)> parameters)
+        private StructuredExpressionLowerer Child(IEnumerable<(string Key, string Name)> parameters,
+            ILInstruction? receiver = null)
         {
             var scope = writer.ChildScope();
             var names = bindings == null ? new Dictionary<string, string>(StringComparer.Ordinal) : new(bindings);
@@ -44,7 +45,7 @@ public static partial class JsEmitter
             foreach (var (parameter, name) in scope.DeclareNumbered(parameters,
                 static p => string.IsNullOrEmpty(p.Name) ? p.Key : JsIdentifier.Escape(p.Name)))
                 names[parameter.Key] = name;
-            return new(function, imports, isExport, writer, names);
+            return new(function, imports, isExport, writer, names, receiver);
         }
 
         private Identifier Binding(string name) => new(bindings?.GetValueOrDefault(name) ?? name);
@@ -142,11 +143,14 @@ public static partial class JsEmitter
                 InterpolatedStringValue text => new TranslatedExpression(Template(text), text),
                 ExpressionFactoryValue tree => new TranslatedExpression(ExpressionFactory(tree), tree),
                 LdLoc load => new TranslatedExpression(ReadElement(Variable(load.Variable), load.Variable.IterationCoercion), instruction),
+                // 条件可直接使用字符串等具有真值的表达式。仅在布尔边界补足 Boolean 规范化。
                 ComparisonValue comparison => new TranslatedExpression(
-                    LowerCondition((Transfer)comparison.Children[0], true), comparison, ExpressionUse.Boolean),
+                    LowerCondition((Transfer)comparison.Children[0], true), comparison, ExpressionUse.Condition),
                 OrderedValue ordered => new TranslatedExpression(new SequenceExpression(NodeList.From(
                     ordered.Children.Select((child, i) => i + 1 == ordered.Children.Length
                         ? Translate(child, use) : Lower(child)).ToArray())), ordered, use),
+                AssignmentResult { UnitStep: { } step } update => new TranslatedExpression(
+                    CounterUpdate(Variable(update.Store.Variable!), step.Operation, step.Prefix), update),
                 AssignmentResult assignment => new TranslatedExpression(Assign(Variable(assignment.Store.Variable!),
                     Lower(assignment.Store.Value)), assignment),
                 DelegateValue binding => new TranslatedExpression(TranslateDelegate(binding), binding),
@@ -180,6 +184,11 @@ public static partial class JsEmitter
 
         private TranslatedExpression TranslateInstruction(Instruction instruction)
         {
+            // 字符串长度等已在白名单阶段附加了判空，此时所有被调方法的返回点才齐备。
+            // 只消去恒为恒等操作的检查，令实参在原位置执行一次。
+            if (instruction is { Operation: BoundRuntimeCall { Operation: RuntimeOp.NullCheck,
+                    DispatchSlot: null, CloneReturn: false }, Children: [var receiver] } && KnownNonNull(receiver))
+                return new(Lower(receiver), instruction);
             if (instruction.Children is [LdLoc { TestedType: not null } tested] &&
                 (instruction.Operation is BoundCastClass cast && cast.TypeTag == tested.TestedType ||
                  instruction.Operation is BoundIsInst type && type.TypeTag == tested.TestedType))
@@ -189,6 +198,10 @@ public static partial class JsEmitter
             if (instruction.Operation is BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.And } &&
                 LiftedComparison(instruction.Children[0], instruction.Children[1]) is { } comparisonResult)
                 return new(comparisonResult, instruction, ExpressionUse.Boolean);
+            if (instruction.Operation is BoundLoadElem { Access: not ArrayAccess.Managed } read)
+                return new(ReadVectorElement(instruction, read), instruction);
+            if (instruction.Operation is BoundPostfixElement update)
+                return new(ReadVectorElement(instruction, update.Read, update.Increment), instruction);
             if (instruction.Operation is BoundStoreElem { DirectStorage: { } storageLayout })
                 return new(StoreVectorElement(instruction, storageLayout), instruction);
             if (instruction.Operation is BoundNewArray { InitializerCount: > 0 } vector)
@@ -220,7 +233,7 @@ public static partial class JsEmitter
             if (instruction.Operation is BoundBinary { ComparisonKind: { } kind } comparison)
             {
                 var test = new Transfer(new Comparison(comparison.Type, kind), instruction.Children, instruction.Origin);
-                return new(LowerCondition(test, true), instruction, ExpressionUse.Boolean);
+                return new(LowerCondition(test, true), instruction, ExpressionUse.Condition);
             }
             // This synthetic conversion is the runtime binding's requested JS
             // representation, including when spilled before the call.
@@ -296,7 +309,8 @@ public static partial class JsEmitter
             return new(RenderSemantic(instruction, TranslateOperands(instruction)), instruction);
         }
 
-        private bool KnownNonNull(ILInstruction value) => ReferenceFacts.NonNull(value, writer.NonNullThis);
+        private bool KnownNonNull(ILInstruction value) =>
+            value == checkedReceiver || ReferenceFacts.NonNull(value, writer.NonNullThis, imports.Frontend.HasKnownResult);
 
         private Expression? DirectStorage(ILInstruction operand, bool indirect = false)
         {
@@ -391,16 +405,19 @@ public static partial class JsEmitter
 
         private TranslatedExpression TranslateConditional(ConditionalValue conditional, ExpressionUse use)
         {
-            var missingFirst = conditional.Test.End is Predicate { ConditionType: StackType.Object, BranchWhenTrue: true };
-            var condition = LowerCondition(conditional.Test, !missingFirst);
+            // 右结合的条件链按从左到右的顺序阅读。优先把短分支放在前面，
+            // 两边同样简单时沿用空值优先的顺序。反转交给原比较以保留 NaN 语义。
+            var reverse = conditional.WhenFalse is not ConditionalValue && (conditional.WhenTrue is ConditionalValue ||
+                conditional.Test.End is Predicate { ConditionType: StackType.Object, BranchWhenTrue: true });
+            var condition = LowerCondition(conditional.Test, !reverse);
             if (condition is BooleanLiteral literal)
             {
-                var selected = literal.Value != missingFirst ? conditional.WhenTrue : conditional.WhenFalse;
+                var selected = literal.Value != reverse ? conditional.WhenTrue : conditional.WhenFalse;
                 return new(Translate(selected, use), conditional, use);
             }
             var yes = Translate(conditional.WhenTrue, use);
             var no = Translate(conditional.WhenFalse, use);
-            if (missingFirst) (yes, no) = (no, yes);
+            if (reverse) (yes, no) = (no, yes);
             Expression result;
             var representation = use;
             if (use == ExpressionUse.Boolean)
@@ -420,7 +437,7 @@ public static partial class JsEmitter
             }
             else
             {
-                result = condition is UnaryExpression { Operator: Operator.LogicalNot } inverted
+                result = no is not ConditionalExpression && condition is UnaryExpression { Operator: Operator.LogicalNot } inverted
                     ? new ConditionalExpression(inverted.Argument, no, yes)
                     : new ConditionalExpression(condition, yes, no);
                 // A value-context conditional keeps the exact values of both arms.
@@ -430,7 +447,7 @@ public static partial class JsEmitter
         }
 
         private Expression ReferenceTest(ILInstruction value, bool present) =>
-            ReferenceFacts.Defined(value)
+            ReferenceFacts.Defined(value) || Integers.IsSignedOrNull(value)
                 ? Binary(present ? Operator.StrictInequality : Operator.StrictEquality, Lower(value), new NullLiteral("null"))
                 : NullishTest(Lower(value), present);
 
@@ -440,9 +457,11 @@ public static partial class JsEmitter
             Expression expression;
             if (operands is [LogicalTest logical])
             {
-                expression = Logical(logical.And == positive ? Operator.LogicalAnd : Operator.LogicalOr,
-                    LowerCondition(logical.Left, positive),
-                    LowerCondition(logical.Right, logical.RightPositive == positive));
+                expression = BooleanFacts.AlwaysEvaluatesRight(logical)
+                    ? LowerCondition(logical.Right, logical.RightPositive == positive)
+                    : Logical(logical.And == positive ? Operator.LogicalAnd : Operator.LogicalOr,
+                        LowerCondition(logical.Left, positive),
+                        LowerCondition(logical.Right, logical.RightPositive == positive));
             }
             else if (transfer.End is Comparison { OperandType: StackType.Int32 } integer)
             {
@@ -452,6 +471,11 @@ public static partial class JsEmitter
                 IntegerWidth.CommonWords(operands[0], operands[1]) is { } words)
             {
                 expression = CompareInt32(wide.Kind, words.Left, words.Right, positive, words.ZeroExtended);
+            }
+            else if (transfer.End is Comparison { OperandType: StackType.Int64 or StackType.NativeInt } comparison &&
+                CompareZero(comparison.Kind, operands[0], operands[1], positive, comparison.OperandType) is { } zero)
+            {
+                expression = zero;
             }
             else if (transfer.End is Predicate predicate && operands is [ComparisonValue { Children: [Transfer nested] }])
             {
@@ -495,8 +519,7 @@ public static partial class JsEmitter
         {
             if (kind is IrCmpKind.Eq or IrCmpKind.NeUn && TryBooleanComparison(left, right, out var condition))
                 return (kind == IrCmpKind.Eq) == positive ? condition : Negate(condition);
-            if (kind == IrCmpKind.GtUn && right is Instruction { Operation: BoundLoadConst { Value: 0 } })
-                return Binary(positive ? Operator.StrictInequality : Operator.StrictEquality, Signed(left), Integer(0));
+            if (CompareZero(kind, left, right, positive, StackType.Int32) is { } zero) return zero;
             var op = ComparisonOperator(kind, positive);
             return IsUnsignedOrUnordered(kind) || zeroExtended && kind is not (IrCmpKind.Eq or IrCmpKind.NeUn)
                 ? Binary(op, Unsigned(left), Unsigned(right))
@@ -504,6 +527,38 @@ public static partial class JsEmitter
 
             Expression Unsigned(ILInstruction value) =>
                 Int32Range.Of(value) is { Min: >= 0 } ? Lower(value) : Uint32Value(Lower(value));
+        }
+
+        /// <summary>对无符号整数，大于零等于非零。仅移动字面量零，另一侧仍原地求值一次。</summary>
+        private Expression? CompareZero(IrCmpKind kind, ILInstruction left, ILInstruction right, bool positive, StackType type)
+        {
+            bool wide = type == StackType.Int64;
+            if (kind is IrCmpKind.LtUn or IrCmpKind.GeUn ||
+                wide && kind is IrCmpKind.Eq or IrCmpKind.NeUn && IntegerWidth.Constant(left) == 0)
+                (left, right) = (right, left);
+            bool? nonZero = kind switch
+            {
+                IrCmpKind.GtUn or IrCmpKind.LtUn => true,
+                IrCmpKind.LeUn or IrCmpKind.GeUn => false,
+                IrCmpKind.NeUn when wide => true,
+                IrCmpKind.Eq when wide => false,
+                _ => null
+            };
+            if (nonZero == null || IntegerWidth.Constant(right) != 0) return null;
+            if (type == StackType.Int32 && BooleanFacts.CanTestDirectly(function, left))
+            {
+                // cgt.un 0 经常包住已经是条件的比较。只有最终使用点才决定要不要生成 0/1。
+                var test = Translate(left, ExpressionUse.Condition);
+                return nonZero == positive ? test : Negate(test);
+            }
+            var operand = type == StackType.Int32 ? Signed(left) : Lower(left);
+            // 零测试只观察最终 64 位。将按位运算内部的截断合并到结果上，
+            // 保留一次定宽运算，让引擎直接处理机器字。普通相等测试不额外引入截断。
+            if (wide && left is Instruction { Operation: BoundBinary { Op: IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor }
+                or BoundUnary { Op: IrUnaryOp.Not } })
+                operand = TruncateBigInt(64, operand, unsigned: false, combineOnly: !IsUnsignedOrUnordered(kind));
+            return Binary(nonZero == positive ? Operator.StrictInequality : Operator.StrictEquality, operand,
+                wide ? BigIntegerValue(0) : Integer(0));
         }
 
         private Expression Signed(ILInstruction operand) =>
@@ -520,46 +575,10 @@ public static partial class JsEmitter
                     (signedIterations ??= []).Add(variables[i]);
         }
 
-        // 算术指令和相应的溢出、除余帮助方法交付的都是 i4 位模式。未知调用、可写地址和
-        // JS 布尔值不具有这个保证。沿单次定义的快照回溯时，限制深度以兼容循环中的合流。
-        private bool IsSignedValue(ILInstruction value, int depth = 0) => value switch
-        {
-            Instruction { Operation: BoundLoadConst { Value: int } or BoundBinary { Type: StackType.Int32 }
-                or BoundUnary { Type: StackType.Int32, Op: IrUnaryOp.Neg or IrUnaryOp.Not } } => true,
-            Instruction { Operation: BoundConv { Kind: IrConvKind.I1 or IrConvKind.U1 or
-                IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 } } => true,
-            Instruction { Operation: BoundLoadElem { Type: StackType.Int32, Access: not ArrayAccess.Managed } } => true,
-            Instruction { Operation: BoundCapture { Access: CaptureAccess.Load, Marshal.Kind: ValueKind.Int32 } }
-                when isExport => true,
-            LdLoc { IsAddress: false, Variable: { IterationRange: not null, IsSingleDefinition: true } } => true,
-            CapturedValue { InputRange: not null } => true,
-            ComparisonValue => true,
-            ShortCircuitValue logical => BooleanFacts.IsNormalized(logical),
-            LdLoc { Variable: var source } when depth == 0 || depth < 8 && source.StoreCount <= 1 =>
-                IsSignedStorage(source, depth + 1),
-            _ => false
-        };
-
-        // An i4 stack type alone also admits JS booleans and unsigned values.
-        // Check the entry representation and every surviving definition.
-        public bool IsSignedStorage(ILVariable variable, int depth = 1)
-        {
-            if (variable.StackType != StackType.Int32 || variable.AddressCount != 0) return false;
-            if (variable.IsIterationVariable && signedIterations?.Contains(variable) == true) return true;
-            if ((variable.Definitions?.Count ?? 0) != variable.StoreCount) return false;
-            var initial = variable.Kind switch
-            {
-                VariableKind.Parameter => isExport && function.Method.Parameters[variable.Index].Marshal.Kind
-                    is ValueKind.Int32 or ValueKind.UInt32,
-                VariableKind.Local => function.Method.Locals[variable.Index].Marshal.Kind is ValueKind.Int32 or ValueKind.UInt32,
-                _ => variable.DeclareAtStore
-            };
-            if (!initial) return false;
-            if (variable.Definitions != null)
-                foreach (var definition in variable.Definitions)
-                    if (!IsSignedValue(definition.Value, depth)) return false;
-            return true;
-        }
+        private Int32Representation Integers => new(function, isExport, signedIterations,
+            returnsSigned: imports.Frontend.HasKnownResult);
+        private bool IsSignedValue(ILInstruction value) => Integers.IsSignedValue(value);
+        public bool IsSignedStorage(ILVariable variable) => Integers.IsSignedStorage(variable);
 
         private static Expression Negate(Expression expression) => expression switch
         {

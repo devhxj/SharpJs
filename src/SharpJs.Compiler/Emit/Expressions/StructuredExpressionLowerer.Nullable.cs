@@ -9,6 +9,25 @@ public static partial class JsEmitter
 {
     private sealed partial class StructuredExpressionLowerer
     {
+        /// <summary>方法返回和 yield 共享出站转换。已分离的空分支直接交付 null，
+        /// 有值时只转换实际选中的表达式，避免为了重复判空引入一次函数调用。</summary>
+        internal Expression LowerOutbound(ILInstruction value, MarshalSpec spec)
+        {
+            if (spec.NullableValue is { } inner)
+            {
+                if (value is Instruction { Operation: BoundLoadConst { Value: null } }) return Lower(value);
+                if (ReferenceFacts.NonNull(value)) return imports.WrapOutbound(Lower(value), inner);
+                if (value is ConditionalValue choice && NullableFacts.PresentArm(choice) is { } present)
+                {
+                    var missing = LowerCondition(choice.Test, choice.WhenFalse == present);
+                    var projected = imports.WrapOutbound(Lower(present), inner);
+                    return new TranslatedExpression(new ConditionalExpression(missing, Null(), projected), value)
+                        .ConvertTo(ExpressionUse.Value);
+                }
+            }
+            return imports.WrapOutbound(Lower(value), spec);
+        }
+
         private Expression Coalesce(ILInstruction value, ILInstruction fallback)
         {
             if (value is Instruction operation && NullableFacts.Unboxed(operation) is { } unboxed) value = unboxed;
@@ -36,7 +55,7 @@ public static partial class JsEmitter
                     Children: [var firstTest, var secondTest] }] } &&
                 NullableFacts.GuardedInteger(firstTest, first) is { } left &&
                 NullableFacts.GuardedInteger(secondTest, second) is { } right &&
-                SignedOrNull(left) && SignedOrNull(right))
+                Integers.IsSignedOrNull(left) && Integers.IsSignedOrNull(right))
                 return Binary(positive ? Operator.StrictEquality : Operator.StrictInequality, Lower(left), Lower(right));
 
             // 原来的按位与总会求出两个操作数。若有调用或可能抛出的运算，不能让判空跳过其求值。
@@ -52,18 +71,9 @@ public static partial class JsEmitter
             return null;
 
             Expression ComparePresent(ILInstruction x, ILInstruction y) =>
-                !IsUnsignedOrUnordered(comparison.Kind) && SignedOrNull(x) && SignedOrNull(y)
+                !IsUnsignedOrUnordered(comparison.Kind) && Integers.IsSignedOrNull(x) && Integers.IsSignedOrNull(y)
                     ? Binary(ComparisonOperator(comparison.Kind, positive), Lower(x), Lower(y))
                     : CompareInt32(comparison.Kind, x, y, positive);
         }
-
-        private bool SignedOrNull(ILInstruction value, int depth = 0) => depth < 8 && value switch
-        {
-            Instruction { Operation: BoundLoadConst { Value: null } } => true,
-            ConditionalValue c => SignedOrNull(c.WhenTrue, depth + 1) && SignedOrNull(c.WhenFalse, depth + 1),
-            LdLoc { IsAddress: false, Variable: { StackType: StackType.Object, DeclareAtStore: true,
-                IsSingleDefinition: true, Definitions: [var store] } } => SignedOrNull(store.Value, depth + 1),
-            _ => IsSignedValue(value)
-        };
     }
 }

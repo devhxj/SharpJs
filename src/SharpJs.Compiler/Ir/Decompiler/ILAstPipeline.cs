@@ -30,6 +30,20 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
     internal IReadOnlyDictionary<int, IMember> OriginalMembers { get; init; } = new Dictionary<int, IMember>();
     internal Dictionary<ILInstruction, (int Start, int End)> OriginalRanges { get; init; } = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>按类型身份找回 ILSpy 合并到模式中的 isinst 和 unbox.any。它们可能已经没有独立范围。</summary>
+    /// <remarks>状态机字段和方法体使用类型形参，恢复后的模式使用入口形参。只在原方法内做替换和查找，
+    /// 后续仍须检查所有同类型候选的闭合绑定是否一致。</remarks>
+    internal IEnumerable<(ILInstruction Node, int Start, int End)> PatternSites(MatchInstruction pattern,
+        TypeParameterSubstitution substitution)
+    {
+        foreach (var (node, range) in OriginalRanges)
+        {
+            var type = node switch { IsInst test => test.Type, UnboxAny read => read.Type, _ => null };
+            if (type != null && type.AcceptVisitor(substitution).Equals(pattern.Variable.Type))
+                yield return (node, range.Start, range.End);
+        }
+    }
+
     /// <summary>校验 ILSpy 恢复的协议、映像和 MoveNext 所属类型，不能仅凭返回类型认领状态机。</summary>
     internal bool TryMoveNext(LoadedAssembly assembly, StateMachineDeclaration machine, out MethodDefinitionHandle move)
     {

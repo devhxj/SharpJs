@@ -1416,7 +1416,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ch | 0;
+            return ch;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1452,7 +1452,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ch | 0;
+            return ch;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;

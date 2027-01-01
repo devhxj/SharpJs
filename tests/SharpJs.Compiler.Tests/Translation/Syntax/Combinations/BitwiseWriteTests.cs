@@ -307,9 +307,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] & x - 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] &= x - 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -330,9 +328,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] | 3;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] |= 3) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -353,9 +349,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] ^ -4;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] ^= -4) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -376,9 +370,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] << x;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] <<= x) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -399,9 +391,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -422,9 +412,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -649,9 +637,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] & x - 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] &= x - 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -672,9 +658,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] | 3;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] |= 3) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -695,9 +679,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] ^ -4;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] ^= -4) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -718,9 +700,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] << x;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] <<= x) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -741,9 +721,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -764,9 +742,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -947,9 +923,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] & x - 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] &= x - 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -974,9 +948,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] | 3;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] |= 3) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1001,9 +973,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] ^ -4;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] ^= -4) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1028,9 +998,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] << x;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] <<= x) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1055,9 +1023,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1082,9 +1048,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] >>>= 1) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2949,17 +2913,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() & x - 1;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() & x - 1;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -2982,17 +2945,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() | 3;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() | 3;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -3015,17 +2977,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() ^ -4;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() ^ -4;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -3048,17 +3009,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() << x;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() << x;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -3081,17 +3041,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() >> 1;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() >> 1;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -3114,17 +3073,16 @@ public sealed class BitwiseWriteTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() >>> 1;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() >>> 1;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,

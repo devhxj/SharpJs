@@ -52,6 +52,8 @@ public sealed record BindingEntry(
     internal string? ResultDefinition { get; init; }
     internal ComparisonArgument? Comparison { get; init; }
     internal int? OutDefault { get; init; }
+    /// <summary>声明要求 IEnumerable&lt;T&gt; 且实现按 JS 迭代协议消费的形参，不包括接收者。</summary>
+    internal System.Collections.Immutable.ImmutableArray<int> SequenceArguments { get; init; } = [];
 
     /// <summary>生成器核对开放签名。可达性与调用验证按同一来源构造闭合的返回、输入元素或输出默认值。</summary>
     internal TypeInfo? DefaultArgumentType(TypeInfo result, System.Collections.Immutable.ImmutableArray<TypeInfo> parameters,

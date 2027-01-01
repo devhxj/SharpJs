@@ -64,13 +64,18 @@ internal static class AssignVariableNames
                 }
             };
         }
-        foreach (var variable in function.Merges)
-            variable.Name = SourceName(function, variable) ?? FromDefinition(variable) ??
-                (variable.IsSingleDefinition ? "result" : "merged");
+        NameMerges(function);
         foreach (var variable in function.Temporaries)
             variable.Name = SourceName(function, variable) ??
                 (variable.IsIterationVariable ? variable.Name ?? "item" :
                     FromDefinition(variable) ?? (variable.StackType == StackType.ManagedRef ? "reference" : "value"));
+    }
+
+    /// <summary>按实际存活的定义命名合流槽。后置表达式合并可能将多个写点变成唯一初始化器。</summary>
+    internal static void NameMerges(StructuredMethodIr function)
+    {
+        foreach (var variable in function.Merges)
+            variable.Name = FromDefinition(variable) ?? (variable.IsSingleDefinition ? "result" : "merged");
     }
 
     private static string? SourceName(StructuredMethodIr function, ILVariable variable)
@@ -140,6 +145,7 @@ internal static class AssignVariableNames
                 RuntimeOp.NullableHasValue => "hasValue",
                 RuntimeOp.NullableDefault or RuntimeOp.NullableValue => "value",
                 RuntimeOp.ExceptionMessage => "message",
+                RuntimeOp.CheckArrayIndex => "index",
                 RuntimeOp.CopyValue => "copy",
                 _ => null
             },

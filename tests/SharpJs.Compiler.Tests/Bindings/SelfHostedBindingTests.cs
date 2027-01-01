@@ -24,6 +24,7 @@ public sealed class SelfHostedBindingTests
             var strRef = b.AddTypeRef(b.CoreLib, "System", "String");
             var emptyRef = b.AddMemberRef(strRef, "IsNullOrEmpty", b.MethodSig(false, 0, r => r.Type().Boolean(), p => p.String()));
             var neqRef = b.AddMemberRef(strRef, "op_Inequality", b.MethodSig(false, 0, r => r.Type().Boolean(), p => p.String(), p => p.String()));
+            var charRef = b.AddMemberRef(strRef, "get_Chars", b.MethodSig(true, 0, r => r.Type().Char(), p => p.Int32()));
 
             b.AddStaticClass("", "UserMod",
             [
@@ -37,6 +38,12 @@ public sealed class SelfHostedBindingTests
                     enc.OpCode(ILOpCode.Ldarg_2);
                     enc.OpCode(ILOpCode.Call);
                     enc.Token(neqRef);
+                    enc.OpCode(ILOpCode.Pop);
+                    // 下标与长度没有已知关系，必须保留完整自举调用和它的异常。
+                    enc.OpCode(ILOpCode.Ldarg_1);
+                    enc.OpCode(ILOpCode.Ldarg_0);
+                    enc.OpCode(ILOpCode.Callvirt);
+                    enc.Token(charRef);
                     enc.OpCode(ILOpCode.Pop);
                     enc.OpCode(ILOpCode.Ldarg_0);
                     enc.OpCode(ILOpCode.Call);
@@ -66,13 +73,18 @@ public sealed class SelfHostedBindingTests
         Assert.Contains("Math.sqrt(", userJs, StringComparison.Ordinal);
         Assert.DoesNotContain("Math.pow(2,", userJs, StringComparison.Ordinal);
         var strings = Assert.Single(result.Files, static f => f.RelativePath == "bcl/StringModule.js").Content;
-        var empty = JsNaming.HashName("bool System.String::IsNullOrEmpty(string)");
-        Assert.Matches("^_[0-9a-f]{16}$", empty);
-        Assert.Contains($"export function {empty}(", strings, StringComparison.Ordinal);
-        Assert.Contains($"export function {JsNaming.HashName("bool System.String::op_Inequality(string, string)")}(", strings, StringComparison.Ordinal);
-        Assert.Contains(" * bool System.String::IsNullOrEmpty(string)\n", strings, StringComparison.Ordinal);
-        Assert.Contains($" * Source: `SharpJs.BCL::SharpJs.BCL.StringModule.{empty}`\n", strings, StringComparison.Ordinal);
-        Assert.Contains(" * @returns {boolean}\n", strings, StringComparison.Ordinal);
+        const string signature = "instance char System.String::get_Chars(int32)";
+        var read = JsNaming.HashName(signature);
+        Assert.Matches("^_[0-9a-f]{16}$", read);
+        Assert.Contains($"export function {read}(", strings, StringComparison.Ordinal);
+        Assert.Contains($" * {signature}\n", strings, StringComparison.Ordinal);
+        Assert.Contains($" * Source: `SharpJs.BCL::SharpJs.BCL.StringModule.{read}`\n", strings, StringComparison.Ordinal);
+        Assert.Contains(" * @returns {string}\n", strings, StringComparison.Ordinal);
+        foreach (var inlined in new[] { "bool System.String::IsNullOrEmpty(string)", "bool System.String::op_Inequality(string, string)" })
+        {
+            Assert.DoesNotContain(JsNaming.HashName(inlined), strings, StringComparison.Ordinal);
+            Assert.Contains(result.MethodTranslations.SelectMany(m => m.Decisions), d => d == "ILAst whitelist: " + inlined);
+        }
         // 字符串原语来自内部 JsRuntime 的 Snippet 声明，调用模块无需导入原语。
         Assert.DoesNotContain("String_Length", strings, StringComparison.Ordinal);
         Assert.DoesNotContain("String_Eq", strings, StringComparison.Ordinal);
@@ -245,10 +257,11 @@ public sealed class SelfHostedBindingTests
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
-        // 128 位整数与 decimal 互转的运算符由整数类型声明，转换实现则共用十进制布局。
+        // 128 位整数与 decimal 互转的运算符由整数类型声明，装箱转换则由 IConvertible 声明。
         // 逐条核对声明方生成的骨架，不能假定托管实现模块就是所有运算符的所有者。
         var files = BindingManifestGenerator.Generate(set,
-            [typeof(decimal).FullName!, typeof(Int128).FullName!, typeof(UInt128).FullName!], formatter, bindings, diagnostics);
+            [typeof(decimal).FullName!, typeof(Int128).FullName!, typeof(UInt128).FullName!, typeof(IConvertible).FullName!],
+            formatter, bindings, diagnostics);
         Assert.Empty(diagnostics);
         var scaffolds = files.Where(f => f.RelativePath.EndsWith(".cs", StringComparison.Ordinal)).ToArray();
         var entries = bindings.Entries.Where(e => e.SelfHosted?.SourceName.Contains(".DecimalModule.", StringComparison.Ordinal) == true).ToArray();
@@ -266,6 +279,7 @@ public sealed class SelfHostedBindingTests
         Assert.Single(entries, e => e.FullSignature == "instance int32 System.Decimal::GetHashCode()");
         Assert.Single(entries, e => e.FullSignature == "int32[] System.Decimal::GetBits(System.Decimal)");
         Assert.Single(entries, e => e.FullSignature == "bool System.Decimal::IsNegative(System.Decimal)");
+        Assert.Single(entries, e => e.FullSignature == "instance System.Decimal System.IConvertible::ToDecimal(System.IFormatProvider)");
         foreach (var entry in entries)
         {
             var name = JsNaming.HashName(entry.FullSignature);
@@ -527,9 +541,10 @@ public sealed class SelfHostedBindingTests
             }
             """, set => SharpJsCompiler.Compile(set));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        // 宿主投影不生成托管类。object 参数解箱要查询布局，布局访问的 callvirt 需要 CLR 判空及异常资源。
-        Assert.Equal(["bcl/ExceptionModule.js", "bcl/MetadataModule.js", "bcl/NumericModule.js",
-            "bcl/RuntimeModule.js", "bcl/SRModule.js"], result.GeneratedModules.Paths.ToArray());
+        // 宿主投影不生成托管类。object 解箱仍需查询布局，但所有返回路径都有布局，
+        // 因此这里不应仅为判空引入异常模块与资源。
+        Assert.Equal(["bcl/MetadataModule.js", "bcl/NumericModule.js", "bcl/RuntimeModule.js"],
+            result.GeneratedModules.Paths.ToArray());
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
         Assert.DoesNotContain("FloatToInt32", webJs, StringComparison.Ordinal);
         Assert.Contains("Math.min(Math.max(", webJs, StringComparison.Ordinal);

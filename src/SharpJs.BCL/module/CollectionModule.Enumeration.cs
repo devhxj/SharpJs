@@ -26,6 +26,7 @@ internal static partial class CollectionModule
     internal static object? GetIterator(object? source)
     {
         if (JsRuntime.IsNullish(source)) throw new NullReferenceException();
+        if (RuntimeModule.IsString(source)) return OpenCharacterCursor(source);
         source = ManagedElements(source);
         // Symbol.iterator 可以是有副作用的 getter。只取一次方法，调用时保留原接收者。
         var factory = JsRuntime.IteratorFactory(source);
@@ -33,6 +34,27 @@ internal static partial class CollectionModule
         var cursor = JsRuntime.Apply0(factory, source);
         return IteratorState(source) is { } state && JsRuntime.Get(state, "$adapt") is { } adapt
             ? JsRuntime.Invoke1(adapt, cursor) : cursor;
+    }
+
+    /// <summary>按 UTF-16 码元枚举托管字符串，保留代理对中的两个 char。</summary>
+    /// <remarks>JS 字符串的 Symbol.iterator 每步返回一个码点组成的字符串。托管回调要求数值型
+    /// char，不能直接传递该字符串，也不能预先展开整个输入，短路查询可能只读第一项。</remarks>
+    private static unsafe object OpenCharacterCursor(object? source)
+    {
+        var cursor = JsRuntime.NewObject();
+        JsRuntime.Set(cursor, "$source", source);
+        JsRuntime.SetInt32(cursor, "$index", 0);
+        JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(JsRuntime.Function(&NextCharacter), cursor));
+        return cursor;
+    }
+
+    private static object? NextCharacter(object? cursor)
+    {
+        var source = JsRuntime.Get(cursor, "$source");
+        int index = JsRuntime.GetInt32(cursor, "$index");
+        if (index >= JsRuntime.Length(source)) return EnumerableModule.CursorResult(true, JsRuntime.Undefined());
+        JsRuntime.SetInt32(cursor, "$index", index + 1);
+        return EnumerableModule.CursorResult(false, JsRuntime.RawNumber(JsRuntime.CharCodeAt(source, index)));
     }
 
     /// <summary>直接取得的值类型枚举器在集合为空时仍捕获版本号。</summary>
@@ -53,6 +75,8 @@ internal static partial class CollectionModule
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<K, V>> System.Collections.Concurrent.ConcurrentDictionary<K, V>::GetEnumerator()",
         DifferentialCase = "ConcurrentKeys.Map")]
     // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Text.RegularExpressions.MatchCollection::GetEnumerator()",
+        DifferentialCase = "PatternMatching.Scan")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()", DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
         => OpenCollectionEnumerator(IsBuffer(source) && BufferItems(source).Length == 0 ? new Array<object?>() : source);
@@ -76,7 +100,9 @@ internal static partial class CollectionModule
         JsRuntime.Set(enumerator, "$source", storage);
         if (IsKeyProjection(source)) JsRuntime.Set(enumerator, "$projection", source);
         // 宿主迭代器只承诺标准协议。闭合元素类型和版本从私有登记表读取。
-        if (CarrierKind(source) != null)
+        if (RuntimeModule.IsString(source))
+            MetadataModule.Define(enumerator).ElementBox = "System.Char";
+        else if (CarrierKind(source) != null)
         {
             MetadataModule.Define(enumerator).ElementBox = MetadataModule.Read(source).ElementBox;
             if (CarrierKind(storage) != null)
@@ -198,7 +224,8 @@ internal static partial class CollectionModule
     {
         var e = CursorState(enumerator);
         var source = CheckedSource(e);
-        if (!IsSequenceCarrier(source) && !IsDictionaryCarrier(source) && !IsSetCarrier(source) && State(source)?.Buffer == null)
+        if (!RuntimeModule.IsString(source) && !IsSequenceCarrier(source) && !IsDictionaryCarrier(source)
+            && !IsSetCarrier(source) && State(source)?.Buffer == null)
             throw new NotSupportedException();
         JsRuntime.Set(e, "$cursor", GetIterator(JsRuntime.Get(e, "$projection") ?? source));
         JsRuntime.Set(e, "$current", JsRuntime.Undefined());
@@ -232,6 +259,9 @@ internal static partial class CollectionModule
     public static object? GetCollectionEnumeratorCurrent(object? enumerator)
     {
         var e = CursorState(enumerator);
+        // CharEnumerator 的泛型 Current 和非泛型 Current 共用有效性检查。
+        if (!JsRuntime.GetBoolean(e, "$valid") && RuntimeModule.IsString(JsRuntime.Get(e, "$source")))
+            throw new InvalidOperationException(FrameworkResources.InvalidOperation_EnumOpCantHappen);
         return JsRuntime.Get(e, "$current");
     }
 

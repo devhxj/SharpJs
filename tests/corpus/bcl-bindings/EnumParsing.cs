@@ -9,6 +9,16 @@ public static class EnumParsing
 
     public static bool Defined(int number) => Enum.IsDefined((Code)number);
 
+    public static int Parse(string? text) => (int)Enum.Parse<Code>(text!);
+
+    public static long ParseCase(string text, bool ignoreCase) => (long)Enum.Parse<Wide>(text, ignoreCase);
+
+    public static int TryExact(string? text)
+    {
+        var value = Other.Left;
+        return Enum.TryParse(text, out value) ? (int)value : (int)value - 1;
+    }
+
     public static int Compare(int mode) => mode switch
     {
         0 => Code.High.CompareTo(Code.First),

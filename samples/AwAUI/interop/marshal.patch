@@ -1,0 +1,512 @@
+diff --git a/src/Browser/AwAUI.Browser/BrowserNotifications.cs b/src/Browser/AwAUI.Browser/BrowserNotifications.cs
+index 395a4d1..1524021 100644
+--- a/src/Browser/AwAUI.Browser/BrowserNotifications.cs
++++ b/src/Browser/AwAUI.Browser/BrowserNotifications.cs
+@@ -67,5 +67,5 @@ public sealed class BrowserNotificationService : NotificationService
+         string body = BrowserNotificationCodec.FormatBody(request);
+
+-        int iconWidth = 0, iconHeight = 0, iconAddress = 0, iconLength = 0;
++        int iconWidth = 0, iconHeight = 0, iconLength = 0;
+         byte[]? rgba = null;
+         if (request.Icon is { IsDisposed: false, Width: > 0, Height: > 0 } bmp)
+@@ -77,19 +77,6 @@ public sealed class BrowserNotificationService : NotificationService
+         }
+
+-        bool shown;
+-        if (rgba is not null)
+-        {
+-            fixed (byte* p = rgba)
+-            {
+-                iconAddress = (int)(nint)p;
+-                shown = BrowserInterop.NotificationShow(id, request.Title ?? string.Empty, body, request.Silent,
+-                    iconWidth, iconHeight, iconAddress, iconLength);
+-            }
+-        }
+-        else
+-        {
+-            shown = BrowserInterop.NotificationShow(id, request.Title ?? string.Empty, body, request.Silent,
+-                0, 0, 0, 0);
+-        }
++        bool shown = BrowserInterop.NotificationShow(id, request.Title ?? string.Empty, body, request.Silent,
++            iconWidth, iconHeight, rgba, iconLength);
+
+         if (!shown) return Task.FromResult<string?>(null);
+diff --git a/src/Browser/AwAUI.Browser/BrowserStorageProvider.cs b/src/Browser/AwAUI.Browser/BrowserStorageProvider.cs
+index ace2f46..93611fc 100644
+--- a/src/Browser/AwAUI.Browser/BrowserStorageProvider.cs
++++ b/src/Browser/AwAUI.Browser/BrowserStorageProvider.cs
+@@ -162,14 +162,6 @@ internal sealed class BrowserStorageFile : StorageFile
+         if (bytes.Length > 0)
+         {
+-            var pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+-            try
+-            {
+-                if (!await BrowserInterop.StorageReadFileInto(_handle, Address(pinned), bytes.Length).ConfigureAwait(true))
+-                    throw new IOException("The browser could not read the file.");
+-            }
+-            finally
+-            {
+-                pinned.Free();
+-            }
++            if (!await BrowserInterop.StorageReadFileInto(_handle, bytes, bytes.Length).ConfigureAwait(true))
++                throw new IOException("The browser could not read the file.");
+         }
+         return new MemoryStream(bytes, writable: false);
+@@ -183,5 +175,4 @@ internal sealed class BrowserStorageFile : StorageFile
+     }
+
+-    internal static int Address(GCHandle pinned) => checked((int)pinned.AddrOfPinnedObject().ToInt64());
+ }
+
+@@ -299,14 +290,6 @@ internal sealed class BrowserWriteStream : Stream
+         var bytes = _buffer.GetBuffer();
+         int length = checked((int)_buffer.Length);
+-        var pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+-        try
+-        {
+-            bool ok = await BrowserInterop.StorageFinishWrite(_handle, BrowserStorageFile.Address(pinned), length).ConfigureAwait(true);
+-            if (!ok) throw new IOException("The browser rejected the save request.");
+-        }
+-        finally
+-        {
+-            pinned.Free();
+-        }
++        bool ok = await BrowserInterop.StorageFinishWrite(_handle, bytes, length).ConfigureAwait(true);
++        if (!ok) throw new IOException("The browser rejected the save request.");
+     }
+ }
+diff --git a/src/Browser/AwAUI.Browser/BrowserTextInput.cs b/src/Browser/AwAUI.Browser/BrowserTextInput.cs
+index 351a4fd..3acd22b 100644
+--- a/src/Browser/AwAUI.Browser/BrowserTextInput.cs
++++ b/src/Browser/AwAUI.Browser/BrowserTextInput.cs
+@@ -198,13 +198,5 @@ public sealed class BrowserClipboard : Clipboard
+             int length = checked(width * height * 4);
+             var rgba = new byte[length];
+-            var pinned = GCHandle.Alloc(rgba, GCHandleType.Pinned);
+-            try
+-            {
+-                if (!BrowserInterop.ClipboardTakeImage(id, Address(pinned), length)) return null;
+-            }
+-            finally
+-            {
+-                pinned.Free();
+-            }
++            if (!BrowserInterop.ClipboardTakeImage(id, rgba, length)) return null;
+             return Bitmap.FromRgbaUnpremultiplied(rgba, new PixelSize(width, height));
+         }
+@@ -224,14 +216,5 @@ public sealed class BrowserClipboard : Clipboard
+             if (pixels <= 0 || pixels > MaxImagePixels) return false;
+             byte[] rgba = image.ToRgbaUnpremultiplied();
+-            int id;
+-            var pinned = GCHandle.Alloc(rgba, GCHandleType.Pinned);
+-            try
+-            {
+-                id = BrowserInterop.ClipboardStageImage(image.Width, image.Height, Address(pinned), rgba.Length);
+-            }
+-            finally
+-            {
+-                pinned.Free();
+-            }
++            int id = BrowserInterop.ClipboardStageImage(image.Width, image.Height, rgba, rgba.Length);
+             if (id <= 0) return false;
+             return await BrowserInterop.ClipboardWriteStagedImage(id).ConfigureAwait(true);
+@@ -252,6 +235,4 @@ public sealed class BrowserClipboard : Clipboard
+     }
+
+-    static int Address(GCHandle pinned) => checked((int)pinned.AddrOfPinnedObject().ToInt64());
+-
+     /// <summary>
+     /// 用户在窗口中粘贴（paste 事件）。有订阅者时由它处理；否则交给窗口的文本输入客户端（替换选区），
+diff --git a/src/Browser/AwAUI.Browser/BrowserWindow.cs b/src/Browser/AwAUI.Browser/BrowserWindow.cs
+index 5b3060e..2be0eb2 100644
+--- a/src/Browser/AwAUI.Browser/BrowserWindow.cs
++++ b/src/Browser/AwAUI.Browser/BrowserWindow.cs
+@@ -390,5 +390,5 @@ public sealed class BrowserWindow : WindowImpl, ITextInputSink, IWebCanvasSurfac
+         // 以 2D 上下文的实际 alpha 为准（页面可能先以 alpha: true 取过上下文，见 AttachResult.Alpha）
+         if (_alpha) source = _surface.Unpremultiplied(framebuffer);
+-        double ms = BrowserInterop.Present(Handle, checked((int)source.Address), source.Width, source.Height);
++        double ms = BrowserInterop.Present(Handle, FrameBytes.Copy(source), source.Width, source.Height);
+         LastPresentMilliseconds = ms;
+         TotalPresentMilliseconds += ms;
+diff --git a/src/Browser/AwAUI.Browser/Interop/BrowserCallbacks.cs b/src/Browser/AwAUI.Browser/Interop/BrowserCallbacks.cs
+index 427acc2..bec2821 100644
+--- a/src/Browser/AwAUI.Browser/Interop/BrowserCallbacks.cs
++++ b/src/Browser/AwAUI.Browser/Interop/BrowserCallbacks.cs
+@@ -5,5 +5,5 @@ namespace AwAUI.Browser.Interop;
+
+ /// <summary>
+-/// JS → C#：DOM 事件的入口（[JSExport]，JS 端经 getAssemblyExports("AwAUI.Browser") 取得）。
++/// callbacks.js 将 DOM 事件转交这些入口。
+ /// 每个方法按句柄找到窗口后交给它处理；句柄已失效（窗口关闭后仍在途的事件）时静默忽略。
+ /// 参数编码见 <see cref="DomProtocol"/>。
+diff --git a/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLCallbacks.cs b/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLCallbacks.cs
+index 050dd68..aed0921 100644
+--- a/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLCallbacks.cs
++++ b/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLCallbacks.cs
+@@ -7,5 +7,5 @@ namespace AwAUI.Rhi.WebGL.Interop;
+ /// <summary>
+ /// JS → C#：canvas 的 <c>webglcontextlost</c> / <c>webglcontextrestored</c> 事件。
+-/// awaui-webgl.js 在创建上下文时登记监听，并（尽力）取得本表的 [JSExport] 入口；取不到时设备只是不会收到通知。
++/// awaui-webgl.js 在创建上下文时登记监听，经 callbacks.js 通知设备。
+ /// </summary>
+ internal static partial class WebGLCallbacks{
+diff --git a/src/Rhi/AwAUI.Rhi.WebGL/WebGLDevice.cs b/src/Rhi/AwAUI.Rhi.WebGL/WebGLDevice.cs
+index 7e8dd45..3194145 100644
+--- a/src/Rhi/AwAUI.Rhi.WebGL/WebGLDevice.cs
++++ b/src/Rhi/AwAUI.Rhi.WebGL/WebGLDevice.cs
+@@ -265,15 +265,5 @@ public sealed class WebGLDevice : GpuDevice
+         }
+
+-        int status;
+-        unsafe
+-        {
+-            fixed (byte* commandPtr = combined)
+-            fixed (byte* dataPtr = data)
+-            {
+-                status = WebGLInterop.Submit(_canvasHandle,
+-                    combinedLength == 0 ? IntPtr.Zero : (IntPtr)commandPtr, combinedLength,
+-                    dataLength == 0 ? IntPtr.Zero : (IntPtr)dataPtr, dataLength);
+-            }
+-        }
++        int status = WebGLInterop.Submit(_canvasHandle, combined, combinedLength, data, dataLength);
+
+         switch (status)
+diff --git a/src/Rhi/AwAUI.Rhi.WebGL/WebGLResources.cs b/src/Rhi/AwAUI.Rhi.WebGL/WebGLResources.cs
+index 9120d38..e972b87 100644
+--- a/src/Rhi/AwAUI.Rhi.WebGL/WebGLResources.cs
++++ b/src/Rhi/AwAUI.Rhi.WebGL/WebGLResources.cs
+@@ -67,5 +67,5 @@ internal sealed class WebGLReadback : GpuReadback
+ {
+     readonly byte[]? _pixels;
+-    GCHandle _pin;
++    int _pin;
+     WebGLSubmission? _submission;
+
+@@ -74,9 +74,9 @@ internal sealed class WebGLReadback : GpuReadback
+         if (size.IsEmpty) return;
+         _pixels = new byte[checked(RowBytes * size.Height)];
+-        _pin = GCHandle.Alloc(_pixels, GCHandleType.Pinned);
++        _pin = ReadbackBuffers.Pin(_pixels);
+     }
+
+-    /// <summary>WASM 线性内存中接收像素的地址；尺寸为空时为 <see cref="IntPtr.Zero"/>。</summary>
+-    public IntPtr Address => _pixels is null ? IntPtr.Zero : _pin.AddrOfPinnedObject();
++    /// <summary>命令仍携带原来的 32 位字段，JS 用该句柄找到接收像素的数组。</summary>
++    public IntPtr Address => _pin;
+
+     internal void Attach(WebGLSubmission submission) => _submission = submission;
+@@ -97,5 +97,6 @@ internal sealed class WebGLReadback : GpuReadback
+     public override void Dispose()
+     {
+-        if (_pin.IsAllocated) _pin.Free();
++        if (_pin != 0) ReadbackBuffers.Free(_pin);
++        _pin = 0;
+     }
+ }
+diff --git a/js/awaui-browser.js b/js/awaui-browser.js
+index def89be..7c3f6dc 100644
+--- a/js/awaui-browser.js
++++ b/js/awaui-browser.js
+@@ -1,4 +1,3 @@
+-// AwAUI.Browser 的 JS 胶水（ES 模块）。由 C# 经 JSHost.ImportAsync 以模块名 "AwAUI.Browser" 加载，
+-// 导出的函数对应 Interop/BrowserInterop.cs 的 [JSImport]；DOM 事件经 Interop/BrowserCallbacks.cs 的 [JSExport] 回到 C#。
++// SharpJs 从此模块按名称导入 BrowserInterop 的实现，DOM 事件经 callbacks.js 回到原 BrowserCallbacks。
+ //
+ // 约定（与 Translation/DomProtocol.cs 保持一致）：
+@@ -8,5 +7,5 @@
+ //   attachCanvas  成功 [CSS 宽, CSS 高, DPR, 设备宽, 设备高, alpha 0/1, 可见 0/1]；找不到 null；ATTACH_ALREADY / ATTACH_NO_CONTEXT 时 [错误码]
+ //   组合事件      0 start, 1 update, 2 end
+-// 跨边界只传数字与短字符串；坐标、按键、DPR 的换算都在 C# 中完成（可在普通 .NET 上单元测试）。
++// double[] 使用 Float64Array，byte[] 使用 Uint8Array。坐标、按键、DPR 的换算都在 C# 中完成。
+
+ const POINTER_DOWN = 0, POINTER_UP = 1, POINTER_MOVE = 2, POINTER_ENTER = 3, POINTER_LEAVE = 4, POINTER_CANCEL = 5;
+@@ -29,5 +28,4 @@ const A11Y_ACTION_INVOKE = 0, A11Y_ACTION_FOCUS = 1, A11Y_ACTION_TOGGLE = 2, A11
+ const A11Y_LIVE_OFF = 0, A11Y_LIVE_POLITE = 1, A11Y_LIVE_ASSERTIVE = 2;
+
+-let runtime = null;
+ let cb = null; // C# 的 BrowserCallbacks
+ const windows = new Map(); // 句柄 → 窗口的 DOM 状态
+@@ -49,10 +47,6 @@ let session = null;
+
+ export async function init() {
+-    runtime = globalThis.getDotnetRuntime(0);
+-    const exports = await runtime.getAssemblyExports('AwAUI.Browser');
+-    cb = exports.AwAUI.Browser.Interop.BrowserCallbacks;
++    cb = await import('./callbacks.js');
+     session = new AbortController();
+-    // NetWasm page hosts can unload a runtime without unloading the page.
+-    runtime.awauiLifetime?.addEventListener('abort', shutdown, { once: true, signal: session.signal });
+     drainChannel = new MessageChannel();
+     drainChannel.port1.onmessage = () => { drainScheduled = false; cb.Drain(); };
+@@ -63,5 +57,4 @@ export async function init() {
+ }
+
+-// A page can keep the JS module loaded while replacing its entire Wasm runtime.
+ // Closing a single window does not imply shutdown (multi-window apps share it).
+ export function shutdown() {
+@@ -83,5 +76,5 @@ export function shutdown() {
+     for (const n of activeNotifications.values()) n.onclick = n.onclose = null;
+     notificationClearAll();
+-    runtime = cb = null;
++    cb = null;
+ }
+
+@@ -143,5 +136,5 @@ export function attachCanvas(handle, canvasId, transparent, flags) {
+     const canvas = document.getElementById(canvasId);
+     if (!canvas || String(canvas.tagName).toUpperCase() !== 'CANVAS') return null;
+-    for (const other of windows.values()) if (other.canvas === canvas) return [ATTACH_ALREADY];
++    for (const other of windows.values()) if (other.canvas === canvas) return Float64Array.of(ATTACH_ALREADY);
+     let ctx = null;
+     const wantWebGL = (flags & FLAG_WEBGL) !== 0;
+@@ -151,5 +144,5 @@ export function attachCanvas(handle, canvasId, transparent, flags) {
+             ctx = canvas.getContext('2d', { alpha: !!transparent });
+         } catch { /* 视为取不到 */ }
+-        if (!ctx) return [ATTACH_NO_CONTEXT];
++        if (!ctx) return Float64Array.of(ATTACH_NO_CONTEXT);
+     }
+     // 页面先以别的 alpha 选项取过 2D 上下文时，getContext 返回已有的上下文而忽略新选项：以实际值为准。
+@@ -202,5 +195,5 @@ export function attachCanvas(handle, canvasId, transparent, flags) {
+     w.cssHeight = r.height;
+     w.visible = w.pageVisible;
+-    return [w.cssWidth, w.cssHeight, w.dpr, NaN, NaN, alpha ? 1 : 0, w.visible ? 1 : 0];
++    return Float64Array.of(w.cssWidth, w.cssHeight, w.dpr, NaN, NaN, alpha ? 1 : 0, w.visible ? 1 : 0);
+ }
+
+@@ -242,8 +235,6 @@ export function cancelFrame(handle) {
+ }
+
+-// 帧缓冲位于 WASM 线性内存：直接在 HEAPU8 的 ArrayBuffer 上建 ImageData，不经托管 → JS 复制。
+-// 内存增长后旧 ArrayBuffer 被分离，需要按新的 buffer 重建视图；平时复用同一个 ImageData。
+-// 注意：多线程 WASM 的内存是 SharedArrayBuffer，ImageData 不接受，届时需要先复制（或改用 WebGL 上传）。
+-export function present(handle, address, width, height) {
++// 数组可以是更大缓冲区的切片。ImageData 仅借用当前帧的有效部分。
++export function present(handle, pixels, width, height) {
+     const w = windows.get(handle);
+     if (!w) return 0;
+@@ -251,5 +242,6 @@ export function present(handle, address, width, height) {
+     if (!w.ctx) return 0;
+     const t0 = performance.now();
+-    const buffer = runtime.localHeapViewU8().buffer;
++    if (!(pixels instanceof Uint8Array) || pixels.length < width * height * 4) throw new RangeError('Invalid RGBA frame');
++    const { buffer, byteOffset: address } = pixels;
+     if (w.image === null || w.imageBuffer !== buffer || w.imagePtr !== address || w.image.width !== width || w.image.height !== height) {
+         w.image = new ImageData(new Uint8ClampedArray(buffer, address, width * height * 4), width, height);
+@@ -341,5 +333,5 @@ export function applyWindowOptions(handle, startupLocation, hasPosition, x, y, f
+ // env(safe-area-inset-*) 只在有刘海 / 圆角 / 软键盘的移动浏览器上非零；用隐藏元素读计算样式，失败时为零。
+ export function safeArea(handle) {
+-    if (!windows.has(handle) || typeof document.createElement !== 'function') return [0, 0, 0, 0];
++    if (!windows.has(handle) || typeof document.createElement !== 'function') return new Float64Array(4);
+     let probe = null;
+     try {
+@@ -356,7 +348,7 @@ export function safeArea(handle) {
+         const cs = getComputedStyle(probe);
+         const value = (name) => { const v = parseFloat(cs[name]); return Number.isFinite(v) ? Math.max(0, v) : 0; };
+-        return [value('paddingLeft'), value('paddingTop'), value('paddingRight'), value('paddingBottom')];
++        return Float64Array.of(value('paddingLeft'), value('paddingTop'), value('paddingRight'), value('paddingBottom'));
+     } catch {
+-        return [0, 0, 0, 0];
++        return new Float64Array(4);
+     } finally {
+         if (probe) probe.remove();
+@@ -423,5 +415,5 @@ export function preferencesInit() {
+         onMediaChange(reduced, () => { try { cb.OnPreference(1, !!reduced.matches); } catch { /* 运行时已卸载 */ } });
+     }
+-    return [dark && dark.matches ? 1 : 0, reduced && reduced.matches ? 1 : 0];
++    return Float64Array.of(dark && dark.matches ? 1 : 0, reduced && reduced.matches ? 1 : 0);
+ }
+
+@@ -1560,5 +1552,5 @@ function createScratchCanvas(width, height) {
+ export function clipboardDiscardImage(id) { stagedImages.delete(id); }
+
+-export function clipboardTakeImage(id, address, length) {
++export function clipboardTakeImage(id, pixels, length) {
+     const image = stagedImages.get(id);
+     if (!image) return false;
+@@ -1567,19 +1559,16 @@ export function clipboardTakeImage(id, address, length) {
+         const expected = image.width * image.height * 4;
+         if (length !== expected) return false;
+-        const heap = runtime.localHeapViewU8();
+-        if (address < 0 || address + expected > heap.length) return false;
+-        heap.set(image.data, address);
++        if (expected > pixels.length) return false;
++        pixels.set(image.data);
+         return true;
+     } catch { return false; }
+ }
+
+-export function clipboardStageImage(width, height, address, length) {
++export function clipboardStageImage(width, height, pixels, length) {
+     try {
+         const expected = width * height * 4;
+         if (width <= 0 || height <= 0 || length !== expected || width * height > MAX_IMAGE_PIXELS) return 0;
+-        const heap = runtime.localHeapViewU8();
+-        if (address < 0 || address + expected > heap.length) return 0;
+-        // 同步复制：C# 返回后即可解除对托管缓冲的固定
+-        const data = new Uint8ClampedArray(heap.buffer, address, expected).slice();
++        if (expected > pixels.length) return 0;
++        const data = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, expected).slice();
+         const id = ++stagedImageCounter;
+         stagedImages.set(id, { width, height, data });
+@@ -1703,5 +1692,5 @@ export async function storageFileSize(handle) {
+ }
+
+-export async function storageReadFileInto(handle, address, length) {
++export async function storageReadFileInto(handle, bytes, length) {
+     const entry = storageFiles.get(handle);
+     if (!entry || length < 0) return false;
+@@ -1713,20 +1702,16 @@ export async function storageReadFileInto(handle, address, length) {
+         const size = buffer.byteLength;
+         if (size > length) return false;
+-        // 等待期间 .NET 堆可能增长：重新取得当前线性内存视图，地址（偏移）仍然有效
+-        const heap = runtime.localHeapViewU8();
+-        if (address < 0 || address + size > heap.length) return false;
+-        heap.set(new Uint8Array(buffer), address);
++        if (size > bytes.length) return false;
++        bytes.set(new Uint8Array(buffer));
+         return true;
+     } catch { return false; }
+ }
+
+-export async function storageFinishWrite(handle, address, length) {
++export async function storageFinishWrite(handle, source, length) {
+     const entry = storageFiles.get(handle);
+     if (!entry || !entry.writable || length < 0) return false;
+     try {
+-        const heap = runtime.localHeapViewU8();
+-        if (address < 0 || address + length > heap.length) return false;
+-        // 同步复制后再 await：之后的内存增长不会影响这份快照
+-        const bytes = new Uint8Array(heap.buffer, address, length).slice();
++        if (length > source.length) return false;
++        const bytes = source.slice(0, length);
+         if (entry.kind === 'rw' && entry.handle && typeof entry.handle.createWritable === 'function') {
+             const writable = await entry.handle.createWritable();
+@@ -1775,5 +1760,5 @@ export async function notificationRequestPermission() {
+ }
+
+-export function notificationShow(id, title, body, silent, iconWidth, iconHeight, iconAddress, iconLength) {
++export function notificationShow(id, title, body, silent, iconWidth, iconHeight, icon, iconLength) {
+     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+     try {
+@@ -1785,8 +1770,7 @@ export function notificationShow(id, title, body, silent, iconWidth, iconHeight,
+
+         const options = { body: body || '', tag: id, silent: !!silent };
+-        if (iconWidth > 0 && iconHeight > 0 && iconAddress > 0 && iconLength >= iconWidth * iconHeight * 4) {
++        if (iconWidth > 0 && iconHeight > 0 && icon && icon.length >= iconLength && iconLength >= iconWidth * iconHeight * 4) {
+             try {
+-                const heap = runtime.localHeapViewU8();
+-                const pixels = new Uint8ClampedArray(heap.buffer, iconAddress, iconWidth * iconHeight * 4).slice();
++                const pixels = new Uint8ClampedArray(icon.buffer, icon.byteOffset, iconWidth * iconHeight * 4).slice();
+                 const c = document.createElement('canvas');
+                 c.width = iconWidth;
+@@ -1804,9 +1788,9 @@ export function notificationShow(id, title, body, silent, iconWidth, iconHeight,
+         n.onclick = () => {
+             try { window.focus(); } catch { }
+-            callbacks?.OnNotificationActivated(id);
++            cb?.OnNotificationActivated(id);
+         };
+         n.onclose = () => {
+             if (activeNotifications.get(id) === n) activeNotifications.delete(id);
+-            callbacks?.OnNotificationClosed(id);
++            cb?.OnNotificationClosed(id);
+         };
+         return true;
+@@ -2138,4 +2122,4 @@ export function windowControlsOverlay() {
+     const rect = wco.getTitlebarAreaRect();
+     if (!rect) return null;
+-    return [window.innerWidth || 0, rect.x || 0, rect.y || 0, rect.width || 0, rect.height || 0];
++    return Float64Array.of(window.innerWidth || 0, rect.x || 0, rect.y || 0, rect.width || 0, rect.height || 0);
+ }
+diff --git a/js/awaui-webgl.js b/js/awaui-webgl.js
+index 27813e6..b16e703 100644
+--- a/js/awaui-webgl.js
++++ b/js/awaui-webgl.js
+@@ -1,4 +1,3 @@
+-// AwAUI.Rhi.WebGL 的 JS 胶水（ES 模块）。由 C# 经 JSHost.ImportAsync 以模块名 "AwAUI.Rhi.WebGL" 加载，
+-// 导出的函数对应 Interop/WebGLInterop.cs 的 [JSImport]。一帧的全部 GL 调用由 C# 编码成命令缓冲 + 数据块，
++// SharpJs 从此模块按名称导入 WebGLInterop 的实现。一帧的全部 GL 调用由 C# 编码成命令缓冲 + 数据块，
+ // submit() 在本函数内同步解释执行（WebGL 调用本身是同步的），所以每帧只跨一次 JS 边界。
+ //
+@@ -16,5 +15,5 @@
+ //   SetUniforms    11  slot(u8), dataOffset, dataLength
+ //   Draw           12  vertexCount, instanceCount, firstInstance
+-//   ReadPixels     13  textureId, x, y, w, h, destinationAddress
++//   ReadPixels     13  textureId, x, y, w, h, readbackHandle
+ //   Present        14
+ //   ImportExternal 15  id, sourceCanvasHandle, w, h, format(u8), flipY(u8), premultiplyAlpha(u8)
+@@ -36,27 +35,26 @@ const CLIP_SHAPE_BYTES = 64;              // GpuClipShape.SizeInBytes
+ const CONTEXT_LOST_WEBGL = 0x9242;
+
+-let runtime = null;
+ let cb = null; // C# 的 WebGLCallbacks
+ const contexts = new Map(); // canvasHandle → state
+
+ export async function init() {
+-    runtime = globalThis.getDotnetRuntime(0);
+-    runtime.awauiLifetime?.addEventListener('abort', () => {
+-        for (const handle of contexts.keys()) dispose(handle);
+-        runtime = cb = null;
+-    }, { once: true });
+-    try {
+-        const exports = await runtime.getAssemblyExports('AwAUI.Rhi.WebGL');
+-        cb = exports.AwAUI.Rhi.WebGL.Interop.WebGLCallbacks;
+-    } catch {
+-        cb = null; // 宿主没有导出表：上下文丢失时设备收不到通知，但渲染仍可工作
+-    }
++    cb = await import('./callbacks.js');
+ }
+
+-function heap() {
+-    return runtime.localHeapViewU8();
++// ReadPixels 命令保留 32 位目标字段。句柄由 WebGLReadback 持有到 Dispose。
++const readbacks = new Map();
++let nextReadback = 0;
++export function pinReadback(pixels) {
++    if (!(pixels instanceof Uint8Array)) throw new TypeError('Expected a byte array');
++    do { nextReadback = nextReadback === 0x7fffffff ? 1 : nextReadback + 1; }
++    while (readbacks.has(nextReadback));
++    readbacks.set(nextReadback, pixels);
++    return nextReadback;
+ }
++export function freeReadback(id) { readbacks.delete(id); }
+
+ function viewOf(mem, address, length) {
++    if (!(mem instanceof Uint8Array) || address < 0 || length < 0 || address > mem.byteLength - length)
++        throw new RangeError('Invalid buffer range');
+     return new Uint8Array(mem.buffer, mem.byteOffset + address, length);
+ }
+@@ -517,5 +515,6 @@ function uploadClipShapes(s, mem, dataOffset, dataLength) {
+     const count = dataLength / CLIP_SHAPE_BYTES;
+     // 每个 GpuClipShape（64 字节）= 4 个 RGBA32F 纹素，即 4 × count 的纹理；容量足够时复用存储避免重分配。
+-    const floats = new Float32Array(mem.buffer, mem.byteOffset + dataOffset, dataLength >> 2);
++    const bytes = viewOf(mem, dataOffset, dataLength);
++    const floats = new Float32Array(bytes.buffer, bytes.byteOffset, dataLength >> 2);
+     if (count <= s.clipCapacity && typeof gl.texSubImage2D === 'function') {
+         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, count, gl.RGBA, gl.FLOAT, floats);
+@@ -635,8 +634,9 @@ export function submit(canvasHandle, commands, commandLength, data, dataLength)
+     if (!s) return 2;
+     if (s.lost || s.gl.isContextLost()) return 1;
+-    const mem = heap();
+-    const view = new DataView(mem.buffer, mem.byteOffset + commands, commandLength);
+     try {
+-        interpret(s, view, mem, data, dataLength);
++        const mem = viewOf(data, 0, dataLength);
++        const bytes = viewOf(commands, 0, commandLength);
++        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
++        interpret(s, view, mem, 0);
+         if (s.gl.isContextLost()) { markLost(s); return 1; }
+         return 0;
+@@ -819,5 +807,5 @@ function interpret(s, view, mem, dataBase) {
+                 if (slot !== 1 || !loc) break;
+-                const base = mem.byteOffset + dataBase + offset;
+-                const dv = new DataView(mem.buffer, base, length);
++                const bytes = viewOf(mem, dataBase + offset, length);
++                const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+                 if (length >= 16) {
+                     const t0 = dv.getFloat32(0, true), t1 = dv.getFloat32(4, true), t2 = dv.getFloat32(8, true), t3 = dv.getFloat32(12, true);
+@@ -852,5 +840,5 @@ function interpret(s, view, mem, dataBase) {
+                 const id = readInt(), x = readInt(), y = readInt(), w = readInt(), h = readInt();
+                 const destination = readInt();
+-                readPixels(s, mem, id, x, y, w, h, destination);
++                readPixels(s, readbacks.get(destination), id, x, y, w, h, 0);
+                 break;
+             }

@@ -29,7 +29,7 @@ public sealed class AliasingTests : SyntaxTest
           return value * 11 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -349,7 +349,7 @@ public sealed class AliasingTests : SyntaxTest
           return a * 11 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -707,7 +707,7 @@ public sealed class AliasingTests : SyntaxTest
           return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -970,10 +970,7 @@ public sealed class AliasingTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = array[0] + 1 | 0;
-          array[0] = value2;
-          const value = Get(reference, value2);
+          const value = Get(GetArrayElementReference(array, 0, false), ++array[0] | 0);
           return array[0] * 11 + 19 + value | 0;
         }
 
@@ -1011,7 +1008,7 @@ public sealed class AliasingTests : SyntaxTest
           return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -1390,7 +1387,7 @@ public sealed class AliasingTests : SyntaxTest
           return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -1653,10 +1650,7 @@ public sealed class AliasingTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = array[0] + 1 | 0;
-          array[0] = value2;
-          const value = Get(reference, value2);
+          const value = Get(GetArrayElementReference(array, 0, false), ++array[0] | 0);
           return array[0] * 11 + 19 + value | 0;
         }
 
@@ -1686,7 +1680,7 @@ public sealed class AliasingTests : SyntaxTest
           return TupleGet(value, 1) * 11 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -2005,7 +1999,7 @@ public sealed class AliasingTests : SyntaxTest
           }
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -2420,7 +2414,7 @@ public sealed class AliasingTests : SyntaxTest
           return c.N * 11 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -2904,7 +2898,7 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -3469,7 +3463,7 @@ public sealed class AliasingTests : SyntaxTest
           return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -3785,10 +3779,7 @@ public sealed class AliasingTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const reference = At(array, 0);
-          const value2 = array[0] + 1 | 0;
-          array[0] = value2;
-          const value = Get(reference, value2);
+          const value = Get(At(array, 0), ++array[0] | 0);
           return array[0] * 11 + 19 + value | 0;
         }
 
@@ -3814,18 +3805,17 @@ public sealed class AliasingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          Set(x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          Set(x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }), x + 2 | 0);
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          return (value * 10 + value2) * 11 + x | 0;
         }
         function Set(m, v) {
-          m.set(v | 0);
+          m.set(v);
         }
 
         """u8,
@@ -3850,15 +3840,14 @@ public sealed class AliasingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          Set(x, x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          Set(x, x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          return (value * 10 + value2) * 11 + x | 0;
         }
         function Set(v, m) {
           m.set(v + 2 | 0);
@@ -3889,15 +3878,14 @@ public sealed class AliasingTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const value4 = Read(x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const value3 = Read(x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
+          return (value * 10 + value2) * 11 + value3 | 0;
         }
 
         """u8,
@@ -3930,16 +3918,15 @@ public sealed class AliasingTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
           Both(result, result);
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          return (value * 10 + value2) * 11 + x | 0;
         }
 
         """u8,
@@ -3963,17 +3950,16 @@ public sealed class AliasingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() + x | 0;
-          result.set(value4);
-          return (value2 * 10 + value3) * 11 + value * 19 + (x + 1) | 0;
+          const value3 = result.get() + x | 0;
+          result.set(value3);
+          return (value * 10 + value2) * 11 + (x + 1) | 0;
         }
 
         """u8,
@@ -3999,20 +3985,19 @@ public sealed class AliasingTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let reference;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
           reference = result;
           const reference2 = result;
-          const value5 = reference2.get();
-          reference2.set(value5 + 1 | 0);
-          const value4 = reference.get();
-          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
+          const value4 = reference2.get();
+          reference2.set(value4 + 1 | 0);
+          const value3 = reference.get();
+          return (value * 10 + value2) * 11 + value3 | 0;
         }
 
         """u8,
@@ -4037,17 +4022,16 @@ public sealed class AliasingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          Swap((x | 0) <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          Swap((x | 0) <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          return (value * 10 + value2) * 11 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -4078,15 +4062,14 @@ public sealed class AliasingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          Set(x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          Set(x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }), x + 1 | 0);
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          return (value * 10 + value2) * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -4117,17 +4100,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const reference = Pass(x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const reference = Pass(x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          const value4 = reference.get();
-          reference.set(value4 + 1 | 0);
-          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
+          const value3 = reference.get();
+          reference.set(value3 + 1 | 0);
+          return (value * 10 + value2) * 11 + x | 0;
         }
 
         """u8,
@@ -4155,19 +4137,18 @@ public sealed class AliasingTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
           const reference = result;
-          const value5 = reference.get() + 1 | 0;
-          reference.set(value5);
-          const value4 = Get(result, value5);
-          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
+          const value4 = reference.get() + 1 | 0;
+          reference.set(value4);
+          const value3 = Get(result, value4);
+          return (value * 10 + value2) * 11 + value3 | 0;
         }
 
         """u8,

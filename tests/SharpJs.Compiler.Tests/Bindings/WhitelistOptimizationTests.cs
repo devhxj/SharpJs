@@ -36,6 +36,79 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task VerifiedVectorBodyKeepsOperandOrderAndUserOperators(bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Join(dir.FullName, "Vectors.dll");
+            EmitAssembly(path, true, """
+                using System.Numerics;
+                [SharpJs.Web.Chunk("vectors.mjs")]
+                public static class Vectors
+                {
+                    static int order;
+                    static Vector2 Next(int i, float x)
+                    {
+                        order = order * 10 + i;
+                        return new Vector2(x, i);
+                    }
+                    public static float Calculate(float a, float b)
+                    {
+                        order = 0;
+                        var sum = Next(1, a) + Next(2, b);
+                        return sum.X - a + sum.Y + order;
+                    }
+                    public static float Custom(float x, float y) =>
+                        (new Other.Vector2(x, 1) + new Other.Vector2(y, 2)).X;
+                }
+                namespace Other
+                {
+                    public struct Vector2(float x, float y)
+                    {
+                        public float X = x, Y = y;
+                        public static Vector2 operator +(Vector2 a, Vector2 b) => new(a.X - b.X, a.Y - b.Y);
+                    }
+                }
+                """);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+            var before = new List<string>();
+            var snapshot = new BaselineSnapshot(before);
+            using var compilation = new CompilationSession(set, sourceMap: maps, observeBaseline: tree =>
+            {
+                if (tree.Method.DisplayName.StartsWith("System.Numerics.Vector2::System.Numerics.Vector2 op_Addition(",
+                    StringComparison.Ordinal)) snapshot.ReadTree(tree);
+            });
+            var result = compilation.Emit();
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Equal(2, before.Count(row => row.Contains("Vector128::AsVector128Unsafe(System.Numerics.Vector2)")));
+            Assert.Contains(before, row => row.Contains("Vector128<float32>::op_Addition("));
+            Assert.Contains(before, row => row.Contains("Vector128::AsVector2("));
+            var choices = result.MethodTranslations.SelectMany(t => t.Decisions).ToArray();
+            Assert.Contains("ILAst whitelist: System.Numerics.Vector2 System.Numerics.Vector2::op_Addition(System.Numerics.Vector2, System.Numerics.Vector2)", choices);
+            Assert.DoesNotContain(choices, choice => choice.Contains("Other.Vector2::op_Addition"));
+            var entry = Parse(result, "vectors.mjs");
+            var vector = Assert.Single(Nodes(entry).OfType<ClassDeclaration>(), node => node.Id?.Name == "Vector2");
+            var method = Assert.Single(Nodes(vector).OfType<MethodDefinition>(),
+                node => node.Key is Identifier { Name: "op_Addition" });
+            Assert.Equal(2, MemberCalls(method, "fround").Count());
+            Assert.Empty(MemberCalls(method, "AsVector128Unsafe"));
+            Assert.Equal(2, Calls(Functions(entry)["Calculate"], "Next").Count());
+            Assert.Equal(result.Files.ToArray(), SharpJsCompiler.Compile(set, sourceMap: maps).Files.ToArray());
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Calculate, Custom } from "./vectors.mjs";
+                assert.equal(Calculate(2, 3), 18);
+                assert.equal(Calculate(16777216, 1), 15);
+                assert.equal(Custom(7, 2), 5);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task ScalarConsumersEliminateTheLastImportAfterVerification(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
@@ -509,14 +582,16 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         Assert.Contains("ILAst whitelist: bool System.String::op_Equality(string, string)", decisions);
         Assert.Contains("ILAst whitelist: string System.String::Concat(string, string, string)", decisions);
         Assert.Contains("ILAst whitelist: string System.String::Concat(string, string, string, string)", decisions);
-        Assert.Equal(2, decisions.Count(d => d == "ILAst whitelist: instance int32 System.String::get_Length()"));
+        Assert.Equal(3, decisions.Count(d => d == "ILAst whitelist: instance int32 System.String::get_Length()"));
         var functions = Functions(Parse(result, "text.mjs"));
         Assert.Empty(Nodes(functions["Ordered"]).OfType<ArrowFunctionExpression>());
         Assert.Empty(Nodes(functions["Three"]).OfType<CallExpression>());
         Assert.Empty(Nodes(functions["Four"]).OfType<CallExpression>());
         Assert.Contains(Nodes(functions["Length"]), n => n is MemberExpression
             { Property: Identifier { Name: "length" }, Object: NonLogicalBinaryExpression { Operator: Operator.Addition } });
-        Assert.Contains(Nodes(functions["Unknown"]), n => n is CallExpression);
+        Assert.Contains(Nodes(functions["Unknown"]), n => n is MemberExpression
+            { Property: Identifier { Name: "length" }, Object: CallExpression { Callee: Identifier { Name: "EnsureNotNull" } } });
+        Assert.DoesNotContain(result.Files, f => f.RelativePath == "bcl/StringModule.js");
         var dir = Directory.CreateTempSubdirectory();
         try
         {

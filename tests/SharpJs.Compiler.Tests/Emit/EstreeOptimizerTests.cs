@@ -16,6 +16,39 @@ public sealed class EstreeOptimizerTests
         module.Body.OfType<FunctionDeclaration>().Single(function => function.Id?.Name == name);
 
     [Theory]
+    [InlineData("??", Operator.NullishCoalescing)]
+    [InlineData("||", Operator.LogicalOr)]
+    [InlineData("&&", Operator.LogicalAnd)]
+    public void ShortCircuitChainsKeepOrderAndOperandLocations(string token, Operator expected)
+    {
+        var module = Parse($$"""
+            function f() {
+              return a() {{token}} (b() {{token}} (c() {{token}} d()));
+            }
+            """);
+        var original = Assert.IsType<LogicalExpression>(
+            Assert.Single(Function(module, "f").Body.Body.OfType<ReturnStatement>()).Argument);
+        var source = original.Right.UserData = new object();
+        var last = Assert.IsType<LogicalExpression>(
+            Assert.Single(Function(EstreeOptimizer.Optimize(module), "f").Body.Body.OfType<ReturnStatement>()).Argument);
+        var middle = Assert.IsType<LogicalExpression>(last.Left);
+        var first = Assert.IsType<LogicalExpression>(middle.Left);
+        Assert.All(new[] { first, middle, last }, item => Assert.Equal(expected, item.Operator));
+        Assert.Same(source, first.Right.UserData);
+        Assert.Equal(["a", "b", "c", "d"], new[] { first.Left, first.Right, middle.Right, last.Right }
+            .Select(e => Assert.IsType<Identifier>(Assert.IsType<CallExpression>(e).Callee).Name));
+    }
+
+    [Fact]
+    public void MixedShortCircuitTestsDoNotMoveTheFallback()
+    {
+        var module = Optimize("function f(a, b) { return a ?? (b && (c() || d())); }");
+        Assert.True(Assert.Single(Function(module, "f").Body.Body.OfType<ReturnStatement>()).Argument is
+            LogicalExpression { Operator: Operator.NullishCoalescing, Right: LogicalExpression
+                { Operator: Operator.LogicalAnd, Right: LogicalExpression { Operator: Operator.LogicalOr } } });
+    }
+
+    [Theory]
     [InlineData("+", Operator.AdditionAssignment)]
     [InlineData("-", Operator.SubtractionAssignment)]
     [InlineData("*", Operator.MultiplicationAssignment)]

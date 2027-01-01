@@ -30,6 +30,8 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public StackType StackType { get; } = type;
     public int Index { get; } = index;
     public int LoadCount, StoreCount, AddressCount;
+    /// <summary>模块内私有函数的每个直接调用点都交付有符号 i4。取址或函数内写入仍须单独核实。</summary>
+    public bool SignedInput;
     /// <summary>即使只有一个取址点，循环回边或委托再次执行也可观察同一帧内的地址身份。</summary>
     public bool MayRepeatAddress;
     /// <summary>重复取址的实例字段。字段跟随本次对象绑定的生存期，循环中创建的新对象不能沿用上次的地址。</summary>

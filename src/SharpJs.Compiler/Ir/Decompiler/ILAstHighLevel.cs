@@ -1,3 +1,4 @@
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using IL = ICSharpCode.Decompiler.IL;
 
@@ -128,14 +129,27 @@ internal sealed partial class ILAstTranslation
             if (inst.CheckType || inst.CheckNotNull)
             {
                 if (value.ResultType != StackType.Object) throw new Rejected(inst, "non-object pattern input");
-                var matched = owner.Snapshot(value, prefix, "pattern input");
-                test = new Transfer(new Predicate(true, StackType.Object), [matched], origin);
-                value = new LdLoc(matched.Variable, origin);
-                if (unbox != null) value = Operation(unbox, origin, value);
-                if (inst.Variable.LoadCount + inst.Variable.AddressCount != 0)
+                // 引用模式的成功值就是被测试的引用。ILSpy 已把模式变量拆成独立生存期时，
+                // 失败分支观察不到旧值，可让模式变量直接保存唯一一次求值的结果。
+                // 拆箱只能发生在成功分支，取址或复用局部槽也必须保留条件写入。
+                if (unbox == null && inst.Variable is { Kind: IL.VariableKind.PatternLocal, StoreCount: 1,
+                    AddressCount: 0, UsesInitialValue: false, LoadCount: > 0 } && variable.StackType == StackType.Object &&
+                    (variable.Kind != VariableKind.Local || !owner.projection.Addressed.ContainsKey(variable.Index)))
                 {
-                    var bind = new OrderedValue([new StLoc(variable, value, origin)], success);
-                    Append(new Transfer(new Predicate(true), [bind], origin));
+                    prefix.Add(new StLoc(variable, value, origin));
+                    test = new Transfer(new Predicate(true, StackType.Object), [new LdLoc(variable, origin)], origin);
+                }
+                else
+                {
+                    var matched = owner.Snapshot(value, prefix, "pattern input");
+                    test = new Transfer(new Predicate(true, StackType.Object), [matched], origin);
+                    value = new LdLoc(matched.Variable, origin);
+                    if (unbox != null) value = Operation(unbox, origin, value);
+                    if (inst.Variable.LoadCount + inst.Variable.AddressCount != 0)
+                    {
+                        var bind = new OrderedValue([new StLoc(variable, value, origin)], success);
+                        Append(new Transfer(new Predicate(true), [bind], origin));
+                    }
                 }
             }
             else prefix.Add(new StLoc(variable, value, origin));
@@ -152,16 +166,17 @@ internal sealed partial class ILAstTranslation
             var type = pattern.Variable.Type;
             BoundIsInst? check = null;
             BoundUnboxAny? unbox = null;
-            foreach (var (node, range) in owner.source.OriginalRanges)
+            var sites = owner.recovery?.PatternSites(pattern) ??
+                owner.source.PatternSites(pattern, TypeParameterSubstitution.Identity)
+                    .Select(site => owner.Sites.GetValueOrDefault(site.Start));
+            foreach (var site in sites)
             {
-                if (node is IL.IsInst test && test.Type.Equals(type) &&
-                    owner.Sites.TryGetValue(range.Start, out var site) && site is [BoundIsInst candidate])
+                if (site is [BoundIsInst candidate])
                 {
                     if (check != null && check != candidate) throw new Rejected(pattern, "ambiguous pattern type");
                     check = candidate;
                 }
-                else if (node is IL.UnboxAny read && read.Type.Equals(type) &&
-                    owner.Sites.TryGetValue(range.Start, out var operations) && operations is [BoundUnboxAny conversion])
+                else if (site is [BoundUnboxAny conversion])
                 {
                     if (unbox != null && unbox != conversion) throw new Rejected(pattern, "ambiguous pattern conversion");
                     unbox = conversion;
@@ -246,9 +261,11 @@ internal sealed partial class ILAstTranslation
                     u.Operator.StartILOffset == inst.StartILOffset && (u.Operator.EndILOffset == inst.EndILOffset ||
                         u.Conversion is { ILRangeIsEmpty: false } conversionNode &&
                         u.Operator.EndILOffset == conversionNode.StartILOffset && conversionNode.EndILOffset == inst.EndILOffset));
-            if (update == null || owner.Site(update.Load) is not [var load] || owner.Site(update.Store) is not [var store] ||
-                owner.projection.Omitted.Contains(load) || owner.projection.Omitted.Contains(store))
+            if (update == null) throw new Rejected(inst, "compound assignment lost original update");
+            if (owner.Site(update.Load) is not [.., var load] reads || owner.Site(update.Store) is not [.., var store] writes)
                 throw new Rejected(inst, "compound assignment lost verified operation");
+            if (owner.Projection(update.Load).Omitted.Contains(load) || owner.Projection(update.Store).Omitted.Contains(store))
+                throw new Rejected(inst, "compound assignment uses omitted storage");
             IL.ILInstruction[] operands = (load, store, inst.Target) switch
             {
                 (BoundLoadField, BoundStoreField, IL.LdFlda field) => [field.Target],
@@ -259,10 +276,15 @@ internal sealed partial class ILAstTranslation
                     when read.ElementTag == writeMemory.ElementTag && read.NativeFieldOffset == writeMemory.NativeFieldOffset =>
                     [read.NativeFieldOffset != null && inst.Target is IL.LdFlda location ? location.Target : inst.Target],
                 (BoundLoadElem, BoundStoreElem, IL.LdElema element) => [element.Array, .. element.Indices],
-                (BoundCall, BoundCall, IL.CallInstruction getter) => [.. getter.Arguments],
+                (BoundDispatchCall, BoundDispatchCall, IL.CallInstruction getter) => [.. getter.Arguments],
                 _ => throw new Rejected(inst, "compound assignment to unsupported storage")
             };
-            if (operands.Length != load.OperandCount || store.OperandCount != operands.Length + 1)
+            // 绑定的访问器可以穿插编译器提供的常量（如闭合 T 的默认值）。只接受验证器
+            // 已证明按原序各消费一次的展开，仍由普通调用路径生成这些参数。
+            bool Matches(IL.ILInstruction node, BoundOperation[] site, int count) => site.Length == 1
+                ? site[0].OperandCount == count
+                : node is IL.CallInstruction && owner.Projection(node).PassesInputsOnce(site, 0, count);
+            if (!Matches(update.Load, reads, operands.Length) || !Matches(update.Store, writes, operands.Length + 1))
                 throw new Rejected(inst, "compound assignment arity mismatch");
             // Freeze receiver and indices before the getter. The getter can
             // throw, and the RHS can mutate the same object or reference.
@@ -285,7 +307,9 @@ internal sealed partial class ILAstTranslation
                     value is LdLoc { Variable.AddressCount: 0 } stable
                     ? stable : owner.Snapshot(value, prefix, "compound target");
             }
-            var old = owner.Snapshot(Operation(load, owner.Origin(update.Load), [.. address]), prefix, "compound load");
+            var readValue = reads.Length == 1 ? Operation(load, owner.Origin(update.Load), [.. address])
+                : Expand(update.Load, reads, [.. address], prefix);
+            var old = owner.Snapshot(readValue, prefix, "compound load");
             var origin = owner.Origin(update.Operator);
             var next = ComputeUpdate(inst, update.Operator, old, prefix);
             if (update.Conversion is { } conversion)
@@ -297,8 +321,10 @@ internal sealed partial class ILAstTranslation
             if (inst.EvalMode == IL.CompoundEvalMode.EvaluatesToNewValue && inst.Parent is not IL.Block)
                 next = result = owner.Snapshot(next, prefix, "compound result");
             var write = owner.Origin(update.Store);
-            prefix.Add(new StLoc(null, Operation(store, write,
-                [.. address.Select(a => a is LdLoc local ? new LdLoc(local.Variable, a.Origin) : a), next]), write));
+            ILInstruction[] inputs = [.. address.Select(a => a is LdLoc local ? new LdLoc(local.Variable, a.Origin) : a), next];
+            var storeValue = writes.Length == 1 ? Operation(store, write, inputs)
+                : Expand(update.Store, writes, inputs, prefix);
+            prefix.Add(new StLoc(null, storeValue, write));
             return inst.Parent is IL.Block ? Constant(0, StackType.Int32, origin) : result;
         }
 

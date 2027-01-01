@@ -15,9 +15,9 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
         public ILInstruction Limit(Instruction site) => Position(Start + Length, site);
 
         private ILInstruction Position(int relative, Instruction site) =>
-            Offset == null ? Number(relative, site) :
+            Offset == null ? Instruction.Int32(relative, site) :
             relative == 0 ? new LdLoc(Offset, site.Origin) :
-            Add(new LdLoc(Offset, site.Origin), Number(relative, site), site);
+            Add(new LdLoc(Offset, site.Origin), Instruction.Int32(relative, site), site);
     }
     private sealed record Address(ILInstruction Receiver, ILInstruction Index, bool InBounds);
     private sealed record Value(Window Window, Address? Element = null);
@@ -75,7 +75,11 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
     private void Analyze(ILInstruction node, Scope scope)
     {
         if (invalid || node is ExpressionFactoryValue) return;
-        if (LocalArrayAccess.ElementAccess(node)) ObserveVector(node.Children[0]);
+        // 纯数值元素的托管地址只能读写该位置，不能替换原数组。即使取址和解引用
+        // 尚未合并，也不会使同时借用同一向量的 Span 逃逸。
+        if (LocalArrayAccess.ElementAccess(node) || node is Instruction
+            { Operation: BoundArrayElemRef { CloneStruct: false, Storage.ViewElement: not null } })
+            ObserveVector(node.Children[0]);
         if (node is ContainerValue region) Visit(region.Body, scope);
         if (node is LdLoc load && bindings.TryGetValue(load.Variable, out var value))
         {
@@ -138,12 +142,11 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
     {
         // 集合表达式先用源数组长度计算目标容量，再通过 Span 复制。仅在底层向量
         // 所有用途均已验证时折叠长度，不能对可能被宿主分离的 ArrayBuffer 作此推断。
-        if (producer is { Operation: BoundConv { Kind: IrConvKind.I4 or IrConvKind.U4, SourceType: StackType.NativeInt },
-            Children: [Instruction { Operation: BoundArrayLength, Children: [LdLoc { IsAddress: false } source] }] }
+        if (LengthFacts.Vector(producer) is LdLoc { IsAddress: false } source
             && Vector(source) is { } vector)
         {
             vectors.Add(source.Variable);
-            replacements[producer] = Number(vector.Length, producer);
+            replacements[producer] = Instruction.Int32(vector.Length, producer);
             return;
         }
         if (producer.Operation is BoundRuntimeCall { Operation: RuntimeOp.MemorySpanFromPointer or RuntimeOp.MemoryLocAllocSpan } memory)
@@ -239,7 +242,7 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
             case RuntimeOp.SpanSlice or RuntimeOp.SpanSliceFrom when count == 1:
                 return Slice(use, args[0], window, args.AsSpan(1));
             case RuntimeOp.SpanLength when args.Length == 1:
-                replacements[use] = receiver is LdLoc ? Number(window.Length, use) : Inline(use, Length, 1, View(use, receiver, window));
+                replacements[use] = receiver is LdLoc ? Instruction.Int32(window.Length, use) : Inline(use, Length, 1, View(use, receiver, window));
                 return true;
             case RuntimeOp.SpanItemRef when count == 1 && args.Length == 2:
                 var index = Result(args[1]);
@@ -305,9 +308,6 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
             Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var store] } slot }) return null;
         return Result(store.Value) is LdLoc load ? Backing(load, depth + 1) : slot;
     }
-
-    private static Instruction Number(int number, ILInstruction site) =>
-        new(new BoundLoadConst(StackType.Int32, number), StackType.Int32, [], site.Origin);
 
     private Instruction Inline(Instruction site, InlineTemplate template, int borrowed, params ILInstruction[] operands)
     {

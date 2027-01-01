@@ -87,14 +87,11 @@ public static partial class IrBuilder
         for (var i = count - 1; i >= 0; i--)
             args[i + 1] = ctx.Pop();
         var returnType = signature.ReturnType;
-        if (returnType == TypeInfo.Void)
-        {
-            ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryCallIndirect, [.. args]));
-            return true;
-        }
-        var st = StorageStack(ctx.Formatter, returnType, TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter));
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(st, exactType: returnType), st,
-            RuntimeOp.MemoryCallIndirect, [.. args]));
+        StackType? result = returnType == TypeInfo.Void ? null :
+            StorageStack(ctx.Formatter, returnType, TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter));
+        int? slot = result is { } type ? ctx.Push(type, exactType: returnType) : null;
+        ctx.Ops.Add(new IrRuntimeCall(slot, result, RuntimeOp.MemoryCallIndirect, [.. args])
+            { PointerSignature = StaticPointerSignature.FromCall(signature) });
         return true;
     }
 

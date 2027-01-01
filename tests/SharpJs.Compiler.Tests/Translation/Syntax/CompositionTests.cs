@@ -60,10 +60,9 @@ public sealed class CompositionTests : SyntaxTest
           x |= 0;
           let result;
           let total = 0;
-          const array = Int32Array.of(x, 0, 3);
-          for (const item of array) {
+          for (const item of [x, 0, 3]) {
             const value = total;
-            if ((item | 0) >= 0) {
+            if (item >= 0) {
               result = item ? item * 2 | 0 : 1;
             } else {
               result = -item | 0;
@@ -148,7 +147,7 @@ public sealed class CompositionTests : SyntaxTest
           if (x >= 0) {
             merged = Probe$Lambdas.$callback0_0;
             if ((merged ?? null) === null) {
-              merged = CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+              merged = CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true);
               Probe$Lambdas.$callback0_0 = merged;
             }
           } else {

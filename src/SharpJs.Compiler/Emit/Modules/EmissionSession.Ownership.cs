@@ -1,4 +1,5 @@
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -34,13 +35,27 @@ public static partial class JsEmitter
                     foreach (var (ir, _, _) in type.Methods) Include(type.Imports, ir);
             }
             var pending = new Stack<string>();
+            var constructors = types.Where(t => t.Type.Handle == t.Type.Assembly.ModuleType && t.Methods.Any(m => m.IsCctor))
+                .ToDictionary(t => t.Type.Assembly, t => t.Key);
             foreach (var module in modules)
             {
                 foreach (var name in module.Imports.ReferencedTypes) pending.Push(name);
+                foreach (var declaration in module.Declarations) IncludeConstructor(declaration.Assembly);
                 while (pending.TryPop(out var name))
                 {
                     if (!byKey.TryGetValue(name, out var type) || !type.Users.Add(module.ModulePath)) continue;
+                    IncludeConstructor(type.Type.Assembly);
                     foreach (var dependency in type.Imports.ReferencedTypes) pending.Push(dependency);
+                }
+
+                // 同一托管映像可分散在多个 ESM。所有入口共用模块类型的单次初始化和失败缓存，
+                // 也要把初始化器独有的依赖放入归属计算。真实调用顺序保留在原 .cctor 的 CIL 中。
+                void IncludeConstructor(LoadedAssembly assembly)
+                {
+                    if (!constructors.TryGetValue(assembly, out var key) || module.ModuleConstructors.Contains(key)) return;
+                    module.ModuleConstructors.Add(key);
+                    module.Imports.ReferencedTypes.Add(key);
+                    pending.Push(key);
                 }
             }
 

@@ -7,6 +7,7 @@ internal sealed class KeyComparison : IShapeObject
 {
     public object? Comparer { get; init; }
     public object? Normalize { get; init; }
+    public bool Collated { get; init; }
     public string? Element { get; init; }
     public string? EqualitySlot { get; init; }
     public string? HashSlot { get; init; }
@@ -22,6 +23,18 @@ internal static partial class KeyCollectionModule
     private static KeyComparison Policy(object? storage) =>
         MetadataModule.Read(storage).KeyComparison ?? (_defaults ??= new KeyComparison());
 
+    /// <summary>字符串的备用键视图保留源集合。逆变传入的 EqualityComparer&lt;object&gt; 能比较字符串，
+    /// 但没有 ReadOnlySpan&lt;char&gt; 的相等协议，不能只按实际键值判断。</summary>
+    internal static object CharacterLookup(object? collection)
+    {
+        var storage = RuntimeModule.EnsureNotNull(collection);
+        var comparer = Policy(storage).Comparer;
+        var layout = MetadataModule.Read(comparer);
+        if (comparer != null && !layout.BuiltinStringComparer && layout.DefaultComparisonType != RuntimeModule.StringTypeName)
+            throw new InvalidOperationException("The comparer does not support this alternate key.");
+        return storage!;
+    }
+
     /// <summary>显式比较器保留原实例。未提供实例时与 EqualityComparer&lt;T&gt;.Default 共享闭合工厂。</summary>
     internal static object KeyComparer(object? storage, string types, string element) =>
         Policy(RuntimeModule.EnsureNotNull(storage)).Comparer ?? ComparerT1Module.DefaultComparer(types, element);
@@ -34,10 +47,11 @@ internal static partial class KeyCollectionModule
     {
         if (JsRuntime.IsNullish(comparer) && !nonNegativeHash) return;
         var layout = MetadataModule.Read(comparer);
-        var custom = JsRuntime.IsNotNullish(comparer) && !layout.OrdinalComparer && layout.DefaultComparisonType == null;
+        var custom = JsRuntime.IsNotNullish(comparer) && !layout.BuiltinStringComparer && layout.DefaultComparisonType == null;
         MetadataModule.Define(storage).KeyComparison = new KeyComparison
         {
             Comparer = comparer, Normalize = layout.KeyNormalizer, Element = layout.DefaultComparisonType,
+            Collated = StringComparerModule.UsesCollation(comparer),
             // 只读 Count 或 Comparer 的程序不需要调用槽，编译器会裁剪这些方法。
             EqualitySlot = custom ? equals : null, HashSlot = custom ? hash : null,
             NonNegativeHash = nonNegativeHash
@@ -286,7 +300,8 @@ internal static partial class KeyCollectionModule
         // 默认基元使用 SameValueZero。显式比较器可以改变基元的相等关系，必须先取用户散列。
         // HashSet 的空键不调用 GetHashCode，仍允许 Equals 将它与其他零散列的键比较。
         var hash = normalized;
-        if (custom)
+        if (policy.Collated) hash = JsRuntime.ToI32Object(0);
+        else if (custom)
             hash = JsRuntime.IsNullish(key) ? JsRuntime.ToI32Object(0) :
                 JsRuntime.InvokeMethod1(policy.Comparer, hashSlot!, RuntimeModule.ValueArgument(key));
         else if (MetadataModule.HasIdentity(normalized)) hash = JsRuntime.ToI32Object(HashCodeModule.ValueHash(RuntimeModule.ValueArgument(normalized), tag));
@@ -302,7 +317,8 @@ internal static partial class KeyCollectionModule
         for (int i = head; i >= 0; i = JsRuntime.IntegerValue(JsRuntime.GetIndex(next, i)))
         {
             var previousKey = JsRuntime.GetIndex(norms ?? keys, i);
-            if (custom ? JsRuntime.Truthy(JsRuntime.InvokeMethod2(policy.Comparer,
+            if (policy.Collated ? StringComparerModule.StringEquals(policy.Comparer, previousKey, key) :
+                custom ? JsRuntime.Truthy(JsRuntime.InvokeMethod2(policy.Comparer,
                 policy.EqualitySlot!, RuntimeModule.ValueArgument(previousKey), RuntimeModule.ValueArgument(key))) :
                 RuntimeModule.ValueEquals(previousKey, normalized, tag))
             {

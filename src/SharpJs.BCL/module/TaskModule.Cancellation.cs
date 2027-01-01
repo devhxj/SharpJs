@@ -110,6 +110,12 @@ internal static partial class TaskModule
         return RejectedTask(CancellationTokenModule.CreateCancellationError(true, "A task was canceled.", value), true);
     }
 
+    // MemoryStream 将同步写入抛出的取消异常直接交给内部工厂。此处必须保留异常身份，
+    // 即便异常携带的令牌并未触发，也不能改走公开的 FromCanceled(CancellationToken)。
+    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromCanceled(System.OperationCanceledException)",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "StreamOperations.CanceledWriter")]
+    public static object? FromCancellationError(object error) => RejectedTask(error, true);
+
     internal static object? RejectedTask(object? error, bool canceled)
     {
         var task = CreateTask();

@@ -77,7 +77,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -121,7 +121,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.Fire(x);
           return value.s * 11 + c.Count | 0;
@@ -156,7 +156,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -212,7 +212,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
@@ -248,7 +248,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -292,7 +292,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
@@ -329,7 +329,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -385,7 +385,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
@@ -422,7 +422,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -470,8 +470,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
@@ -507,7 +507,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -555,8 +555,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
@@ -592,7 +592,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -652,8 +652,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const action = CastClass(CombineDelegates(callback, callback2), "System.Action<System.Int32>");
           c.add_Hit(action);
           c.remove_Hit(callback2);
@@ -691,7 +691,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -752,13 +752,11 @@ public sealed class EventAccessTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure1_0;
-          const c3 = new C;
-          value.c = c3;
+          value.c = new C;
           value.s = 1;
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          value.a = callback2;
+          value.a = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const c2 = value.c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>");
           EnsureNotNull(c2).add_Hit(callback);
           const c = value.c;
           const a = value.a;
@@ -805,7 +803,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
@@ -861,7 +859,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           try {
             c.add_Hit(callback);
             c.Fire(x);
@@ -904,7 +902,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
@@ -949,7 +947,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           MonitorAcquire(c);
           try {
             c.add_Hit(callback);
@@ -989,10 +987,10 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -1000,7 +998,7 @@ public sealed class EventAccessTests : SyntaxTest
           }
           s = 0;
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
+            const s = this.s;
             this.s = s + v | 0;
           }
         }
@@ -1033,7 +1031,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           await 0;
           c.Fire(x);
@@ -1120,7 +1118,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1152,7 +1150,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.Fire(x);
           return value.s * 11 + c.Count | 0;
@@ -1189,7 +1187,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1225,7 +1223,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
@@ -1263,7 +1261,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1295,7 +1293,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
@@ -1334,7 +1332,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1370,7 +1368,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
@@ -1409,7 +1407,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1445,8 +1443,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
@@ -1484,7 +1482,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1520,8 +1518,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
@@ -1559,7 +1557,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1599,8 +1597,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const action = CastClass(CombineDelegates(callback, callback2), "System.Action<System.Int32>");
           c.add_Hit(action);
           c.remove_Hit(callback2);
@@ -1640,7 +1638,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1684,13 +1682,11 @@ public sealed class EventAccessTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure1_0;
-          const c3 = new C;
-          value.c = c3;
+          value.c = new C;
           value.s = 1;
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          value.a = callback2;
+          value.a = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const c2 = value.c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>");
           EnsureNotNull(c2).add_Hit(callback);
           const c = value.c;
           const a = value.a;
@@ -1739,7 +1735,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -1775,7 +1771,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           try {
             c.add_Hit(callback);
             c.Fire(x);
@@ -1820,7 +1816,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
@@ -1856,7 +1852,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           MonitorAcquire(c);
           try {
             c.add_Hit(callback);
@@ -1898,9 +1894,9 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -1908,7 +1904,7 @@ public sealed class EventAccessTests : SyntaxTest
           }
           s = 0;
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
+            const s = this.s;
             this.s = s + v | 0;
           }
         }
@@ -1933,7 +1929,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           await 0;
           c.Fire(x);
@@ -2046,7 +2042,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2080,7 +2076,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.Fire(x);
           return value.s * 11 + c.Count | 0;
@@ -2130,7 +2126,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2170,7 +2166,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
@@ -2221,7 +2217,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2255,7 +2251,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
@@ -2307,7 +2303,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2347,7 +2343,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
@@ -2399,7 +2395,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2437,8 +2433,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
@@ -2489,7 +2485,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2527,8 +2523,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
@@ -2579,7 +2575,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2623,8 +2619,8 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const action = CastClass(CombineDelegates(callback, callback2), "System.Action<System.Int32>");
           c.add_Hit(action);
           c.remove_Hit(callback2);
@@ -2677,7 +2673,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2725,13 +2721,11 @@ public sealed class EventAccessTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = new Probe$Closure1_0;
-          const c3 = new C;
-          value.c = c3;
+          value.c = new C;
           value.s = 1;
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          value.a = callback2;
+          value.a = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           const c2 = value.c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__2|32/0/1/void<int32>|", "System.Action<System.Int32>");
           EnsureNotNull(c2).add_Hit(callback);
           const c = value.c;
           const a = value.a;
@@ -2793,7 +2787,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
 
@@ -2833,7 +2827,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           try {
             c.add_Hit(callback);
             c.Fire(x);
@@ -2891,7 +2885,7 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
         import { CastClass } from "./bcl/RuntimeModule.js";
@@ -2929,7 +2923,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           MonitorAcquire(c);
           try {
             c.add_Hit(callback);
@@ -2984,9 +2978,9 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -2994,7 +2988,7 @@ public sealed class EventAccessTests : SyntaxTest
           }
           s = 0;
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
+            const s = this.s;
             this.s = s + v | 0;
           }
         }
@@ -3021,7 +3015,7 @@ public sealed class EventAccessTests : SyntaxTest
           const value = new Probe$Closure1_0;
           const c = new C;
           value.s = 1;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>");
           c.add_Hit(callback);
           await 0;
           c.Fire(x);

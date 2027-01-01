@@ -42,21 +42,48 @@ internal sealed partial class ILAstTranslation
         protected override ILInstruction VisitNullableRewrap(IL.NullableRewrap inst, List<StLoc> prefix)
         {
             var value = Lazy(inst.Argument);
-            if (value is Instruction { Children: [NullableRead { RefInput: false, ResultType: StackType.Object } receiver, ..] } call &&
-                CallTargetFacts.CanUseOptionalAccess(call.Operation) && !ContainsRead(receiver.Children[0]) &&
-                !call.Children.Skip(1).Any(ContainsRead))
+            var origin = owner.Origin(inst);
+            if (GuardedReceiver(value) is not { } access)
+                return new NullableRegion(value, NullableRepresentation(inst.ResultType), origin);
+
+            var input = access.Children[0].Children[0];
+            if (value == access && CallTargetFacts.CanUseOptionalAccess(access.Operation))
             {
-                call.Children[0] = receiver.Children[0];
-                var access = new OptionalAccess(call, owner.Origin(inst));
+                access.Children[0] = input;
+                var optional = new OptionalAccess(access, origin);
                 // 只有 ?? 的左操作数能消费 undefined。右操作数可能直接成为表达式结果，必须恢复 CLR null。
                 return inst.ResultType == IL.StackType.Void || inst.Parent is IL.Block ||
                     inst.Parent is IL.NullCoalescingInstruction coalescing && coalescing.ValueInst == inst
-                    ? access : new NullCoalescingValue(access, Constant(null, StackType.Object, access.Origin), access.Origin);
+                    ? optional : new NullCoalescingValue(optional, Constant(null, StackType.Object, origin), origin);
             }
-            return new NullableRegion(value, NullableRepresentation(inst.ResultType), owner.Origin(inst));
 
-            static bool ContainsRead(ILInstruction value) => value is NullableRead ||
-                value is not NullableRegion && value.Children.Any(ContainsRead);
+            // 静态载体和多级解引用没有直接的 JS 可选调用形式。只把第一个接收者提到测试处，
+            // 其余实参及后继访问都留在非空分支。这样后续普通解引用失败仍抛出原始异常。
+            var receiver = input is LdLoc { IsAddress: false, Variable.AddressCount: 0 } load
+                ? load : owner.Snapshot(input, prefix, "conditional receiver");
+            access.Children[0] = new LdLoc(receiver.Variable, receiver.Origin);
+            return new ConditionalValue(new Transfer(new Predicate(true, StackType.Object), [receiver], origin),
+                value, Constant(null, StackType.Object, origin));
+        }
+
+        /// <summary>寻找本区域唯一的引用型解包。它必须是第一个必求值的操作数，不能跨过短路、按址或复制。</summary>
+        private static Instruction? GuardedReceiver(ILInstruction value)
+        {
+            while (value is Instruction { Operation: BoundCall or BoundRuntimeCall or BoundInvokeDelegate or
+                BoundLoadField or BoundLoadElem or BoundConv or BoundArrayLength, Children: [var first, ..] } operation)
+            {
+                for (int i = 1; i < operation.Children.Length; i++)
+                    if (ContainsRead(operation.Children[i])) return null;
+                if (first is NullableRead { RefInput: false, RefOutput: false, ResultType: StackType.Object,
+                    Children: [{ ResultType: StackType.Object } input] } && !ContainsRead(input))
+                    return operation;
+                value = first;
+            }
+            return null;
+
+            // 嵌套区域有自己的退出标记。独立的语句容器则可能隐藏同一区域的其它读取。
+            static bool ContainsRead(ILInstruction item) => item is NullableRead or ContainerValue ||
+                item is not NullableRegion && item.Children.Any(ContainsRead);
         }
 
         protected override ILInstruction VisitNullableUnwrap(IL.NullableUnwrap inst, List<StLoc> prefix)

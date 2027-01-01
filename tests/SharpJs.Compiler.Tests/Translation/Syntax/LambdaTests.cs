@@ -33,7 +33,7 @@ public sealed class LambdaTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return (Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1))(x);
+          return (Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true))(x);
         }
 
         """u8,
@@ -174,7 +174,7 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -187,7 +187,7 @@ public sealed class LambdaTests : SyntaxTest
             const value = new Probe$Closure0_1;
             value.CS$_3C_3E8__locals1 = this;
             value.a = a | 0;
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+            return BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           }
         }
 
@@ -225,7 +225,7 @@ public sealed class LambdaTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -237,7 +237,7 @@ public sealed class LambdaTests : SyntaxTest
           i = 0;
           x = 0;
           $lambda$Run$0() {
-            return EnsureNotNull(this).i + this.x | 0;
+            return this.i + this.x | 0;
           }
         }
 
@@ -248,7 +248,7 @@ public sealed class LambdaTests : SyntaxTest
           const array = CreateArray(null, 3, "System.Func<System.Int32>", null);
           value.i = 0;
           while ((value.i | 0) < 3) {
-            SetArrayElement(array, value.i, value.$callback0 ??= CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0), false);
+            SetArrayElement(array, value.i, value.$callback0 ??= BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>"), false);
             value.i = value.i + 1 | 0;
           }
           return EnsureNotNull(GetArrayElement(array, 0, false))() * 10 + EnsureNotNull(GetArrayElement(array, 2, false))() | 0;
@@ -275,7 +275,7 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -297,7 +297,7 @@ public sealed class LambdaTests : SyntaxTest
           for (let i = 0; i < array.length; i++) {
             const value2 = new Probe$Closure0_0;
             value2.n = array[i];
-            Add(value, CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0));
+            Add(value, BindDelegate(value2, value2.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>"));
           }
           return EnsureNotNull(GetItem(value, 0))() * 10 + EnsureNotNull(GetItem(value, 1))() | 0;
         }
@@ -383,7 +383,7 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -408,8 +408,8 @@ public sealed class LambdaTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.n = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
           const action = CastClass(CombineDelegates(callback, callback2), "System.Action");
           EnsureNotNull(action)();
           EnsureNotNull(CastClass(RemoveDelegate(action, callback2), "System.Action"))();
@@ -454,7 +454,7 @@ public sealed class LambdaTests : SyntaxTest
           if (x >= 0) {
             merged = Probe$Lambdas.$callback0_0;
             if ((merged ?? null) === null) {
-              merged = CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+              merged = CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true);
               Probe$Lambdas.$callback0_0 = merged;
             }
           } else {
@@ -485,9 +485,8 @@ public sealed class LambdaTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -495,21 +494,19 @@ public sealed class LambdaTests : SyntaxTest
           }
           n = 0;
           $lambda$Counter$0() {
-            const value = this.n + 1 | 0;
-            this.n = value;
-            return value;
+            return this.n = this.n + 1 | 0;
           }
         }
 
         function Counter(n) {
           const value = new Probe$Closure0_0;
-          value.n = n | 0;
-          return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Counter$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Counter>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+          value.n = n;
+          return BindDelegate(value, value.$lambda$Counter$0, "[Example]Probe/<>c__DisplayClass0_0::<Counter>b__0|32/0/0/int32|", "System.Func<System.Int32>");
         }
         export function Run(x) {
           x |= 0;
           const value = Counter(x);
-          return EnsureNotNull(value)() * 10 + value() | 0;
+          return value() * 10 + value() | 0;
         }
 
         """u8,

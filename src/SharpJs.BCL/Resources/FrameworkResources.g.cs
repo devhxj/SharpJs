@@ -112,6 +112,7 @@ internal static class FrameworkResources
     internal const string Argument_InvalidFileModeAndAccessComboFormat = "Combining FileMode: {0} with FileAccess: {1} is invalid.";
     internal const string Arg_MustBePrimArray = "Object must be an array of primitives.";
     internal const string Argument_EmptyName = "Empty name is not legal.";
+    internal const string Argument_EncodingNotSupportedFormat = "\u0027{0}\u0027 is not a supported encoding name. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.";
     internal const string InvalidOperation_NotGenericType = "This operation is only valid on generic types.";
     internal const string Format_BadBase64Char = "The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.";
     internal const string Arg_BogusIComparerFormat = "Unable to sort because the IComparer.Compare() method returns inconsistent results. Either a value does not compare equal to itself, or one value repeatedly compared to another value yields different results. IComparer: \u0027{0}\u0027.";
@@ -122,6 +123,21 @@ internal static class FrameworkResources
     internal const string Argument_NullCharInPath = "Null character in path.";
     internal const string Arg_BasePathNotFullyQualified = "Basepath argument is not fully qualified.";
     internal const string ArgumentOutOfRange_RoundingDigits = "Rounding digits must be greater than or equal to 0.";
+    internal const string ArgumentOutOfRange_Month = "Month must be between one and twelve.";
+    internal const string ArgumentOutOfRange_Bounds_Lower_UpperFormat = "Argument must be between {0} and {1}.";
+    internal const string ArgumentOutOfRange_RangeFormat = "Valid values are between {0} and {1}, inclusive.";
+    internal const string ArgumentOutOfRange_InvalidEraValue = "Era value was not valid.";
+    internal const string ArgumentOutOfRange_BadYearMonthDay = "Year, Month, and Day parameters describe an un-representable DateTime.";
+    internal const string ArgumentOutOfRange_BadHourMinuteSecond = "Hour, Minute, and Second parameters describe an un-representable DateTime.";
+    internal const string ArgumentOutOfRange_DayFormat = "Day must be between 1 and {0} for month {1}.";
+    internal const string ArgumentOutOfRange_CalendarRangeFormat = "Specified time is not supported in this calendar. It should be between {0} (Gregorian date) and {1} (Gregorian date), inclusive.";
+    internal const string Argument_ResultCalendarRangeFormat = "The result is out of the supported range for this calendar. The result should be between {0} (Gregorian date) and {1} (Gregorian date), inclusive.";
+    internal const string InvalidOperation_DateTimeParsing = "Internal Error in DateTime and Calendar operations.";
+    internal const string InvalidOperation_CannotRestoreUnsuppressedFlow = "Cannot restore context flow when it is not suppressed.";
+    internal const string InvalidOperation_CannotUseAFCOtherThread = "AsyncFlowControl object must be used on the thread where it was created.";
+    internal const string InvalidOperation_AsyncFlowCtrlCtxMismatch = "AsyncFlowControl objects can be used to restore flow only on a Context that had its flow suppressed.";
+    internal const string Arg_MustBeTimeSpan = "Object must be of type TimeSpan.";
+    internal const string Arg_MustBeRune = "Object must be of type Rune.";
     internal const string AggregateException_ctor_DefaultMessage = "One or more errors occurred.";
     internal const string AggregateException_ctor_InnerExceptionNull = "An element of innerExceptions was null.";
     internal const string Arithmetic_NaN = "Function does not accept floating point Not-a-Number values.";
@@ -143,6 +159,8 @@ internal static class FrameworkResources
     internal const string InvalidOperation_IComparerFailed = "Failed to compare two elements in the array.";
     internal const string Argument_SpansMustHaveSameLength = "Length of items must be same as length of keys.";
     internal const string InvalidOperation_EnumFailedVersion = "Collection was modified; enumeration operation may not execute.";
+    internal const string InvalidOperation_EnumNotStarted = "Enumeration has not started. Call MoveNext.";
+    internal const string InvalidOperation_EnumEnded = "Enumeration already finished.";
     internal const string InvalidOperation_EnumOpCantHappen = "Enumeration has either not started or has already finished.";
     internal const string Overflow_Int32 = "Value was either too large or too small for an Int32.";
     internal const string Overflow_UInt32 = "Value was either too large or too small for a UInt32.";
@@ -155,6 +173,9 @@ internal static class FrameworkResources
     internal const string IO_StreamTooLong = "Stream was too long.";
     internal const string ArgumentOutOfRange_SmallCapacity = "capacity was less than the current size.";
     internal const string NotSupported_MemStreamNotExpandable = "Memory stream is not expandable.";
+    internal const string UnauthorizedAccess_MemStreamBuffer = "MemoryStream\u0027s internal buffer cannot be accessed.";
+    internal const string ArgumentOutOfRange_NeedNonNegNum = "Non-negative number required.";
+    internal const string Lazy_StaticInit_InvalidOperation = "ValueFactory returned null.";
     internal const string NotSupported_UnwritableStream = "Stream does not support writing.";
     internal const string NotSupported_UnreadableStream = "Stream does not support reading.";
     internal const string Argument_StreamNotReadable = "Stream was not readable.";
@@ -168,8 +189,12 @@ internal static class FrameworkResources
     internal const string ArgumentException_NotIsomorphic = "Object contains references.";
     internal const string ArgumentOutOfRange_Enum = "Enum value was out of legal range.";
     internal const string InvalidOperation_HandleIsNotPinned = "Handle is not pinned.";
+    internal const string Arg_ArrayPlusOffTooSmall = "Destination array is not long enough to copy all the items in the collection. Check array index and length.";
+    internal const string Collections_EnumFailedVersion = "Collection was modified after the enumerator was instantiated.";
+    internal const string Collections_EnumOpCantHappen = "Enumeration has either not started or has already finished.";
     internal const string ExternalLinkedListNode = "The LinkedList node does not belong to current LinkedList.";
     internal const string LinkedListEmpty = "The LinkedList is empty.";
+    internal const string LinkedListNodeIsAttached = "The LinkedList node already belongs to a LinkedList.";
     internal const string InvalidOperation_EmptyStack = "Stack empty.";
     internal const string Argument_EmptyFile = "A positive capacity must be specified for a Memory Mapped File backed by an empty file.";
     internal const string Argument_MapNameEmptyString = "Map name cannot be an empty string.";
@@ -179,6 +204,8 @@ internal static class FrameworkResources
     internal const string ArgumentOutOfRange_PositiveOrDefaultCapacityRequired = "The capacity must be greater than or equal to 0. 0 represents the size of the file being mapped.";
     internal const string PlatformNotSupported_NamedMaps = "Named maps are not supported.";
     internal const string Argument_ReadAccessWithLargeCapacity = "When specifying MemoryMappedFileAccess.Read access, the capacity must not be larger than the file size.";
+    internal const string MailAddressInvalidFormat = "The specified string is not in the form required for an e-mail address.";
+    internal const string MailHeaderFieldInvalidCharacterFormat = "An invalid character was found in the mail header: \u0027{0}\u0027.";
     internal const string net_http_message_not_success_statuscodeFormat = "Response status code does not indicate success: {0}.";
     internal const string net_http_message_not_success_statuscode_reasonFormat = "Response status code does not indicate success: {0} ({1}).";
     internal const string net_http_client_invalid_requesturi = "An invalid request URI was provided. Either the request URI must be an absolute URI or BaseAddress must be set.";
@@ -233,6 +260,12 @@ internal static partial class SRModule
     /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string Argument_InvalidFileModeAndAccessCombo(string mode, string access) =>
         JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Combining FileMode: ", mode), " with FileAccess: "), access), " is invalid.");
+    [Jazor(Op.Inline, "string System.SR::get_Argument_EncodingNotSupported()", "\u0022\\u0027{0}\\u0027 is not a supported encoding name. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "TextCodecs.Named")]
+    public static extern string Get_Argument_EncodingNotSupported();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string Argument_EncodingNotSupported(string name) =>
+        JsRuntime.Concat2(JsRuntime.Concat2("\u0027", name), "\u0027 is not a supported encoding name. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.");
     /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string Arg_BogusIComparer(string comparer) =>
         JsRuntime.Concat2(JsRuntime.Concat2("Unable to sort because the IComparer.Compare() method returns inconsistent results. Either a value does not compare equal to itself, or one value repeatedly compared to another value yields different results. IComparer: \u0027", comparer), "\u0027.");
@@ -257,6 +290,57 @@ internal static partial class SRModule
     [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_RoundingDigits()", "\u0022Rounding digits must be greater than or equal to 0.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "ApplicationState.Rounding")]
     public static extern string Get_ArgumentOutOfRange_RoundingDigits();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_Month()", "\u0022Month must be between one and twelve.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Arithmetic")]
+    public static extern string Get_ArgumentOutOfRange_Month();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_Bounds_Lower_Upper()", "\u0022Argument must be between {0} and {1}.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Arithmetic")]
+    public static extern string Get_ArgumentOutOfRange_Bounds_Lower_Upper();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string ArgumentOutOfRange_Bounds_Lower_Upper(string lower, string upper) =>
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Argument must be between ", lower), " and "), upper), ".");
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_Range()", "\u0022Valid values are between {0} and {1}, inclusive.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_Range();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string ArgumentOutOfRange_Range(string lower, string upper) =>
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Valid values are between ", lower), " and "), upper), ", inclusive.");
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_InvalidEraValue()", "\u0022Era value was not valid.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_InvalidEraValue();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_BadYearMonthDay()", "\u0022Year, Month, and Day parameters describe an un-representable DateTime.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_BadYearMonthDay();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_BadHourMinuteSecond()", "\u0022Hour, Minute, and Second parameters describe an un-representable DateTime.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_BadHourMinuteSecond();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_Day()", "\u0022Day must be between 1 and {0} for month {1}.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_Day();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string ArgumentOutOfRange_Day(string lastDay, string month) =>
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Day must be between 1 and ", lastDay), " for month "), month), ".");
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_CalendarRange()", "\u0022Specified time is not supported in this calendar. It should be between {0} (Gregorian date) and {1} (Gregorian date), inclusive.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_ArgumentOutOfRange_CalendarRange();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string ArgumentOutOfRange_CalendarRange(string lower, string upper) =>
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Specified time is not supported in this calendar. It should be between ", lower), " (Gregorian date) and "), upper), " (Gregorian date), inclusive.");
+    [Jazor(Op.Inline, "string System.SR::get_Argument_ResultCalendarRange()", "\u0022The result is out of the supported range for this calendar. The result should be between {0} (Gregorian date) and {1} (Gregorian date), inclusive.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_Argument_ResultCalendarRange();
+    /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string Argument_ResultCalendarRange(string lower, string upper) =>
+        JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("The result is out of the supported range for this calendar. The result should be between ", lower), " (Gregorian date) and "), upper), " (Gregorian date), inclusive.");
+    [Jazor(Op.Inline, "string System.SR::get_InvalidOperation_DateTimeParsing()", "\u0022Internal Error in DateTime and Calendar operations.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CalendarDates.Calendars")]
+    public static extern string Get_InvalidOperation_DateTimeParsing();
+    [Jazor(Op.Inline, "string System.SR::get_Arg_MustBeTimeSpan()", "\u0022Object must be of type TimeSpan.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "BoxedConversions.Compare")]
+    public static extern string Get_Arg_MustBeTimeSpan();
+    [Jazor(Op.Inline, "string System.SR::get_Arg_MustBeRune()", "\u0022Object must be of type Rune.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "BoxedConversions.Compare")]
+    public static extern string Get_Arg_MustBeRune();
     [Jazor(Op.Inline, "string System.SR::get_Arithmetic_NaN()", "\u0022Function does not accept floating point Not-a-Number values.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "FrameworkMessages.Read")]
     public static extern string Get_Arithmetic_NaN();
@@ -311,6 +395,12 @@ internal static partial class SRModule
     /// <summary>按 System.Private.CoreLib 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string Argument_MinMaxValue(string minimum, string maximum) =>
         JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("\u0027", minimum), "\u0027 cannot be greater than "), maximum), ".");
+    [Jazor(Op.Inline, "string System.SR::get_InvalidOperation_EnumNotStarted()", "\u0022Enumeration has not started. Call MoveNext.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CollectionFactories.Segment")]
+    public static extern string Get_InvalidOperation_EnumNotStarted();
+    [Jazor(Op.Inline, "string System.SR::get_InvalidOperation_EnumEnded()", "\u0022Enumeration already finished.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CollectionFactories.Segment")]
+    public static extern string Get_InvalidOperation_EnumEnded();
     [Jazor(Op.Inline, "string System.SR::get_Overflow_NegateTwosCompNum()", "\u0022Negating the minimum value of a twos complement number is invalid.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.AbsMessage")]
     public static extern string Get_Overflow_NegateTwosCompNum();
@@ -329,6 +419,15 @@ internal static partial class SRModule
     [Jazor(Op.Inline, "string System.SR::get_NotSupported_MemStreamNotExpandable()", "\u0022Memory stream is not expandable.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "StreamOperations.Memory")]
     public static extern string Get_NotSupported_MemStreamNotExpandable();
+    [Jazor(Op.Inline, "string System.SR::get_UnauthorizedAccess_MemStreamBuffer()", "\u0022MemoryStream\\u0027s internal buffer cannot be accessed.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "StreamOperations.Buffer")]
+    public static extern string Get_UnauthorizedAccess_MemStreamBuffer();
+    [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_NeedNonNegNum()", "\u0022Non-negative number required.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "StreamOperations.WriteWindow")]
+    public static extern string Get_ArgumentOutOfRange_NeedNonNegNum();
+    [Jazor(Op.Inline, "string System.SR::get_Lazy_StaticInit_InvalidOperation()", "\u0022ValueFactory returned null.\u0022",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "CollectionFactories.Initialize")]
+    public static extern string Get_Lazy_StaticInit_InvalidOperation();
     [Jazor(Op.Inline, "string System.SR::get_NotSupported_UnwritableStream()", "\u0022Stream does not support writing.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "StreamOperations.Memory")]
     public static extern string Get_NotSupported_UnwritableStream();
@@ -371,16 +470,40 @@ internal static partial class SRModule
     [Jazor(Op.Inline, "string System.SR::get_ArgumentOutOfRange_Enum()", "\u0022Enum value was out of legal range.\u0022",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "PinnedHandles.Lifetime")]
     public static extern string Get_ArgumentOutOfRange_Enum();
+    [Jazor(Op.Inline, "string System.SR::get_Arg_ArrayPlusOffTooSmall()", "\u0022Destination array is not long enough to copy all the items in the collection. Check array index and length.\u0022",
+        TargetAssembly = "System.Collections", DifferentialCase = "CollectionFactories.Sorted")]
+    public static extern string Get_Arg_ArrayPlusOffTooSmall();
+    [Jazor(Op.Inline, "string System.SR::get_InvalidOperation_EnumFailedVersion()", "\u0022Collection was modified after the enumerator was instantiated.\u0022",
+        TargetAssembly = "System.Collections", DifferentialCase = "CollectionFactories.Sorted")]
+    public static extern string Get_Collections_EnumFailedVersion();
+    [Jazor(Op.Inline, "string System.SR::get_InvalidOperation_EnumOpCantHappen()", "\u0022Enumeration has either not started or has already finished.\u0022",
+        TargetAssembly = "System.Collections", DifferentialCase = "CollectionFactories.Sorted")]
+    public static extern string Get_Collections_EnumOpCantHappen();
     [Jazor(Op.Inline, "string System.SR::get_ExternalLinkedListNode()", "\u0022The LinkedList node does not belong to current LinkedList.\u0022",
         TargetAssembly = "System.Collections", DifferentialCase = "KeyOperations.Links")]
     public static extern string Get_ExternalLinkedListNode();
     [Jazor(Op.Inline, "string System.SR::get_LinkedListEmpty()", "\u0022The LinkedList is empty.\u0022",
         TargetAssembly = "System.Collections", DifferentialCase = "KeyOperations.Links")]
     public static extern string Get_LinkedListEmpty();
+    [Jazor(Op.Inline, "string System.SR::get_LinkedListNodeIsAttached()", "\u0022The LinkedList node already belongs to a LinkedList.\u0022",
+        TargetAssembly = "System.Collections", DifferentialCase = "CollectionFactories.TupleLinks")]
+    public static extern string Get_LinkedListNodeIsAttached();
+    [Jazor(Op.Inline, "string System.SR::get_MailAddressInvalidFormat()", "\u0022The specified string is not in the form required for an e-mail address.\u0022",
+        TargetAssembly = "System.Net.Mail", DifferentialCase = "TextEditing.Address")]
+    public static extern string Get_MailAddressInvalidFormat();
+    [Jazor(Op.Inline, "string System.SR::get_MailHeaderFieldInvalidCharacter()", "\u0022An invalid character was found in the mail header: \\u0027{0}\\u0027.\u0022",
+        TargetAssembly = "System.Net.Mail", DifferentialCase = "TextEditing.Address")]
+    public static extern string Get_MailHeaderFieldInvalidCharacter();
+    /// <summary>按 System.Net.Mail 的中性资源拼接已完成格式化的文本参数。</summary>
+    public static string MailHeaderFieldInvalidCharacter(string character) =>
+        JsRuntime.Concat2(JsRuntime.Concat2("An invalid character was found in the mail header: \u0027", character), "\u0027.");
     /// <summary>按 System.Net.Http 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string net_http_message_not_success_statuscode(string status) =>
         JsRuntime.Concat2(JsRuntime.Concat2("Response status code does not indicate success: ", status), ".");
     /// <summary>按 System.Net.Http 的中性资源拼接已完成格式化的文本参数。</summary>
     public static string net_http_message_not_success_statuscode_reason(string status, string reason) =>
         JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2(JsRuntime.Concat2("Response status code does not indicate success: ", status), " ("), reason), ").");
+    [Jazor(Op.Inline, "string System.SR::get_NoElements()", "\u0022Sequence contains no elements\u0022",
+        TargetAssembly = "System.Linq", DifferentialCase = "CollectionFactories.Average")]
+    public static extern string Get_NoElements();
 }

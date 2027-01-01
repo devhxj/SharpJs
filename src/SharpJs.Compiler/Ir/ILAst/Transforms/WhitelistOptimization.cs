@@ -9,16 +9,17 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// 验证图证明方法的行为，声明只提供候选表达式。必须同时核实实际声明映像、闭合签名、
 /// 运算方向和操作数表示。失败不登记任何发射依赖，也不改变原树。
 /// </remarks>
-internal sealed class WhitelistOptimization(OptimizationIndex rules)
+internal sealed partial class WhitelistOptimization(OptimizationIndex rules)
 {
     private readonly Dictionary<BindingEntry, bool> factories = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<(string Owner, string Method)> rewrittenMethods = [];
     internal IReadOnlySet<(string Owner, string Method)> RewrittenMethods => rewrittenMethods;
 
-    internal void Run(StructuredMethodIr function)
+    internal void Run(StructuredMethodIr function, IrMethod? method = null, ILAstSession? session = null)
     {
         if (function.Bindings == null) return;
         var before = function.Rewrites;
+        if (method != null && session != null) RewriteVectorBody(function, method, session);
         new Visitor(this, function).Run();
         if (function.Rewrites != before) function.Complete(nameof(WhitelistOptimization));
     }
@@ -44,6 +45,11 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
             InlineTemplate.Required("__arg1 === __arg2 ? 0 : __arg1 < __arg2 ? -1 : 1", 2);
         internal static readonly InlineTemplate UnsignedWideOrder =
             InlineTemplate.Required("__arg1 === __arg2 ? 0 : BigInt.asUintN(64, __arg1) < BigInt.asUintN(64, __arg2) ? -1 : 1", 2);
+        internal static readonly InlineTemplate Character = InlineTemplate.NativeMethod("charCodeAt", 2);
+        internal static readonly InlineTemplate SliceFrom = InlineTemplate.NativeMethod("slice", 2);
+        internal static readonly InlineTemplate SliceRange = InlineTemplate.NativeMethod("slice", 3);
+        internal static readonly InlineTemplate Identity = InlineTemplate.Required("__arg1", 1);
+        internal static readonly InlineTemplate EmptyText = InlineTemplate.Required("!__arg1", 1);
 
         internal static readonly IReadOnlyDictionary<ScalarRewrite, InlineTemplate> ByOperation =
             new Dictionary<ScalarRewrite, InlineTemplate>
@@ -56,15 +62,13 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 [ScalarRewrite.Equal] = InlineTemplate.Required("__arg1 === __arg2", 2),
                 [ScalarRewrite.HashInt32] = InlineTemplate.Required("__arg1 | 0", 1),
                 [ScalarRewrite.StringEquality] = InlineTemplate.Required(StringExpressions.Equal, 2),
-                [ScalarRewrite.Concatenate] = InlineTemplate.Required("__arg1 + __arg2", 2),
-                [ScalarRewrite.StringLength] = InlineTemplate.Required("(__arg1).length", 1)
+                [ScalarRewrite.StringInequality] = InlineTemplate.Required("(__arg1 ?? null) !== (__arg2 ?? null)", 2),
+                [ScalarRewrite.Concatenate] = InlineTemplate.Required("__arg1 + __arg2", 2)
             };
     }
 
-    private sealed class Visitor(WhitelistOptimization index, StructuredMethodIr function) : LexicalFlowVisitor
+    private sealed partial class Visitor(WhitelistOptimization index, StructuredMethodIr function) : LexicalFlowVisitor
     {
-        internal void Run() => Visit(function.Body, Root);
-
         protected override void Read(ILInstruction instruction, Scope scope)
         {
             if (instruction is ContainerValue region)
@@ -72,7 +76,19 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 Visit(region.Body, scope);
                 return;
             }
-            foreach (var child in instruction.Children) Read(child, scope);
+            var guarded = ReadConditional(instruction, scope);
+            if (instruction is OptionalAccess or Instruction { Operation: BoundArrayLength }) hasGuardedRead = true;
+            for (int i = 0; i < instruction.Children.Length; i++)
+            {
+                var child = instruction.Children[i];
+                if (!guarded) Read(child, scope);
+                // 长度调用经签名与实现验证后，才可以判定短路条件测试的是非空字符串。
+                if (FoldValue(child) is { } replacement)
+                {
+                    instruction.Children[i] = replacement;
+                    function.Rewrites++;
+                }
+            }
             if (instruction is not Instruction { Operation: BoundCall
                 { DispatchSlot: null, SlotArity: 0, CloneReturn: false } call } node) return;
 
@@ -109,47 +125,44 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                     return;
             }
 
-            if (proof.Rewrite == ScalarRewrite.None) return;
-            if (proof.Rewrite == ScalarRewrite.StringLength)
+            if (proof.Rewrite == ScalarRewrite.None || call.SpreadLast ||
+                !index.Permits(owner, signature, proof.Rewrite, source)) return;
+            if (proof.ChecksStringReceiver || proof.Rewrite == ScalarRewrite.StringNullOrEmpty)
             {
-                // 长度按 UTF-16 码元计。接收者可能为 null 时必须保留自举方法的 CLR 异常。
-                if (node.Children is not [var text] || !ReferenceFacts.NonNull(text)) return;
+                if (source?.SelfHosted?.IsBuiltIn != true || !InlineTextAccess(node, call, proof.Rewrite)) return;
             }
             else if (proof.Rewrite == ScalarRewrite.Concatenate)
             {
                 if (node.Children.Length < 2 || node.Children.Any(v => v.ResultType != StackType.Object)) return;
-            }
-            else if (proof.Rewrite == ScalarRewrite.StringEquality)
-            {
-                // 两个形参各求值一次，顺序不变。空值处理沿用经验证的自举表达式。
-                if (node.Children.Length != 2) return;
-            }
-            else if (proof.Rewrite is ScalarRewrite.SelectGreater or ScalarRewrite.SelectLesser)
-            {
-                if (node.Children is not [var left, var right] || node.ResultType != proof.OperandType ||
-                    !Stable(left, proof.OperandType) || !Stable(right, proof.OperandType)) return;
-            }
-            else if (node.Children is not [{ ResultType: StackType.Float64 }] || node.ResultType != StackType.Int32)
-                return;
-
-            if (!index.Permits(owner, signature, proof.Rewrite, source)) return;
-            var expression = Expressions.ByOperation[proof.Rewrite];
-            if (proof.Rewrite == ScalarRewrite.Concatenate)
-            {
                 // 空字符串只补到可能为空的操作数。中间拼接结果一定有值，不能反复判空。
                 // 按原顺序消费每个参数一次，不引入转发函数或额外数组。
-                var add = call with { Arity = 2, Target = new IrInlineCallTarget(expression) };
+                var add = call with { Arity = 2, Target = new IrInlineCallTarget(Expressions.ByOperation[proof.Rewrite]) };
                 var result = Text(node.Children[0]);
                 for (int i = 1; i < node.Children.Length - 1; i++)
                     result = new Instruction(add, StackType.Object, [result, Text(node.Children[i])], node.Origin) { NonNullResult = true };
                 node.Rewrite(add, [result, Text(node.Children[^1])]);
+                node.NonNullResult = true;
 
                 static ILInstruction Text(ILInstruction value) => ReferenceFacts.NonNull(value) ? value :
                     new NullCoalescingValue(value,
                         new Instruction(new BoundLoadConst(StackType.Object, ""), StackType.Object, [], value.Origin), value.Origin);
             }
-            else node.InlineCall(expression);
-            node.NonNullResult = proof.Rewrite == ScalarRewrite.Concatenate;
+            else
+            {
+                if (proof.Rewrite is ScalarRewrite.StringEquality or ScalarRewrite.StringInequality)
+                {
+                    // 两个形参各求值一次，顺序不变。空值处理沿用经验证的自举表达式。
+                    if (node.Children is not [{ ResultType: StackType.Object }, { ResultType: StackType.Object }]) return;
+                }
+                else if (proof.Rewrite is ScalarRewrite.SelectGreater or ScalarRewrite.SelectLesser)
+                {
+                    if (node.Children is not [var left, var right] || node.ResultType != proof.OperandType ||
+                        !Stable(left, proof.OperandType) || !Stable(right, proof.OperandType)) return;
+                }
+                else if (node.Children is not [{ ResultType: StackType.Float64 }] || node.ResultType != StackType.Int32)
+                    return;
+                node.InlineCall(Expressions.ByOperation[proof.Rewrite]);
+            }
             if (call.Target is IrInternalStaticCallTarget managed)
                 index.rewrittenMethods.Add((managed.TypeKey, managed.MethodJsName));
             function.Rewrites++;

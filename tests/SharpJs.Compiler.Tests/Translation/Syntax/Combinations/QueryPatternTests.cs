@@ -57,13 +57,13 @@ public sealed class QueryPatternTests : SyntaxTest
             return this._3Cn_3EP;
           }
           Join(other, left, right, result) {
-            const value5 = EnsureNotNull(this)._3Cn_3EP;
+            const value5 = this._3Cn_3EP;
             const value3 = EnsureNotNull(left)(value5);
             const value4 = EnsureNotNull(other).get_Value();
             if ((value3 | 0) !== (EnsureNotNull(right)(value4) | 0)) {
               return -1;
             }
-            const value2 = EnsureNotNull(this)._3Cn_3EP;
+            const value2 = this._3Cn_3EP;
             const value = EnsureNotNull(other).get_Value();
             return EnsureNotNull(result)(value2, value);
           }
@@ -71,7 +71,7 @@ public sealed class QueryPatternTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return new Single(x).Join(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          return new Single(x).Join(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_2(...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2, null, true));
         }
 
         """u8,
@@ -132,13 +132,12 @@ public sealed class QueryPatternTests : SyntaxTest
           }
           GroupJoin(other, left, right, result) {
             let merged;
-            const value4 = EnsureNotNull(this)._3Cn_3EP;
+            const value4 = this._3Cn_3EP;
             const value3 = this._3Cn_3EP;
             const value = EnsureNotNull(left)(value3);
             const value2 = EnsureNotNull(other).get_Value();
             if ((value | 0) === (EnsureNotNull(right)(value2) | 0)) {
-              const array = CreateArray(Int32Array, 1, "System.Int32", [EnsureNotNull(other).get_Value()]);
-              merged = array;
+              merged = CreateArray(Int32Array, 1, "System.Int32", [EnsureNotNull(other).get_Value()]);
             } else {
               merged = Empty("System.Int32[]", $array$int32);
             }
@@ -148,10 +147,10 @@ public sealed class QueryPatternTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return new Single(x).GroupJoin(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          return new Single(x).GroupJoin(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1, null, true), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[1] = AdoptArray($a[1], "System.Int32[]", $array$int32);
-            return Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a);
-          }, "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32[]>|", "System.Func<System.Int32, System.Int32[], System.Int32>", 3, 2));
+            return $t.$lambda$Run$1_2(...$a);
+          }, "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32[]>|", "System.Func<System.Int32, System.Int32[], System.Int32>", 3, 2, null, true));
         }
 
         function $array$int32($length) {
@@ -209,7 +208,7 @@ public sealed class QueryPatternTests : SyntaxTest
             return this._3Cn_3EP;
           }
           SelectMany(get, result) {
-            const value3 = EnsureNotNull(this)._3Cn_3EP;
+            const value3 = this._3Cn_3EP;
             const value2 = this._3Cn_3EP;
             const value = EnsureNotNull(EnsureNotNull(get)(value2)).get_Value();
             return EnsureNotNull(result)(value3, value);
@@ -218,7 +217,7 @@ public sealed class QueryPatternTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return new Single(x).SelectMany(Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]Probe/Single<int32>|", "System.Func<System.Int32, Probe/Single>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          return new Single(x).SelectMany(Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]Probe/Single<int32>|", "System.Func<System.Int32, Probe/Single>", 2, 1, null, true), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2, null, true));
         }
 
         """u8,

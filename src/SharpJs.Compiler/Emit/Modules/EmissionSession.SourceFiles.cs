@@ -130,8 +130,8 @@ public static partial class JsEmitter
         }
 
         /// <summary>extends 在模块求值时就读取基类。源文件拆分出的第二个闭合实例不能反向依赖尚未完成的入口。</summary>
-        /// <remarks>只修正涉及继承的文件环。若只是共用文档造成的环，移出基类即可。基类方法本身会创建派生类时，
-        /// 把相互依赖的类放回同一文件，由 OrderInternalTypes 保证声明顺序。普通方法间的循环引用可以继续使用 ESM。</remarks>
+        /// <remarks>只合并循环分量内沿继承边相连的声明，由 OrderInternalTypes 保证基类先求值。
+        /// 普通方法间的循环引用可以继续使用 ESM，原文件中无关的声明保留各自的来源。</remarks>
         private static void OrderBaseDeclarations(Dictionary<string, ModuleEmitPlan> declared, InternalTypePlan[] types,
             Dictionary<string, ModuleEmitPlan> owners, Func<string, ModuleEmitPlan> createFile)
         {
@@ -155,28 +155,18 @@ public static partial class JsEmitter
             if (bases.Length == 0) return;
 
             var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
-            // 文件环既可能只是其他同文档声明造成的，也可能穿过入口或自举模块再回到派生类。
-            // 每个闭合类型在合并前都有独立的导入作用域，可以用来区分这两种情况。
-            var scopes = types.Select(t => t.Imports).Concat(declared.Values.Select(m => m.Imports)).ToArray();
-            IEnumerable<(ModuleScope, ModuleScope)> References(ModuleScope source)
-            {
-                foreach (var path in source.ModuleDependencies)
-                    if (declared.TryGetValue(path, out var module)) yield return (source, module.Imports);
-                foreach (var name in source.ReferencedTypes)
-                    if (byKey.TryGetValue(name, out var type)) yield return (source, type.Imports);
-            }
-            var groups = ModuleGraph.Components(scopes, scopes.SelectMany(References));
-            // 只沿同一分量内的继承边合组。普通方法间的环可能覆盖整个应用，不能把它们全部合并。
-            // 文件名分配按声明身份排序，此处基类未必在前。先沿已验证的继承链找到同分量中最高的基类。
+            // ESM 的求值单位是整个文件。即使基类没有直接引用派生类，途经其他文档的两个
+            // 无关声明也能形成回边。只在类型图中找环会遗漏这种依赖。移动前按文件图固定所有组。
             string Root(InternalTypePlan type)
             {
-                var group = groups[type.Imports];
+                var group = files[owners[type.Key].ModulePath];
                 while (type.BaseKey is { } parent && byKey.TryGetValue(parent, out var ancestor) &&
-                    ReferenceEquals(group, groups[ancestor.Imports])) type = ancestor;
+                    ReferenceEquals(group, files[owners[ancestor.Key].ModulePath])) type = ancestor;
                 return type.Key;
             }
             var families = types.ToLookup(Root, StringComparer.Ordinal);
-            foreach (var key in bases.Select(k => Root(byKey[k])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+            var roots = bases.Select(k => Root(byKey[k])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+            foreach (var key in roots)
             {
                 var members = families[key].OrderBy(t => t.Key, StringComparer.Ordinal).ToArray();
                 var current = owners[key];

@@ -34,7 +34,6 @@ public sealed class CancellationTests : SyntaxTest
           const cts = CreateSource();
           try {
             const token = GetSourceToken(cts);
-            const trace = 0;
             try {
               if (x < 0) {
                 Cancel(cts);
@@ -43,7 +42,7 @@ public sealed class CancellationTests : SyntaxTest
               return x;
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
-                return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
+                return TokenEquals(ExceptionToken($caught), token) ? 11 : -1;
               } else
                 throw $caught;
             }
@@ -88,7 +87,6 @@ public sealed class CancellationTests : SyntaxTest
           const cts = CreateSource();
           try {
             const token = GetSourceToken(cts);
-            const trace = 0;
             try {
               await 0;
               if (x <= 0) {
@@ -98,7 +96,7 @@ public sealed class CancellationTests : SyntaxTest
               return x;
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
-                return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
+                return TokenEquals(ExceptionToken($caught), token) ? 11 : -1;
               } else
                 throw $caught;
             }
@@ -148,7 +146,6 @@ public sealed class CancellationTests : SyntaxTest
           const cts = CreateSource();
           try {
             const token = GetSourceToken(cts);
-            const trace = 0;
             try {
               const value = CreateTypedCompletionSource("System.Threading.Tasks.TaskCompletionSource<System.Int32>", "System.Int32");
               if (x < 0) {
@@ -166,7 +163,7 @@ public sealed class CancellationTests : SyntaxTest
               return GetAwaiterResult(awaiter);
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
-                return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
+                return TokenEquals(ExceptionToken($caught), token) ? 11 : -1;
               } else
                 throw $caught;
             }
@@ -211,7 +208,6 @@ public sealed class CancellationTests : SyntaxTest
           const cts = CreateSource();
           try {
             const token = GetSourceToken(cts);
-            const trace = 0;
             try {
               if (x >= 0) {
                 return x;
@@ -226,7 +222,7 @@ public sealed class CancellationTests : SyntaxTest
               return GetAwaiterResult(awaiter);
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
-                return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
+                return TokenEquals(ExceptionToken($caught), token) ? 11 : -1;
               } else
                 throw $caught;
             }
@@ -271,7 +267,6 @@ public sealed class CancellationTests : SyntaxTest
           const cts = CreateSource();
           try {
             const token = GetSourceToken(cts);
-            const trace = 0;
             try {
               const linked = LinkToken(token);
               try {
@@ -287,7 +282,7 @@ public sealed class CancellationTests : SyntaxTest
               }
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
-                return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
+                return TokenEquals(ExceptionToken($caught), token) ? 11 : -1;
               } else
                 throw $caught;
             }
@@ -395,9 +390,9 @@ public sealed class CancellationTests : SyntaxTest
         """,
         """
         import { Cancel, CreateSource, DisposeRegistration, DisposeSource, ExceptionToken, GetSourceToken, Register, TokenEquals } from "./bcl/CancellationTokenModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -405,7 +400,7 @@ public sealed class CancellationTests : SyntaxTest
           }
           trace = 0;
           $lambda$Run$0() {
-            const trace = EnsureNotNull(this).trace;
+            const trace = this.trace;
             this.trace = trace + 7 | 0;
           }
         }
@@ -421,7 +416,7 @@ public sealed class CancellationTests : SyntaxTest
             try {
               const r = Register(CreateReference(() => token, $v => {
                 token = $v;
-              }), CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0));
+              }), BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action"));
               try {
                 if (x <= 0) {
                   Cancel(cts);
@@ -472,9 +467,9 @@ public sealed class CancellationTests : SyntaxTest
         """,
         """
         import { Cancel, CreateSource, DisposeRegistration, DisposeSource, ExceptionToken, GetSourceToken, Register, TokenEquals } from "./bcl/CancellationTokenModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -482,7 +477,7 @@ public sealed class CancellationTests : SyntaxTest
           }
           trace = 0;
           $lambda$Run$0() {
-            const trace = EnsureNotNull(this).trace;
+            const trace = this.trace;
             this.trace = trace + 1 | 0;
           }
         }
@@ -498,7 +493,7 @@ public sealed class CancellationTests : SyntaxTest
             try {
               const value = Register(CreateReference(() => token, $v => {
                 token = $v;
-              }), CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0));
+              }), BindDelegate(value2, value2.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action"));
               if (x < 0) {
                 DisposeRegistration(value);
               }

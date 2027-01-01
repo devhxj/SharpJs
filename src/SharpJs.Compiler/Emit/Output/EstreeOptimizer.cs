@@ -15,7 +15,7 @@ internal sealed class EstreeOptimizer : AstRewriter
     {
         var scoped = node is IFunction or BlockStatement;
         if (scoped) scopes.Push(node);
-        var updated = (Node)base.Visit(node)!;
+        var updated = (Node)base.Visit(node is LogicalExpression testChain ? Associate(testChain) : node)!;
         if (scoped) scopes.Pop();
         Node result = updated switch
         {
@@ -58,12 +58,28 @@ internal sealed class EstreeOptimizer : AstRewriter
         return result;
     }
 
+    /// <summary>相同的短路运算符总是从左向右读取，停在同一操作数并交付原值。</summary>
+    /// <remarks>在访问孩子前旋转右链，避免逐层重建已处理的长链。混合 ??、||、&& 必须保留原来的分组。</remarks>
+    private static LogicalExpression Associate(LogicalExpression test)
+    {
+        while (test.Right is LogicalExpression next && next.Operator == test.Operator)
+        {
+            // 旧右子树的起点仍是其首个操作数。保留更精确的子表达式来源。
+            next.Left.UserData ??= next.UserData;
+            test = new LogicalExpression(test.Operator,
+                new LogicalExpression(test.Operator, test.Left, next.Left), next.Right);
+        }
+        return test;
+    }
+
     private static MemberExpression SimplifyMember(MemberExpression member)
     {
         // 可选成员访问对 null 和 undefined 同样短路，计算属性键仍只在接收者存在时求值。
         // 不对可选调用的 callee 做同样替换，(obj.f ?? null)?.() 不应绑定 obj 作为 this。
         var receiver = member is { Optional: true, Object: LogicalExpression
             { Operator: Operator.NullishCoalescing, Left: var value, Right: NullLiteral } } ? value : member.Object;
+        // (a?.b)?.c 的第二个访问也接受缺值。普通的 (a?.b).c 仍需保留链边界并在缺值时抛出。
+        if (member.Optional && receiver is ChainExpression chain) receiver = chain.Expression;
         if (member is { Computed: true, Property: StringLiteral key } &&
             receiver is not NumericLiteral && JsIdentifier.IsIdentifierName(key.Value))
             return new MemberExpression(receiver, new Identifier(key.Value), computed: false, optional: member.Optional);
@@ -92,7 +108,8 @@ internal sealed class EstreeOptimizer : AstRewriter
         StringLiteral or TemplateLiteral or BooleanLiteral or NumericLiteral or BigIntLiteral or
         NonLogicalBinaryExpression or NonUpdateUnaryExpression { Operator: not Operator.Void } ||
         // 只信任由发射器或模板标记的内建转换。同名的用户函数可以返回空值。
-        Bindings.JsGlobal.ConvertsToPrimitive(expression);
+        Bindings.JsGlobal.ConvertsToPrimitive(expression) ||
+        expression is LogicalExpression { Operator: Operator.NullishCoalescing } coalesced && NonNull(coalesced.Right);
 
     // 严格比较另一侧必定有值时，null 和 undefined 均不相等。只移除无副作用的 null 默认值，
     // 相互比较两个未知值时仍要保留两侧的空值归一化。

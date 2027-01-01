@@ -17,6 +17,12 @@ internal static partial class StringModule
     [Jazor(Op.Import, "instance string System.String::Trim(char[])", DifferentialCase = "TextWindows.Trim")]
     public static string TrimSet(string text, object? chars) => TrimEdges(text, chars, -1, true);
 
+    [Jazor(Op.Import, "instance string System.String::TrimStart()", DifferentialCase = "TextEditing.Window")]
+    public static string TrimStart(string text) => TrimEdges(text, null, -1, true, false);
+
+    [Jazor(Op.Import, "instance string System.String::TrimStart(char)", DifferentialCase = "TextEditing.Window")]
+    public static string TrimStartChar(string text, char value) => TrimEdges(text, null, value, true, false);
+
     [Jazor(Op.Import, "instance string System.String::TrimEnd(char[])", DifferentialCase = "TextWindows.Trim")]
     public static string TrimEndSet(string text, object? chars) => TrimEdges(text, chars, -1, false);
 
@@ -26,15 +32,19 @@ internal static partial class StringModule
     [Jazor(Op.Import, "instance string System.String::TrimEnd(char)", DifferentialCase = "TextWindows.Trim")]
     public static string TrimEndChar(string text, char value) => TrimEdges(text, null, value, false);
 
-    private static string TrimEdges(string value, object? separators, int single, bool leading)
+    private static string TrimEdges(string value, object? separators, int single, bool leading, bool trailing = true)
     {
         if (value == null) throw new NullReferenceException();
         var len = JsRuntime.StringLength(value);
         var start = 0;
-        if (leading)
-            while (start < len && SeparatorContains(separators, JsRuntime.CharCodeAt(value, start))) start++;
+        while (leading && start < len)
+        {
+            int code = JsRuntime.CharCodeAt(value, start);
+            if (single >= 0 ? single != code : !SeparatorContains(separators, code)) break;
+            start++;
+        }
         var end = len;
-        while (end > start)
+        while (trailing && end > start)
         {
             int code = JsRuntime.CharCodeAt(value, end - 1);
             if (single >= 0 ? single != code : !SeparatorContains(separators, code)) break;
@@ -84,7 +94,16 @@ internal static partial class StringModule
     public static object? SplitStringCountOptions(string s, string? separator, int count, int options) =>
         SplitCore(s, -1, null, separator ?? "", count, options);
 
-    private static string[] SplitCore(string s, int single, object? separators, string? delimiter, int count, int options)
+    [Jazor(Op.Import, "instance string[] System.String::Split(System.ReadOnlySpan<char>)", DifferentialCase = "TextEditing.Fields")]
+    public static string[] SplitSpan(string text, ReadOnlySpan<char> separators) =>
+        SplitCore(text, -1, separators.ToArray(), null, int.MaxValue, 0);
+
+    [Jazor(Op.Import, "instance string[] System.String::Split(string[], System.StringSplitOptions)", DifferentialCase = "TextEditing.Fields")]
+    public static string[] SplitStrings(string text, string?[]? separators, int options) =>
+        SplitCore(text, -1, null, null, int.MaxValue, options, separators);
+
+    private static string[] SplitCore(string s, int single, object? separators, string? delimiter, int count, int options,
+        string?[]? delimiters = null)
     {
         if (s is null) throw new NullReferenceException();
         if (count < 0) throw new ArgumentOutOfRangeException("count");
@@ -93,17 +112,24 @@ internal static partial class StringModule
         var result = new string[0];
         if (count == 0) return result;
         var length = JsRuntime.StringLength(s);
-        var width = delimiter == null ? 1 : JsRuntime.StringLength(delimiter);
         var start = 0;
         // The limit counts retained entries. Skip empty fields even after the
         // penultimate entry, then return the entire remaining suffix.
-        for (int i = 0; count > 1 && width > 0 && i + width <= length; i++)
+        for (int i = 0; count > 1 && i < length; i++)
         {
-            if (delimiter != null)
+            int width = 1;
+            if (delimiters is { Length: > 0 })
             {
-                int j = 0;
-                while (j < width && JsRuntime.CharCodeAt(s, i + j) == JsRuntime.CharCodeAt(delimiter, j)) j++;
-                if (j != width) continue;
+                // 同一位置按传入顺序选择第一个非空匹配项。只有整个数组为空时才按空白分隔。
+                width = 0;
+                foreach (var item in delimiters)
+                    if (item != null && (width = DelimiterWidth(s, i, item)) != 0) break;
+                if (width == 0) continue;
+            }
+            else if (delimiter != null)
+            {
+                width = DelimiterWidth(s, i, delimiter);
+                if (width == 0) continue;
             }
             else
             {
@@ -122,5 +148,14 @@ internal static partial class StringModule
         var suffix = PrepareSplitPart(JsRuntime.SliceText(s, start, length - start), options);
         if (suffix is not null) JsRuntime.Push(result, suffix);
         return result;
+    }
+
+    private static int DelimiterWidth(string text, int offset, string separator)
+    {
+        int width = JsRuntime.StringLength(separator);
+        if (width > JsRuntime.StringLength(text) - offset) return 0;
+        for (int i = 0; i < width; i++)
+            if (JsRuntime.CharCodeAt(text, offset + i) != JsRuntime.CharCodeAt(separator, i)) return 0;
+        return width;
     }
 }

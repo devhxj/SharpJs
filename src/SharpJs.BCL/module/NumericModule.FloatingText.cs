@@ -47,7 +47,8 @@ internal static partial class NumericModule
         if (code == '0' || code == '#') return FormatPattern(number, single, format);
         int precision = Precision(format);
         int upper = code >= 'a' && code <= 'z' ? code - 32 : code;
-        if (upper == 'F') return FormatFixed(number, precision < 0 ? 2 : precision);
+        if (upper == 'F' || upper == 'N' || upper == 'C')
+            return FormatFixedText(FormatFixed(number, precision < 0 ? 2 : precision), upper);
         if (upper != 'G' && upper != 'R' && upper != 'E') throw new FormatException("Unsupported floating-point format.");
         if (upper == 'R') precision = -1;
         if (precision > 100) throw new FormatException("Precision exceeds the host limit.");

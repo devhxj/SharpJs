@@ -39,7 +39,9 @@ foreach (var (name, entries) in selections)
     {
         var parameters = selection.Arguments ?? [];
         var message = resources.GetString(key) ?? throw new InvalidDataException($"{manifest}: {key}");
-        if (!keys.Add(key) || !Identifier(key) || !parameters.All(Identifier) ||
+        // 不同程序集的同名资源可以有不同正文。生成成员名可单独指定，绑定仍按原始程序集和键查找。
+        var member = selection.Member ?? key;
+        if (!keys.Add(member) || !Identifier(member) || !Identifier(key) || !parameters.All(Identifier) ||
             parameters.Distinct(StringComparer.Ordinal).Count() != parameters.Length)
             throw new InvalidDataException($"Invalid or duplicate resource declaration: {key}");
         var expression = Expression(message, parameters);
@@ -55,18 +57,18 @@ foreach (var (name, entries) in selections)
             var template = JsonSerializer.Serialize(JsonSerializer.Serialize(message));
             methods.AppendLine($"    [Jazor(Op.Inline, \"string System.SR::get_{key}()\", {template},")
                 .AppendLine($"        TargetAssembly = {JsonSerializer.Serialize(name)}, DifferentialCase = {JsonSerializer.Serialize(scenario)})]")
-                .AppendLine($"    public static extern string Get_{key}();");
+                .AppendLine($"    public static extern string Get_{member}();");
         }
         if (parameters.Length == 0)
-            literals.AppendLine($"    internal const string {key} = {expression};");
+            literals.AppendLine($"    internal const string {member} = {expression};");
         else
         {
             // 托管框架方法先读取模板再调用 SR.Format，已格式化的自举参数可直接使用下方拼接方法。
             // 两种消费方式只从这一份中性资源取值，保留占位符的次数和顺序。
-            literals.AppendLine($"    internal const string {key}Format = {JsonSerializer.Serialize(message)};");
+            literals.AppendLine($"    internal const string {member}Format = {JsonSerializer.Serialize(message)};");
             var arguments = string.Join(", ", parameters.Select(p => "string " + p));
             methods.AppendLine($"    /// <summary>按 {name} 的中性资源拼接已完成格式化的文本参数。</summary>")
-                .AppendLine($"    public static string {key}({arguments}) =>")
+                .AppendLine($"    public static string {member}({arguments}) =>")
                 .AppendLine($"        {expression};");
         }
     }
@@ -166,4 +168,4 @@ static string Expression(string message, string[] parameters)
 }
 
 /// <summary>Arguments 约定格式项名称，Getter 指定需要将访问器内联为中性文本的差分场景。</summary>
-sealed record Resource(string[]? Arguments, string? Getter);
+sealed record Resource(string[]? Arguments, string? Getter, string? Member);

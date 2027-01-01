@@ -26,6 +26,28 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// <remarks>先匹配写回，再匹配取值和可选访问。失败时保留原控制流及所有临时变量。</remarks>
 internal static partial class NullExpressionTransform
 {
+    /// <summary>首个合流已恢复为表达式时，紧随其后的判空可直接消费该值。</summary>
+    /// <remarks>只允许在空分支替换无地址的临时合流槽。可观察的局部赋值、
+    /// 回退里的额外操作及对旧值的读取仍保留原控制流和异常时机。</remarks>
+    internal static bool TryCoalesceMerge(StructuredMethodIr function, Flow head, Choice choice)
+    {
+        if (head is not AssignValue { Store: { Variable: { Kind: VariableKind.Merge, StackType: StackType.Object,
+                AddressCount: 0, StoreCount: 2, LoadCount: 2 } slot, Value.ResultType: StackType.Object } seed } ||
+            choice.Test is not { End: Predicate { ConditionType: StackType.Object } branch,
+                Children: [LdLoc { IsAddress: false } test] } || test.Variable != slot ||
+            (branch.BranchWhenTrue ? choice.Yes : choice.No) != null ||
+            (branch.BranchWhenTrue ? choice.No : choice.Yes) is not Operations
+                { Block: { Statements: [var replacement], Exit.End: FallThrough } } ||
+            replacement.Variable != slot || replacement.Value.ResultType != StackType.Object ||
+            replacement.Value.Reads(slot) || seed.Value.Reads(slot)) return false;
+
+        seed.Children[0] = new NullCoalescingValue(seed.Value, replacement.Value, choice.Test.Origin);
+        slot.StoreCount--;
+        slot.LoadCount--;
+        function.Rewrites++;
+        return true;
+    }
+
     internal static Flow? TryRewrite(StructuredMethodIr function, ILBlock head, Flow next) =>
         TryCoalescingAssignment(function, head, next) ??
         TryCoalesce(function, head, next) ??

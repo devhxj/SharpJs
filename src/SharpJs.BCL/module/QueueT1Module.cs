@@ -26,6 +26,26 @@ internal static class QueueT1Module
     public static object _77120d3e1b3400da(string types, object? box)
         => CollectionModule.CreateBuffer(false, types, box);
 
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Queue<T>::.ctor(System.Collections.Generic.IEnumerable<T>)",
+        Context = ImportContext.Sequence, DifferentialCase = "CollectionFactories.Snapshot")]
+    public static object FromCollection(object? collection, string types, object? box)
+    {
+        if (collection is null) throw new ArgumentNullException("collection");
+        var queue = CollectionModule.CreateBuffer(false, types, box);
+        var items = CollectionModule.BufferItems(queue);
+        var cursor = CollectionModule.GetIterator(collection);
+        try
+        {
+            while (true)
+            {
+                var step = JsRuntime.Next(cursor);
+                if (JsRuntime.GetBoolean(step, "done")) return queue;
+                items.Push(RuntimeModule.ValueArgument(JsRuntime.Get(step, "value")));
+            }
+        }
+        finally { JsRuntime.CloseIterator(cursor); }
+    }
+
     /// <summary>instance int32 System.Collections.Generic.Queue&lt;T&gt;::get_Count()</summary>
     [Jazor(Op.Import,
         "instance int32 System.Collections.Generic.Queue<T>::get_Count()",

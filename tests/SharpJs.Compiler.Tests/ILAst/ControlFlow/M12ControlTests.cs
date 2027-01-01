@@ -88,6 +88,69 @@ public sealed class M12ControlTests : TranslationTest
     }
 
     [Fact]
+    public async Task InstancePointerDoesNotImplyAClosedReceiver()
+    {
+        // 同一个 ldftn 可以交给 calli。显式的 null 接收者要等到方法中第一次解引用才抛出。
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("InstanceCalli", b =>
+        {
+            var signature = b.MethodSig(true, 0, r => r.Type().Int32(), p => p.Int32());
+            var calli = b.Metadata.AddStandaloneSignature(signature);
+            b.AddClass(TypeAttributes.Public, "", "Receiver",
+            [
+                new("Read", signature, Attributes: MethodAttributes.Public, Body: il =>
+                {
+                    il.LoadArgument(1);
+                    il.OpCode(ILOpCode.Ret);
+                }),
+                new("Visit", signature, Attributes: MethodAttributes.Public, Body: il =>
+                {
+                    var dereference = il.DefineLabel();
+                    il.LoadArgument(1);
+                    il.Branch(ILOpCode.Brtrue, dereference);
+                    il.LoadConstantI4(91);
+                    il.OpCode(ILOpCode.Ret);
+                    il.MarkLabel(dereference);
+                    il.LoadArgument(0);
+                    il.LoadArgument(1);
+                    il.OpCode(ILOpCode.Callvirt);
+                    il.Token(MetadataTokens.MethodDefinitionHandle(1));
+                    il.OpCode(ILOpCode.Ret);
+                })
+            ], addModuleAttr: false);
+            var visit = b.LastMethodHandle();
+            b.AddStaticClass("", "Pointer",
+            [
+                new("Run", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32()), Body: il =>
+                {
+                    il.OpCode(ILOpCode.Ldnull);
+                    il.LoadArgument(0);
+                    il.OpCode(ILOpCode.Ldftn);
+                    il.Token(visit);
+                    il.OpCode(ILOpCode.Calli);
+                    il.Token(calli);
+                    il.OpCode(ILOpCode.Ret);
+                })
+            ], modulePath: "pointer.js");
+        });
+        var run = Assembly.Load(File.ReadAllBytes(path)).GetType("Pointer", true)!.GetMethod("Run")!
+            .CreateDelegate<Func<int, int>>();
+        Assert.Equal(91, run(0));
+        Assert.Throws<NullReferenceException>(() => run(1));
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Parse(result, "pointer.js");
+        Assert.Single(Calls(module, "ResolveFunctionPointer"));
+        await Execute(new DirectoryInfo(Path.GetDirectoryName(path)!), result, """
+            import assert from "node:assert/strict";
+            import { Run } from "./pointer.js";
+            assert.equal(Run(0), 91);
+            assert.throws(() => Run(1), { name: "System.NullReferenceException" });
+            """);
+    }
+
+    [Fact]
     public async Task HandWrittenStaticFunctionPointerThroughCalliStillMatchesCoreClr()
     {
         using var fixture = new MetadataFixture();
@@ -227,7 +290,12 @@ public sealed class M12ControlTests : TranslationTest
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var module = Assert.Single(result.Files, f => f.RelativePath == "pointers.js").Content;
         Assert.Equal(projected, module.Contains("charCodeAt", StringComparison.Ordinal));
-        Assert.Equal(projected, module.Contains("fromCharCode", StringComparison.Ordinal));
+        // 两个 Invoke 的常量使用单码元字面量，直接 calli 仍接收数值。
+        var literals = Nodes(Parse(result, "pointers.js")).OfType<Acornima.Ast.StringLiteral>().Select(n => n.Value).ToArray();
+        Assert.Equal(projected, literals.Contains("\u0001"));
+        Assert.Equal(projected, literals.Contains("\u0002"));
+        Assert.DoesNotContain("\u0003", literals);
+        Assert.DoesNotContain("fromCharCode", module);
         var output = Path.Combine(Path.GetDirectoryName(path)!, "modules");
         result.WriteTo(output);
         var runner = Path.Combine(output, "run.mjs");

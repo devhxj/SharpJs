@@ -1,4 +1,4 @@
-import { CreateDelegate } from "./bcl/DelegateModule.js";
+import { BindDelegate, CreateDelegate } from "./bcl/DelegateModule.js";
 import { CreateTypeInitializationError } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { NullableBox, NullableCompare, NullableEquals, NullableUnbox, NullableValue } from "./bcl/NullableModule.js";
@@ -19,9 +19,7 @@ class HighLevel$Closure10_0 {
   }
   local = 0;
   $lambda$CapturePerIteration$0() {
-    const value = this.local + 1 | 0;
-    this.local = value;
-    return value;
+    return this.local = this.local + 1 | 0;
   }
 }
 
@@ -91,7 +89,7 @@ export function Add(n, m) {
   return (value ?? null) === null || (value2 ?? null) === null ? -1 : value + value2 | 0;
 }
 function Bind(p) {
-  return CreateDelegate(EnsureNotNull(p), ($t, ...$a) => EnsureNotNull($t).Sum(...$a), "[Example]Point::Sum|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+  return CreateDelegate(EnsureNotNull(p), ($t, ...$a) => $t.Sum(...$a), "[Example]Point::Sum|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
 }
 function Both(left, divisor) {
   return Score.op_False(left) ? left : Score.op_BitwiseAnd(left, Divide(divisor));
@@ -119,7 +117,7 @@ export function CapturePerIteration(seed) {
   for (let i = 0; i < 3; i++) {
     const value = new HighLevel$Closure10_0;
     value.local = seed + i | 0;
-    array[i] = CreateDelegate(value, ($t, ...$a) => HighLevel$Closure10_0.prototype.$lambda$CapturePerIteration$0.call($t, ...$a), "[Example]HighLevel/<>c__DisplayClass10_0::<CapturePerIteration>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
+    array[i] = BindDelegate(value, value.$lambda$CapturePerIteration$0, "[Example]HighLevel/<>c__DisplayClass10_0::<CapturePerIteration>b__0|32/0/0/int32|", "System.Func<System.Int32>");
   }
   return EnsureNotNull(array[0])() * 1000 + EnsureNotNull(array[1])() * 100 + EnsureNotNull(array[0])() * 10 + EnsureNotNull(array[2])() | 0;
 }
@@ -161,7 +159,7 @@ export function CompareNullable(left, right) {
   order = 0;
   const value = NullableCompare(Read(1, left), Read(2, right));
   const flag = NullableEquals(Read(3, left), Read(4, right));
-  return order * 100 + value * 10 + ((flag | 0) !== 0) | 0;
+  return order * 100 + value * 10 + Boolean(flag) | 0;
 }
 export function CompareWide(left, right) {
   return NullableCompare(left, right) * 10 + ((NullableEquals(left, right) | 0) !== 0) | 0;
@@ -188,16 +186,16 @@ function Encode(value) {
   if ((value ?? null) === null) {
     return 0;
   }
-  return NullableValue(value) ? 2 : 1;
+  return value ? 2 : 1;
 }
 function Flag(value) {
-  if ((value | 0) >= 0) {
-    return (value | 0) !== 0;
+  if (value >= 0) {
+    return value !== 0;
   }
   return null;
 }
 function Floating(kind) {
-  switch (kind | 0) {
+  switch (kind) {
     case -1:
       return null;
     case 0:
@@ -212,7 +210,7 @@ export function Initializers(seed) {
   seed |= 0;
   order = 0;
   const point = new Point(seed, 0);
-  point.X = Step(1) | 0;
+  point.X = Step(1);
   const value3 = Step(2);
   point.set_Y(value3);
   const array = Int32Array.of(Step(3), Step(4), Step(5));
@@ -223,7 +221,7 @@ export function Initializers(seed) {
 export function Invoke(x, y) {
   x |= 0;
   y |= 0;
-  return EnsureNotNull(Bind(new Point(x, y)))();
+  return Bind(new Point(x, y))();
 }
 export function Logic(and, left, divisor) {
   left |= 0;
@@ -232,17 +230,16 @@ export function Logic(and, left, divisor) {
   return EnsureNotNull(and ? Both(score, divisor) : Either(score, divisor)).Points;
 }
 function Match(value) {
-  let value2;
   let int32;
   const point = IsInstance(value, "Point");
-  if (point !== null && (value2 = point, 1) && (EnsureNotNull(value2).X | 0) > 0) {
-    return EnsureNotNull(value2).Sum();
+  if (point !== null && (point.X | 0) > 0) {
+    return point.Sum();
   }
   const int322 = IsInstance(value, "System.Int32");
   return int322 === null || !(int32 = UnboxAny(int322, "System.Int32", true), 1) ? -1 : int32 + 1 | 0;
 }
 function Maybe(n) {
-  if ((n | 0) >= 0) {
+  if (n >= 0) {
     return n;
   }
   return null;
@@ -267,7 +264,7 @@ export function NullableSwitch(n) {
   if ((value ?? null) === null) {
     return 7;
   }
-  switch ((value ?? 0) | 0) {
+  switch (value | 0) {
     case 0:
       return 11;
     case 1:

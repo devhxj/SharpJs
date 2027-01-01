@@ -85,7 +85,9 @@ dotnet run --file tests/conformance/awaui/serve-preview.cs -c Release
 | [Browser](interop/Browser/AwAUI.Browser.csproj) | 按行复制 Canvas RGBA 帧。剪贴板、文件与通知图片使用字节数组。尺寸、偏好等 `double[]` 返回值使用 `Float64Array` |
 | [WebGL](interop/WebGL/AwAUI.Rhi.WebGL.csproj) | 传递命令和数据数组及各自的有效长度。回读目标沿用 32 位字段，JS 保存目标数组，`Dispose` 时释放句柄。保留原版编码、着色器和像素转换 |
 
-[封送补丁](interop/netwasm.patch)与声明转换分开。脚本仅在指定互操作类型上把 76 个 `JSImport` 声明转为现有 `Chunk(Import)` 和 `Wire`。另有两个回读句柄操作。29 个 `JSExport` 回调由 `Callbacks.g.cs` 原样转交，JS 模块在 `init()` 中加载 `callbacks.js`。沿用上游 `AWAUI_NETWASM` 条件排除两处 `JSHost.ImportAsync`，保留 `OperatingSystem.IsBrowser()` 检查。
+[共用封送补丁](../../../samples/AwAUI/interop/marshal.patch)和 [0.4.0 宿主补丁](interop/netwasm.patch)依次作用于副本。[声明转换](../../../samples/AwAUI/interop/BrowserBindings.cs)仅在指定互操作类型上把 76 个 `JSImport` 声明转为现有 `Chunk(Import)` 和 `Wire`。另有两个回读句柄操作。29 个 `JSExport` 回调由 `Callbacks.g.cs` 原样转交，JS 模块在 `init()` 中加载 `callbacks.js`。沿用上游 `AWAUI_NETWASM` 条件排除两处 `JSHost.ImportAsync`，保留 `OperatingSystem.IsBrowser()` 检查。
+
+[0.4.2 应用示例](../../../samples/AwAUI/README.md)共用封送和声明转换，但采用独立版本的宿主、输入清单和浏览器检查。下方逐帧比较仅覆盖 0.4.0 的计数器。
 
 ## 实测结果
 

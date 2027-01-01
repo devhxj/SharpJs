@@ -144,6 +144,17 @@ internal static partial class ReachabilityAnalyzer
             if (site.OpCode == ILOpCode.Newobj) _reflectionTypes.Add(call.Parent);
             else if (binding.ExtraArguments.Payload is ImportPayload.ResultType or ImportPayload.Sequence ||
                 TypeShapeInfo.IsSZArray(signature.ReturnType, out _)) _reflectionTypes.Add(signature.ReturnType);
+            foreach (int index in binding.SequenceArguments)
+            {
+                if (MethodDispatch.ResolveEnumeration(set, _formatter, item.Assembly, signature.ParameterTypes[index]) is not { } slots)
+                    continue; // 调用验证在原 CIL 位置报告缺失的接口。
+                RecordVirtualSlot(slots.Open);
+                RecordVirtualSlot(slots.Current);
+                var cursor = slots.Current.Owner;
+                ReceiverLimit[] limits = [new(cursor.Assembly, cursor.Type, false, cursor.Inst.TypeArgs)];
+                RecordVirtualSlot(slots.Move, sources: limits);
+                RecordVirtualSlot(slots.Dispose, sources: limits);
+            }
             if (binding.ExtraArguments.Payload is ImportPayload.ReferenceStorage or ImportPayload.BinaryStorage)
                 foreach (var argument in call.MethodArgs) RecordConstructedDefault(argument, item.Module);
             if (binding.ExtraArguments.Payload == ImportPayload.DeclaringStorage)

@@ -168,13 +168,7 @@ public sealed class StringExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let merged;
-          if (x) {
-            merged = x >= 0 ? "a" : null;
-          } else {
-            merged = "A";
-          }
-          return merged === "a";
+          return (!x ? "A" : x >= 0 ? "a" : null) === "a";
         }
 
         """u8,
@@ -186,17 +180,9 @@ public sealed class StringExpressionTests : SyntaxTest
         public static bool Run(int x) => string.IsNullOrEmpty(x == 0 ? "" : x < 0 ? null : " ");
         """,
         """
-        import { _12fb2fe624432eb1 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let merged;
-          if (x) {
-            merged = x >= 0 ? " " : null;
-          } else {
-            merged = "";
-          }
-          return Boolean(_12fb2fe624432eb1(merged));
+          return !(!x ? "" : x >= 0 ? " " : null);
         }
 
         """u8,

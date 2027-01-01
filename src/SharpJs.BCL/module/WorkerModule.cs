@@ -61,14 +61,17 @@ internal static class WorkerModule
             var row = JsRuntime.GetIndex(statics, i);
             var owner = JsRuntime.GetIndex(row, 1);
             var fields = JsRuntime.GetIndex(row, 2)!;
-            var read = JsRuntime.BindReceiver(JsRuntime.Function(&ReadDefault), owner);
-            var defaults = JsRuntime.ProjectArray(fields, read);
+            // 此处在 ESM 顶层同步执行。直接调用使初始化依赖分析能看见值复制所读的私有零值，
+            // 若把读取藏进 Array.from 的宿主回调，循环导入可在这些绑定初始化前进入 ValueArgument。
+            var defaults = JsRuntime.NewArray();
+            for (int field = 0; field < JsRuntime.Length(fields); field++)
+            {
+                var key = JsRuntime.GetStringAt(JsRuntime.GetIndex(fields, field), 1)!;
+                JsRuntime.Push(defaults, RuntimeModule.ValueArgument(JsRuntime.Get(owner, key)));
+            }
             JsRuntime.Push(row, JsRuntime.BindReceiver(JsRuntime.Function(&CopyDefaults), defaults));
         }
     }
-
-    private static object? ReadDefault(object? owner, object? field) =>
-        RuntimeModule.ValueArgument(JsRuntime.Get(owner, JsRuntime.GetStringAt(field, 1)!));
 
     private static unsafe object CopyDefaults(object? values) =>
         JsRuntime.ProjectArray(values!, JsRuntime.Function(&RuntimeModule.ValueArgument));
@@ -107,7 +110,7 @@ internal static class WorkerModule
         var host = ThreadingRuntime.Current ?? throw new NotSupportedException("Install SharpJs.Threading.Wasm before dispatching work.");
         var entry = DelegateModule.WorkerEntry(callback) ??
             throw new NotSupportedException("A Worker requires one registered managed method.");
-        var context = flow ? ContextModule.Capture().Entries : null;
+        var context = flow ? ContextModule.Capture()?.Entries : null;
         if (properties != null)
         {
             context = JsRuntime.CopyIndex(context);

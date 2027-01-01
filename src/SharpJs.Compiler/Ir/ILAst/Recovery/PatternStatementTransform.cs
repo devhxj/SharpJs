@@ -24,28 +24,28 @@ namespace SharpJs.Compiler.Ir.ILAst;
 
 internal static partial class LoopRecovery
 {
-    /// <summary>识别从零开始、每次加一且严格小于同一数组长度的循环。计数器在循环体中不能被改写。</summary>
-    internal static LdLoc? ArrayLimit(For loop)
+    /// <summary>识别从零开始、每次加一且严格小于上限的循环。计数器在循环体中不能被改写。</summary>
+    internal static ILInstruction? IndexLimit(For loop)
     {
         var guard = loop.Condition;
         if (loop.Start.Variable is not { StoreCount: 2, AddressCount: 0 } index ||
             loop.Start.Value is not Instruction { Operation: BoundLoadConst { Value: 0 } } ||
+            loop.Step.Variable != index ||
             loop.Step.Value is not Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add },
-                Children: [_, Instruction { Operation: BoundLoadConst { Value: 1 } }] } ||
+                Children: [LdLoc step, Instruction { Operation: BoundLoadConst { Value: 1 } }] } || step.Variable != index ||
             guard.Test.End is not Comparison { OperandType: StackType.Int32 } comparison ||
             comparison.Kind != (guard.Positive ? IrCmpKind.Lt : IrCmpKind.Ge) ||
-            guard.Test.Children is not [LdLoc counter,
-                Instruction { Operation: BoundConv { Kind: IrConvKind.I4 },
-                    Children: [Instruction { Operation: BoundArrayLength, Children: [LdLoc array] }] }] ||
-            counter.Variable != index || array.Variable is not
-                { Kind: VariableKind.Local or VariableKind.StackSlot, IsSingleDefinition: true })
-            return null;
-        return array;
+            guard.Test.Children is not [LdLoc counter, var limit] || counter.Variable != index) return null;
+        return limit;
     }
+
+    internal static LdLoc? ArrayLimit(For loop) => LengthFacts.Vector(IndexLimit(loop)) is
+        LdLoc { IsAddress: false, Variable.StableObject: true } array
+        ? array : null;
 
     /// <summary>仅将从零开始、逐项访问固定长度类型化数组的循环恢复为 for-of。</summary>
     /// <remarks>元素读取不能越过可能抛出异常或有副作用的操作。无符号数组仍需保留 CIL 加载时的符号解释。</remarks>
-    private static ForEach? MatchArrayIteration(StructuredMethodIr function, ILBlock prefix, For loop)
+    private static Flow? MatchArrayIteration(StructuredMethodIr function, ILBlock prefix, For loop)
     {
         if (loop.Start.Variable is not { LoadCount: 3 } index || ArrayLimit(loop) is not { } array) return null;
         var source = array.Variable;
@@ -77,13 +77,20 @@ internal static partial class LoopRecovery
         var item = new ILVariable(VariableKind.StackSlot, load.Type)
         {
             DeclareAtStore = true, IsIterationVariable = true, StoreCount = 1, LoadCount = 1,
-            IterationCoercion = layout.Storage.ReadCoercion(load.CoerceKind)
+            IterationCoercion = layout.Storage.ReadCoercion(load.CoerceKind),
+            IterationRange = load.Type == StackType.Int32 ? Int32Range.VectorItem(layout, load.CoerceKind) : null
         };
         function.Temporaries.Add(item);
         parent.Children[position] = new LdLoc(item, element.Origin);
         index.StoreCount = index.LoadCount = 0;
         source.LoadCount--;
-        return new ForEach([item], array, loop.Body);
+        var iterable = IterationSource(function, stores, allocation, array, item, load);
+        // 只有独占的常量零长度分配可以整个消除。即使没有元素，动态长度、检查及
+        // 生成源数组的调用仍必须执行，不能用“推断长度为零”代替无副作用证明。
+        if (iterable is Instruction { Operation: BoundNewArray { InitializerCount: 0 },
+                Children: [Instruction { Operation: BoundLoadConst { Value: 0 } }] })
+            return new Operations(new ILBlock([], new Transfer(new FallThrough(), [], null)));
+        return new ForEach([item], iterable, loop.Body);
 
         (ILInstruction, int)? FindElement(ILInstruction node)
         {
@@ -99,6 +106,32 @@ internal static partial class LoopRecovery
             }
             return null;
         }
+    }
+
+    private static ILInstruction IterationSource(StructuredMethodIr function, List<StLoc> stores,
+        int allocation, LdLoc array, ILVariable item, BoundLoadElem load)
+    {
+        // 仅合并紧邻循环的唯一分配。初始化器全部先于第一轮求值，元素有副作用时
+        // 也不会因 break 而跳过。其他读者、取址、别名及中间写入均保留原存储。
+        var source = array.Variable;
+        if (!source.IsSingleDefinition || source.LoadCount != stores.Count - allocation ||
+            source.Kind == VariableKind.Local && source.Index == function.CapturedLocal ||
+            stores[allocation].Value is not Instruction { Operation: BoundNewArray } literal) return array;
+        if (source.LoadCount > 1)
+            source.LoadCount -= VectorInitializer.FoldAt(function, stores, allocation, local: true, soleConsumer: true);
+        if (source.LoadCount != 1) return array;
+
+        stores.RemoveAt(allocation);
+        source.LoadCount = source.StoreCount = 0;
+        function.Rewrites++;
+        // 整字 i4 写入再读取的结果与有符号栈槽相同，包括 uint 的高位。
+        // 窄元素、浮点和重解释读取仍由原来的 TypedArray 承担转换。
+        if (literal.Operation is not BoundNewArray { InitializerCount: > 0,
+                Layout.Storage: { TruncatesInt32: true, IsNarrowInteger: false } storage } ||
+            load.Type != StackType.Int32 || load.CoerceKind != storage.LoadCoercion ||
+            !literal.Children.All(v => v.ResultType == StackType.Int32)) return literal;
+        item.IterationCoercion = null;
+        return new IterationValues(Array.ConvertAll(literal.Children, Int32Representation.StoreValue), literal.Origin);
     }
 
     // An enumerator loop stays an explicit while loop: MoveNext, Current and

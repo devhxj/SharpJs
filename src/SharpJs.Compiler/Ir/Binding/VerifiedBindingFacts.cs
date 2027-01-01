@@ -9,14 +9,16 @@ namespace SharpJs.Compiler.Ir;
 /// 只沿接收者非空、索引有效的成功路径取证。每一步都必须使用上一步验证过的值，
 /// 否则优化可能省掉转换、复制或用户代码。块编号随 IL 布局变化，应沿实际分支查找后继。
 /// </remarks>
-internal readonly record struct VerifiedBindingFacts(
-    bool OrdinalEquality,
-    bool Concatenation,
-    bool StringLength,
-    bool StringCharacter,
+internal readonly partial record struct VerifiedBindingFacts(
     ScalarRewrite Rewrite = ScalarRewrite.None,
     StackType OperandType = default)
 {
+    internal bool OrdinalEquality => Rewrite == ScalarRewrite.StringEquality;
+    internal bool Concatenation => Rewrite == ScalarRewrite.Concatenate;
+    internal bool StringLength => Rewrite == ScalarRewrite.StringLength;
+    internal bool StringCharacter => Rewrite == ScalarRewrite.StringCharacter;
+    internal bool ChecksStringReceiver => Rewrite is ScalarRewrite.StringLength or ScalarRewrite.StringCharacter or ScalarRewrite.StringSlice;
+
     internal static VerifiedBindingFacts Read(IrMethod implementation)
     {
         if (!implementation.ExceptionRegions.IsEmpty || implementation.Blocks.IsDefaultOrEmpty) return default;
@@ -42,7 +44,7 @@ internal readonly record struct VerifiedBindingFacts(
                 },
                 _ => null
             };
-            if (predicate is { } operation) return new(false, false, false, false, operation, StackType.Float64);
+            if (predicate is { } operation) return new(operation, StackType.Float64);
         }
         // 由 CIL 比较指令确定有符号顺序。byte 和 ushort 已零扩展到 i4，可以使用同一证明。
         // uint 和 ulong 的高位在栈上可能是负数，不能把 bge.un/ble.un 当作普通比较。
@@ -57,29 +59,12 @@ internal readonly record struct VerifiedBindingFacts(
                     OperandType: StackType.Int32 or StackType.Int64 or StackType.NativeInt } branch } &&
             ReturnsArgument(implementation.FindBlock(branch.TrueBlockId), 0) &&
             ReturnsArgument(implementation.FindBlock(branch.FalseBlockId), 1))
-            return new(false, false, false, false, branch.Kind == IrCmpKind.Ge ?
+            return new(branch.Kind == IrCmpKind.Ge ?
                 ScalarRewrite.SelectGreater : ScalarRewrite.SelectLesser, branch.OperandType);
 
         if (implementation.IsSingleBlock && entry.Terminator is IrReturn { ValueSlot: 0 } &&
-            IsOrderedConcatenation(implementation, entry)) return new(false, true, false, false);
-        if (implementation.IsSingleBlock &&
-            entry is { Terminator: IrReturn { ValueSlot: 0 }, Ops: [
-                IrLoadArg { Index: 0, Slot: 0, NeedsClone: false },
-                IrLoadArg { Index: 1, Slot: 1, NeedsClone: false },
-                IrCall { ResultSlot: 0, ArgSlots: [0, 1], CloneReturn: false, Target: IrInlineCallTarget target }] })
-            return new(target.Template.SameOperation(StringOperations.Equal), false, false, false);
-
-        if (entry is not { Ops: [IrLoadArg { Index: 0, Slot: 0, NeedsClone: false }],
-                Terminator: IrBranchIf { ConditionSlot: 0, BranchWhenTrue: true, TrueBlockId: var nonNull } } ||
-            implementation.FindBlock(nonNull) is not { } valid) return default;
-
-        bool length = valid is
-        {
-            Ops: [IrLoadArg { Index: 0, Slot: 0, NeedsClone: false },
-                  IrCall { ResultSlot: 0, ArgSlots: [0], CloneReturn: false, Target: IrInlineCallTarget call }],
-            Terminator: IrReturn { ValueSlot: 0 }
-        } && call.Template.SameOperation(StringOperations.Length);
-        return new(false, false, length, IsCheckedCharacterRead(implementation, valid));
+            IsOrderedConcatenation(implementation, entry)) return new(ScalarRewrite.Concatenate);
+        return implementation.IsInstance ? default : new(ReadStringOperation(implementation, entry));
     }
 
     // 对拼接树的结合顺序没有要求。每个原始参数都必须恰好按序压栈一次，
@@ -111,6 +96,7 @@ internal readonly record struct VerifiedBindingFacts(
     {
         internal static readonly InlineTemplate Length = InlineTemplate.Required(StringExpressions.Length, 1);
         internal static readonly InlineTemplate Character = InlineTemplate.Required(StringExpressions.Character, 2);
+        internal static readonly InlineTemplate Slice = InlineTemplate.Required(StringExpressions.Slice, 3);
         internal static readonly InlineTemplate Equal = InlineTemplate.Required(StringExpressions.Equal, 2);
         internal static readonly InlineTemplate Concat = InlineTemplate.Required(StringExpressions.Concat, 2);
     }

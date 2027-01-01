@@ -124,7 +124,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Where(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -161,7 +161,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(OrderByDescending(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -198,7 +198,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(ThenByDescending(OrderBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -255,7 +255,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(GroupBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x + 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -356,7 +356,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
 
@@ -377,7 +377,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const array2 = Int32Array.of(value.x, 1, 2, value.x + 1);
-          const array = ToArray(Select(array2, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(array2, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -457,7 +457,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(Int32Array.of(x, 1, 2, x + 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -643,7 +643,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const array = ToArray(Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -692,7 +692,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const array = ToArray(OrderByDescending(value2, v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(value2, v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -741,7 +741,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const array = ToArray(ThenByDescending(OrderBy(value2, v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(value2, v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -810,7 +810,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const array = ToArray(Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -941,7 +941,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -967,7 +967,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value3, 1);
           Add(value3, 2);
           Add(value3, value.x + 1 | 0);
-          const array = ToArray(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(value3, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -1059,7 +1059,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1);
           Add(value2, 2);
           Add(value2, x + 1 | 0);
-          const array = ToArray(Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1251,7 +1251,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Where(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$1_1(...$a)), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_2(...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1302,7 +1302,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const array = ToArray(OrderByDescending(Items(x), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(Items(x), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1353,7 +1353,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const array = ToArray(ThenByDescending(OrderBy(Items(x), v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(Items(x), v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1424,7 +1424,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(GroupBy(Items(x), v => v & 1, "System.Int32"), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(Items(x), v => v & 1, "System.Int32"), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1560,7 +1560,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
 
@@ -1587,7 +1587,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure1_0;
           value.x = x;
-          const array = ToArray(Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Items(value.x), BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -1681,7 +1681,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(Items(x), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_1(...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1843,7 +1843,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Where(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1880,7 +1880,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(OrderByDescending(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1917,7 +1917,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(ThenByDescending(OrderBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -1974,7 +1974,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(GroupBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2081,10 +2081,9 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
@@ -2092,7 +2091,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(v) {
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             this.x = x + 1 | 0;
             return v + x | 0;
           }
@@ -2104,12 +2103,11 @@ public sealed class QueryMaterializationTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           if ((value.x | 0) >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
-            merged = array2;
+            merged = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
           } else {
             merged = Empty("System.Int32[]", $array$int32);
           }
-          const array = ToArray(Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(merged, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -2189,7 +2187,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2375,7 +2373,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const array = ToArray(Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2424,7 +2422,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const array = ToArray(OrderByDescending(value2, v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(value2, v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2473,7 +2471,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const array = ToArray(ThenByDescending(OrderBy(value2, v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(value2, v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2542,7 +2540,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const array = ToArray(Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(value2, v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2673,7 +2671,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -2699,7 +2697,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value3, 1, "System.Int32");
           Add(value3, 2, "System.Int32");
           Add(value3, value.x + 1 | 0, "System.Int32");
-          const array = ToArray(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(value3, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -2791,7 +2789,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value2, 1, "System.Int32");
           Add(value2, 2, "System.Int32");
           Add(value2, x + 1 | 0, "System.Int32");
-          const array = ToArray(Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(value2, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2956,7 +2954,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Where(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -2998,7 +2996,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(OrderByDescending(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3040,7 +3038,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(ThenByDescending(OrderBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3102,7 +3100,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(GroupBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3218,7 +3216,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Reverse, Select, ToArray } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
 
@@ -3239,7 +3237,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const array2 = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
-          const array = ToArray(Select(Reverse(array2), CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Reverse(array2), BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -3324,7 +3322,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(Reverse(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2])), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3475,7 +3473,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Where(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Where(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3517,7 +3515,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(OrderByDescending(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(OrderByDescending(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3559,7 +3557,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(ThenByDescending(OrderBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1), v => v), "System.Int32[]", $array$int32);
+          const array = ToArray(ThenByDescending(OrderBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1, "System.Int32", null), v => v, "System.Int32", null), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3621,7 +3619,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;
@@ -3737,7 +3735,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate } from "./bcl/DelegateModule.js";
         import { Select, ToArray } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
 
@@ -3758,7 +3756,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const array2 = Int32Array.of(value.x, 2, 1);
-          const array = ToArray(Select(array2, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(array2, BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>")), "System.Int32[]", $array$int32);
           value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
@@ -3843,7 +3841,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const array = ToArray(Select(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
+          const array = ToArray(Select(Select(Int32Array.of(x, 2, 1), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)), "System.Int32[]", $array$int32);
           x = x + 1 | 0;
           if (!array.length) {
             return x;

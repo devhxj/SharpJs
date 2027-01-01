@@ -53,7 +53,7 @@ internal static partial class CollectionModule
         if (compareSlot != null && MetadataModule.Method(comparer, compareSlot) is { } compare)
             return JsRuntime.IntegerValue(JsRuntime.Apply2(compare, comparer,
                 RuntimeModule.ValueArgument(left), RuntimeModule.ValueArgument(right)));
-        if (MetadataModule.Read(comparer).OrdinalComparer)
+        if (MetadataModule.Read(comparer).BuiltinStringComparer)
             return StringComparerModule.Compare(comparer, (string?)left, (string?)right);
         throw new NotSupportedException("Unsupported comparer for collection sort.");
     }

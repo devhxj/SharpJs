@@ -174,9 +174,7 @@ public sealed class DeclarationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = current + x | 0;
-          current = value;
-          return value;
+          return current = current + x | 0;
         }
 
         """u8,

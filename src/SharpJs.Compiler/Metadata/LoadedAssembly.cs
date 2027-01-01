@@ -53,6 +53,10 @@ public sealed partial class LoadedAssembly : IDisposable
 
     public MetadataReader Metadata { get; }
 
+    /// <summary>ECMA-335 II.22.37 将全局成员归在 TypeDef 首行。模块构造器的身份取自这条记录，
+    /// 不依赖 C# 的 ModuleInitializer 标注或生成方法的名字。</summary>
+    internal TypeDefinitionHandle ModuleType => Metadata.TypeDefinitions.FirstOrDefault();
+
     private byte[]? publicKeyToken;
 
     /// <summary>引用解析和框架身份检查共用映像中的公钥标记。未签名程序集和独立模块返回空序列。</summary>

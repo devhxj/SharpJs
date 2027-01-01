@@ -25,7 +25,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -60,14 +59,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -100,7 +98,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -135,14 +132,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -175,7 +171,6 @@ public sealed class UnionValueTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -210,14 +205,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -254,7 +248,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Choice {
@@ -290,14 +283,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -330,7 +322,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -365,14 +356,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -405,13 +395,12 @@ public sealed class UnionValueTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, EnsureNotNull, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+        import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
           v = new Choice;
           $lambda$Run$0() {
-            return Read(Clone(EnsureNotNull(this).v));
+            return Read(Clone(this.v));
           }
         }
 
@@ -448,14 +437,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -493,7 +481,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -528,14 +515,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -570,7 +556,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -608,14 +593,13 @@ public sealed class UnionValueTests : SyntaxTest
         }
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -647,7 +631,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Choice {
           constructor() {
@@ -682,14 +665,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export async function Run(x) {
           x |= 0;
@@ -723,7 +705,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, CreateReference, IsInstance, StoreStructField, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -770,14 +751,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -823,7 +803,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box as Box$1, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Box {
           Item = new Choice;
@@ -862,14 +841,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -909,7 +887,6 @@ public sealed class UnionValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box as Box$1, Clone, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Box {
           $backing$Item = new Choice;
@@ -955,14 +932,13 @@ public sealed class UnionValueTests : SyntaxTest
 
         function Read(c) {
           let int32;
-          let text;
           const value = c.get_Value();
           const int322 = IsInstance(value, "System.Int32");
           if (int322 !== null && (int32 = UnboxAny(int322, "System.Int32", true), 1)) {
             return int32;
           }
           const string = IsInstance(value, "System.String");
-          return string !== null && (text = string, 1) ? _108a0cebdc4430d6(text) + 10 | 0 : -7;
+          return string === null ? -7 : string.length + 10 | 0;
         }
         export function Run(x) {
           x |= 0;

@@ -80,28 +80,30 @@ public static partial class JsEmitter
         if (target.Entries is { } entries)
         {
             var members = new List<Node>();
-            for (int i = 0; i < entries.Count; i++)
+            int argument = 0;
+            foreach (var entry in entries)
             {
-                var (key, spread, optional, initial) = entries[i];
-                var value = initial == null ? args[i] : DefaultValue(initial);
+                var (key, spread, optional, initial) = entry;
+                var value = initial == null ? args[argument++] : DefaultValue(initial);
                 if (spread) members.Add(new SpreadElement(value));
                 else
                 {
                     if (optional && value is NullLiteral) continue;
-                    Expression nameNode = key != "__proto__" && JsIdentifier.Escape(key) == key ? new Identifier(key) : Literal(key);
+                    Expression nameNode = !entry.RequiresComputedKey && JsIdentifier.Escape(key) == key ? new Identifier(key) : Literal(key);
                     ObjectProperty Property(Expression item) => new(PropertyKind.Init, nameNode, item,
-                        computed: key == "__proto__", shorthand: false, method: false);
+                        computed: entry.RequiresComputedKey, shorthand: false, method: false);
                     if (!optional || value is StringLiteral or BooleanLiteral or NumericLiteral)
                         members.Add(Property(value));
                     else
                     {
                         // { key: undefined } 在展开时仍会覆盖已有的 key。动态实参只求值一次，
                         // 为 null 时展开空值，保留 false、0 和空字符串。
-                        var input = new Identifier("$v");
-                        var present = new ObjectExpression(NodeList.From<Node>(Property(input)));
-                        var body = Conditional(NullishTest(input), Null(), present);
-                        members.Add(new SpreadElement(Invoke(
-                            new ArrowFunctionExpression(NodeList.From<Node>(input), body, true, false), value)));
+                        var single = entries.Count == 1;
+                        var property = ConvertOnce(value, input => Conditional(NullishTest(input),
+                            single ? new ObjectExpression(NodeList.Empty<Node>()) : Null(),
+                            new ObjectExpression(NodeList.From<Node>(Property(input)))));
+                        if (single) return property;
+                        members.Add(new SpreadElement(property));
                     }
                 }
             }
@@ -131,7 +133,7 @@ public static partial class JsEmitter
         var owner = target.Global is { } name ? HostPath(name) : args[0];
         if (target.Operation == HostOperation.Construct)
             return new NewExpression(owner, NodeList.From(args));
-        if (target.Operation == HostOperation.WriteOptional)
+        if (target is { Operation: HostOperation.Write, Property.Optional: true })
         {
             // 重置可选属性应删除它的键。动态的接收者和值各求值一次。
             MemberExpression Slot(Expression receiver) => new(receiver, Literal(target.Name), computed: true, optional: false);
@@ -144,14 +146,14 @@ public static partial class JsEmitter
         }
         var member = target.IsComputed
             ? new MemberExpression(owner, args[1], computed: true, optional: false)
-            : target.Name.StartsWith("@@", StringComparison.Ordinal)
-                ? new MemberExpression(owner, Member(Global("Symbol"), target.Name[2..]), computed: true, optional: false)
+            : target.WellKnownSymbol is { } symbol
+                ? new MemberExpression(owner, Member(Global("Symbol"), symbol), computed: true, optional: false)
                 : JsIdentifier.IsIdentifierName(target.Name) ? Member(owner, target.Name)
                 : new MemberExpression(owner, Literal(target.Name), computed: true, optional: false);
         return target.Operation switch
         {
-            HostOperation.Read => member,
-            HostOperation.ReadOptional => Logical(Operator.NullishCoalescing, member, Null()),
+            HostOperation.Read => target.Property is { Optional: true }
+                ? Logical(Operator.NullishCoalescing, member, Null()) : member,
             HostOperation.Write => Assign(member, args[^1]),
             HostOperation.Invoke => Invoke(member, target.Global is null ? args[1..] : args),
             _ => throw new InvalidOperationException(),
@@ -181,10 +183,8 @@ public static partial class JsEmitter
     private sealed partial class StructuredExpressionLowerer
     {
         /// <summary>只建立捕获作用域，调用目标及其操作数都由验证后的 ILAst 给出。</summary>
-        private Expression InvocationAdapter(BoundLoadFunction method, WebSignature? boundary = null) =>
-            InvocationAdapter(method.Invocation, method.Arity, boundary);
-
-        private Expression InvocationAdapter(BoundInvocation invocation, int arity, WebSignature? boundary = null)
+        private Expression InvocationAdapter(BoundInvocation invocation, int arity, WebSignature? boundary = null,
+            ILInstruction? checkedReceiver = null)
         {
             // 模块方法本身已是独立函数。仅当绑定层证明所有实参原样透传且返回值无须复制时，
             // 才能直接引用它。捕获与委托身份仍由构造点处理，不会向共享函数写入委托状态。
@@ -194,7 +194,7 @@ public static partial class JsEmitter
                     arity == boundary.Parameters.Length))
                 return ModuleFunction(module, imports);
             var child = Child(invocation.Parameters.Concat(invocation.Prefix.Select(p => p.Name).OfType<string>())
-                .Select(name => (name, name)));
+                .Select(name => (name, name)), checkedReceiver);
             var names = invocation.Parameters.Select(p => (Node)child.Binding(p)).ToArray();
             if (invocation.HasRestParameter) names[^1] = new RestElement(names[^1]);
             var statements = CallbackInputs(names, arity, boundary);
@@ -237,10 +237,22 @@ public static partial class JsEmitter
             return new ArrowFunctionExpression(parameters, BodyOf(statements), false, false);
         }
 
-        private Expression FunctionPointer(BoundLoadFunction method) =>
-            new ObjectExpression(NodeList.From<Node>(
-                new ObjectProperty(PropertyKind.Init, new Identifier("fn"), InvocationAdapter(method), computed: false, shorthand: false, method: false),
-                new ObjectProperty(PropertyKind.Init, new Identifier("arity"), Integer(method.Arity), computed: false, shorthand: false, method: false),
-                new ObjectProperty(PropertyKind.Init, new Identifier("key"), Literal(method.MethodKey), computed: false, shorthand: false, method: false)));
+        // 仅实例指针携带接收者标记。动态构造委托时必须忽略 Object.prototype 上的同名属性。
+        private const string InstanceMarker = "instance";
+
+        private Expression FunctionPointer(BoundLoadFunction method)
+        {
+            static ObjectProperty Property(string name, Expression value) =>
+                new(PropertyKind.Init, new Identifier(name), value, computed: false, shorthand: false, method: false);
+
+            List<Node> fields =
+            [
+                Property("fn", InvocationAdapter(method.Invocation, method.Arity)),
+                Property("arity", Integer(method.Arity)),
+                Property("key", Literal(method.MethodKey))
+            ];
+            if (method.Invocation.Receiver != null) fields.Add(Property(InstanceMarker, ExprBoolean(true)));
+            return new ObjectExpression(NodeList.From(fields));
+        }
     }
 }

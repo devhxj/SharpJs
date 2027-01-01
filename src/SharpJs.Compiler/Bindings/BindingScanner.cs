@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Diagnostics;
@@ -96,8 +97,34 @@ public static partial class BindingScanner
         foreach (var (key, export) in source.Operations)
             producer.Operations.Add(key, Resolve(export));
         foreach (var (entry, export) in Prepared.GetValue(source, Prepare))
-            producer.Entries.Add(export == null ? entry : entry with { SelfHosted = Resolve(export) });
+        {
+            if (export == null) producer.Entries.Add(entry);
+            else
+            {
+                var impl = Resolve(export);
+                producer.Entries.Add(entry with { SelfHosted = impl, SequenceArguments = SequenceArguments(entry, impl, formatter) });
+            }
+        }
         return producer;
+    }
+
+    // 按开放声明区分消费序列的 AddRange(IEnumerable<T>) 和保存序列本身的 Add(T)。
+    // 保留托管接口参数的实现会自行调用 GetEnumerator，只有擦除为 object 的参数需要迭代边界。
+    private static ImmutableArray<int> SequenceArguments(BindingEntry entry, SelfHostedBinding impl, TypeNameFormatter formatter)
+    {
+        if (!impl.IsBuiltIn || !SignatureTemplate.TryParse(entry.FullSignature, true, out var signature)) return [];
+        ImmutableArray<TypeInfo> parameters = default;
+        ImmutableArray<int>.Builder? result = null;
+        for (int i = 0; i < signature.Parameters.Length; i++)
+        {
+            if (signature.Parameters[i].DefinitionName != typeof(IEnumerable<>).FullName) continue;
+            if (parameters.IsDefault)
+                parameters = impl.Assembly.Metadata.GetMethodDefinition(impl.Handle).DecodeSignature(formatter, Instantiation.Empty).ParameterTypes;
+            int index = signature.IsInstance && signature.MethodName != ".ctor" ? i + 1 : i;
+            if (index < parameters.Length && TypeShapeInfo.IsPrimitive(parameters[index], PrimitiveTypeCode.Object))
+                (result ??= ImmutableArray.CreateBuilder<int>()).Add(i);
+        }
+        return result?.ToImmutable() ?? [];
     }
 
     private static PreparedMember[] Prepare(BindingDeclarations source)

@@ -49,7 +49,7 @@ public sealed class StorageRewriteTests
         ILInstruction index = dynamicIndex
             ? new LdLoc(new(VariableKind.Parameter, StackType.Int32))
             : new Instruction(new BoundLoadConst(StackType.Int32, 0), StackType.Int32, [], null);
-        var address = new Instruction(new BoundArrayElemRef(false, exact ? text : Reference) { LoadCoercion = "ref" },
+        var address = new Instruction(new BoundArrayElemRef(false, exact ? text : Reference) { Storage = PrimitiveStorage.FromType(text) },
             StackType.ManagedRef, [vector, index], null);
         var read = new Instruction(new BoundLoadIndirect(StackType.Object, false), StackType.Object, [address], null);
         var block = new ILBlock([], new Transfer(new MethodReturn(true), [read], null));

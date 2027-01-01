@@ -37,7 +37,8 @@ public sealed class M16ContractTests
         Assert.Contains("int32 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", bclMembers);
         Assert.DoesNotContain("int64 System.Threading.Interlocked::CompareExchange(int32&, int32, int32)", bclMembers);
         Assert.Contains("instance string[] System.String::Split(char, System.StringSplitOptions)", bclMembers);
-        Assert.DoesNotContain("instance string[] System.String::Split(string[], System.StringSplitOptions)", bclMembers);
+        Assert.Contains("instance string[] System.String::Split(string[], System.StringSplitOptions)", bclMembers);
+        Assert.DoesNotContain("instance string[] System.String::Split(string[], int32, System.StringSplitOptions)", bclMembers);
     }
 
     [Fact]
@@ -119,9 +120,12 @@ public sealed class M16ContractTests
     [Fact]
     public void FieldsFactoriesAndArrayShapesKeepDistinctContracts()
     {
-        var bclMembers = WhiteList.Bcl.Members.ToDictionary(m => m.Signature, StringComparer.Ordinal);
-        Assert.Equal("System.Guid", bclMembers["ldsfld System.Guid System.Guid::Empty"].DefaultValueFor);
-        Assert.True(bclMembers.ContainsKey("ldsflda System.Guid System.Guid::Empty"));
+        var bclMembers = WhiteList.Bcl.Members.ToDictionary(m => (m.TargetAssembly, m.Signature));
+        Assert.Equal("System.Guid", bclMembers[(null, "ldsfld System.Guid System.Guid::Empty")].DefaultValueFor);
+        Assert.True(bclMembers.ContainsKey((null, "ldsflda System.Guid System.Guid::Empty")));
+        const string format = "string System.SR::Format(string, object)";
+        Assert.NotEqual(bclMembers[("System.Private.CoreLib", format)].Implementation,
+            bclMembers[("System.Net.Mail", format)].Implementation);
         Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile()", WhiteList.ExpressionFactories);
         Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile(bool)", WhiteList.ExpressionFactories);
         Assert.DoesNotContain("instance !0 System.Linq.Expressions.Expression`1::Compile(System.Runtime.CompilerServices.DebugInfoGenerator)",

@@ -11,6 +11,12 @@ internal static class DictionaryT2Module
 {
     private const string CapacityCase = "language:collections/KeyCapacity.cs";
 
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IDictionary<K, V>)",
+        Context = ImportContext.Sequence, ComparisonType = "K", Compare = ComparisonUse.Key,
+        DifferentialCase = "CollectionFactories.Snapshot")]
+    public static object Copy(object? source, string types, object? box, string tag) =>
+        FromDictionary(source, null, types, box, tag, null, null);
+
     [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IDictionary<K, V>, System.Collections.Generic.IEqualityComparer<K>)",
         Context = ImportContext.Sequence, ComparisonType = "K", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots,
         DifferentialCase = "KeyOperations.Copy")]
@@ -83,6 +89,11 @@ internal static class DictionaryT2Module
         Context = ImportContext.Sequence, DifferentialCase = "ConcurrentKeys.Map")]
     public static object CreateConcurrent(string types, object? box) => CollectionModule.Concurrent(Create(types, box));
 
+    [Jazor(Op.Import, "instance void System.Collections.Concurrent.ConcurrentDictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
+        Context = ImportContext.Sequence, ComparisonType = "K", Comparer = ComparerUse.Slots, DifferentialCase = "CollectionFactories.Factory")]
+    public static object ConcurrentWithComparer(object? comparer, string types, object? box, string? equals, string? hash) =>
+        CollectionModule.Concurrent(WithComparer(comparer, types, box, equals, hash));
+
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor(System.Collections.Generic.IEqualityComparer&lt;K&gt;)</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
@@ -95,6 +106,8 @@ internal static class DictionaryT2Module
     }
 
     /// <summary>instance int32 System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Count()</summary>
+    [Jazor(Op.Import, "instance int32 System.Collections.Concurrent.ConcurrentDictionary<K, V>::get_Count()",
+        DifferentialCase = "CollectionFactories.Factory")]
     [Jazor(Op.Import,
         "instance int32 System.Collections.Generic.Dictionary<K, V>::get_Count()",
         Note = "Returns the number of entries as int32.",
@@ -144,6 +157,28 @@ internal static class DictionaryT2Module
     }
 
     private static object? DictionaryValueAt(object? map, int index) => JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
+
+    /// <summary>工厂在索引之外调用。回调可能重入同一个字典，已写入的值优先，回调抛错时不预留空槽。</summary>
+    [Jazor(Op.Import, "instance V System.Collections.Concurrent.ConcurrentDictionary<K, V>::GetOrAdd(K, System.Func<K, V>)",
+        ComparisonType = "K", Compare = ComparisonUse.Key, DifferentialCase = "CollectionFactories.Factory")]
+    public static object? GetOrAdd(object? map, object? key, IInvocationCallback? factory, string tag)
+    {
+        RuntimeModule.EnsureNotNull(map);
+        if (key is null) throw new ArgumentNullException("key");
+        if (factory is null) throw new ArgumentNullException("valueFactory");
+        int index = FindDictionaryKey(map, key, tag);
+        if (index < 0)
+        {
+            var candidate = JsRuntime.Invoke1(factory, RuntimeModule.ValueArgument(key));
+            index = DictionarySlot(map, key, tag, true, false);
+            if (index < 0)
+            {
+                index = ~index;
+                JsRuntime.SetIndex(JsRuntime.Get(map, "$values"), index, RuntimeModule.ValueArgument(candidate));
+            }
+        }
+        return RuntimeModule.ValueArgument(DictionaryValueAt(map, index));
+    }
 
     [Jazor(Op.Import, "instance bool System.Collections.Concurrent.ConcurrentDictionary<K, V>::TryAdd(K, V)",
         ComparisonType = "K", Compare = ComparisonUse.Key, DifferentialCase = "ConcurrentKeys.Map")]

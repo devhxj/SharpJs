@@ -27,6 +27,18 @@ internal readonly record struct StateMachineDeclaration(StateMachineKind Kind, T
         [typeof(AsyncIteratorStateMachineAttribute).FullName!] = StateMachineKind.AsyncIterator
     };
 
+    /// <summary>判断映像是否可能需要状态机变换。这里只选择 ILSpy 的主模块，具体入口仍由 Read 核实。</summary>
+    internal static bool HasCandidates(LoadedAssembly assembly)
+    {
+        foreach (var handle in assembly.Metadata.CustomAttributes)
+        {
+            var attribute = assembly.Metadata.GetCustomAttribute(handle);
+            if (attribute.Parent.Kind == HandleKind.MethodDefinition &&
+                Kinds.ContainsKey(assembly.AttributeTypeName(attribute.Constructor))) return true;
+        }
+        return false;
+    }
+
     internal static StateMachineDeclaration? Read(LoadedAssembly assembly, MethodDefinitionHandle method, TypeNameFormatter formatter)
     {
         var metadata = assembly.Metadata;

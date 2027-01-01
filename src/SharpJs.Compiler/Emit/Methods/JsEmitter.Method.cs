@@ -159,7 +159,7 @@ public static partial class JsEmitter
                             break;
                         }
                         Suspend(output, suspend.Kind == SuspensionPoint.Yield ? YieldMarshal == null ? Value(pause.Children[0]) :
-                            imports.WrapOutbound(Value(pause.Children[0]), YieldMarshal) : null);
+                            Expressions.LowerOutbound(pause.Children[0], YieldMarshal) : null);
                         break;
                     case Instruction { Operation: BoundThrow } t:
                         output.Add(new ThrowStatement(Value(t.Children[0])));
@@ -260,10 +260,9 @@ public static partial class JsEmitter
                 { Operation: BoundBinary { Type: StackType.Float64, IsFloat32: true } or
                     BoundUnary { Type: StackType.Float64, IsFloat32: true, Op: IrUnaryOp.Neg } or BoundConv { RoundToSingle: true } })
                 return Value(expression);
-            var value = Value(expression);
             if (function.Suspension != StateMachineKind.Async && function.Method.ReturnMarshal.ArrayElement is { } element)
-                return imports.ExportArray(value, element);
-            return imports.WrapOutbound(value, function.Method.ReturnMarshal);
+                return imports.ExportArray(Value(expression), element);
+            return Expressions.LowerOutbound(expression, function.Method.ReturnMarshal);
         }
 
     }

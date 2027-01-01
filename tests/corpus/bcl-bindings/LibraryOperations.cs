@@ -8,6 +8,18 @@ using System.Runtime.InteropServices;
 [Chunk("text-codecs.js")]
 public static class TextCodecs
 {
+    public static string Page(int codePage)
+    {
+        var codec = Encoding.GetEncoding(codePage);
+        return codec.CodePage + "/" + codec.GetPreamble().Length;
+    }
+
+    public static string Named(string name)
+    {
+        var codec = Encoding.GetEncoding(name);
+        return codec.CodePage + "/" + ReferenceEquals(codec, Encoding.GetEncoding(codec.CodePage));
+    }
+
     public static string Windows(int capacity)
     {
         var bytes = new byte[12];
@@ -371,6 +383,23 @@ public static class BinaryExamples
         return pairs[1].X + pairs[1].Y + 10 * read[6] + 100 * copy[4] + 1000 * pairs[0].X;
     }
 
+    public static string ProjectedBytes()
+    {
+        Pair[] data = [new() { X = 21 }, new() { X = -2, Y = 0x4321 }, new() { X = 0x1234, Y = 9 }];
+        ReadOnlySpan<Pair> source = data.AsSpan(1);
+        var bytes = MemoryMarshal.AsBytes(source).Slice(1, 6);
+        byte[] copy = [1, 2, 3, 4, 5, 6, 7, 8];
+        bool shortCopy = bytes.TryCopyTo(copy.AsSpan(1, 5));
+        int before = copy[1];
+        data[1].Y = 0x101;
+        bytes.CopyTo(copy.AsSpan(1));
+        ushort[] words = [0xffff, 0xffff, 0xffff, 0xffff];
+        var target = MemoryMarshal.AsBytes(words.AsSpan());
+        bool success = bytes.TryCopyTo(target[1..]);
+        return $"{shortCopy}/{before}/{success}/{copy[0]},{copy[1]},{copy[2]},{copy[3]},{copy[4]},{copy[5]},{copy[6]},{copy[7]}/" +
+            $"{words[0]}/{words[1]}/{words[2]}/{words[3]}";
+    }
+
     public static int Cast()
     {
         byte[] bytes = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -644,6 +673,18 @@ public static class LibraryBuffers
         return numbers[0] + numbers[1] + (flags[0] ? 10 : 0) + (words[0] != null ? 20 : 0) + (optional[0] ?? 40);
     }
 
+    public static string ClearWide()
+    {
+        long[] signed = [long.MinValue, -1, long.MaxValue];
+        ulong[] unsigned = [ulong.MaxValue, 7];
+        double[] numbers = [-1.25, 2.5];
+        Array.Clear(signed, 1, 1);
+        Array.Clear(signed, signed.Length, 0);
+        Array.Clear(unsigned);
+        Array.Clear(numbers, 0, 1);
+        return $"{signed[0]}/{signed[1]}/{signed[2]}/{unsigned[0]}/{unsigned[1]}/{numbers[0]}/{numbers[1]}";
+    }
+
     public static bool ClearEmpty()
     {
         var values = new Stack<int>();
@@ -680,6 +721,17 @@ public static class LibraryBuffers
 [Chunk("ordinal-text.js")]
 public static class OrdinalText
 {
+    public static string Invariant(string a, string b)
+    {
+        var comparer = StringComparer.InvariantCultureIgnoreCase;
+        var keys = new HashSet<string>(comparer) { a, b, "other" };
+        bool equal = comparer.Equals(a, b);
+        return equal + "/" + comparer.Compare(a, b) + "/" + keys.Count + "/" + keys.Contains(a) + "/" +
+            (!equal || comparer.GetHashCode(a) == comparer.GetHashCode(b)) + "/" +
+            ReferenceEquals(comparer, StringComparer.InvariantCultureIgnoreCase) + "/" +
+            string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase);
+    }
+
     public static bool Equal(string s, string? other) => s.Equals(other);
     public static bool EqualsWithMode(string s, string? other, int mode) => s.Equals(other, (StringComparison)mode);
     public static bool StaticEquals(string? a, string? b, int mode) => string.Equals(a, b, (StringComparison)mode);

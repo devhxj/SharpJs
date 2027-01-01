@@ -455,7 +455,8 @@ public sealed class LocalArrayAccessTests : TranslationTest
             Assert.NotEmpty(Calls(functions["Write"], "SetArrayElement"));
             Assert.NotEmpty(Calls(functions["Read"], "GetArrayElement"));
             Assert.NotEmpty(Calls(functions["Covariance"], "SetArrayElement"));
-            Assert.Single(Calls(functions["Address"], "GetArrayElementReference"));
+            Assert.Single(Calls(functions["Address"], "CheckArrayIndex"));
+            Assert.Empty(Calls(functions["Address"], "GetArrayElementReference"));
         });
 
     [Fact]
@@ -545,7 +546,8 @@ public sealed class LocalArrayAccessTests : TranslationTest
             var functions = Functions(module);
             Assert.Single(Calls(functions["Alias"], "CreateArray"));
             Assert.Single(Calls(functions["Length"], "EnsureNotNull"));
-            Assert.Single(Calls(functions["Write"], "GetArrayElementReference"));
+            Assert.Single(Calls(functions["Write"], "CheckArrayIndex"));
+            Assert.Empty(Calls(functions["Write"], "GetArrayElementReference"));
             Assert.Single(Calls(functions["Member"], "GetArrayElement"));
             Assert.Single(Calls(functions["Together"], "Empty"));
             Assert.Empty(Calls(functions["Together"], "GetArrayElement"));

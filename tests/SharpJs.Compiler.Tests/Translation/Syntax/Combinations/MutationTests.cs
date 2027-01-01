@@ -237,11 +237,10 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           let total = x;
           try {
             total = AddCheckedInt32(total, 2);
-            return total * 101 + total * 7 + value * 17 + x | 0;
+            return total * 101 + total * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return total;
@@ -268,8 +267,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
-          const value3 = x;
+          const value2 = x;
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -277,8 +275,8 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          return value2 * 101 + value2 * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -605,12 +603,11 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           a = x;
           try {
-            const value2 = AddCheckedInt32(a, 2);
-            a = value2;
-            return value2 * 101 + a * 7 + value * 17 + x | 0;
+            const value = AddCheckedInt32(a, 2);
+            a = value;
+            return value * 101 + a * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return a;
@@ -641,7 +638,6 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
           a = x | 0;
           const a2 = a;
           if ((x | 0) >= 0) {
@@ -651,9 +647,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = a2 + merged | 0;
-          a = value2;
-          return value2 * 101 + a * 7 + value * 17 + x | 0;
+          const value = a2 + merged | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -703,9 +699,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (++array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -726,9 +720,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value + 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]++ * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -749,9 +741,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] - 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (--array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -772,9 +762,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value - 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]-- * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -795,8 +783,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = x + 1 | 0;
-          array[0] = value;
+          const value = array[0] = x + 1 | 0;
           return value * 101 + array[0] * 7 + 17 + value | 0;
         }
 
@@ -818,9 +805,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + (x + 2) | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] += x + 2) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -841,11 +826,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value3 = array[0];
-          const value2 = x + 1 | 0;
-          const value = value3 - value2 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + value2 | 0;
+          const value2 = array[0];
+          const value = x + 1 | 0;
+          return (array[0] = value2 - value | 0) * 101 + array[0] * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -866,9 +849,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = Math.imul(array[0], x);
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
+          return (array[0] = Math.imul(array[0], x) | 0) * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -889,9 +870,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] / 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] / 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -912,9 +891,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] % 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] % 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -939,20 +916,15 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const array = Int32Array.of(x, 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const reference = GetArrayElementReference(array, value, false);
-            const value3 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value3);
-            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            return (array[0] = AddCheckedInt32(array[0], 2)) * 101 + array[0] * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return array[0];
@@ -982,9 +954,8 @@ public sealed class MutationTests : SyntaxTest
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const value = 1;
           const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
+          const value2 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -992,9 +963,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          reference.set(value2);
-          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1015,11 +986,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value2 = array[0];
+          const value = array[0];
           array[0] = 4;
-          const value = value2 + 4 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = value + 4 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1397,16 +1366,15 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const reference = RectangularAddress(array, [0, value]);
-            const value3 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value3);
-            return value3 * 101 + RectangularGet(array, [0, 0]) * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const reference = RectangularAddress(array, [0, 0]);
+            const value2 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value2);
+            return value2 * 101 + RectangularGet(array, [0, 0]) * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return RectangularGet(array, [0, 0]);
@@ -1444,9 +1412,8 @@ public sealed class MutationTests : SyntaxTest
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = 1;
           const reference = RectangularAddress(array, [0, 0]);
-          const value3 = reference.get();
+          const value2 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -1454,9 +1421,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          reference.set(value2);
-          return value2 * 101 + RectangularGet(array, [0, 0]) * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1513,9 +1480,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (++array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1536,9 +1501,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value + 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]++ * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1559,9 +1522,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] - 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (--array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1582,9 +1543,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value - 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]-- * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1605,8 +1564,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = x + 1 | 0;
-          array[0] = value;
+          const value = array[0] = x + 1 | 0;
           return value * 101 + array[0] * 7 + 17 + value | 0;
         }
 
@@ -1628,9 +1586,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + (x + 2) | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] += x + 2) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1651,11 +1607,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value3 = array[0];
-          const value2 = x + 1 | 0;
-          const value = value3 - value2 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + value2 | 0;
+          const value2 = array[0];
+          const value = x + 1 | 0;
+          return (array[0] = value2 - value | 0) * 101 + array[0] * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -1676,9 +1630,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = Math.imul(array[0], x);
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
+          return (array[0] = Math.imul(array[0], x) | 0) * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -1699,9 +1651,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] / 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] / 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1722,9 +1672,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] % 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] % 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1749,24 +1697,18 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          const array = CreateArray(null, 1, "System.Int32[]", null);
-          SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+          const array = Int32Array.of(x, 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const reference = GetArrayElementReference(GetArrayElement(array, value, false), 0, false);
-            const value3 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value3);
-            return value3 * 101 + (GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0) * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            return (array[0] = AddCheckedInt32(array[0], 2)) * 101 + array[0] * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0;
+              return array[0];
             } else
               throw $caught;
           }
@@ -1793,9 +1735,8 @@ public sealed class MutationTests : SyntaxTest
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const value = 1;
           const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
+          const value2 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -1803,9 +1744,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          reference.set(value2);
-          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1826,11 +1767,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value2 = array[0];
+          const value = array[0];
           array[0] = 4;
-          const value = value2 + 4 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = value + 4 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2124,16 +2063,15 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
           try {
-            const reference = TupleAddress(value2, 1, 0);
-            const value3 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value3);
-            return value3 * 101 + TupleGet(value2, 1) * 7 + value * 17 + x | 0;
+            const reference = TupleAddress(value, 1, 0);
+            const value2 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value2);
+            return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return TupleGet(value2, 1);
+              return TupleGet(value, 1);
             } else
               throw $caught;
           }
@@ -2159,10 +2097,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
-          const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get();
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -2170,9 +2107,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value3 = value4 + merged | 0;
-          reference.set(value3);
-          return value3 * 101 + TupleGet(value2, 1) * 7 + value * 17 + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2225,9 +2162,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (++array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2252,9 +2187,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value + 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]++ * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2279,9 +2212,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] - 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (--array[0] | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2306,9 +2237,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0];
-          array[0] = value - 1;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return array[0]-- * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2333,9 +2262,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = x = x + 1 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = x = x + 1 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2360,9 +2287,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] + (x + 2) | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return ((array[0] += x + 2) | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2387,11 +2312,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value3 = array[0];
-          const value2 = x = x + 1 | 0;
-          const value = value3 - value2 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          const value2 = array[0];
+          const value = x = x + 1 | 0;
+          return (array[0] = value2 - value | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2416,9 +2339,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = Math.imul(array[0], x);
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
+          return (array[0] = Math.imul(array[0], x) | 0) * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -2443,9 +2364,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] / 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] / 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2470,9 +2389,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] % 3 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = array[0] % 3 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2506,13 +2423,10 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const array = Int32Array.of(x, 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const value3 = AddCheckedInt32(array[value], 2);
-            array[value] = value3;
-            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            return (array[0] = AddCheckedInt32(array[0], 2)) * 101 + array[0] * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return array[0];
@@ -2544,8 +2458,7 @@ public sealed class MutationTests : SyntaxTest
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const value = 1;
-          const value3 = array[0];
+          const value = array[0];
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -2553,9 +2466,7 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          array[0] = value2;
-          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
+          return (array[0] = value + merged | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2580,11 +2491,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value2 = array[0];
+          const value = array[0];
           array[0] = 4;
-          const value = value2 + 4 | 0;
-          array[0] = value;
-          return value * 101 + array[0] * 7 + 17 + x | 0;
+          return (array[0] = value + 4 | 0) * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2988,13 +2897,12 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const c = new C;
           c.N = x;
           try {
-            const value2 = AddCheckedInt32(c.N, 2);
-            c.N = value2;
-            return value2 * 101 + c.N * 7 + value * 17 + x | 0;
+            const value = AddCheckedInt32(c.N, 2);
+            c.N = value;
+            return value * 101 + c.N * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return c.N;
@@ -3033,7 +2941,6 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
           const c = new C;
           c.N = x | 0;
           const n = c.N;
@@ -3044,9 +2951,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = n + merged | 0;
-          c.N = value2;
-          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
+          const value = n + merged | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3660,17 +3567,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
           c.N = x;
           SetArrayElement(array, 0, c, true);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const value3 = GetArrayElement(array, value, false);
-            const value4 = AddCheckedInt32(value3.N, 2);
-            value3.N = value4;
-            return value4 * 101 + GetArrayElement(array, 0, false).N * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const value2 = GetArrayElement(array, 0, false);
+            const value3 = AddCheckedInt32(value2.N, 2);
+            value2.N = value3;
+            return value3 * 101 + GetArrayElement(array, 0, false).N * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return GetArrayElement(array, 0, false).N;
@@ -3727,11 +3633,10 @@ public sealed class MutationTests : SyntaxTest
           let c = new C;
           c.N = x | 0;
           SetArrayElement(array, 0, c, true);
-          const value = 1;
           const reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(GetArrayElement(array, 0, false));
-          const value3 = reference.get();
+          const value2 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -3739,9 +3644,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          reference.set(value2);
-          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          reference.set(value);
+          return value * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4265,13 +4170,12 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const c = new C;
           c.set_N(x);
           try {
-            const value2 = AddCheckedInt32(c.get_N(), 2);
-            c.set_N(value2);
-            return value2 * 101 + c.get_N() * 7 + value * 17 + x | 0;
+            const value = AddCheckedInt32(c.get_N(), 2);
+            c.set_N(value);
+            return value * 101 + c.get_N() * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return c.get_N();
@@ -4316,7 +4220,6 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
           const c = new C;
           c.set_N(x);
           const n = c.get_N();
@@ -4327,9 +4230,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = n + merged | 0;
-          c.set_N(value2);
-          return value2 * 101 + c.get_N() * 7 + value * 17 + x | 0;
+          const value = n + merged | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -4851,13 +4754,12 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const c = new C;
           c.N = x;
           try {
-            const value2 = AddCheckedInt32(c.get_V(), 2);
-            c.set_V(value2);
-            return value2 * 101 + c.N * 7 + value * 17 + x | 0;
+            const value = AddCheckedInt32(c.get_V(), 2);
+            c.set_V(value);
+            return value * 101 + c.N * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return c.N;
@@ -4903,7 +4805,6 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
           const c = new C;
           c.N = x | 0;
           const v = c.get_V();
@@ -4914,9 +4815,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = v + merged | 0;
-          c.set_V(value2);
-          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
+          const value = v + merged | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5439,14 +5340,13 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const c = new C;
           c.N = x;
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const value3 = AddCheckedInt32(c.get_Item(value), 2);
-            c.set_Item(value, value3);
-            return value3 * 101 + c.N * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const value2 = AddCheckedInt32(c.get_Item(0), 2);
+            c.set_Item(0, value2);
+            return value2 * 101 + c.N * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return c.N;
@@ -5494,8 +5394,6 @@ public sealed class MutationTests : SyntaxTest
           let merged;
           const c = new C;
           c.N = x | 0;
-          const value = 1;
-          const value3 = 0;
           const item = c.get_Item(0);
           if ((x | 0) >= 0) {
             merged = x;
@@ -5504,9 +5402,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = item + merged | 0;
-          c.set_Item(value3, value2);
-          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
+          const value = item + merged | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -5898,18 +5796,17 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 2);
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const value3 = AddCheckedInt32(GetItem(value4, value), 2);
-            SetItem(value4, value, value3);
-            return value3 * 101 + GetItem(value4, 0) * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const value2 = AddCheckedInt32(GetItem(value3, 0), 2);
+            SetItem(value3, 0, value2);
+            return value2 * 101 + GetItem(value3, 0) * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return GetItem(value4, 0);
+              return GetItem(value3, 0);
             } else
               throw $caught;
           }
@@ -5939,12 +5836,10 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value5 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value5, x);
-          Add(value5, 2);
-          const value = 1;
-          const value4 = 0;
-          const value3 = GetItem(value5, 0);
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 2);
+          const value2 = GetItem(value3, 0);
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -5952,9 +5847,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          SetItem(value5, value4, value2);
-          return value2 * 101 + GetItem(value5, 0) * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          SetItem(value3, 0, value);
+          return value * 101 + GetItem(value3, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6313,17 +6208,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          const value4 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value4, 0, x, "System.Int32");
+          const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value3, 0, x, "System.Int32");
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const value3 = AddCheckedInt32(GetItem(value4, value, "System.Int32"), 2);
-            SetItem(value4, value, value3, "System.Int32");
-            return value3 * 101 + GetItem(value4, 0, "System.Int32") * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const value2 = AddCheckedInt32(GetItem(value3, 0, "System.Int32"), 2);
+            SetItem(value3, 0, value2, "System.Int32");
+            return value2 * 101 + GetItem(value3, 0, "System.Int32") * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return GetItem(value4, 0, "System.Int32");
+              return GetItem(value3, 0, "System.Int32");
             } else
               throw $caught;
           }
@@ -6352,11 +6246,9 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value5 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value5, 0, x, "System.Int32");
-          const value = 1;
-          const value4 = 0;
-          const value3 = GetItem(value5, 0, "System.Int32");
+          const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value3, 0, x, "System.Int32");
+          const value2 = GetItem(value3, 0, "System.Int32");
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -6364,9 +6256,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          SetItem(value5, value4, value2, "System.Int32");
-          return value2 * 101 + GetItem(value5, 0, "System.Int32") * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          SetItem(value3, 0, value, "System.Int32");
+          return value * 101 + GetItem(value3, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6745,14 +6637,13 @@ public sealed class MutationTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
-          const value = 0;
           const array = Int32Array.of(x, 2);
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            const reference = At(array, value);
-            const value3 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value3);
-            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
+            const value = AddCheckedInt32(0, 1);
+            const reference = At(array, 0);
+            const value2 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value2);
+            return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return array[0];
@@ -6787,9 +6678,8 @@ public sealed class MutationTests : SyntaxTest
           x |= 0;
           let merged;
           const array = Int32Array.of(x, 2);
-          const value = 1;
           const reference = At(array, 0);
-          const value3 = reference.get();
+          const value2 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -6797,9 +6687,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value2 = value3 + merged | 0;
-          reference.set(value2);
-          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
+          const value = value2 + merged | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6855,17 +6745,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const reference = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const reference = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = reference.get() + 1 | 0;
-          reference.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = reference.get() + 1 | 0;
+          reference.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -6888,17 +6777,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const reference = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const reference = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = reference.get();
-          reference.set(value4 + 1 | 0);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = reference.get();
+          reference.set(value3 + 1 | 0);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -6921,17 +6809,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const reference = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const reference = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = reference.get() - 1 | 0;
-          reference.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = reference.get() - 1 | 0;
+          reference.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -6954,17 +6841,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const reference = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const reference = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = reference.get();
-          reference.set(value4 - 1 | 0);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = reference.get();
+          reference.set(value3 - 1 | 0);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -6987,17 +6873,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = x + 1 | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + value4 | 0;
+          const value3 = x + 1 | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + value3 | 0;
         }
 
         """u8,
@@ -7020,17 +6905,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = result.get() + (x + 2) | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = result.get() + (x + 2) | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -7053,19 +6937,18 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value6 = result.get();
-          const value5 = x + 1 | 0;
-          const value4 = value6 - value5 | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + value5 | 0;
+          const value5 = result.get();
+          const value4 = x + 1 | 0;
+          const value3 = value5 - value4 | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + value4 | 0;
         }
 
         """u8,
@@ -7088,17 +6971,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = Math.imul(result.get(), x);
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + (x + 1) | 0;
+          const value3 = Math.imul(result.get(), x);
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -7121,17 +7003,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = (result.get() | 0) / 3 | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = (result.get() | 0) / 3 | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -7154,17 +7035,16 @@ public sealed class MutationTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value4 = (result.get() | 0) % 3 | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = (result.get() | 0) % 3 | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,
@@ -7196,21 +7076,20 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let reference;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          reference = x <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          reference = x <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
           try {
-            const value4 = AddCheckedInt32(reference.get(), 2);
-            reference.set(value4);
-            return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return value2 * 10 + value3 | 0;
+              return value * 10 + value2 | 0;
             } else
               throw $caught;
           }
@@ -7237,15 +7116,14 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const value = 0;
-          let value2 = x;
-          let value3 = 3;
-          const result = (x | 0) <= 0 ? CreateReference(() => value3, $v => {
-            value3 = $v | 0;
-          }) : CreateReference(() => value2, $v => {
+          let value = x;
+          let value2 = 3;
+          const result = (x | 0) <= 0 ? CreateReference(() => value2, $v => {
             value2 = $v | 0;
+          }) : CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value5 = result.get();
+          const value4 = result.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -7253,9 +7131,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          result.set(value4);
-          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
+          const value3 = value4 + merged | 0;
+          result.set(value3);
+          return value3 * 101 + (value * 10 + value2) * 7 + x | 0;
         }
 
         """u8,

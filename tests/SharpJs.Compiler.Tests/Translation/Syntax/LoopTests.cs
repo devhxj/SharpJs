@@ -301,13 +301,11 @@ public sealed class LoopTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
           do {
             total = total + x | 0;
-            value = x - 1 | 0;
-            x = value;
-          } while ((value | 0) > 0);
+            x = x - 1 | 0;
+          } while (x > 0);
           return total;
         }
 
@@ -333,15 +331,13 @@ public sealed class LoopTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
           do {
-            if ((x | 0) !== 1) {
+            if (x !== 1) {
               total = total + x | 0;
             }
-            value = x - 1 | 0;
-            x = value;
-          } while ((value | 0) > 0);
+            x = x - 1 | 0;
+          } while (x > 0);
           return total;
         }
 
@@ -370,8 +366,7 @@ public sealed class LoopTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let total = 0;
-          const array = Int32Array.of(x, 1, x + 2);
-          for (const item of array) {
+          for (const item of [x, 1, x + 2 | 0]) {
             total = total * 10 + item | 0;
           }
           return total;
@@ -392,14 +387,12 @@ public sealed class LoopTests : SyntaxTest
         }
         """,
         """
-        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           let total = 0;
           const text = x >= 0 ? "aΩ\uD83D\uDE00" : "";
-          for (let i = 0; i < (text.length | 0); i++) {
-            total = total + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < text.length; i++) {
+            total = total + text.charCodeAt(i) | 0;
           }
           return total;
         }

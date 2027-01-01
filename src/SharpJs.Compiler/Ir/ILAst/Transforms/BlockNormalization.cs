@@ -77,12 +77,7 @@ internal static partial class MethodStructurer
         var rhs = write.Children[1];
         // 移除引用单元也会移除其写入时的截断。显式保留 i4 位模式，防止 JS 数值越过 32 位边界。
         if (variable.StackType == StackType.Int32 && reference.Marshal.Kind is ValueKind.Int32 or ValueKind.UInt32)
-        {
-            if (rhs is Instruction { Operation: BoundLoadConst { Value: int } })
-                return new StLoc(variable, rhs, store.Origin);
-            rhs = new Instruction(new BoundConv(StackType.Int32, IrConvKind.I4, StackType.Int32),
-                StackType.Int32, [rhs], rhs.Origin);
-        }
+            rhs = Int32Representation.StoreValue(rhs);
         else if (variable.StackType != StackType.Object) return null;
         return new StLoc(variable, rhs, store.Origin);
     }

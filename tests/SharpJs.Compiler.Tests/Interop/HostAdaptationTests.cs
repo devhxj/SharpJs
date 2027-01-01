@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using SharpJs.Compiler.Tests.Infrastructure;
 using Xunit;
 
@@ -6,6 +7,48 @@ namespace SharpJs.Compiler.Tests;
 /// <summary>对照真实宿主对象验证同步脚本的参数位次、数组打包和原生等待协议。</summary>
 public sealed class HostAdaptationTests : TranslationTest
 {
+    [Fact]
+    public async Task OnlyFreshReferenceArgumentsExpandIntoNativeCalls()
+    {
+        var result = Compile("""
+            #nullable enable
+            using SharpJs.Web;
+            [Chunk("probe.js")]
+            public static class Api
+            {
+                private static int count;
+                private static string Next() => (++count).ToString();
+                public static Array<string?> Direct(string? text) => Array<string?>.Of(Next(), text, Next());
+                public static Array<string> Construct(string text) => new(text, "b", "c", "d");
+                public static Array<string?> Shared(string?[] items) => Array<string?>.Of(items);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = Functions(Parse(result, "probe.js"));
+        foreach (var name in new[] { "Direct", "Construct" })
+        {
+            Assert.Empty(Nodes(methods[name]).OfType<SpreadElement>());
+            Assert.DoesNotContain(Nodes(methods[name]).OfType<Identifier>(), id => id.Name == "CreateArray");
+        }
+        Assert.Single(Nodes(methods["Shared"]).OfType<SpreadElement>());
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Direct, Construct, Shared } from "./probe.js";
+                assert.deepEqual(Direct(null), ["1", null, "2"]);
+                assert.deepEqual(Direct("x"), ["3", "x", "4"]);
+                assert.deepEqual(Construct("a"), ["a", "b", "c", "d"]);
+                const items = ["left", null, "right"];
+                const copy = Shared(items);
+                assert.deepEqual(copy, items);
+                assert.notEqual(copy, items);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Fact]
     public async Task ExpandedAndSharedHostArgumentsObserveOneOrderedEvaluation()
     {

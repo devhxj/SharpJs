@@ -211,18 +211,12 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
         """,
         """
-        import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
-
         function Next(n) {
           return n + 1 | 0;
         }
         export function Run(x) {
           x |= 0;
-          return ResolveFunctionPointer({
-            fn: Next,
-            arity: 1,
-            key: "[Example]Probe::Next|0/0/1/int32<int32>|"
-          })(x);
+          return Next(x);
         }
 
         """u8,
@@ -252,22 +246,9 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
         """,
         """
-        import { NullableRead } from "./bcl/NullableModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          const result = x ? "abc" : null;
-          return ($nullExit => {
-            try {
-              return _108a0cebdc4430d6(NullableRead(result, false, false, false, $nullExit));
-            } catch ($nullError) {
-              if ($nullError === $nullExit) {
-                return null;
-              }
-              throw $nullError;
-            }
-          })({}) ?? 5;
+          return (x ? "abc" : null)?.length ?? 5;
         }
 
         """u8,
@@ -426,7 +407,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return (Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "Probe/Map<System.Int32>", 2, 1))(x);
+          return (Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "Probe/Map<System.Int32>", 2, 1, null, true))(x);
         }
 
         """u8,
@@ -465,7 +446,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/void<int32&>|", "Probe/Change", 2, 1);
+          const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$1_0(...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/void<int32&>|", "Probe/Change", 2, 1, null, true);
           const reference = CreateReference(() => x, $v => {
             x = $v | 0;
           });

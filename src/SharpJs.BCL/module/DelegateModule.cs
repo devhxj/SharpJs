@@ -50,32 +50,42 @@ internal static class DelegateModule
 
     /// <summary>按方法指针和委托 Invoke 的原始签名捕获目标。实例方法的首参是接收者。</summary>
     /// <remarks>
-    /// 静态扩展方法可绑定 null。JS 剩余参数又会改变函数的 length，因此只有两端的 CIL 参数数目
+    /// 封闭实例委托的空接收者在构造时就抛出 ArgumentException，静态扩展方法可绑定 null。
+    /// checkTarget 由已绑定的方法指针提供，只有已证明非空或无需接收者时才能省去检查。
+    /// JS 剩余参数会改变函数的 length，因此只有两端的 CIL 参数数目
     /// 能区分绑定与直接转发。每次构造都要有独立的函数对象，避免共享指针上的委托类型和调用列表相互覆盖。
     /// </remarks>
     [Jazor(Op.Import, RuntimeOp.DelegateCreate)]
     public static object CreateDelegate(object? target, object fn, string key, string typeTag,
-        int methodArity, int invokeArity, Array<string>? conversions = null)
+        int methodArity, int invokeArity, Array<string>? conversions = null, bool checkTarget = false)
     {
         int captured = methodArity - invokeArity;
-        if (captured is not (0 or 1)) throw new ArgumentException();
+        if (captured is not (0 or 1) || checkTarget && captured == 1 && JsRuntime.IsNullish(target))
+            throw new ArgumentException();
         var invoker = captured == 0 ? JsRuntime.BindFunction(fn) : JsRuntime.BindReceiver(fn, target);
+        return CreateSingle(target, fn, invoker, captured != 0, key, typeTag, conversions);
+    }
+
+    /// <summary>已知非空的固定实例槽直接绑定 this。每次 bind 都返回独立函数，委托相等性仍由目标和方法身份决定。</summary>
+    [Jazor(Op.Import, RuntimeOp.DelegateBindInstance)]
+    public static object BindDelegate(object target, object method, string key, string typeTag, Array<string>? conversions = null) =>
+        CreateSingle(target, method, JsRuntime.BindInstance(method, target), true, key, typeTag, conversions);
+
+    private static object CreateSingle(object? target, object fn, object invoker, bool captured, string key, string typeTag,
+        Array<string>? conversions)
+    {
         var list = new Array<object?>();
-        list.Push(invoker);
+        JsRuntime.Push(list, invoker);
         return DecorateDelegate(invoker, new DelegateBinding
         {
-            Target = target, Captured = captured != 0, Entry = fn, Key = key,
+            Target = target, Captured = captured, Entry = fn, Key = key,
             Conversions = conversions, Invocations = list
         }, typeTag);
     }
 
     private static object DecorateDelegate(object invoker, DelegateBinding binding, string typeTag)
     {
-        var types = new Array<string>();
-        types.Push(typeTag);
-        types.Push("System.MulticastDelegate");
-        types.Push("System.Delegate");
-        types.Push("System.Object");
+        var types = new Array<string>(typeTag, "System.MulticastDelegate", "System.Delegate", "System.Object");
         var conversions = binding.Conversions;
         if (JsRuntime.IsNotNullish(conversions))
             for (int i = 0; i < JsRuntime.Length(conversions); i++)

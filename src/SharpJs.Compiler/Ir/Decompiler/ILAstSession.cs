@@ -160,7 +160,10 @@ internal sealed class ILAstSession : IDisposable
                 var names = symbols ? OpenSymbols(assembly) : null;
                 // A reference can share metadata caches only within this session.
                 // Never alias type systems by simple name across image changes.
-                if (execution)
+                // ILSpy 在类型系统的主模块内查找状态机及其 MoveNext。普通引用即使完整解析
+                // 了所有依赖，也可能只读到迭代器入口包装器。首次打开时确定归属，保证原方法、
+                // 移入的清理方法和恢复后的成员共用同一套类型身份。
+                if (execution && pipelines.Count != 0 && !StateMachineDeclaration.HasCandidates(assembly))
                     foreach (var existing in pipelines.Values)
                         if ((pipeline = existing.ForReference(image, names, resolver)) != null) break;
                 pipeline ??= new ILAstPipeline(image, resolver, names, execution);

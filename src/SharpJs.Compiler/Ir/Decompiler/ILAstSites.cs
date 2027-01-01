@@ -27,29 +27,56 @@ internal sealed class ILAstSites(AssemblySet set, BindingTable? bindings = null)
     private Dictionary<int, (DispatchReceiver Receiver, List<int>? Origins)>? receivers;
     private Dictionary<int, ReceiverOrigin>? receiverOrigins;
 
-    /// <summary>同块构造可以直接排除 null。转发 this 则依赖调用方所有入口，须等可达性闭包完成后再判断。</summary>
-    internal enum ReceiverOrigin { Unknown, Constructed, This }
+    /// <summary>构造值和成功绑定的封闭实例委托可以排除 null。转发 this 则依赖调用方所有入口。</summary>
+    internal enum ReceiverOrigin { Unknown, Constructed, ClosedDelegate, This }
     internal ReceiverOrigin ReceiverSource(int end) => receiverOrigins?.GetValueOrDefault(end) ?? ReceiverOrigin.Unknown;
 
-    // 只沿同一基本块内先写后读、未取址的唯一定义追溯。局部即便只有一次显式写入，
-    // 另一个分支仍可能使用它的隐式 null 初值。ldftn 还必须只供这一次委托构造使用。
-    internal static IL.ILInstruction Producer(IL.ILInstruction input, bool singleUse = false)
+    // 默认只沿同一基本块内先写后读、未取址的唯一定义追溯。ldftn 还必须只供这一次委托构造使用。
+    internal static IL.ILInstruction Producer(IL.ILInstruction input) => TraceProducer(input, Trace.Local);
+
+    private enum Trace { Local, Receiver, SinglePointerUse }
+
+    private static IL.ILInstruction TraceProducer(IL.ILInstruction input, Trace mode)
     {
+        HashSet<IL.ILVariable>? visited = null;
         while (input is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot or IL.VariableKind.Local,
             AddressCount: 0, StoreInstructions: [IL.StLoc { Parent: IL.Block block } write] } variable } &&
-            (!singleUse || variable.LoadCount == 1))
+            (mode != Trace.SinglePointerUse || variable.LoadCount == 1))
         {
             var use = input;
             while (use.Parent is { } parent && parent is not IL.Block) use = parent;
-            if (use.Parent != block || write.ChildIndex >= use.ChildIndex) break;
+            if (use.Parent == block)
+            {
+                if (write.ChildIndex >= use.ChildIndex) break;
+            }
+            else
+            {
+                // 这里只证明接收者来源，不移动或删除构造。分支可携带同一栈值进入后继。
+                // 局部即使只有一次显式写入也可能读到隐式 null，除非入口写入支配该读点。
+                if (mode != Trace.Receiver || use.Parent is not IL.Block consumer ||
+                    block.Parent is not IL.BlockContainer region || consumer.Parent != region ||
+                    !variable.IsSingleDefinition && !DominatesFromEntry(region, block, write) ||
+                    !(visited ??= []).Add(variable)) break;
+            }
             input = write.Value;
         }
         return input;
+
+        // 入口中的 try/leave 等嵌套控制流可能在写入之前跳至后继。普通构造抛出的异常
+        // 只能离开本容器，异常处理器的入口属于另一个容器。
+        static bool DominatesFromEntry(IL.BlockContainer region, IL.Block block, IL.StLoc write)
+        {
+            if (block != region.EntryPoint || (uint)write.ChildIndex >= (uint)block.Instructions.Count) return false;
+            for (int i = 0; i <= write.ChildIndex; i++)
+                if ((block.Instructions[i].Flags & (IL.InstructionFlags.MayBranch | IL.InstructionFlags.ControlFlow)) != 0)
+                    return false;
+            return true;
+        }
     }
 
     private void RecordReceiver(int end, IL.ILInstruction receiver)
     {
-        var origin = Producer(receiver) switch
+        var origin = TraceProducer(receiver, Trace.Receiver) switch
         {
             IL.NewObj { Method.DeclaringType.Kind: TypeKind.Class } => ReceiverOrigin.Constructed,
             IL.LdLoc { Variable: { Kind: IL.VariableKind.Parameter, Index: -1, Type.IsReferenceType: true,
@@ -194,9 +221,12 @@ internal sealed class ILAstSites(AssemblySet set, BindingTable? bindings = null)
                     ObserveReceiver(direct.EndILOffset, direct.Arguments[0], direct.Method);
                 if (!direct.Method.IsConstructor) RecordReceiver(direct.EndILOffset, direct.Arguments[0]);
                 break;
-            case IL.NewObj { Method.DeclaringType.Kind: TypeKind.Delegate, Arguments: [var target, var pointer] }
-                when Producer(pointer, singleUse: true) is IL.LdFtn { Method.IsStatic: false } function:
-                RecordReceiver(function.EndILOffset, target);
+            case IL.NewObj { Method.DeclaringType: { Kind: TypeKind.Delegate } type, Arguments: [_, var pointer] }
+                when TraceProducer(pointer, Trace.SinglePointerUse) is IL.LdFtn { Method.IsStatic: false } function &&
+                    type.GetDelegateInvokeMethod() is { } invoke && invoke.Parameters.Count == function.Method.Parameters.Count:
+                // 这个指针只交给捕获 this 的构造器。空目标在构造时已经抛出 ArgumentException。
+                // 开放实例的 Invoke 还显式接收 this，共用指针也可能被 calli 传入空接收者。
+                (receiverOrigins ??= [])[function.EndILOffset] = ReceiverOrigin.ClosedDelegate;
                 break;
             case IL.LdVirtFtn pointer:
                 ObserveReceiver(pointer.EndILOffset, pointer.Argument, pointer.Method);

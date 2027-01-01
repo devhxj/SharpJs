@@ -4,9 +4,8 @@ import { DecimalConstant } from "./bcl/DecimalModule.js";
 import { CreateException } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-import { LiftedAnd, LiftedOr, NullableValue } from "./bcl/NullableModule.js";
-import { Clone, CreateObject, CreateReference, IsInstance, ObjectString, ObjectType, TypeToken } from "./bcl/RuntimeModule.js";
-import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+import { LiftedAnd, LiftedOr } from "./bcl/NullableModule.js";
+import { Clone, CreateObject, CreateReference, EnsureNotNull, IsInstance, ObjectString, ObjectType, TypeToken } from "./bcl/RuntimeModule.js";
 import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
 class Cell {
@@ -57,32 +56,27 @@ export function CovariantWrite(invalid) {
 }
 export function EmptyString(present) {
   const value = present ? "" : null;
-  return (IsInstance(value, "System.String") !== null) + (value === null ? 10 : 0) | 0;
+  return (value !== null) + (value === null ? 10 : 0) | 0;
 }
 function Encode(value) {
   if ((value ?? null) === null) {
     return 0;
   }
-  return NullableValue(value) ? 2 : 1;
+  return value ? 2 : 1;
 }
 export function ExactDecimal() {
   return DecimalConstant(-1, -1, -1, -2147352576);
 }
 function Flag(input) {
-  if ((input | 0) >= 0) {
-    return (input | 0) > 0;
+  if (input >= 0) {
+    return input > 0;
   }
   return null;
 }
 export function Identity(kind) {
   kind |= 0;
-  let result;
-  if (kind >= 0) {
-    result = kind ? new Item : new Item$1;
-  } else {
-    result = null;
-  }
-  return (IsInstance(result, "IFlag") !== null) * 100 + (IsInstance(result, "Item<System.Int32>") !== null) * 10 + ((result ?? null) !== null) | 0;
+  const value = kind < 0 ? null : kind ? new Item : new Item$1;
+  return (IsInstance(value, "IFlag") !== null) * 100 + (IsInstance(value, "Item<System.Int32>") !== null) * 10 + (value !== null) | 0;
 }
 export function Locked(fail) {
   const value = CreateObject();
@@ -153,16 +147,16 @@ function Next(count) {
 export function OptionalArgument(present) {
   const result = present ? new Item : null;
   let value = 0;
-  return ((result === null ? null : result.Read(Next(CreateReference(() => value, $v => {
+  return (result?.Read(Next(CreateReference(() => value, $v => {
     value = $v | 0;
-  })))) ?? -1) + 10 * value | 0;
+  }))) ?? -1) + 10 * value | 0;
 }
 function Or(a, b) {
   return LiftedOr(a, b);
 }
 export function RuntimeType(text) {
   const value = text ? "x" : new Item;
-  return ObjectType(value) !== TypeToken("Item<System.Int32>", 0, 0) ? -1 : _108a0cebdc4430d6(ObjectString(value));
+  return ObjectType(value) !== TypeToken("Item<System.Int32>", 0, 0) ? -1 : EnsureNotNull(ObjectString(value)).length;
 }
 export function StructMatrix(value) {
   value |= 0;

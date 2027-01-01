@@ -11,6 +11,56 @@ public sealed class ScalarEvaluationTests : TranslationTest
     private static readonly int[] Edges = [int.MinValue, -33, -1, 0, 1, 31, 32, int.MaxValue - 1, int.MaxValue];
 
     [Fact]
+    public Task ReturnedFieldWritesKeepOverflowChecksAndReceiverOrder() => CompareExports("""
+        using SharpJs.Web;
+        public sealed class Cell
+        {
+            public int Value;
+            public long Wide;
+            public int Add(int n) => Value += n;
+            public int CheckedAdd(int n) => Value = checked(Value + n);
+            public long Increment() => ++Wide;
+        }
+        [Chunk("other.js")]
+        public static class Other { public static int Field; }
+        [Chunk("probe.js")]
+        public static class Probe
+        {
+            static int number;
+            public static int Local(int x) => number = x * 2;
+            public static int Cross(int x) => Other.Field = x + 1;
+            public static int Instance(int x) => new Cell { Value = x }.Add(1);
+            public static int Wide(int x) => (int)new Cell { Wide = x }.Increment();
+            public static int Checked(int x)
+            {
+                var cell = new Cell { Value = x };
+                try { return cell.CheckedAdd(1); }
+                catch (System.OverflowException) { return cell.Value; }
+            }
+            public static int Fault(int x)
+            {
+                number = 1;
+                Cell cell = x < 0 ? null : new();
+                try { return cell.Value = ++number; }
+                catch (System.NullReferenceException) { return number * 7; }
+            }
+        }
+        """, Edges, module =>
+        {
+            var methods = Functions(module);
+            static void CheckReturn(Node method)
+            {
+                Assert.Empty(Nodes(method).OfType<VariableDeclarator>());
+                Assert.IsType<AssignmentExpression>(Assert.Single(Nodes(method).OfType<ReturnStatement>()).Argument);
+            }
+            CheckReturn(methods["Local"]);
+            foreach (var key in new[] { "Add", "CheckedAdd", "Increment" })
+                CheckReturn(Assert.Single(Nodes(module).OfType<MethodDefinition>(),
+                    method => method.Key is Identifier id && id.Name == key));
+            Assert.IsNotType<AssignmentExpression>(Assert.Single(Nodes(methods["Cross"]).OfType<ReturnStatement>()).Argument);
+        });
+
+    [Fact]
     public Task ParameterSnapshotsRespectWritesAndCheckedUpdates() => CompareExports("""
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe
@@ -126,7 +176,165 @@ public sealed class ScalarEvaluationTests : TranslationTest
         });
 
     [Fact]
-    public Task UnknownDelegateTargetKeepsChecksThroughRecursiveForwarding() => CompareExports("""
+    public Task ConstructedDelegateTargetsSurviveInterveningBranches() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Box
+            {
+                public int N;
+                int Read() => N;
+                public int Forward() => Read();
+            }
+            public static int Local(int x)
+            {
+                var box = new Box { N = x };
+                if (x > 2) box.N++;
+                Func<int> read = box.Forward;
+                return read();
+            }
+            public static int Stack(int x)
+            {
+                int? n = x < 0 ? null : x;
+                Func<bool> match = () => n is > 0;
+                return match() ? x : 7;
+            }
+        }
+        """, Edges, module =>
+        {
+            Assert.DoesNotContain(Calls(module, "EnsureNotNull"), call => call.Arguments is [ThisExpression]);
+            Assert.Contains(Nodes(module), node => node is MemberExpression { Object: ThisExpression });
+        });
+
+    [Fact]
+    public Task StaticFunctionPointersKeepTheArgumentOrderAndReferenceIdentity() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static unsafe class Probe
+        {
+            static int Pair(int left, int right) => left * 17 + right;
+            static void Add(ref int left, int right) => left += right;
+            static int Minus(int left, int right) => left - right;
+            public static int Twice(int x)
+            {
+                delegate*<int, int, int> f = &Pair;
+                return f(x++, x++) + f(x++, x);
+            }
+            public static int Update(int x)
+            {
+                delegate*<ref int, int, void> f = &Add;
+                f(ref x, ++x);
+                return x;
+            }
+            public static int Pick(int x)
+            {
+                delegate*<int, int, int> f = x < 0 ? &Minus : &Pair;
+                return f(x, x + 1);
+            }
+        }
+        """, Edges, module =>
+        {
+            var methods = Functions(module);
+            Assert.Equal(2, Calls(methods["Twice"], "Pair").Count());
+            Assert.Single(Calls(methods["Update"], "Add"));
+            Assert.Contains(Nodes(methods["Pick"]), node => node is CallExpression { Callee: ConditionalExpression });
+            Assert.DoesNotContain(Nodes(module).OfType<Identifier>(), id => id.Name == "ResolveFunctionPointer");
+            Assert.Empty(Nodes(module).OfType<ObjectExpression>());
+        });
+
+    [Fact]
+    public void UnprovenFunctionPointerSignaturesKeepTheResolver()
+    {
+        // 仅检查发射形态。将 int 函数重新解释为 uint 函数后调用不属于可移植的托管行为。
+        var result = Compile("""
+            [SharpJs.Web.Chunk("probe.js")]
+            public static unsafe class Probe
+            {
+                static int Read(int x) => x;
+                public static int Reinterpret(uint x)
+                {
+                    delegate*<int, int> f = &Read;
+                    return ((delegate*<uint, int>)f)(x);
+                }
+                public static int Maybe(int x)
+                {
+                    delegate*<int, int> f = x == 0 ? null : &Read;
+                    return f(x);
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var methods = Functions(Parse(result, "probe.js"));
+        Assert.Single(Calls(methods["Reinterpret"], "ResolveFunctionPointer"));
+        Assert.Single(Calls(methods["Maybe"], "ResolveFunctionPointer"));
+    }
+
+    [Fact]
+    public Task DelegateCreationChecksOnlyTheClosedInstanceAtTheOriginalSite() => CompareExports("""
+        using System;
+        static class Extensions
+        {
+            internal static int ReadOrDefault(this string? value) => value == null ? 29 : value.Length;
+        }
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            class Box
+            {
+                public int N;
+                public int Read() => N;
+                public virtual int ReadVirtual() => N;
+            }
+            public static int Run(int x)
+            {
+                Box? box = null;
+                if (x >= 0) box = new Box { N = x };
+                int phase = 0;
+                try
+                {
+                    Func<int> read = box!.Read;
+                    phase = 1;
+                    return read();
+                }
+                catch (ArgumentException) { return -42 + phase; }
+            }
+            public static int Virtual(int x)
+            {
+                Box? box = x < 0 ? null : new Box { N = x };
+                try
+                {
+                    Func<int> read = box!.ReadVirtual;
+                    return read();
+                }
+                catch (NullReferenceException) { return -43; }
+            }
+            public static int Extension(int x)
+            {
+                string? text = x < 0 ? null : "abc";
+                Func<int> read = text.ReadOrDefault;
+                return read();
+            }
+            public static int Capture(int x)
+            {
+                string? text = x < 0 ? null : "abcdef";
+                Func<int> read = text.ReadOrDefault;
+                text = "xyz";
+                return read() * 17 + text.Length + read();
+            }
+        }
+        """, Edges, module =>
+        {
+            var methods = Functions(module);
+            Assert.Single(Calls(methods["Run"], "CreateDelegate"));
+            Assert.Single(Calls(methods["Virtual"], "EnsureNotNull"));
+            Assert.Empty(Calls(methods["Extension"], "EnsureNotNull"));
+            Assert.Empty(Calls(methods["Extension"], "CreateDelegate"));
+            Assert.Empty(Calls(methods["Capture"], "CreateDelegate"));
+            Assert.Equal(2, MemberCalls(methods["Capture"], "ReadOrDefault").Count());
+        });
+
+    [Fact]
+    public Task ClosedDelegateChecksItsTargetBeforeRecursiveForwarding() => CompareExports("""
         using System;
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe
@@ -139,11 +347,16 @@ public sealed class ScalarEvaluationTests : TranslationTest
                 public int Start() => Visit(2);
             }
             static Func<int> Bind(Box input) => input.Start;
-            public static int Run(int x) => Bind(new Box { N = x })();
+            public static int Run(int x)
+            {
+                try { return Bind(x < 0 ? null! : new Box { N = x })(); }
+                catch (ArgumentException) { return -78; }
+            }
         }
         """, Edges, module =>
         {
-            Assert.Contains(Calls(module, "EnsureNotNull"), call => call.Arguments is [ThisExpression]);
+            Assert.DoesNotContain(Calls(module, "EnsureNotNull"), call => call.Arguments is [ThisExpression]);
+            Assert.Single(Calls(module, "CreateDelegate"));
         });
 
     [Fact]

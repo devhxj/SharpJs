@@ -155,7 +155,7 @@ public sealed class QueryExpressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return Sum(Select(Where(Select(Int32Array.of(x, 2, 3), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1)));
+          return Sum(Select(Where(Select(Int32Array.of(x, 2, 3), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_0(...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 2, 1, null, true)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean($t.$lambda$Run$0_1(...$a)), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1, null, true)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_2(...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)));
         }
 
         """u8,
@@ -185,7 +185,7 @@ public sealed class QueryExpressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return First(OrderByDescending(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 3]), n => n));
+          return First(OrderByDescending(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 3]), n => n, "System.Int32", null));
         }
 
         """u8,
@@ -215,7 +215,7 @@ public sealed class QueryExpressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return First(ThenByDescending(OrderBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 3]), n => (n | 0) % 2 | 0), n => n));
+          return First(ThenByDescending(OrderBy(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 3]), n => (n | 0) % 2 | 0, "System.Int32", null), n => n, "System.Int32", null));
         }
 
         """u8,
@@ -265,7 +265,7 @@ public sealed class QueryExpressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return Sum(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]), n => n & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)));
+          return Sum(Select(GroupBy(CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]), n => n & 1, "System.Int32"), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => $t.$lambda$Run$0_1(...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1, null, true)));
         }
 
         """u8,

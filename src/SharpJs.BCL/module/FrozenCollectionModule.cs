@@ -71,17 +71,7 @@ internal static class FrozenCollectionModule
     /// <summary>只读查找结构持有原字典。按实际切片查找，只接受提供字符跨度相等协议的内置字符串比较器。</summary>
     [Jazor(Op.Import, "generic<1> instance System.Collections.Frozen.FrozenDictionary`2/AlternateLookup<string, V, System.ReadOnlySpan<char>> System.Collections.Frozen.FrozenDictionary<string, V>::GetAlternateLookup()",
         TargetAssembly = Assembly, DifferentialCase = "FrozenKeys.Alternate")]
-    public static object Alternate(object? self)
-    {
-        var map = RuntimeModule.EnsureNotNull(self);
-        var comparer = MetadataModule.Read(map).KeyComparison?.Comparer;
-        var layout = MetadataModule.Read(comparer);
-        // 绑定已限定 string 键。逆变传入的 EqualityComparer<object>.Default 能比较字符串，
-        // 但不能按 ReadOnlySpan<char> 查找，必须核对工厂与索引的闭合类型。
-        if (comparer != null && !layout.OrdinalComparer && layout.DefaultComparisonType != CollectionModule.FrozenKeyType(map))
-            throw new InvalidOperationException("The comparer does not support this alternate key.");
-        return map!;
-    }
+    public static object Alternate(object? self) => KeyCollectionModule.CharacterLookup(self);
 
     [Jazor(Op.Import, "instance bool System.Collections.Frozen.FrozenDictionary`2/AlternateLookup<string, V, System.ReadOnlySpan<char>>::TryGetValue(System.ReadOnlySpan<char>, V&)",
         TargetAssembly = Assembly, OutDefault = "V", DifferentialCase = "FrozenKeys.Alternate")]

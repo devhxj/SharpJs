@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <AwAUIVersion>0.4.2</AwAUIVersion>
+    <AwAUICommit>63a8acadc4c6116a4bf9c58f5134675c9d0caf9a</AwAUICommit>
+    <SamplesRoot>$(MSBuildThisFileDirectory)</SamplesRoot>
+    <SharpJsRoot>$(SamplesRoot)../../</SharpJsRoot>
+    <Upstream>$(SharpJsRoot)artifacts/awaui/v$(AwAUIVersion)/AwAUI-$(AwAUICommit)</Upstream>
+    <HostSource>$(SamplesRoot)obj/interop</HostSource>
+    <!-- CallerFilePath 会成为应用 IL 中的字符串。宿主和上游项目在 C# 编译时使用相同的
+         虚拟仓库根目录，避免把构建机路径带到公开的 JS，也避免改变动态块的内容哈希。 -->
+    <PathMap>$([MSBuild]::NormalizeDirectory('$(SharpJsRoot)'))=/_/</PathMap>
+  </PropertyGroup>
+  <!-- 也要覆盖 SDK 在构建阶段补入的传递引用。只在求值时更新直接引用会让同一上游项目
+       同时按两个 PathMap 编译到相同的 bin/obj。SharpJs.Web 仍使用仓库原有的构建输入。 -->
+  <ItemDefinitionGroup>
+    <ProjectReference>
+      <AdditionalProperties>PathMap=$(PathMap)</AdditionalProperties>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SharpJsRoot)src/SharpJs.Web/SharpJs.Web.csproj"
+                      AdditionalProperties="" GlobalPropertiesToRemove="PathMap" />
+  </ItemGroup>
+</Project>

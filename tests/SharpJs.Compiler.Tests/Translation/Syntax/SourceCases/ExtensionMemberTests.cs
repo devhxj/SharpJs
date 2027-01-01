@@ -130,24 +130,12 @@ public sealed class ExtensionMemberTests : SyntaxTest
         }
         """,
         """
-        import { NullableRead } from "./bcl/NullableModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           return get_Size(x >= 0 ? "hi" : null);
         }
         export function get_Size(s) {
-          return ($nullExit => {
-            try {
-              return _108a0cebdc4430d6(NullableRead(s, false, false, false, $nullExit));
-            } catch ($nullError) {
-              if ($nullError === $nullExit) {
-                return null;
-              }
-              throw $nullError;
-            }
-          })({}) ?? -1;
+          return s?.length ?? -1;
         }
 
         """u8,

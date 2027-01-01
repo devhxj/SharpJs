@@ -1,0 +1,105 @@
+diff --git a/js/awaui-webgl.js b/js/awaui-webgl.js
+--- a/js/awaui-webgl.js
++++ b/js/awaui-webgl.js
+@@ -756,18 +756,6 @@ function interpret(s, view, mem, dataBase) {
+                     if (s.canvas.height !== height) s.canvas.height = height;
+                     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                     s.passHeight = s.canvas.height;
+-                } else if (kind === PIPELINE_TRIANGLE_MESH) {
+-                    if (!s.triangleProgram) throw new Error('TriangleMesh pipeline is not initialized.');
+-                    if (s.activePipeline !== PIPELINE_TRIANGLE_MESH) {
+-                        s.activePipeline = PIPELINE_TRIANGLE_MESH;
+-                        s.boundBuffer = null;
+-                        gl.useProgram(s.triangleProgram);
+-                        gl.bindVertexArray(s.triangleVao);
+-                        if (s.triangleLoc.targetSize) gl.uniform2f(s.triangleLoc.targetSize, s.targetWidth, s.targetHeight);
+-                        if (s.triangleLoc.flipY) gl.uniform1f(s.triangleLoc.flipY, s.passTarget === 0 ? 1 : 0);
+-                        if (s.hasUniformTarget && s.triangleLoc.target) gl.uniform4f(s.triangleLoc.target, s.lastUniformTarget[0], s.lastUniformTarget[1], s.lastUniformTarget[2], s.lastUniformTarget[3]);
+-                        if (s.hasUniformDst && s.triangleLoc.dst) gl.uniform4f(s.triangleLoc.dst, s.lastUniformDst[0], s.lastUniformDst[1], s.lastUniformDst[2], s.lastUniformDst[3]);
+-                    }
+                 } else {
+                     const t = s.textures.get(targetId);
+                     if (!t || !t.fbo) throw new Error('Render target texture ' + targetId + ' is missing.');
+diff --git a/js/awaui-browser.js b/js/awaui-browser.js
+--- a/js/awaui-browser.js
++++ b/js/awaui-browser.js
+@@ -217,8 +217,20 @@ export function detach(handle, removeCanvas) {
+ // ------------------------------------------------------------------ 帧节拍与呈现
++import { preparePage, showPageError } from './pages.js';
+
+ export function requestFrame(handle) {
+     const w = windows.get(handle);
+     if (!w || w.raf) return;
+     w.raf = requestAnimationFrame((t) => {
++        const loading = preparePage();
++        if (loading) {
++            // 加载期间只保留这一帧，取消和卸载仍有效。下一帧重新检查选页并获取新时间戳。
++            const frame = w.raf;
++            loading.then(failure => {
++                if (windows.get(handle) !== w || w.raf !== frame) return;
++                w.raf = 0;
++                if (!showPageError(failure)) requestFrame(handle);
++            });
++            return;
++        }
+         w.raf = 0;
+         w.inFrame = true;
+diff --git a/src/Browser/AwAUI.Browser/BrowserPlatform.cs b/src/Browser/AwAUI.Browser/BrowserPlatform.cs
+--- a/src/Browser/AwAUI.Browser/BrowserPlatform.cs
++++ b/src/Browser/AwAUI.Browser/BrowserPlatform.cs
+@@ -57,6 +57,4 @@
+ #if !NETWASM && !AWAUI_NETWASM
+             await JSHost.ImportAsync(BrowserInterop.ModuleName, glueModuleUrl ?? BrowserInterop.DefaultModuleUrl).ConfigureAwait(true);
+-#else
+-            NetWasmHeap.EnsureSynced();
+ #endif
+             await BrowserInterop.Init().ConfigureAwait(true);
+diff --git a/src/Browser/AwAUI.Browser/Interop/BrowserInterop.cs b/src/Browser/AwAUI.Browser/Interop/BrowserInterop.cs
+--- a/src/Browser/AwAUI.Browser/Interop/BrowserInterop.cs
++++ b/src/Browser/AwAUI.Browser/Interop/BrowserInterop.cs
+@@ -65,4 +65,4 @@
+ #else
+     [JSImport("present", ModuleName)]
+-    public static partial double Present(int handle, int address, int width, int height);
++    public static partial double Present(int handle, byte[] pixels, int width, int height);
+ #endif
+@@ -127,4 +127,4 @@
+ #else
+     [JSImport("clipboardTakeImage", ModuleName)]
+-    public static partial bool ClipboardTakeImage(int id, int address, int length);
++    public static partial bool ClipboardTakeImage(int id, byte[] pixels, int length);
+ #endif
+@@ -146,4 +146,4 @@
+ #else
+     [JSImport("clipboardStageImage", ModuleName)]
+-    public static partial int ClipboardStageImage(int width, int height, int address, int length);
++    public static partial int ClipboardStageImage(int width, int height, byte[] pixels, int length);
+ #endif
+@@ -225,4 +225,4 @@
+ #else
+     [JSImport("storageReadFileInto", ModuleName)]
+-    public static partial Task<bool> StorageReadFileInto(int handle, int address, int length);
++    public static partial Task<bool> StorageReadFileInto(int handle, byte[] bytes, int length);
+ #endif
+@@ -240,4 +240,4 @@
+ #else
+     [JSImport("storageFinishWrite", ModuleName)]
+-    public static partial Task<bool> StorageFinishWrite(int handle, int address, int length);
++    public static partial Task<bool> StorageFinishWrite(int handle, byte[] bytes, int length);
+ #endif
+@@ -313,5 +313,5 @@
+ #else
+     [JSImport("notificationShow", ModuleName)]
+     public static partial bool NotificationShow(string id, string title, string body, bool silent,
+-        int iconWidth, int iconHeight, int iconAddress, int iconLength);
++        int iconWidth, int iconHeight, byte[]? icon, int iconLength);
+ #endif
+diff --git a/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLInterop.cs b/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLInterop.cs
+--- a/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLInterop.cs
++++ b/src/Rhi/AwAUI.Rhi.WebGL/Interop/WebGLInterop.cs
+@@ -56,4 +56,4 @@
+ #else
+     [JSImport("submit", ModuleName)]
+-    public static partial int Submit(int canvasHandle, IntPtr commands, int commandLength, IntPtr data, int dataLength);
++    public static partial int Submit(int canvasHandle, byte[] commands, int commandLength, byte[] data, int dataLength);
+ #endif

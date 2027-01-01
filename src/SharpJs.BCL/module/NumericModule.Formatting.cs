@@ -45,12 +45,23 @@ internal static partial class NumericModule
         if (format == null || JsRuntime.StringLength(format) == 0) return JsRuntime.ObjectText(item);
         int code = JsRuntime.StringCharCodeAt(format, 0);
         int upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
-        int precision = Precision(format);
+        // 自定义的纯零占位符按长度给出最少位数，"00" 和 "D2" 共用符号处理。
+        // 不把 01 等别的自定义格式解释为标准格式的精度。
+        int precision;
+        if (code == '0')
+        {
+            precision = JsRuntime.StringLength(format);
+            for (int i = 1; i < precision; i++)
+                if (JsRuntime.CharCodeAt(format, i) != '0') throw new FormatException("Unsupported custom integer pattern.");
+            upper = 'D';
+        }
+        else precision = Precision(format);
         if (upper == 'X' || upper == 'B')
             return RadixText(JsRuntime.ToBigInt(item), width, code, precision);
         string text = JsRuntime.ObjectText(item);
         if (upper == 'G' || upper == 'E') return Scientific(text, code, precision, upper == 'G');
-        if (upper == 'F') return FixedDigits(text, precision);
+        if (upper == 'F' || upper == 'N' || upper == 'C')
+            return FormatFixedText(FixedDigits(text, precision), upper);
         if (upper != 'D') throw new FormatException("Unsupported integer format.");
         if (precision <= 1) return text;
         // 符号不占十进制精度。直接 padStart 会将负号填在零的右边。
@@ -110,4 +121,25 @@ internal static partial class NumericModule
 
     private static string FixedDigits(string text, int digits) => digits == 0 ? text :
         JsRuntime.Concat2(text, JsRuntime.Concat2(".", JsRuntime.RepeatText("0", digits < 0 ? 2 : digits)));
+
+    /// <summary>固定区域性的 N、C 格式在舍入后的整数部分每三位插入逗号。</summary>
+    /// <remarks>输入是已按基元类型处理精度的定点文本。符号和小数位不参与分组。
+    /// 复用 F 的结果可以保留负零，也能让 999.75 在零位小数时先产生进位。</remarks>
+    private static string FormatFixedText(string text, int format)
+    {
+        if (format == 'F') return text;
+        int start = JsRuntime.CharCodeAt(text, 0) == '-' ? 1 : 0;
+        int length = JsRuntime.StringLength(text);
+        int point = JsRuntime.StringIndexOf(text, ".");
+        if (point < 0) point = length;
+        if (format == 'N' && point - start <= 3) return text;
+        int first = start + (point - start - 1) % 3 + 1;
+        string result = JsRuntime.SliceText(text, start, first - start);
+        for (int i = first; i < point; i += 3)
+            result = result + "," + JsRuntime.SliceText(text, i, 3);
+        result += JsRuntime.SliceText(text, point, length - point);
+        // InvariantCulture 使用通用货币符号，负值的括号包住符号和金额。
+        if (format == 'C') return start == 0 ? "¤" + result : "(¤" + result + ")";
+        return start == 0 ? result : "-" + result;
+    }
 }

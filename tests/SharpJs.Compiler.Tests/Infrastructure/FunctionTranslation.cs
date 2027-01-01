@@ -43,8 +43,9 @@ internal sealed class FunctionTranslation : IDisposable
         return (tree, new BoundMethod(verified, null));
     }
 
+    // 与生产管线共用验证时的程序集集合，保证元素赋值与宿主参数展开能核对闭合类型身份。
     internal static StructuredMethodIr Translate(ILAstMethodResult source, BoundMethod bindings) =>
-        new ILAstTranslation(source, bindings, new BindingFacts(), null).Translate();
+        new ILAstTranslation(source, bindings, new BindingFacts(assemblies: bindings.Types?.Set), null).Translate();
 
     internal static IL.Leave Return(ILAstMethodResult source) =>
         Assert.Single(source.Function!.Descendants.OfType<IL.Leave>(), branch => branch.IsLeavingFunction);

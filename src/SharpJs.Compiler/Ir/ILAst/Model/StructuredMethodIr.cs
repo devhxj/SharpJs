@@ -65,6 +65,8 @@ internal sealed class StructuredMethodIr(MethodSignature method, CancellationTok
         _ => null
     };
     public int? CapturedLocal;
+    /// <summary>结构恢复阶段实际消去的帧所引入的词法名称。与改写后的调用一起跨模块规划轮次保留。</summary>
+    internal string[]? CapturedNames;
     public MethodStructurer.Flow? Body;
     public string? Fallback;
     public int? FallbackOffset;

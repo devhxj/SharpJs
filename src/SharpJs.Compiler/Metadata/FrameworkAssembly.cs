@@ -1,3 +1,5 @@
+using System.Reflection.Metadata;
+
 namespace SharpJs.Compiler.Metadata;
 
 /// <summary>区分核心类型的合法声明范围和编译器可识别的框架库。</summary>
@@ -16,6 +18,21 @@ internal static partial class FrameworkAssembly
     internal static bool IsCoreScope(TypeInfo type) => IsFrameworkScope(type, coreOnly: true);
 
     internal static bool IsCoreDefinition(LoadedAssembly assembly) => IsCore(assembly.Name) && IsFramework(assembly);
+
+    /// <summary>IntrinsicAttribute 是核心库的内部契约。只认当前映像内实际标记类型的构造器。</summary>
+    internal static bool IsIntrinsic(LoadedAssembly assembly, CustomAttributeHandleCollection attributes)
+    {
+        if (!assembly.TryFindType("System.Runtime.CompilerServices.IntrinsicAttribute", out var marker)) return false;
+        var metadata = assembly.Metadata;
+        foreach (var handle in attributes)
+        {
+            var constructor = metadata.GetCustomAttribute(handle).Constructor;
+            if (constructor.Kind == HandleKind.MethodDefinition &&
+                metadata.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType() == marker)
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>按声明范围核实定义或引用。有程序集集合时优先使用转发后的定义。</summary>
     internal static bool IsFrameworkScope(TypeInfo type, bool coreOnly = false)

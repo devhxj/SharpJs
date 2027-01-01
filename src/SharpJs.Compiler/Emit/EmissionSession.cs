@@ -79,6 +79,7 @@ public static partial class JsEmitter
                 // Include 仅在已知方法、类型或类型测试集合严格增长时返回 true。
             } while (graph.Include(requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));
 
+            frontend.AnalyzeResults();
             // 最终树可能引入跨模块调用。绑定前重新计算生产模块实际需要提供的符号。
             var internalExportsByModule = RequiredExports(modulePlans);
             // 所有最终树的运行时依赖已经登记。现在一次性分配导入局部名，之后的类和模块

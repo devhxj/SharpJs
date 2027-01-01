@@ -270,8 +270,9 @@ public sealed class QueryProjectionTests : TranslationTest
         {
             var methods = Functions(module);
             Assert.Single(Calls(methods["Data"], "CreateDelegate"));
-            Assert.NotEmpty(Calls(methods["Escaped"], "CreateDelegate"));
+            Assert.NotEmpty(Calls(methods["Escaped"], "BindDelegate"));
             Assert.Empty(Calls(methods["OtherCacheUser"], "CreateDelegate"));
+            Assert.Empty(Calls(methods["OtherCacheUser"], "BindDelegate"));
             Assert.NotEmpty(Nodes(module).OfType<ClassDeclaration>());
         });
 

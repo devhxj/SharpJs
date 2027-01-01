@@ -145,13 +145,12 @@ public sealed class PatternTests : SyntaxTest
           x |= 0;
           let result;
           if (x >= 0) {
-            const box = new Box;
-            box.set_N(x);
-            result = box;
+            result = new Box;
+            result.set_N(x);
           } else {
             result = null;
           }
-          if ((result ?? null) !== null) {
+          if (result !== null) {
             const n = result.get_N();
             if ((n | 0) > 0) {
               return n;
@@ -182,7 +181,6 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Box {
           constructor() {
@@ -200,25 +198,19 @@ public sealed class PatternTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          let merged2;
           $join0: {
             const box = new Box;
-            if (x >= 0) {
-              merged = x ? "abc" : "";
-            } else {
-              merged = null;
-            }
-            box.set_Text(merged);
+            box.set_Text(x < 0 ? null : x ? "abc" : "");
             if (box !== null) {
               const text = box.get_Text();
               if ((text ?? null) !== null) {
-                merged2 = (_108a0cebdc4430d6(text) | 0) > 1 ? 1 : 0;
+                merged = text.length > 1 ? 1 : 0;
                 break $join0;
               }
             }
-            merged2 = 0;
+            merged = 0;
           }
-          return (merged2 | 0) !== 0 ? 1 : 0;
+          return (merged | 0) !== 0 ? 1 : 0;
         }
 
         """u8,
@@ -264,7 +256,7 @@ public sealed class PatternTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2, 3);
-          if (array !== null && (array.length === 3 && array[0] > 0)) {
+          if (array[0] > 0) {
             const value = array[1];
             if (array[2] === 3) {
               return x + value | 0;
@@ -295,7 +287,7 @@ public sealed class PatternTests : SyntaxTest
             const value = array.length;
             if (value >= 2 && array[0] === 1) {
               const array2 = array.slice(1, 3);
-              if ((array[value - 1 | 0] ?? ThrowIndexOutOfRange()) === 4) {
+              if ((array[value - 1] ?? ThrowIndexOutOfRange()) === 4) {
                 return array2[1];
               }
             }
@@ -317,7 +309,6 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -325,9 +316,9 @@ public sealed class PatternTests : SyntaxTest
           $join0: {
             const array = x ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32);
             if ((array ?? null) !== null) {
-              const value = EnsureNotNull(array).length;
+              const value = array.length;
               if (value >= 2 && (GetArrayElement(array, 0, false) | 0) > 0) {
-                merged = (GetArrayElement(array, value - 1 | 0, false) | 0) === 2 ? 1 : 0;
+                merged = (GetArrayElement(array, value - 1, false) | 0) === 2 ? 1 : 0;
                 break $join0;
               }
             }

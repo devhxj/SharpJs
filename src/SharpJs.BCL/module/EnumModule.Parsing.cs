@@ -5,9 +5,32 @@ namespace SharpJs.BCL;
 
 internal static partial class EnumModule
 {
+    [Jazor(Op.Import, "generic<1> T System.Enum::Parse(string)",
+        Context = ImportContext.GenericEnum, DifferentialCase = "EnumParsing.Parse")]
+    public static object Parse(string? value, object? map) => ParseCase(value, false, map);
+
+    [Jazor(Op.Import, "generic<1> T System.Enum::Parse(string, bool)",
+        Context = ImportContext.GenericEnum, DifferentialCase = "EnumParsing.ParseCase")]
+    public static object ParseCase(string? value, bool ignoreCase, object? map)
+    {
+        if (value == null) throw new ArgumentNullException(nameof(value));
+        if (Read(value, ignoreCase, out var result, null, map, true)) return result!;
+        throw new ArgumentException("Requested value '" + value + "' was not found.");
+    }
+
+    [Jazor(Op.Import, "generic<1> bool System.Enum::TryParse(string, T&)",
+        Context = ImportContext.GenericEnum, OutDefault = "T", DifferentialCase = "EnumParsing.TryExact")]
+    public static bool TryExact(string? text, out object? result, object? missing, object? map) =>
+        Read(text, false, out result, missing, map, false);
+
     [Jazor(Op.Import, "generic<1> bool System.Enum::TryParse(string, bool, T&)",
         Context = ImportContext.GenericEnum, OutDefault = "T", DifferentialCase = "EnumParsing.Text")]
-    public static bool TryParse(string? text, bool ignoreCase, out object? result, object? missing, object? map)
+    public static bool TryParse(string? text, bool ignoreCase, out object? result, object? missing, object? map) =>
+        Read(text, ignoreCase, out result, missing, map, false);
+
+    // Parse 必须区分合法十进制溢出与未知名称。TryParse 的两种失败均写回相同的底层零值。
+    private static bool Read(string? text, bool ignoreCase, out object? result, object? missing, object? map,
+        bool throwOnFailure)
     {
         // string 重载先处理 null。非空输入即使只有空白，也要先检查泛型实参是否为枚举。
         if (text == null) { result = missing; return false; }
@@ -15,7 +38,11 @@ internal static partial class EnumModule
         int length = JsRuntime.StringLength(text), start = 0;
         while (start < length && StringModule.IsWhite(JsRuntime.CharCodeAt(text, start))) start++;
         result = missing;
-        if (start == length) return false;
+        if (start == length)
+        {
+            if (throwOnFailure) throw new ArgumentException("Must specify valid information for parsing in the string.", "value");
+            return false;
+        }
 
         int width = JsRuntime.GetInt32(map, "width");
         bool unsigned = JsRuntime.GetBoolean(map, "unsigned");
@@ -37,10 +64,12 @@ internal static partial class EnumModule
             if (end > digits && tail == length)
             {
                 while (digits < end && JsRuntime.CharCodeAt(text, digits) == '0') digits++;
-                if (end - digits > 20) return false; // UInt64 最多 20 位，避免超长输入分配无界大整数。
+                // UInt64 最多 20 位，避免超长输入分配无界大整数。
+                if (end - digits > 20) return Overflow(throwOnFailure);
                 var number = end == digits ? BigInt.Zero : JsRuntime.ToBigInt(JsRuntime.SliceText(text, digits, end - digits));
                 if (first == '-') number = -number;
-                if (number != (unsigned ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number))) return false;
+                if (number != (unsigned ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number)))
+                    return Overflow(throwOnFailure);
                 result = EnumSlot(number, width, unsigned);
                 return true;
             }
@@ -67,6 +96,12 @@ internal static partial class EnumModule
         }
         result = EnumSlot(bits, width, unsigned);
         return true;
+    }
+
+    private static bool Overflow(bool throwOnFailure)
+    {
+        if (throwOnFailure) throw new OverflowException();
+        return false;
     }
 
     /// <summary>枚举数值与名称共用 CIL 栈表示。窄无符号值零扩展，32、64 位按有符号位型写回。</summary>

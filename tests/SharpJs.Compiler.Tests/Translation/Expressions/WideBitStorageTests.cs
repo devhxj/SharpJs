@@ -1,3 +1,4 @@
+using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Tests.Infrastructure;
 using Xunit;
@@ -6,6 +7,41 @@ namespace SharpJs.Compiler.Tests.Translation;
 
 public sealed class WideBitStorageTests : TranslationTest
 {
+    [Fact]
+    public Task ZeroTestsCombineBitwiseTruncationsAtTheResult() =>
+        CompareExports("""
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Probe
+            {
+                static ulong Bits(int x) => x == 0 ? 0UL : 0x8000000000000001UL;
+                public static int Single(int x) => (Bits(x) & (1UL << x)) != 0 ? 1 : 0;
+                public static int Reverse(int x) => ((1UL << x) & Bits(x)) == 0 ? 1 : 0;
+                public static int Nested(int x) => (((Bits(x) + 1) | (1UL << x)) ^ (3UL << x)) != 0 ? 1 : 0;
+                public static int Plain(int x) => (Bits(x) & Bits(-x)) == 0 ? 1 : 0;
+                public static int Shift(int x) => (Bits(x) & (2UL << x)) != 0 ? 1 : 0;
+                public static int Signed(int x) => ((long)Bits(x) & (1L << x)) > 0 ? 1 : 0;
+                public static int Wrapped(int x) => (ulong)(long)x + 1UL > 0 ? 1 : 0;
+                public static int Order(int x) => Bits(x) > 100UL ? 1 : 0;
+            }
+            """, [int.MinValue, -65, -1, 0, 1, 31, 32, 62, 63, 64, 127, int.MaxValue], module =>
+            {
+                var methods = Functions(module);
+                foreach (var name in new[] { "Single", "Reverse", "Nested" })
+                {
+                    Assert.Single(Calls(methods[name], "Bits"));
+                    var width = Assert.Single(Truncations(name));
+                    Assert.Contains(Nodes(methods[name]).OfType<CallExpression>(), c =>
+                        c.Callee == width && c.Arguments is [_, NonLogicalBinaryExpression { Operator: Operator.BitwiseAnd or Operator.BitwiseXor }]);
+                }
+                Assert.Empty(Truncations("Plain"));
+                foreach (var name in new[] { "Shift", "Signed", "Wrapped", "Order" })
+                    Assert.Single(Truncations(name));
+
+                IEnumerable<MemberExpression> Truncations(string name) =>
+                    Nodes(methods[name]).OfType<MemberExpression>().Where(m =>
+                        m.Property is Identifier { Name: "asUintN" or "asIntN" });
+            });
+
     [Fact]
     public Task LoopMasksKeepLowBitsAcrossStoresAndSignedShifts() =>
         CompareExports("""

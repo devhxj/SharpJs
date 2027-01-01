@@ -21,6 +21,15 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     // 索引可以跨编译复用，已改写的方法和工厂证明属于当前会话。
     private readonly WhitelistOptimization whitelist = new(declarations ?? OptimizationIndex.BuiltIns);
     internal IReadOnlySet<(string Owner, string Method)> RewrittenMethods => whitelist.RewrittenMethods;
+    /// <summary>最终调用图证明引用结果非空或 i4 结果已经规范化。单方法预览保留原检查和转换。</summary>
+    internal Func<BoundCall, bool>? HasKnownResult { get; private set; }
+    private DirectCallFacts? directCalls;
+    internal void AnalyzeResults()
+    {
+        HasKnownResult = (directCalls ?? new()).Analyze(finalized.Select(pair => (pair.Key, pair.Value.Tree)));
+        directCalls = null;
+    }
+
     /// <summary>依赖和归属都确定后，按最终方法体检查所有分配点，包含前一轮已完成的调用方。</summary>
     internal void AnalyzeInstances(InstanceUsage instances)
     {
@@ -184,13 +193,15 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         return item.Tree;
     }
 
-    /// <summary>模块内有私有向量形参或可写捕获时，让跨方法分析看到已完成局部变换的真实调用。
+    /// <summary>模块内有可证明实参表示的私有调用或可写捕获时，让跨方法分析看到已完成局部变换的真实调用。
     /// 分析完成后再执行白名单改写，发射阶段按方法体完成顺序登记报告。</summary>
     internal void PrepareModule(List<(IrMethod Ir, bool IsExport)> methods, IReadOnlyList<IrMethod> initializers,
         IReadOnlySet<string>? required, LocalFunctions nested, IReadOnlyDictionary<IrMethod, MethodStructurer.ExceptionPlan?> plans)
     {
+        foreach (var frame in nested.Frames)
+            if (finalized.TryGetValue(frame.Owner, out var owner)) nested.ApplyCaptures(frame, owner.Tree);
         if (methods.All(m => finalized.ContainsKey(m.Ir)) && initializers.All(finalized.ContainsKey)) return;
-        var analysis = new VectorArguments(set);
+        var analysis = new DirectArguments(set);
         foreach (var (ir, export) in methods)
         {
             if (export || ir.Assembly is not { } image || ir.IsInstance || !ir.Instantiation.IsEmpty ||
@@ -208,14 +219,14 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
             .ToHashSet(ReferenceEqualityComparer.Instance) : null;
         foreach (var (ir, export) in methods)
             if (!nested.Forwarders.Contains(ir) && (groups == null || groups.Contains(ir))) Prepare(ir, export);
-        analysis.Run();
+        analysis.Run(directCalls ??= new());
         foreach (var frame in nested.Frames)
-            nested.ProjectCaptures(frame, ir => prepared[ir].Tree);
+            if (!finalized.ContainsKey(frame.Owner)) nested.ProjectCaptures(frame, ir => prepared[ir].Tree);
 
         void Prepare(IrMethod ir, bool export)
         {
             var tree = this.Prepare(ir, plans.GetValueOrDefault(ir), nested.Projections.GetValueOrDefault(ir), export);
-            if (!analysis.IsEmpty) analysis.Observe(ir.Assembly!, ir.MethodHandle, tree);
+            if (!analysis.IsEmpty) analysis.Observe(ir.Assembly!, ir.MethodHandle, tree, export);
         }
     }
 
@@ -233,7 +244,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         TranslationTrace trace)
     {
         ObserveBaseline?.Invoke(tree);
-        whitelist.Run(tree);
+        whitelist.Run(tree, input, session);
         Bindings.Lambdas.Observe(input, tree);
         return (tree, trace.Complete(input, tree));
     }
@@ -260,7 +271,16 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         else
         {
             if (iterator)
-                throw new TranslationFailure($"{input.DisplayName} — iterator export requires an equivalent yield and disposal protocol.");
+            {
+                // 迭代器不能按普通方法发射包装器。指出未获证明的环节，便于区分闭合签名、
+                // 状态机站点来源及控制流恢复问题。保留具体的访问器错误由 Recover 负责。
+                string reason = input.StateMachine?.Instance == null ? "未能核实入口构造的闭合状态机" :
+                    method.Iterator == null ? "无法关联 MoveNext 或清理方法中的原始指令" :
+                    SuspensionShape.Classify(input.ReturnType).Kind != input.StateMachine?.Kind ? "返回类型与迭代协议不一致" :
+                    input.Parameters.Any(p => p.IsByRef && !(input.IsInstance && p.Index == 0)) ? "存在不能跨挂起点的引用参数" :
+                    "无法恢复保留 yield 和清理顺序的结构化控制流";
+                throw new TranslationFailure($"{input.DisplayName} — 迭代器恢复失败，{reason}。");
+            }
             var bound = projection == null ? method.Bound : new BoundMethod(input, projection);
             bool? managedAsync = input.AsyncResult == null ? null : RequiresManagedAsync(input, isExport);
             // 拒绝后的访问器可能已消费部分节点。重试时复用绑定证明，单独读取保守配置的树。

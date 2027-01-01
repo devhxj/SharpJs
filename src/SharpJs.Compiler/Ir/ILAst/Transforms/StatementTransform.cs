@@ -32,13 +32,26 @@ internal static class StatementTransform
     // ends at the first barrier, and a loop test is never a consumer here.
     internal static Flow Run(StructuredMethodIr function, Flow flow)
     {
+        if (flow is While or For or ForEach or DoWhile or Forever)
+            return RewriteChildren(flow, body => ReturnTransform.RemoveRedundantContinue(Run(function, body)));
         flow = RewriteChildren(flow, nested => Run(function, nested));
         if (flow is Choice choice) return ReturnTransform.SimplifyChoice(choice);
         // 末尾的 continue 可被循环恢复消掉。若 try 内已无行为，只执行一次自然退出的 finally。
         if (flow is Protected { Handlers.Length: 0, Fault: false, Search: false, Register: false, Cleanup: { } cleanup } region &&
             ReturnTransform.Empty(region.Body)) return cleanup;
         if (flow is ReturnValue result) return Expand(result.Value);
-        if (flow is not Sequence(var before, var after)) return flow;
+        return flow is Sequence sequence ? InlineSequence(function, sequence) : flow;
+    }
+
+    /// <summary>仅重试当前顺序节点的相邻写读。内联后的表达式仍在原来的控制流路径上执行。</summary>
+    internal static Flow InlineSequence(StructuredMethodIr function, Sequence sequence)
+    {
+        var (before, after) = sequence;
+        if (after is Sequence(Choice check, var next) &&
+            NullExpressionTransform.TryCoalesceMerge(function, FlowSequence.Last(before), check))
+            after = next;
+        else if (after is Choice tail && NullExpressionTransform.TryCoalesceMerge(function, FlowSequence.Last(before), tail))
+            return before;
         while (true)
         {
             var last = FlowSequence.Last(before);
@@ -68,7 +81,14 @@ internal static class StatementTransform
                 };
                 if (after is ReturnValue { Value: LdLoc read } && read.Variable == variable)
                     after = Expand(store.Value);
-                else if (consumer is null || !ILInlining.TryInline(consumer, variable, store.Value)) break;
+                else if (consumer is null || !ILInlining.TryInline(consumer, variable, store.Value))
+                {
+                    // 后续表达式可能先读被初始化器修改的值，因而不能推迟求值。
+                    // 此时相邻语句消费唯一读点，可以把原先跨分支的合流声明移到唯一写点。
+                    if (variable is { Kind: VariableKind.Merge, LambdaScoped: false } && consumer?.Reads(variable) == true)
+                        variable.DeclareAtStore = variable.InitializedBeforeUse = true;
+                    break;
+                }
                 else if (after is Operations { Block: { Statements.Count: 0, Exit: { End: MethodReturn, Children: [var value] } } })
                     after = Expand(value);
                 variable.StoreCount = variable.LoadCount = 0;
@@ -97,19 +117,19 @@ internal static class StatementTransform
 
         static Flow? DropLast(Flow node) => node is Sequence s ?
             DropLast(s.Next) is { } tail ? new Sequence(s.First, tail) : s.First : null;
+    }
 
-        static Flow Expand(ILInstruction value)
-        {
-            if (value is not ConditionalValue c ||
-                c.WhenTrue is not ConditionalValue && c.WhenFalse is not ConditionalValue)
-                return new ReturnValue(value);
-            // Keep a single ternary compact. A returning arm of a nested
-            // conditional is a guard and never needs to repeat the other arm.
-            var yes = Expand(c.WhenTrue);
-            var no = Expand(c.WhenFalse);
-            if (c.WhenTrue is not ConditionalValue) return new Sequence(new Choice(c.Test, yes, null), no);
-            if (c.WhenFalse is not ConditionalValue) return new Sequence(new Choice(c.Test, null, no), yes);
-            return new Choice(c.Test, yes, no);
-        }
+    private static Flow Expand(ILInstruction value)
+    {
+        if (value is not ConditionalValue c ||
+            c.WhenTrue is not ConditionalValue && c.WhenFalse is not ConditionalValue)
+            return new ReturnValue(value);
+        // Keep a single ternary compact. A returning arm of a nested
+        // conditional is a guard and never needs to repeat the other arm.
+        var yes = Expand(c.WhenTrue);
+        var no = Expand(c.WhenFalse);
+        if (c.WhenTrue is not ConditionalValue) return new Sequence(new Choice(c.Test, yes, null), no);
+        if (c.WhenFalse is not ConditionalValue) return new Sequence(new Choice(c.Test, null, no), yes);
+        return new Choice(c.Test, yes, no);
     }
 }

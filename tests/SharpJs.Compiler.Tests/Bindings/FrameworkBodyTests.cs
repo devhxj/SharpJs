@@ -160,7 +160,7 @@ public sealed class FrameworkBodyTests : TranslationTest, IDisposable
         }
         FieldDefinitionHandle Field(Type type, string name) =>
             Assert.Single(Reader.GetTypeDefinition(Owner(type)).GetFields(), h => Reader.StringComparer.Equals(Reader.GetFieldDefinition(h).Name, name));
-        Check(Field(typeof(Bodies), "ThreadValue"), Instantiation.Empty, false);
+        Check(Field(typeof(Bodies), "ThreadValue"), Instantiation.Empty, true);
         Check(Field(typeof(Bodies), "Shared"), Instantiation.Empty, true);
         Check(Field(typeof(Bodies), "Current"), Instantiation.Empty, false);
         // Stream 的框架布局可验证，业务 Shape 不在此框架字段准入范围内。

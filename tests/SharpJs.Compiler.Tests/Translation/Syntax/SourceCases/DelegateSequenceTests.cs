@@ -32,7 +32,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates } from "./bcl/DelegateModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
@@ -65,9 +65,9 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
-          const callback3 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
+          const callback3 = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action");
           try {
             EnsureNotNull(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"))();
           } catch ($caught) {
@@ -111,7 +111,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
@@ -144,9 +144,9 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
-          const callback3 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
+          const callback3 = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action");
           try {
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"), callback3), "System.Action"))();
           } catch ($caught) {
@@ -190,7 +190,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -215,8 +215,8 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
           try {
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback2), "System.Action"), callback), "System.Action"), callback), "System.Action"))();
           } catch ($caught) {
@@ -260,7 +260,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -285,8 +285,8 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
           try {
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback2), "System.Action"), callback), "System.Action"), callback2), "System.Action"), CastClass(CombineDelegates(callback, callback2), "System.Action")), "System.Action"))();
           } catch ($caught) {
@@ -332,7 +332,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -370,17 +370,14 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
-          value.last = callback2;
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          value.last = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
           try {
             const value2 = new Probe$Closure0_1;
             value2.CS$_3C_3E8__locals1 = value;
             value2.f = callback;
-            const action2 = CastClass(CombineDelegates(value2.f, CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$3.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__3|32/0/0/void|", "System.Action", 1, 0)), "System.Action");
-            value2.f = action2;
-            const action = CastClass(CombineDelegates(value2.f, EnsureNotNull(value2.CS$_3C_3E8__locals1).last), "System.Action");
-            value2.f = action;
+            value2.f = CastClass(CombineDelegates(value2.f, BindDelegate(value2, value2.$lambda$Run$3, "[Example]Probe/<>c__DisplayClass0_1::<Run>b__3|32/0/0/void|", "System.Action")), "System.Action");
+            value2.f = CastClass(CombineDelegates(value2.f, EnsureNotNull(value2.CS$_3C_3E8__locals1).last), "System.Action");
             EnsureNotNull(value2.f)();
             EnsureNotNull(value2.f)();
           } catch ($caught) {
@@ -426,7 +423,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         }
         """,
         """
-        import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -451,8 +448,8 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
           try {
             const action2 = CastClass(CombineDelegates(callback, callback2), "System.Action");
             const action = CastClass(RemoveDelegate(action2, callback), "System.Action");
@@ -509,7 +506,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { CombineDelegates, CreateDelegate, InvocationList } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CombineDelegates, InvocationList } from "./bcl/DelegateModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CastClass, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
@@ -542,9 +539,9 @@ public sealed class DelegateSequenceTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           value.trace = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
-          const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
-          const callback3 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action", 1, 0);
+          const callback = BindDelegate(value, value.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action");
+          const callback2 = BindDelegate(value, value.$lambda$Run$1, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action");
+          const callback3 = BindDelegate(value, value.$lambda$Run$2, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action");
           try {
             const array = InvocationList(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"), "System.Delegate[]", $array$System_2EDelegate);
             for (let i = 0; i < EnsureNotNull(array).length; i++) {

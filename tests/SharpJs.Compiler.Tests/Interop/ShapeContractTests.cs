@@ -100,6 +100,10 @@ public sealed class ShapeContractTests : TranslationTest
         Assert.Contains("...value", js);
         Assert.Contains("[\"__proto__\"]: 7", js);
         Assert.DoesNotContain("globalThis?.globalThis", js);
+        var functions = Functions(Parse(result, "probe.js"));
+        foreach (var name in new[] { "Setup", "Config" })
+            Assert.True(functions[name].Body.Body is [ReturnStatement { Argument: ObjectExpression }]);
+        Assert.Empty(Nodes(functions["Options"]).OfType<SpreadElement>());
         Assert.Contains("type Envelope = Omit<Omit<{ readonly price: string }, keyof Price> & Price", dts);
         Assert.Contains("type ErrorOptions = { cause?: unknown };", dts);
         Assert.Contains("Array<globalThis.HTMLElement>", dts);
@@ -116,11 +120,140 @@ public sealed class ShapeContractTests : TranslationTest
                 assert.deepEqual(p.Setup(), {Letter: "X", Mask: 4294967295, Enabled: true, Key: null});
                 const cause = {};
                 assert.equal(new Error("failed", p.Options(cause)).cause, cause);
+                assert.deepEqual(p.Options(false), { cause: false });
+                assert.deepEqual(p.Options(null), {});
                 const item = Object.defineProperty({}, "x", p.Config());
                 assert.equal(item.x, 42);
                 item.x++;
                 assert.equal(item.x, 43);
                 assert.equal(p.Elements(0).length, 0);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ShapeWireKeysAndHostSymbolsKeepSeparateIdentities()
+    {
+        const string source = """
+            using SharpJs.Web;
+            public class Pattern : IShapeObject
+            {
+                [Wire("@@replace")] public int Value { get; set; }
+            }
+            [Chunk("probe.js")] public static class Probe
+            {
+                public static Pattern Create(int n) => new() { Value = n };
+                public static int Update(Pattern p)
+                {
+                    p.Value += 2;
+                    return p.Value;
+                }
+                public static string Replace(IPattern pattern) => pattern.SymbolReplace("abc", "Z");
+            }
+            """;
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileProgram(dir, source, runtimeAsync: false, maps: true, name: "Keys");
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            var create = Functions(Parse(result, "probe.js"))["Create"];
+            Assert.IsType<ObjectExpression>(Assert.Single(Nodes(create).OfType<ReturnStatement>()).Argument);
+            await Execute(dir, result, """
+                import * as p from "./probe.js";
+                import assert from "node:assert/strict";
+                const pattern = p.Create(5);
+                assert.deepEqual(pattern, { "@@replace": 5 });
+                assert.equal(p.Update(pattern), 7);
+                assert.deepEqual(pattern, { "@@replace": 7 });
+                assert.equal(p.Replace(/b/), "aZc");
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task InitializersKeepKeyOrderScalarConversionsAndObservableWrites()
+    {
+        const string source = """
+            using S = SharpJs.Web;
+            [S.Shape] public class Row(int id)
+            {
+                public int First { get; set; }
+                [S.Wire("row-id")] public int Id { get; } = id;
+                public char Letter { get; set; }
+                public bool Seen { get; set; }
+                [S.Wire("__proto__")] public uint Mask { get; set; }
+                public object Last { get; set; }
+            }
+            [S.Chunk("probe.js")] public static class Probe
+            {
+                static int trace;
+                static int Record(int n) => trace = trace * 10 + n;
+                public static Row Data() => new(4)
+                {
+                    Letter = '\uD800', Seen = true, Mask = uint.MaxValue, Last = 0x80000000u
+                };
+                public static Row Partial(int n) => new(n) { Letter = (char)n, Mask = (uint)n };
+                public static Row Ordered()
+                {
+                    trace = 0;
+                    return new(Record(1)) { First = Record(2), Mask = (uint)Record(3) };
+                }
+                public static Row Reverse()
+                {
+                    trace = 0;
+                    return new(Record(1)) { Mask = (uint)Record(2), First = Record(3) };
+                }
+                public static Row Self()
+                {
+                    var row = new Row(4);
+                    row.First = 90;
+                    row.Letter = (char)row.First;
+                    return row;
+                }
+                public static Row Fault(int n)
+                {
+                    var row = new Row(5);
+                    try { row.First = 6; row.Letter = (char)(7 / n); }
+                    catch (System.DivideByZeroException) { row.Seen = true; }
+                    return row;
+                }
+            }
+            """;
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileProgram(dir, source, runtimeAsync: false, maps: true, name: "Rows");
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            var methods = Functions(Parse(result, "probe.js"));
+            var data = Assert.IsType<ObjectExpression>(Assert.IsType<ReturnStatement>(
+                Assert.Single(methods["Data"].Body.Body)).Argument);
+            Assert.Empty(Nodes(data).OfType<CallExpression>());
+            Assert.Empty(Nodes(data).OfType<BinaryExpression>());
+            foreach (var name in new[] { "Ordered", "Partial" })
+                Assert.IsType<ObjectExpression>(Assert.Single(Nodes(methods[name]).OfType<ReturnStatement>()).Argument);
+            Assert.Equal(3, Calls(methods["Ordered"], "Record").Count());
+            await Execute(dir, result, """
+                import * as p from "./probe.js";
+                import assert from "node:assert/strict";
+                const keys = ["row-id", "First", "Letter", "Seen", "__proto__", "Last"];
+                const data = p.Data();
+                assert.deepEqual(Object.keys(data), keys);
+                assert.deepEqual(data, { "row-id": 4, First: 0, Letter: "\uD800", Seen: true,
+                                         ["__proto__"]: 4294967295, Last: 2147483648 });
+                assert.equal(Object.getPrototypeOf(data), Object.prototype);
+                assert.deepEqual(p.Partial(-1), { "row-id": -1, First: 0, Letter: "\uffff", Seen: false,
+                                                  ["__proto__"]: 4294967295, Last: null });
+                const ordered = p.Ordered(), reverse = p.Reverse();
+                assert.deepEqual(Object.keys(ordered), keys);
+                assert.deepEqual(Object.keys(reverse), keys);
+                assert.deepEqual([ordered["row-id"], ordered.First, ordered.__proto__], [1, 12, 123]);
+                assert.deepEqual([reverse["row-id"], reverse.First, reverse.__proto__], [1, 123, 12]);
+                assert.equal(p.Self().Letter, "Z");
+                const failed = p.Fault(0);
+                assert.deepEqual([failed.First, failed.Letter, failed.Seen], [6, "\0", true]);
+                assert.equal(p.Fault(1).Letter.charCodeAt(0), 7);
                 """);
         }
         finally { dir.Delete(true); }

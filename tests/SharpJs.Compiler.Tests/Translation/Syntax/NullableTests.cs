@@ -55,7 +55,7 @@ public sealed class NullableTests : SyntaxTest
           x |= 0;
           const result = x ? x : null;
           const value = x >= 0 ? x + 1 | 0 : null;
-          return result ?? (value ?? -1);
+          return result ?? value ?? -1;
         }
 
         """u8,
@@ -94,16 +94,7 @@ public sealed class NullableTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let merged;
-          if (x >= 0) {
-            merged = x ? "a" : "";
-          } else {
-            merged = null;
-          }
-          if ((merged ?? null) === null) {
-            merged = "missing";
-          }
-          return merged;
+          return x < 0 ? "missing" : x ? "a" : "";
         }
 
         """u8,
@@ -197,11 +188,7 @@ public sealed class NullableTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const result = x >= 0 ? "abcd" : null;
-          let merged = result === null ? null : _d4513492f3afc741(result, 1);
-          if ((merged ?? null) === null) {
-            merged = "none";
-          }
-          return merged;
+          return (result === null ? null : _d4513492f3afc741(result, 1)) ?? "none";
         }
 
         """u8,
@@ -230,7 +217,6 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -244,28 +230,19 @@ public sealed class NullableTests : SyntaxTest
           x |= 0;
           let box;
           let box2;
-          let merged;
           if (x >= 0) {
             box = new Box;
-            const value = box;
             if (x) {
-              const box3 = new Box;
-              box3.N = x;
-              box2 = box3;
+              box2 = new Box;
+              box2.N = x;
             } else {
               box2 = null;
             }
-            EnsureNotNull(value).Child = box2;
+            box.Child = box2;
           } else {
             box = null;
           }
-          if ((box ?? null) === null) {
-            merged = null;
-          } else {
-            const child = EnsureNotNull(box).Child;
-            merged = (child ?? null) === null ? null : EnsureNotNull(child).N;
-          }
-          return merged ?? 9;
+          return box?.Child?.N ?? 9;
         }
 
         """u8,

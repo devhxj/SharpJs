@@ -20,7 +20,23 @@ internal static partial class EncodingModule
         public bool Strict { get; set; }
     }
 
-    private static Codec? _utf8, _ascii, _unicode, _bigEndian, _utf32;
+    private static Codec? _utf8, _ascii, _unicode, _bigEndian, _utf32, _utf32BigEndian, _default;
+
+    // 名称和别名由框架 EncodingTable 解析。JS 的 TextDecoder 把 ascii 解析成 windows-1252，
+    // 因此按 .NET 代码页选择现有的编解码器。代码页 0 对应不带 BOM 的默认 UTF-8。
+    [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::GetEncoding(int32)", DifferentialCase = "TextCodecs.Page")]
+    public static Codec GetEncoding(int codePage) => codePage switch
+    {
+        0 => _default ??= Create(Page.Utf8, false, false),
+        (int)Page.Utf8 => UTF8(),
+        (int)Page.Ascii => ASCII(),
+        (int)Page.Utf16LE => Unicode(),
+        (int)Page.Utf16BE => BigEndianUnicode(),
+        (int)Page.Utf32LE => UTF32(),
+        (int)Page.Utf32BE => _utf32BigEndian ??= Create(Page.Utf32BE, true, false),
+        < 0 or > 65535 => throw new ArgumentOutOfRangeException(nameof(codePage)),
+        _ => throw new NotSupportedException("This code page is unavailable.")
+    };
 
     [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_UTF8()", DifferentialCase = "TextCodecs.UTF8")]
     public static Codec UTF8() => _utf8 ??= Create(Page.Utf8, true, false);

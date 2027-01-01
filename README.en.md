@@ -11,6 +11,8 @@
 
 [简体中文](README.md) · **English**　|　**[Quick start](#quick-start)** · [Examples](tests/corpus/) · [SDK guide](docs/SDK.md) · [Design](docs/GOAL.md) · [Changelog](CHANGELOG.md)
 
+[Preview the SharpJs website locally](website/README.md) and change the name to call the compiled JS. The [AwAUI samples](samples/AwAUI/README.md) let you inspect component source in ShadcnGallery and filter projects in WorkspaceApp. Both load code as you navigate.
+
 ## Call C# from JavaScript
 
 In the [Greetings sample](tests/corpus/greetings/Greetings.cs), `[Chunk]` sets the module path. The public static method `Create` becomes a named export.
@@ -68,8 +70,8 @@ C# string interpolation treats `null` as an empty string. The generated expressi
 Use the .NET 11 SDK specified in [`global.json`](global.json) to build the project and Node.js to run the sample. From the repository root, create both local NuGet packages, then build and run [Greetings](samples/Greetings/).
 
 ```sh
-dotnet pack src/SharpJs.Sdk -c Release -o artifacts/packages
-dotnet pack src/SharpJs.Web -c Release -o artifacts/packages
+dotnet pack src/SharpJs.Sdk -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
+dotnet pack src/SharpJs.Web -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
 dotnet build samples/Greetings -c Release
 node samples/Greetings/demo.mjs
 ```

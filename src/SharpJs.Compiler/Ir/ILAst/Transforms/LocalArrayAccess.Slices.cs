@@ -22,9 +22,7 @@ internal sealed partial class LocalArrayAccess
             function.Bindings?.Assemblies is not { } set ||
             !FrameworkTypeInfo.SameType(set, layout.Element.Owner ?? set.Main, layout.Element, allocation.Layout.Element))
             return null;
-        int size = allocation.InitializerCount > 0 ? allocation.InitializerCount :
-            source.Children is [Instruction { Operation: BoundLoadConst { Value: int length } }] ? length : -1;
-        if (size < 0) return null;
+        if (LengthFacts.AllocatedSize(source) is not { } size) return null;
         int start = 0, end = size;
         if (range is { Operation.RuntimeOperation: RuntimeOp.RangeCreate, Children: [var left, var right] })
         {

@@ -207,7 +207,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Addition(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -323,14 +323,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -433,9 +430,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_Addition(result, value2)?.get_N() ?? 7;
+          return V.op_Addition(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -644,7 +639,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Subtraction(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -760,14 +755,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -870,9 +862,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_Subtraction(result, value2)?.get_N() ?? 7;
+          return V.op_Subtraction(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -1081,7 +1071,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Multiply(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -1197,14 +1187,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -1307,9 +1294,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_Multiply(result, value2)?.get_N() ?? 7;
+          return V.op_Multiply(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -1522,7 +1507,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Division(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -1640,14 +1625,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -1752,9 +1734,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_Division(result, value2)?.get_N() ?? 7;
+          return V.op_Division(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -1967,7 +1947,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Modulus(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -2085,14 +2065,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -2197,9 +2174,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_Modulus(result, value2)?.get_N() ?? 7;
+          return V.op_Modulus(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -2408,7 +2383,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_BitwiseAnd(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -2524,14 +2499,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -2634,9 +2606,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_BitwiseAnd(result, value2)?.get_N() ?? 7;
+          return V.op_BitwiseAnd(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -2845,7 +2815,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_BitwiseOr(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -2961,14 +2931,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -3071,9 +3038,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_BitwiseOr(result, value2)?.get_N() ?? 7;
+          return V.op_BitwiseOr(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,
@@ -3282,7 +3247,7 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_ExclusiveOr(value, V.op_Implicit(2));
-          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
+          return value.get_N() * 7 + value2.get_N() | 0;
         }
 
         """u8,
@@ -3398,14 +3363,11 @@ public sealed class OperatorClassTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value4 = new Probe$Closure1_0;
-          const value3 = V.op_Implicit(x);
-          value4.a = value3;
-          const value2 = V.op_Implicit(2);
-          value4.b = value2;
-          const value = V.op_Implicit(x + 3 | 0);
-          value4.a = value;
-          return V.op_Explicit(value4.$lambda$Run$0());
+          const value = new Probe$Closure1_0;
+          value.a = V.op_Implicit(x);
+          value.b = V.op_Implicit(2);
+          value.a = V.op_Implicit(x + 3 | 0);
+          return V.op_Explicit(value.$lambda$Run$0());
         }
 
         """u8,
@@ -3508,9 +3470,7 @@ public sealed class OperatorClassTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = V.op_Implicit(x);
-          const value2 = V.op_Implicit(2);
-          const result = x >= 0 ? value : null;
-          return V.op_ExclusiveOr(result, value2)?.get_N() ?? 7;
+          return V.op_ExclusiveOr(x >= 0 ? value : null, V.op_Implicit(2))?.get_N() ?? 7;
         }
 
         """u8,

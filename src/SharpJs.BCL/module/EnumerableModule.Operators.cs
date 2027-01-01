@@ -112,6 +112,16 @@ internal static partial class EnumerableModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>)",
+        Context = ImportContext.ResultDefault, DifferentialCase = "CollectionFactories.First")]
+    public static object? FirstDefault(object? source, object? missing, int copy) =>
+        ElementAtPosition(source, 0, true, missing);
+
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
+        Context = ImportContext.ResultDefault, DifferentialCase = "CollectionFactories.First")]
+    public static object? FirstMatching(object? source, IInvocationCallback? predicate, object? missing, int copy) =>
+        FirstOrDefault(source, predicate, missing);
+
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>, T)",
         DifferentialCase = IndexedCase)]
     public static object? FirstOrFallback(object? source, object? fallback) =>
@@ -257,22 +267,28 @@ internal static partial class EnumerableModule
         }
     }
 
-    private static unsafe object CreateOrderByQuery(object? source, object? selector, object? comparer, bool descending)
+    private static unsafe object CreateOrderByQuery(object? source, object? selector, object? comparer, bool descending,
+        string tag, string? elementSlot, string? compareSlot)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(selector)) throw new ArgumentNullException("keySelector");
         var query = BufferedQuery(source, JsRuntime.Function(&OrderedValues));
         JsRuntime.Set(query, "$selector", selector);
         JsRuntime.Set(query, "$comparer", comparer);
+        // 每层选择器的结果类型可以不同。保留该层的槽，在延迟枚举时调用对应的显式接口实现。
+        JsRuntime.Set(query, "$keyType", tag);
+        JsRuntime.Set(query, "$elementSlot", elementSlot);
+        JsRuntime.Set(query, "$compareSlot", compareSlot);
         JsRuntime.SetBoolean(query, "$descending", descending);
         return query;
     }
 
-    private static object? AppendOrdering(object? previous, object? selector, object? comparer, bool descending)
+    private static object? AppendOrdering(object? previous, object? selector, object? comparer, bool descending,
+        string tag, string? elementSlot, string? compareSlot)
     {
         RequireSequence(previous);
         if (JsRuntime.IsNullish(selector)) throw new ArgumentNullException("keySelector");
-        var query = CreateOrderByQuery(JsRuntime.Get(previous, "$source"), selector, comparer, descending);
+        var query = CreateOrderByQuery(JsRuntime.Get(previous, "$source"), selector, comparer, descending, tag, elementSlot, compareSlot);
         JsRuntime.Set(query, "$previous", previous);
         return query;
     }
@@ -324,7 +340,9 @@ internal static partial class EnumerableModule
         {
             var level = JsRuntime.GetIndex(levels, i);
             var column = JsRuntime.GetIndex(keys, i);
-            int order = CollectionModule.Compare(JsRuntime.Get(level, "$comparer"), JsRuntime.GetIndex(column, left), JsRuntime.GetIndex(column, right));
+            int order = CollectionModule.Compare(JsRuntime.Get(level, "$comparer"),
+                JsRuntime.GetIndex(column, left), JsRuntime.GetIndex(column, right),
+                JsRuntime.GetText(level, "$keyType"), JsRuntime.GetText(level, "$elementSlot"), JsRuntime.GetText(level, "$compareSlot"));
             if (order != 0) return JsRuntime.GetBoolean(level, "$descending") ? order > 0 : order < 0;
         }
         return false;

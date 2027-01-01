@@ -7,6 +7,53 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ManagedIdentityTests : TranslationTest
 {
     [Fact]
+    public async Task RegisteredIdentitySurvivesBaseConstructionAndDoesNotFollowThePrototype()
+    {
+        var result = Compile("""
+            namespace SharpJs.BCL.Contracts { public interface IPrivateSlot { } }
+            public class Parent { public virtual int Read() => 1; }
+            public sealed class Child : Parent, SharpJs.BCL.Contracts.IPrivateSlot { public override int Read() => 2; }
+            [SharpJs.Web.Chunk("model.js")]
+            public static class Api
+            {
+                public static object Create(bool derived) => derived ? new Child() : new Parent();
+                public static int Classify(object value) =>
+                    value is Parent parent ? parent.Read() * 10 + (value is Child ? 1 : 0) : -1;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        // 同名业务接口不能把 Child 当作自举载体，私有名只在真实的槽类中声明。
+        var slot = Assert.Single(result.Files, file => file.RelativePath.EndsWith(".js", StringComparison.Ordinal)
+            && file.Content.Contains("#data in owner", StringComparison.Ordinal));
+        Assert.Contains("this.#data = data", slot.Content);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Create, Classify } from "./model.js";
+                const parent = Object.freeze(Create(false));
+                const child = Object.freeze(Create(true));
+                assert.deepEqual(Reflect.ownKeys(child), []);
+                assert.equal(Classify(parent), 10);
+                assert.equal(Classify(child), 21);
+                for (const value of [undefined, null, 1, 1n, true, "Child", Symbol(), () => 1])
+                  assert.equal(Classify(value), -1);
+                assert.equal(Classify(Object.create(child)), -1);
+                assert.equal(Classify(Object.create(Object.getPrototypeOf(child))), -1);
+                const proxy = new Proxy(child, {
+                  get() { assert.fail("property read"); },
+                  getPrototypeOf() { assert.fail("prototype read"); },
+                  has() { assert.fail("property probe"); }
+                });
+                assert.equal(Classify(proxy), -1);
+                assert.equal(Classify(child), 21);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task ArrayInputsUseIntrinsicStorageAndRetainTheMostSpecificLayout()
     {
         var result = Compile("""

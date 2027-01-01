@@ -6,13 +6,14 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>同一 JS 执行环境的逻辑状态。快照发布后不可修改，只有 AsyncLocal 写入才复制索引。</summary>
-internal sealed class LogicalContext(Map<object, object?>? entries) : IShapeObject
+internal sealed class LogicalContext(Map<object, object?>? entries, bool suppressed = false) : IShapeObject
 {
     public Map<object, object?>? Entries { get; } = entries;
+    public bool Suppressed { get; } = suppressed;
 }
 
 /// <summary>逻辑环境在注册处捕获。调用地点分别由同步调用方、默认调度器或等待器决定。</summary>
-internal enum CallbackDispatch { Caller, Default, Awaiter }
+internal enum CallbackDispatch { Caller, Default, Awaiter, Start }
 
 /// <summary>一次注册独占的回调。调度器可为空，逻辑环境独立流动。</summary>
 internal sealed class ResumeContext(LogicalContext? execution, SynchronizationContext? dispatcher, object callback) : IShapeObject
@@ -28,7 +29,7 @@ internal sealed class ResumeContext(LogicalContext? execution, SynchronizationCo
 [Jazor(Op.Allowed, "System.Threading.AsyncLocal<T>")]
 [Jazor(Op.Allowed, "System.Threading.ExecutionContext")]
 [Chunk("bcl/ContextModule.js")]
-internal static class ContextModule
+internal static partial class ContextModule
 {
     private const string FlowCase = "language:audit/async/ExecutionFlow.cs";
     private const string DispatchCase = "language:audit/async/DispatchContext.cs";
@@ -55,11 +56,11 @@ internal static class ContextModule
         RuntimeModule.EnsureNotNull(local);
         var entries = JsRuntime.CopyIndex(Execution?.Entries);
         JsRuntime.SetIdentity(entries, local, value);
-        Execution = new LogicalContext(entries);
+        Execution = new LogicalContext(entries, IsFlowSuppressed());
     }
 
     [Jazor(Op.Import, "System.Threading.ExecutionContext System.Threading.ExecutionContext::Capture()", DifferentialCase = FlowCase)]
-    public static LogicalContext Capture() => Execution ?? (_empty ??= new LogicalContext(null));
+    public static LogicalContext? Capture() => IsFlowSuppressed() ? null : Execution ?? (_empty ??= new LogicalContext(null));
 
     /// <summary>一个工作项的逻辑作用域。复用 Worker 时不能把上个回调安装的调度器或 AsyncLocal 带给下个回调。</summary>
     internal static object? RunWorker(Map<object, object?>? entries, object? callback, object? state)
@@ -128,7 +129,7 @@ internal static class ContextModule
 
     internal static unsafe void Queue(object callback, object? state, SynchronizationContext? target)
     {
-        var work = new ResumeContext(Execution, target, JsRuntime.BindReceiver(callback, state));
+        var work = new ResumeContext(IsFlowSuppressed() ? null : Execution, target, JsRuntime.BindReceiver(callback, state));
         JsRuntime.QueueMicrotask(JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&Resume), work));
     }
 
@@ -140,9 +141,11 @@ internal static class ContextModule
         ValueTaskSourceOnCompletedFlags flags = ValueTaskSourceOnCompletedFlags.FlowExecutionContext)
     {
         var flow = (flags & ValueTaskSourceOnCompletedFlags.FlowExecutionContext) != 0;
-        var caller = dispatch == CallbackDispatch.Caller || awaiter?.TaskSource != null;
+        var caller = dispatch is CallbackDispatch.Caller or CallbackDispatch.Start || awaiter?.TaskSource != null;
         var schedule = dispatch == CallbackDispatch.Awaiter && !caller && !awaiter!.SkipContext;
-        var work = new ResumeContext(flow ? Execution : null, schedule ? Dispatcher : null, callback);
+        // 异步方法的同步前缀仍在调用者环境中执行。只有跨越实际挂起点时才应用流动抑制。
+        var work = new ResumeContext(flow && (dispatch == CallbackDispatch.Start || !IsFlowSuppressed()) ? Execution : null,
+            schedule ? Dispatcher : null, callback);
         if (caller) return JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&InvokeHere), work);
         if (dispatch == CallbackDispatch.Default)
             return JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&InvokeDefault), work);

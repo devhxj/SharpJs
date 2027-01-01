@@ -52,6 +52,8 @@ internal enum RuntimeOp
     SuspendSafeAwaiter = 135,
     /// <summary>ValueTask 配置还要保留一次性源的令牌和注册选项，载体实现与普通任务分开。</summary>
     ValueTaskConfigureAwait = 136,
+    /// <summary>抑制执行上下文流动也是环境写入，须在异步状态机的同步调用边界恢复。</summary>
+    SuppressExecutionFlow = 137,
 
     NewException = 200,
     ExceptionMessage = 201,
@@ -61,6 +63,8 @@ internal enum RuntimeOp
 
 
     DelegateCreate = 400,
+    /// <summary>已解析的托管实例方法可直接通过 JS this 捕获接收者，省去逐次转发实参的包装函数。</summary>
+    DelegateBindInstance = 401,
 
     HandlerEnter = 500,
     HandlerLeave = 501,
@@ -123,6 +127,8 @@ internal enum RuntimeOp
     SequenceToArray = 722,
     ManagedStorageReference = 723,
     SameStorage = 724,
+    // 取址未逃逸时只需验证一次位置。必须先求值数组和下标，再判空和检查范围。
+    CheckArrayIndex = 725,
 
     InlineArrayCreate = 800,
     InlineArrayElementRef = 801,
@@ -198,6 +204,8 @@ internal enum RuntimeOp
     BufferGetEnumerator = 1108,
     // default(集合的值类型枚举器) 没有关联集合，Current 携带元素默认值。
     CollectionDefault = 1109,
+    /// <summary>自举实现擦除 IEnumerable&lt;T&gt; 形参时，按闭合接口槽向它提供惰性迭代器。</summary>
+    ManagedSequence = 1110,
 
     TupleCreate = 1300,
     TupleGet = 1301,

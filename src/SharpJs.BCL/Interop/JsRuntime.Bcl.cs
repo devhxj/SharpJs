@@ -46,6 +46,9 @@ internal static partial class JsRuntime
     [Snippet("crypto.randomUUID()")]
     public static extern string RandomUuid();
 
+    [Snippet("crypto.getRandomValues((__arg1).subarray(__arg2, __arg3))")]
+    internal static extern void FillRandomBytes(object bytes, int start, int end);
+
     [Snippet("Date.UTC(__arg1, __arg2 - 1, __arg3, __arg4, __arg5, __arg6, __arg7)")]
     public static extern double UtcMilliseconds(int year, int month, int day, int hour, int minute, int second, int millisecond);
 

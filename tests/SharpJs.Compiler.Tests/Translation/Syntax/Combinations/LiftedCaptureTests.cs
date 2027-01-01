@@ -3294,9 +3294,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
             if ((m2 ?? null) !== null) {
               return m2;
             }
-            const n2 = n;
-            m = n2;
-            return n2;
+            return m = n;
           }
           m = x >= 0 ? x : null;
           n = x ? 2 : null;

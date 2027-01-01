@@ -13,19 +13,43 @@ public static partial class JsEmitter
         {
             var target = Lower(binding.Children[0]);
             var method = binding.Method;
-            if (method.IsVirtual && !KnownNonNull(binding.Children[0])) target = imports.RuntimeCall(RuntimeOp.NullCheck, target);
-            var callback = InvocationAdapter(method, binding.Creation.Boundary);
+            // 稳定的局部读取可以在此处取方法。复杂接收者必须只求值一次，改从声明原型取同一固定槽。
+            if (!imports.UsesWorkers && binding.FixedMethod is { } direct && KnownNonNull(binding.Children[0]))
+            {
+                var owner = target is Identifier or ThisExpression ? target :
+                    Member(new Identifier(imports.TypeName(direct.DeclaringTypeKey)), "prototype");
+                Expression[] args = [target, Member(owner, direct.MethodJsName), Literal(method.MethodKey), Literal(binding.Creation.TypeTag)];
+                if (DelegateConversions(binding.Creation) is { } conversions) args = [.. args, conversions];
+                return imports.RuntimeCall(RuntimeOp.DelegateBindInstance, args);
+            }
+            var closedReceiver = method.Arity == binding.Creation.InvokeArity + 1 ? method.Invocation.Receiver : null;
+            Expression? checkTarget = null;
+            if ((method.IsVirtual || closedReceiver != null) && !KnownNonNull(binding.Children[0]))
+            {
+                // ldvirtftn 在取址时解引用。ldftn 在构造封闭委托时才拒绝 null，两者异常类型不同。
+                if (method.IsVirtual) target = imports.RuntimeCall(RuntimeOp.NullCheck, target);
+                else checkTarget = ExprBoolean(true);
+            }
+            // 构造成功后封闭实例的接收者必定非空。开放实例和绑定静态首参的委托没有这一保证。
+            var callback = InvocationAdapter(method.Invocation, method.Arity, binding.Creation.Boundary, closedReceiver);
             if (imports.WorkerModule is { } workers)
                 callback = workers.RegisterEntry(imports, method.MethodKey, binding.Creation.TypeTag, callback);
             return CreateDelegate(binding.Creation, target, callback,
-                Literal(method.MethodKey), Integer(method.Arity));
+                Literal(method.MethodKey), Integer(method.Arity), checkTarget);
         }
 
-        private Expression CreateDelegate(BoundNewDelegate creation, Expression target, Expression callback, Expression key, Expression arity)
+        private Expression? DelegateConversions(BoundNewDelegate creation) =>
+            imports.Frontend.DelegateConversions?.TryGetValue(creation.TypeTag, out var conversions) == true
+                ? new ArrayExpression(NodeList.From<Expression?>(conversions.Select(tag => (Expression?)Literal(tag)).ToArray()))
+                : null;
+
+        private Expression CreateDelegate(BoundNewDelegate creation, Expression target, Expression callback, Expression key,
+            Expression arity, Expression? checkTarget = null)
         {
             Expression[] args = [target, callback, key, Literal(creation.TypeTag), arity, Integer(creation.InvokeArity)];
-            if (imports.Frontend.DelegateConversions?.TryGetValue(creation.TypeTag, out var conversions) == true)
-                args = [.. args, new ArrayExpression(NodeList.From<Expression?>(conversions.Select(tag => (Expression?)Literal(tag)).ToArray()))];
+            var types = DelegateConversions(creation);
+            if (checkTarget != null) args = [.. args, types ?? Null(), checkTarget];
+            else if (types != null) args = [.. args, types];
             return imports.RuntimeCall(RuntimeOp.DelegateCreate, args);
         }
 

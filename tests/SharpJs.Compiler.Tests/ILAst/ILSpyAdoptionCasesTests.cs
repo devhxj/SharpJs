@@ -78,9 +78,12 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     public void ShortCircuitAndConditionalKeepPerArmEffects()
     {
         var nested = Function("NestedConditional");
-        var conditional = Assert.Single(Nodes(nested).OfType<IfStatement>());
+        var conditional = Assert.Single(Nodes(nested).OfType<ConditionalExpression>());
+        Assert.IsType<Identifier>(conditional.Test);
+        Assert.Empty(Calls(conditional.Test, "Probe"));
         Assert.Single(Calls(conditional.Consequent, "Probe"));
-        var guarded = Assert.Single(Nodes(conditional.Alternate!).OfType<LogicalExpression>());
+        var guarded = Assert.Single(Nodes(conditional.Alternate).OfType<LogicalExpression>());
+        Assert.Equal(Operator.LogicalAnd, guarded.Operator);
         Assert.Single(Calls(guarded.Left, "Probe"));
         Assert.Single(Calls(guarded.Right, "Probe"));
         var throwing = Assert.Single(Nodes(Function("ConditionalRightThrow")).OfType<ConditionalExpression>());
@@ -192,7 +195,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
         Assert.Empty(Assert.Single(Calls(captures, read.Id!.Name)).Arguments);
         Assert.Contains(Nodes(increment), n => n is AssignmentExpression { Left: Identifier { Name: "value" } });
         var iteration = Function("IterationCaptures");
-        Assert.Contains(Calls(iteration, "CreateDelegate"), static c => true);
+        Assert.Single(Calls(iteration, "BindDelegate"));
         var delegates = Function("DelegateCalls");
         Assert.Empty(Calls(delegates, "CreateDelegate"));
         Assert.Equal(2, MemberCalls(delegates, "Add").Count());

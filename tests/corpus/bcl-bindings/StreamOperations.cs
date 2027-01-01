@@ -3,6 +3,60 @@ using SharpJs.Web;
 [Chunk("stream-operations.js")]
 public static class StreamOperations
 {
+    private sealed class CancelSink : MemoryStream
+    {
+        public readonly OperationCanceledException Error = new();
+        public override void Write(byte[] buffer, int offset, int count) => throw Error;
+    }
+
+    public static async Task<bool> CanceledWriter()
+    {
+        using var sink = new CancelSink();
+        Task write = sink.WriteAsync([1], 0, 1, CancellationToken.None);
+        try { await write; }
+        catch (OperationCanceledException e) { return write.IsCanceled && ReferenceEquals(e, sink.Error); }
+        return false;
+    }
+
+    public static int Buffer(bool visible)
+    {
+        byte[] bytes = [7, 8, 9];
+        using var stream = new MemoryStream(bytes, 1, 2, true, visible);
+        stream.GetBuffer()[1] = 4;
+        return bytes[1];
+    }
+
+    private sealed class Sink : Stream
+    {
+        public int Result;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (buffer[offset] == 0) throw new IOException("write");
+            for (int i = 0; i < count; i++) Result = Result * 10 + buffer[offset + i];
+        }
+    }
+
+    public static async Task<string> WriteWindow(int mode)
+    {
+        var sink = new Sink();
+        await using Stream output = sink;
+        byte[] bytes = [9, (byte)(mode == 1 ? 0 : 1), 2, 3];
+        string outcome = "done";
+        try { await output.WriteAsync(bytes.AsMemory(1, 2), new CancellationToken(mode == 2)); }
+        catch (OperationCanceledException) { outcome = "cancel"; }
+        catch (IOException) { outcome = "error"; }
+        return outcome + "/" + sink.Result;
+    }
+
     public static int Storage(int mode)
     {
         if (mode == 0) GC.SuppressFinalize(null!);

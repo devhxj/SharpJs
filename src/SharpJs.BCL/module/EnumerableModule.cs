@@ -147,14 +147,26 @@ internal static partial class EnumerableModule
         => CreateDistinctQuery(source, tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::OrderBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)",
-        DifferentialCase = "language:linq/LinqOrderBy.cs")]
-    public static object? OrderBy(object? source, IInvocationCallback? keySelector)
-        => CreateOrderByQuery(source, keySelector, null, false);
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, DifferentialCase = "language:linq/LinqOrderBy.cs")]
+    public static object? OrderBy(object? source, IInvocationCallback? keySelector, string tag, string? elementSlot)
+        => CreateOrderByQuery(source, keySelector, null, false, tag, elementSlot, null);
+
+    [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::OrderBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IComparer<TKey>)",
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, Comparer = ComparerUse.Slots, DifferentialCase = "CollectionFactories.Order")]
+    public static object? OrderByWithComparer(object? source, IInvocationCallback? keySelector, object? comparer,
+        string tag, string? elementSlot, string? compareSlot)
+        => CreateOrderByQuery(source, keySelector, comparer, false, tag, elementSlot, compareSlot);
 
     [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::OrderByDescending(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)",
-        DifferentialCase = "language:linq/LinqOrderBy.cs")]
-    public static object? OrderByDescending(object? source, IInvocationCallback? keySelector)
-        => CreateOrderByQuery(source, keySelector, null, true);
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, DifferentialCase = "language:linq/LinqOrderBy.cs")]
+    public static object? OrderByDescending(object? source, IInvocationCallback? keySelector, string tag, string? elementSlot)
+        => CreateOrderByQuery(source, keySelector, null, true, tag, elementSlot, null);
+
+    [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::OrderByDescending(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IComparer<TKey>)",
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, Comparer = ComparerUse.Slots, DifferentialCase = "CollectionFactories.Order")]
+    public static object? OrderByDescendingWithComparer(object? source, IInvocationCallback? keySelector, object? comparer,
+        string tag, string? elementSlot, string? compareSlot)
+        => CreateOrderByQuery(source, keySelector, comparer, true, tag, elementSlot, compareSlot);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)", ComparisonType = "TKey", Compare = ComparisonUse.Key,
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
@@ -199,12 +211,24 @@ internal static partial class EnumerableModule
         => ToHashSetWithComparer(source, null, types, box, tag, null, null, null);
 
     [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::ThenBy(System.Linq.IOrderedEnumerable<T>, System.Func<T, TKey>)",
-        DifferentialCase = "language:audit/linq/ThenBy.cs")]
-    public static object? ThenBy(object? source, IInvocationCallback? keySelector)
-        => AppendOrdering(source, keySelector, null, false);
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, DifferentialCase = "language:audit/linq/ThenBy.cs")]
+    public static object? ThenBy(object? source, IInvocationCallback? keySelector, string tag, string? elementSlot)
+        => AppendOrdering(source, keySelector, null, false, tag, elementSlot, null);
+
+    [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::ThenBy(System.Linq.IOrderedEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IComparer<TKey>)",
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, Comparer = ComparerUse.Slots, DifferentialCase = "CollectionFactories.Order")]
+    public static object? ThenByWithComparer(object? source, IInvocationCallback? keySelector, object? comparer,
+        string tag, string? elementSlot, string? compareSlot)
+        => AppendOrdering(source, keySelector, comparer, false, tag, elementSlot, compareSlot);
 
     [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::ThenByDescending(System.Linq.IOrderedEnumerable<T>, System.Func<T, TKey>)",
-        DifferentialCase = "language:audit/linq/ThenBy.cs")]
-    public static object? ThenByDescending(object? source, IInvocationCallback? keySelector)
-        => AppendOrdering(source, keySelector, null, true);
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, DifferentialCase = "language:audit/linq/ThenBy.cs")]
+    public static object? ThenByDescending(object? source, IInvocationCallback? keySelector, string tag, string? elementSlot)
+        => AppendOrdering(source, keySelector, null, true, tag, elementSlot, null);
+
+    [Jazor(Op.Import, "generic<2> System.Linq.IOrderedEnumerable<T> System.Linq.Enumerable::ThenByDescending(System.Linq.IOrderedEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IComparer<TKey>)",
+        ComparisonType = "TKey", Compare = ComparisonUse.Ordering, Comparer = ComparerUse.Slots, DifferentialCase = "CollectionFactories.Order")]
+    public static object? ThenByDescendingWithComparer(object? source, IInvocationCallback? keySelector, object? comparer,
+        string tag, string? elementSlot, string? compareSlot)
+        => AppendOrdering(source, keySelector, comparer, true, tag, elementSlot, compareSlot);
 }

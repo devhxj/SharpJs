@@ -174,13 +174,11 @@ public sealed class BranchTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let value;
           let total = 0;
           do {
             total = total + x | 0;
-            value = x - 1 | 0;
-            x = value;
-          } while ((value | 0) > 0);
+            x = x - 1 | 0;
+          } while (x > 0);
           return total;
         }
 

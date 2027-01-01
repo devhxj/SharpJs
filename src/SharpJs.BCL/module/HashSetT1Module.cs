@@ -5,11 +5,21 @@ namespace SharpJs.BCL;
 /// <summary>HashSet 与字典共享键索引、槽位复用和枚举版本规则。</summary>
 /// <remarks>键规范化与比较由 <see cref="KeyCollectionModule"/> 的载体方法维护，接口模块对同一个载体走同一份实现。</remarks>
 [Jazor(Op.Allowed, "System.Collections.Generic.HashSet<T>", Carrier = ValueCarrier.Iterable)]
+[Jazor(Op.Allowed, "System.Collections.Generic.HashSet`1/AlternateLookup<T, TAlternate>")]
 [SharpJs.Web.Chunk("bcl/HashSetT1Module.js")]
 internal static class HashSetT1Module
 {
     private const string CopyCase = "language:collections/KeyCollectionCopy.cs";
     private const string CapacityCase = "language:collections/KeyCapacity.cs";
+
+    [Jazor(Op.Import, "generic<1> instance System.Collections.Generic.HashSet`1/AlternateLookup<string, System.ReadOnlySpan<char>> System.Collections.Generic.HashSet<string>::GetAlternateLookup()",
+        DifferentialCase = "CollectionFactories.Alternate")]
+    public static object Alternate(object? set) => KeyCollectionModule.CharacterLookup(set);
+
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.HashSet`1/AlternateLookup<string, System.ReadOnlySpan<char>>::Contains(System.ReadOnlySpan<char>)",
+        DifferentialCase = "CollectionFactories.Alternate")]
+    public static bool AlternateContains(object? lookup, object? key) =>
+        Contains(RuntimeModule.Deref(lookup), SpanModule.SpanToString(key), RuntimeModule.StringTypeName);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.HashSet<T>::.ctor(int32)",
         Context = ImportContext.Sequence, DifferentialCase = CapacityCase)]

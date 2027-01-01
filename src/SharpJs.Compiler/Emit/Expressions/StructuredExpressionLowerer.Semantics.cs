@@ -108,7 +108,8 @@ public static partial class JsEmitter
                     var arity = Member(saved, "arity");
                     Expression callback = Member(saved, "fn");
                     if (d.Boundary != null) callback = AdaptDelegate(imports, callback, arity, d.Boundary);
-                    return CreateDelegate(d, Child(0), callback, Member(saved, "key"), arity);
+                    return CreateDelegate(d, Child(0), callback, Member(saved, "key"), arity,
+                        KnownNonNull(instruction.Children[0]) ? null : Invoke(Member(Global("Object"), "hasOwn"), saved, Literal(InstanceMarker)));
                 case BoundNewArray a:
                     if (a.Access == ArrayAccess.Managed) return RenderArray(imports, a.Layout, arguments);
                     var length = a.Access == ArrayAccess.Direct ? Child(0) : imports.RuntimeCall(RuntimeOp.CheckArrayLength, Child(0));
@@ -121,12 +122,8 @@ public static partial class JsEmitter
                 case BoundArrayLength:
                     return Member(imports.RuntimeCall(RuntimeOp.NullCheck, Child(0)), "length");
                 case BoundLoadElem e:
-                    Expression raw = e.Access == ArrayAccess.Managed
-                        ? imports.RuntimeCall(RuntimeOp.LdElem, Child(0), Child(1), ExprBoolean(e.CloneStruct))
-                        : new MemberExpression(Child(0), Child(1), computed: true, optional: false);
-                    if (e.Access == ArrayAccess.Checked)
-                        raw = Logical(Operator.NullishCoalescing, raw, imports.RuntimeCall(RuntimeOp.ArrayBoundsFailure));
-                    return ReadElement(raw, e.CoerceKind);
+                    return ReadElement(imports.RuntimeCall(RuntimeOp.LdElem, Child(0), Child(1), ExprBoolean(e.CloneStruct)),
+                        e.CoerceKind);
                 case BoundStoreElem e:
                     return imports.RuntimeCall(RuntimeOp.StElem, Child(0), Child(1), e.CloneStruct ? Child(2) :
                         StoredValue(Child(2), e.Marshal, instruction.Children[2]), ExprBoolean(e.CloneStruct));

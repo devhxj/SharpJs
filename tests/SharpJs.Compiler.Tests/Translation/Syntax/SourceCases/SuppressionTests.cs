@@ -25,19 +25,13 @@ public sealed class SuppressionTests : SyntaxTest
         }
         """,
         """
-        import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
+        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ok" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ok" : "";
           try {
-            return _108a0cebdc4430d6(text);
+            return EnsureNotNull(text).length;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -77,12 +71,7 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ok" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ok" : "";
           try {
             return _c1eba4adc0194ef4(text, 0);
           } catch ($caught) {
@@ -123,14 +112,9 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ok" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ok" : "";
           try {
-            return (text ?? null) === null ? -1 : text.length;
+            return text?.length ?? -1;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -169,12 +153,7 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ok" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ok" : "";
           try {
             return (text ?? "z").length;
           } catch ($caught) {
@@ -215,14 +194,9 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let text;
-          if (x >= 0) {
-            text = x ? "ok" : "";
-          } else {
-            text = null;
-          }
+          const text = x < 0 ? null : x ? "ok" : "";
           try {
-            return (text ?? null) !== null && (text.length | 0) > 0 ? 1 : 0;
+            return text ? 1 : 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -258,25 +232,18 @@ public sealed class SuppressionTests : SyntaxTest
         """,
         """
         import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
           s = null;
           $lambda$Run$0() {
-            return _108a0cebdc4430d6(EnsureNotNull(this).s);
+            return EnsureNotNull(this.s).length;
           }
         }
 
         export function Run(x) {
           x |= 0;
-          let merged;
           const value = new Probe$Closure0_0;
-          if (x >= 0) {
-            merged = x ? "ok" : "";
-          } else {
-            merged = null;
-          }
-          value.s = merged;
+          value.s = x < 0 ? null : x ? "ok" : "";
           try {
             return value.$lambda$Run$0();
           } catch ($caught) {

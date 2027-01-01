@@ -20,6 +20,7 @@
     "Argument_InvalidFileModeAndAccessCombo": { "Arguments": ["mode", "access"] },
     "Arg_MustBePrimArray": {},
     "Argument_EmptyName": {},
+    "Argument_EncodingNotSupported": { "Arguments": ["name"], "Getter": "TextCodecs.Named" },
     "InvalidOperation_NotGenericType": {},
     "Format_BadBase64Char": {},
     "Arg_BogusIComparer": { "Arguments": ["comparer"] },
@@ -30,6 +31,21 @@
     "Argument_NullCharInPath": { "Getter": "ApplicationState.Paths" },
     "Arg_BasePathNotFullyQualified": { "Getter": "ApplicationState.Paths" },
     "ArgumentOutOfRange_RoundingDigits": { "Getter": "ApplicationState.Rounding" },
+    "ArgumentOutOfRange_Month": { "Getter": "CalendarDates.Arithmetic" },
+    "ArgumentOutOfRange_Bounds_Lower_Upper": { "Arguments": ["lower", "upper"], "Getter": "CalendarDates.Arithmetic" },
+    "ArgumentOutOfRange_Range": { "Arguments": ["lower", "upper"], "Getter": "CalendarDates.Calendars" },
+    "ArgumentOutOfRange_InvalidEraValue": { "Getter": "CalendarDates.Calendars" },
+    "ArgumentOutOfRange_BadYearMonthDay": { "Getter": "CalendarDates.Calendars" },
+    "ArgumentOutOfRange_BadHourMinuteSecond": { "Getter": "CalendarDates.Calendars" },
+    "ArgumentOutOfRange_Day": { "Arguments": ["lastDay", "month"], "Getter": "CalendarDates.Calendars" },
+    "ArgumentOutOfRange_CalendarRange": { "Arguments": ["lower", "upper"], "Getter": "CalendarDates.Calendars" },
+    "Argument_ResultCalendarRange": { "Arguments": ["lower", "upper"], "Getter": "CalendarDates.Calendars" },
+    "InvalidOperation_DateTimeParsing": { "Getter": "CalendarDates.Calendars" },
+    "InvalidOperation_CannotRestoreUnsuppressedFlow": {},
+    "InvalidOperation_CannotUseAFCOtherThread": {},
+    "InvalidOperation_AsyncFlowCtrlCtxMismatch": {},
+    "Arg_MustBeTimeSpan": { "Getter": "BoxedConversions.Compare" },
+    "Arg_MustBeRune": { "Getter": "BoxedConversions.Compare" },
     "AggregateException_ctor_DefaultMessage": {},
     "AggregateException_ctor_InnerExceptionNull": {},
     "Arithmetic_NaN": { "Getter": "FrameworkMessages.Read" },
@@ -51,6 +67,8 @@
     "InvalidOperation_IComparerFailed": {},
     "Argument_SpansMustHaveSameLength": {},
     "InvalidOperation_EnumFailedVersion": {},
+    "InvalidOperation_EnumNotStarted": { "Getter": "CollectionFactories.Segment" },
+    "InvalidOperation_EnumEnded": { "Getter": "CollectionFactories.Segment" },
     "InvalidOperation_EnumOpCantHappen": {},
     "Overflow_Int32": {},
     "Overflow_UInt32": {},
@@ -63,6 +81,9 @@
     "IO_StreamTooLong": { "Getter": "StreamOperations.Memory" },
     "ArgumentOutOfRange_SmallCapacity": { "Getter": "StreamOperations.Memory" },
     "NotSupported_MemStreamNotExpandable": { "Getter": "StreamOperations.Memory" },
+    "UnauthorizedAccess_MemStreamBuffer": { "Getter": "StreamOperations.Buffer" },
+    "ArgumentOutOfRange_NeedNonNegNum": { "Getter": "StreamOperations.WriteWindow" },
+    "Lazy_StaticInit_InvalidOperation": { "Getter": "CollectionFactories.Initialize" },
     "NotSupported_UnwritableStream": { "Getter": "StreamOperations.Memory" },
     "NotSupported_UnreadableStream": { "Getter": "ReflectionData.Copy" },
     "Argument_StreamNotReadable": { "Getter": "StreamText.Read" },
@@ -78,8 +99,12 @@
     "InvalidOperation_HandleIsNotPinned": {}
   },
   "System.Collections": {
+    "Arg_ArrayPlusOffTooSmall": { "Getter": "CollectionFactories.Sorted" },
+    "InvalidOperation_EnumFailedVersion": { "Member": "Collections_EnumFailedVersion", "Getter": "CollectionFactories.Sorted" },
+    "InvalidOperation_EnumOpCantHappen": { "Member": "Collections_EnumOpCantHappen", "Getter": "CollectionFactories.Sorted" },
     "ExternalLinkedListNode": { "Getter": "KeyOperations.Links" },
     "LinkedListEmpty": { "Getter": "KeyOperations.Links" },
+    "LinkedListNodeIsAttached": { "Getter": "CollectionFactories.TupleLinks" },
     "InvalidOperation_EmptyStack": {}
   },
   "System.IO.MemoryMappedFiles": {
@@ -91,6 +116,10 @@
     "ArgumentOutOfRange_PositiveOrDefaultCapacityRequired": {},
     "PlatformNotSupported_NamedMaps": {},
     "Argument_ReadAccessWithLargeCapacity": {}
+  },
+  "System.Net.Mail": {
+    "MailAddressInvalidFormat": { "Getter": "TextEditing.Address" },
+    "MailHeaderFieldInvalidCharacter": { "Arguments": ["character"], "Getter": "TextEditing.Address" }
   },
   "System.Net.Http": {
     "net_http_message_not_success_statuscode": { "Arguments": ["status"] },
@@ -109,7 +138,7 @@
   "System.Linq": {
     "MoreThanOneElement": {},
     "MoreThanOneMatch": {},
-    "NoElements": {},
+    "NoElements": { "Getter": "CollectionFactories.Average" },
     "NoMatch": {}
   }
 }

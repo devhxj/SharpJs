@@ -28,7 +28,8 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
         bool boundary = flow is not (null or Sequence or Operations or Choice or AssignValue or ReturnValue);
         if (boundary) known?.Clear();
         base.Visit(flow, scope);
-        if (boundary || flow is Choice) known?.Clear();
+        // 返回分支写入的局部已经由 VisitBranch 隔离，另一臂为空时测试后的常量仍支配后继。
+        if (boundary || flow is Choice choice && FlowSequence.ContinuingBranch(choice) == null) known?.Clear();
     }
 
     protected override void LoopJoin() => known?.Clear();
@@ -96,7 +97,7 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     Op: IrUnaryOp.Neg or IrUnaryOp.Not } unary, Children: [Instruction { Operation:
                         BoundLoadConst { Value: int operand } }] })
                 {
-                    parent.Children[i] = Literal(unary.Op == IrUnaryOp.Neg ? unchecked(-operand) : ~operand, child);
+                    parent.Children[i] = Instruction.Int32(unary.Op == IrUnaryOp.Neg ? unchecked(-operand) : ~operand, child);
                     function.Rewrites++;
                     continue;
                 }
@@ -104,13 +105,13 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     Children: [var left, Instruction { Operation: BoundLoadConst { Value: int right } }] }) continue;
                 if (left is Instruction { Operation: BoundLoadConst { Value: int first } } &&
                     Evaluate(operation.Op, first, right) is { } result)
-                    parent.Children[i] = Literal(result, child);
+                    parent.Children[i] = Instruction.Int32(result, child);
                 else if (right == 0 && operation.Op is IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Or or IrBinaryOp.Xor)
                     parent.Children[i] = Signed(left, child);
                 else if (operation.Op == IrBinaryOp.Mul && right == 1)
                     parent.Children[i] = Signed(left, child);
                 else if (operation.Op is IrBinaryOp.Mul or IrBinaryOp.And && right == 0 && SemanticHelper.IsPure(left.Flags))
-                    parent.Children[i] = Literal(0, child);
+                    parent.Children[i] = Instruction.Int32(0, child);
                 else if (operation.Op is IrBinaryOp.Add or IrBinaryOp.Sub &&
                     left is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add or IrBinaryOp.Sub } inner,
                         Children: [var input, Instruction { Operation: BoundLoadConst { Value: int offset } }] })
@@ -121,16 +122,13 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     parent.Children[i] = sum == 0
                         ? Signed(input, child)
                         : new Instruction(operation with { Op = subtract ? IrBinaryOp.Sub : IrBinaryOp.Add },
-                            StackType.Int32, [input, Literal(subtract ? -sum : sum, child)], child.Origin);
+                            StackType.Int32, [input, Instruction.Int32(subtract ? -sum : sum, child)], child.Origin);
                 }
                 else continue;
                 function.Rewrites++;
             }
         }
     }
-
-    private static Instruction Literal(int value, ILInstruction source) =>
-        new(new BoundLoadConst(StackType.Int32, value), StackType.Int32, [], source.Origin);
 
     private static Instruction Signed(ILInstruction value, ILInstruction source) =>
         new(new BoundConv(StackType.Int32, IrConvKind.I4, StackType.Int32), StackType.Int32, [value], source.Origin);

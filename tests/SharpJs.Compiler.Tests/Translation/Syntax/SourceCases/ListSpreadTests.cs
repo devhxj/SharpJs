@@ -85,13 +85,13 @@ public sealed class ListSpreadTests : SyntaxTest
           const value6 = WithCapacity(value, "System.Collections.Generic.List<System.Int32>", "System.Int32");
           SetCount(value6, value, 0);
           const value2 = AsSpan(value6);
-          GetSpanItemReference(value2, 0).set(value7 | 0);
+          GetSpanItemReference(value2, 0).set(value7);
           const value3 = SpanFromArray(array);
           CopySpanTo(value3, SliceSpan(value2, 1, GetSpanLength(value3)));
           const reference = GetSpanItemReference(value2, 1 + GetSpanLength(value3) | 0);
           const value5 = x;
           x = value5 + 1 | 0;
-          reference.set(value5 | 0);
+          reference.set(value5);
           let total = x;
           const value4 = Clone(GetCollectionEnumerator(value6));
           try {
@@ -299,13 +299,13 @@ public sealed class ListSpreadTests : SyntaxTest
           const value6 = WithCapacity(value, "System.Collections.Generic.List<System.Int32>", "System.Int32");
           SetCount(value6, value, 0);
           const value2 = AsSpan(value6);
-          GetSpanItemReference(value2, 0).set(value7 | 0);
+          GetSpanItemReference(value2, 0).set(value7);
           let value3 = AsSpan(value8);
           CopySpanTo(value3, SliceSpan(value2, 1, GetSpanLength(value3)));
           const reference = GetSpanItemReference(value2, 1 + GetSpanLength(value3) | 0);
           const value5 = x;
           x = value5 + 1 | 0;
-          reference.set(value5 | 0);
+          reference.set(value5);
           let total = x;
           let value4 = Clone(GetCollectionEnumerator(value6));
           try {
@@ -742,20 +742,19 @@ public sealed class ListSpreadTests : SyntaxTest
           }
           const value7 = x;
           x = value7 + 1 | 0;
-          const array = merged;
-          const value = 2 + EnsureNotNull(array).length | 0;
+          const value = 2 + EnsureNotNull(merged).length | 0;
           const value6 = WithCapacity(value, "System.Collections.Generic.List<System.Int32>", "System.Int32");
           SetCount(value6, value, 0);
           const value2 = AsSpan(value6);
-          GetSpanItemReference(value2, 0).set(value7 | 0);
-          value3 = SpanFromArray(array);
+          GetSpanItemReference(value2, 0).set(value7);
+          value3 = SpanFromArray(merged);
           CopySpanTo(CreateReference(() => value3, $v => {
             value3 = $v;
           }), SliceSpan(value2, 1, GetSpanLength(value3)));
           const reference = GetSpanItemReference(value2, 1 + GetSpanLength(value3) | 0);
           const value5 = x;
           x = value5 + 1 | 0;
-          reference.set(value5 | 0);
+          reference.set(value5);
           let total = x;
           const value4 = Clone(GetCollectionEnumerator(value6));
           try {
@@ -907,48 +906,47 @@ public sealed class ListSpreadTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value8 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value8, x, "System.Int32");
-          Add(value8, 1, "System.Int32");
-          Add(value8, 2, "System.Int32");
-          Add(value8, x, "System.Int32");
-          const value = 3;
-          const value2 = 1 + (Count(value8) + Count(value8)) | 0;
-          const value3 = WithCapacity(value2, "System.Collections.Generic.List<System.Int32>", "System.Int32");
-          SetCount(value3, value2, 0);
-          const value4 = AsSpan(value3);
+          const value7 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value7, x, "System.Int32");
+          Add(value7, 1, "System.Int32");
+          Add(value7, 2, "System.Int32");
+          Add(value7, x, "System.Int32");
+          const value = 1 + (Count(value7) + Count(value7)) | 0;
+          const value2 = WithCapacity(value, "System.Collections.Generic.List<System.Int32>", "System.Int32");
+          SetCount(value2, value, 0);
+          const value3 = AsSpan(value2);
           let total2 = 0;
-          let result = Clone(GetCollectionEnumerator(value8));
+          let result = Clone(GetCollectionEnumerator(value7));
           try {
             while (MoveNextCollectionEnumerator(result)) {
-              const value5 = GetCollectionEnumeratorCurrent(result);
-              GetSpanItemReference(value4, total2).set(value5 | 0);
+              const value4 = GetCollectionEnumeratorCurrent(result);
+              GetSpanItemReference(value3, total2).set(value4 | 0);
               total2 = total2 + 1 | 0;
             }
           } finally {
             DisposeCollectionEnumerator(result);
           }
-          GetSpanItemReference(value4, total2).set(value);
+          GetSpanItemReference(value3, total2).set(3);
           let total3 = total2 + 1 | 0;
-          result = Clone(GetCollectionEnumerator(value8), result);
+          result = Clone(GetCollectionEnumerator(value7), result);
           try {
             while (MoveNextCollectionEnumerator(result)) {
-              const value7 = GetCollectionEnumeratorCurrent(result);
-              GetSpanItemReference(value4, total3).set(value7 | 0);
+              const value6 = GetCollectionEnumeratorCurrent(result);
+              GetSpanItemReference(value3, total3).set(value6 | 0);
               total3 = total3 + 1 | 0;
             }
           } finally {
             DisposeCollectionEnumerator(result);
           }
           let total = x;
-          let value6 = Clone(GetCollectionEnumerator(value3));
+          let value5 = Clone(GetCollectionEnumerator(value2));
           try {
-            while (MoveNextCollectionEnumerator(value6)) {
-              total = total * 7 + GetCollectionEnumeratorCurrent(value6) | 0;
+            while (MoveNextCollectionEnumerator(value5)) {
+              total = total * 7 + GetCollectionEnumeratorCurrent(value5) | 0;
             }
             return total;
           } finally {
-            DisposeCollectionEnumerator(value6);
+            DisposeCollectionEnumerator(value5);
           }
         }
 
@@ -995,7 +993,7 @@ public sealed class ListSpreadTests : SyntaxTest
           const value2 = WithCapacity(value, "System.Collections.Generic.List<System.Int32>", "System.Int32");
           SetCount(value2, value, 0);
           const value3 = AsSpan(value2);
-          GetSpanItemReference(value3, 0).set(value8 | 0);
+          GetSpanItemReference(value3, 0).set(value8);
           let total2 = 1;
           let value4 = Clone(GetCollectionEnumerator(value9));
           try {
@@ -1010,7 +1008,7 @@ public sealed class ListSpreadTests : SyntaxTest
           const reference = GetSpanItemReference(value3, total2);
           const value7 = x;
           x = value7 + 1 | 0;
-          reference.set(value7 | 0);
+          reference.set(value7);
           let total = x;
           let value6 = Clone(GetCollectionEnumerator(value2));
           try {

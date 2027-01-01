@@ -139,31 +139,43 @@ internal static partial class UnsafeModule
             WriteStorage(state.Window, state.Offset, state.Output, value);
             return null;
         }
+        var view = Snapshot(state, state.Offset, state.Output.Size, write);
         int size = state.Input.Size;
-        int first = state.Offset / size;
         int start = state.Offset % size;
+        if (!write) return ReadStorage(view, start, state.Output, raw: true);
+        WriteStorage(view, start, state.Output, value, raw: true);
+        int first = state.Offset / size;
         int count = (start + state.Output.Size + size - 1) / size;
         var array = state.Array;
         bool scalar = JsRuntime.IsNullish(array);
+        for (int i = 0; i < count; i++)
+        {
+            var item = ReadStorage(view, i * size, state.Input, raw: true);
+            if (scalar) JsRuntime.InvokeMethod1(state.Source, "set", item);
+            else ArrayModule.WriteElement(array, first + i, MetadataModule.Read(array).CopyElements, item);
+        }
+        return null;
+    }
+
+    /// <summary>一次收集字节区间覆盖的完整源元素。临时视图不关联固定地址，可直接读写原始位。</summary>
+    private static object Snapshot(ReinterpretedAddress state, int offset, int length, bool write)
+    {
+        int size = state.Input.Size;
+        int first = offset / size;
+        int count = (offset % size + length + size - 1) / size;
+        var array = state.Array;
+        bool scalar = JsRuntime.IsNullish(array);
         bool text = JsRuntime.Equal(JsRuntime.TypeOf(array), "string");
-        if (state.Offset < 0 || first + count > (scalar ? 1 : JsRuntime.Length(array)))
+        if (offset < 0 || first + count > (scalar ? 1 : JsRuntime.Length(array)))
             throw new IndexOutOfRangeException();
         if (write && text) throw new NotSupportedException("ReadOnlySpan<char> is read-only.");
         var view = TemporaryWindow(count * size);
         for (int i = 0; i < count; i++)
         {
             var source = scalar ? RuntimeModule.Deref(state.Source) : ArrayModule.ReadElement(array, first + i, text);
-            WriteStorage(view, i * size, state.Input, source);
+            WriteStorage(view, i * size, state.Input, source, raw: true);
         }
-        if (!write) return ReadStorage(view, start, state.Output);
-        WriteStorage(view, start, state.Output, value);
-        for (int i = 0; i < count; i++)
-        {
-            var item = ReadStorage(view, i * size, state.Input);
-            if (scalar) JsRuntime.InvokeMethod1(state.Source, "set", item);
-            else ArrayModule.WriteElement(array, first + i, MetadataModule.Read(array).CopyElements, item);
-        }
-        return null;
+        return view;
     }
 }
 

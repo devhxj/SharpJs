@@ -79,6 +79,8 @@ internal sealed class LdLoc(ILVariable variable, SourcePosition? origin = null) 
 {
     public ILVariable Variable { get; set; } = variable;
     public bool NonNull { get; set; }
+    /// <summary>此读取在所有分支完成赋值之后，且不会再遇到该槽的另一写点。赋值本身仍可能是 null。</summary>
+    public bool AfterJoin { get; set; }
     public string? TestedType { get; set; }
     public bool IsAddress { get; init; }
     public override InstructionFlags DirectFlags => InstructionFlags.MayReadLocals;
@@ -97,6 +99,9 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     : ILInstruction(type, origin)
 {
     public BoundOperation Operation { get; private set; } = operation;
+    /// <summary>替换整型表达式时保留原指令的源码位置。</summary>
+    internal static Instruction Int32(int value, ILInstruction site) =>
+        new(new BoundLoadConst(StackType.Int32, value), StackType.Int32, [], site.Origin);
     /// <summary>只有已验证结果协议的改写才可承诺引用结果非空。</summary>
     internal bool NonNullResult { get; set; }
 
@@ -203,4 +208,16 @@ internal sealed class Transfer(TransferKind end, ILInstruction[] children, Sourc
     public TransferKind End { get; } = end;
     public override ILInstruction[] Children { get; } = children;
     public override InstructionFlags DirectFlags => InstructionFlags.MayBranch;
+
+    /// <summary>ILSpy 有时先把比较物化为 0/1 再反向测试。沿每次测试的极性还原真实条件。</summary>
+    internal (Transfer Test, bool Positive) UnderlyingCondition(bool positive)
+    {
+        var test = this;
+        while (test is { End: Predicate predicate, Children: [ComparisonValue { Children: [Transfer inner] }] })
+        {
+            positive = predicate.BranchWhenTrue == positive;
+            test = inner;
+        }
+        return (test, positive);
+    }
 }

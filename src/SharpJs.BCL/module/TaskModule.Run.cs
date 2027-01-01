@@ -1,4 +1,3 @@
-using System.Threading.Tasks.Sources;
 using SharpJs.BCL.Contracts;
 using SharpJs.Web;
 
@@ -95,13 +94,6 @@ internal static partial class TaskModule
         }
     }
 
-    // 读完成记录方能区分取消和异常，并保留嵌套 Task 的 CLR 返回值及 WhenAll 的完整异常集。
-    private static void FinishScheduled(Scheduled work, object? inner)
-    {
-        var completion = Completion(inner);
-        if (completion.Status == ValueTaskSourceStatus.Succeeded)
-            CompleteTask(work.Task, completion.Result, work.Projection);
-        else
-            FailTask(work.Task, completion.Error, completion.Status == ValueTaskSourceStatus.Canceled, completion.Errors);
-    }
+    private static void FinishScheduled(Scheduled work, object? inner) =>
+        ForwardCompletion(inner, work.Task, work.Projection);
 }

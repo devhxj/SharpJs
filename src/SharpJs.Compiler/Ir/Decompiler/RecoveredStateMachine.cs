@@ -15,7 +15,8 @@ internal sealed record RecoveredStateMachine(ILAstMethodResult Body, MethodDefin
     IReadOnlyList<RecoveredStateMachine.Region> Regions)
 {
     internal sealed record Region(MethodDefinitionHandle Method, IL.ILInstruction? Cleanup,
-        IReadOnlyDictionary<IL.ILInstruction, IlInstruction> Sites)
+        IReadOnlyDictionary<IL.ILInstruction, IlInstruction> Sites,
+        IReadOnlyDictionary<IL.MatchInstruction, IL.ILInstruction[]> Patterns)
     {
         internal IReadOnlySet<int> Offsets { get; } = Sites.Values.Select(s => s.Offset).ToHashSet();
     }
@@ -192,11 +193,26 @@ internal sealed record RecoveredStateMachine(ILAstMethodResult Body, MethodDefin
         IEnumerable<IL.ILInstruction> group, TypeParameterSubstitution substitution)
     {
         var sites = new Dictionary<IL.ILInstruction, IlInstruction>(ReferenceEqualityComparer.Instance);
+        var patterns = new Dictionary<IL.MatchInstruction, IL.ILInstruction[]>(ReferenceEqualityComparer.Instance);
         // 每个节点通常只覆盖一条指令。按起点和种类索引，避免对循环展开或大量 yield
         // 的方法反复扫描同类操作。仅内联扩大范围时需要查询其中的其他起点。
         var original = input.Tree.OriginalRanges.ToLookup(pair => (pair.Key.OpCode, pair.Value.Start), pair => pair.Value.End);
         foreach (var node in group)
         {
+            // 合成模式本身没有对应的 CIL。保留原节点身份以便多个同类型模式共享站点，
+            // 并让可达性、异步方法的站点筛选和闭合验证看到同一批类型操作。
+            if (node is IL.MatchInstruction { CheckType: true } pattern)
+            {
+                var matches = input.Tree.PatternSites(pattern, substitution).ToArray();
+                if (matches.Length == 0) return null;
+                foreach (var match in matches)
+                {
+                    if (input.Body.InstructionEndingAt(match.End) is not { } instruction) return null;
+                    sites.TryAdd(match.Node, instruction);
+                }
+                patterns.Add(pattern, [.. matches.Select(match => match.Node)]);
+                continue;
+            }
             // ILSpy 将值类型的原位构造写成 stobj(address, newobj(...))，将 initobj 写成
             // stobj(address, default)。子值没有独立范围，被内联后范围也可能归 stloc 或 yield 所有。
             var owner = node is IL.NewObj or IL.DefaultValue && node.ILRangeIsEmpty &&
@@ -232,7 +248,7 @@ internal sealed record RecoveredStateMachine(ILAstMethodResult Body, MethodDefin
             // ILSpy 合成的无范围地址在上方已跳过，其成员由外层读写核对。
             else if (member != null || node is IL.Throw) return null;
         }
-        return new(input.Tree.Method, cleanup, sites);
+        return new(input.Tree.Method, cleanup, sites, patterns);
     }
 }
 
@@ -256,6 +272,14 @@ internal sealed class StateMachineBindings(RecoveredStateMachine iterator, Sourc
 
     internal Dictionary<IL.ILInstruction, (BoundMethod Source, int Offset, BoundOperation[] Operations)> Sites { get; } =
         new(ReferenceEqualityComparer.Instance);
+
+    internal IEnumerable<BoundOperation[]> PatternSites(IL.MatchInstruction pattern)
+    {
+        foreach (var region in iterator.Regions)
+            if (region.Patterns.TryGetValue(pattern, out var nodes))
+                foreach (var node in nodes)
+                    if (Sites.TryGetValue(node, out var site)) yield return site.Operations;
+    }
 
     internal IEnumerable<BoundOperation[]> Operations =>
         Sites.Values.Select(site => site.Operations).Concat(Storage.Values).Concat(Method.TreeOperations)

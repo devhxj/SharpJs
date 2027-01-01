@@ -338,7 +338,12 @@ public sealed class ILAstPipelineTests : TranslationTest
         var binding = Assert.IsType<Ast.VariableDeclaration>(iteration.Left);
         Assert.Equal(VariableDeclarationKind.Const, binding.Kind);
         var item = Assert.IsType<Ast.Identifier>(Assert.Single(binding.Declarations).Id);
-        Assert.Equal("array", Assert.IsType<Ast.Identifier>(iteration.Right).Name);
+        var source = Assert.IsType<Ast.ArrayExpression>(iteration.Right);
+        Assert.Collection(source.Elements,
+            first => Assert.Equal("first", Assert.IsType<Ast.Identifier>(first).Name),
+            second => Assert.Equal("second", Assert.IsType<Ast.Identifier>(second).Name));
+        Assert.DoesNotContain(Descendants(functions["SumArray"]).OfType<Ast.Identifier>(),
+            id => id.Name == "Int32Array");
         Assert.Single(Descendants(iteration.Body).OfType<Ast.Identifier>(), id => id.Name == item.Name);
         var indexed = Assert.Single(functions["IndexedArray"].Body.ChildNodes.OfType<Ast.ForStatement>());
         var read = Assert.Single(Descendants(indexed.Body).OfType<Ast.MemberExpression>(), member => member.Computed);

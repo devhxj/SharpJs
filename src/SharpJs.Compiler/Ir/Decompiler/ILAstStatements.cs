@@ -185,8 +185,10 @@ internal sealed partial class ILAstTranslation
                             i++;
                             continue;
                         }
+                        // 共享后继会在这个块之后追加代码。此处的 continue 必须跨过它，
+                        // 只有完整词法循环的末尾才可以把跳转消成自然落入。
                         if (inst is IL.Branch tail && i == instructions.Count - 1 && scopes.TryPeek(out var scope) &&
-                            tail.TargetBlock == scope.Continue && block == scope.Body)
+                            tail.TargetBlock == scope.Continue && block == scope.Body && !sharedRegions.Contains(scope.Container))
                         {
                             owner.visited.Add(nameof(IL.Branch));
                             continue;

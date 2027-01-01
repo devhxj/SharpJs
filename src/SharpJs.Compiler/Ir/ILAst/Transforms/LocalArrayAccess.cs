@@ -24,7 +24,8 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         (_parameters ??= []).Add(parameter, (layout, minimum));
 
     internal static bool ElementAccess(ILInstruction use) => use is Instruction
-        { Operation: BoundLoadElem or BoundStoreElem or BoundArrayLength };
+        { Operation: BoundLoadElem or BoundPostfixElement or BoundStoreElem or BoundArrayLength or
+            BoundRuntimeCall { Operation: RuntimeOp.CheckArrayIndex } };
 
     /// <summary>共享空向量的元素布局可由已绑定的闭合工厂确定。身份是否可消去仍由所有读点决定。</summary>
     internal static IrArrayLayout? EmptyLayout(ILInstruction value) => value is Instruction
@@ -45,6 +46,7 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         foreach (var array in candidates) OptimizeAllocation(array);
         CompleteMaterializations(candidates);
         if (_origins.Count > 0 && VectorInitializer.Complete(function)) new VariableAnalysis(function).Recount();
+        _entryChecks?.Apply(function);
     }
 
     private Instruction? Origin(ILInstruction value) => value switch
@@ -73,54 +75,38 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
     protected override void VisitForBody(For loop, Scope scope)
     {
         if (Int32Range.Iterations(loop, _counters) is { } range) (_counters ??= [])[loop.Start.Variable!] = range;
-        if (LoopRecovery.ArrayLimit(loop) is { } limit && Origin(limit) is { } array)
-            WithLimit(loop.Start.Variable!, array, () => Visit(loop.Body, scope));
+        if (LoopRecovery.ArrayLimit(loop) is { } limit)
+        {
+            if (loop.Start.Variable!.LoopScoped && !ReferenceFacts.NonNull(limit) && VectorStorage(limit) != null)
+                (_entryChecks ??= new()).Add(loop, limit);
+            WithLimit(loop.Start.Variable!, limit, () => Visit(loop.Body, scope));
+        }
         else Visit(loop.Body, scope);
         _counters?.Remove(loop.Start.Variable!);
     }
 
     protected override void WithFact(Transfer test, bool positive, Action visit)
     {
-        if (test is { End: Predicate predicate, Children: [var length] } &&
-            predicate.BranchWhenTrue == positive && LengthOf(length) is { } nonEmpty)
+        if (LengthFacts.Minimum(test, positive) is { Minimum: > 0 } bound &&
+            LengthFacts.VectorReceiver(bound.Value) is { } array)
         {
-            bool added = (_nonEmpty ??= []).Add(nonEmpty);
-            visit();
-            if (added) _nonEmpty.Remove(nonEmpty);
+            WithLimit(null, array, visit, bound.Minimum);
             return;
         }
-        // (uint)i < (uint)array.Length 同时排除了负数。普通有符号比较不能单独证明下界。
-        if (test is { End: Comparison { OperandType: StackType.Int32 } cmp, Children: [var left, var right] })
+        if (Int32Range.CheckedIndex(test, positive) is (var index, var limit, true) &&
+            LengthFacts.Vector(limit) is LdLoc { IsAddress: false } receiver)
         {
-            if (cmp.Kind == (positive ? IrCmpKind.GtUn : IrCmpKind.LeUn))
-                (left, right) = (right, left);
-            else if (cmp.Kind != (positive ? IrCmpKind.LtUn : IrCmpKind.GeUn))
-            {
-                visit();
-                return;
-            }
-            if (left is LdLoc { IsAddress: false, Variable: { AddressCount: 0 } index } &&
-                (index.Kind == VariableKind.Parameter ? index.StoreCount == 0 : index.IsSingleDefinition && index.DeclareAtStore) &&
-                right is Instruction { Operation: BoundConv { Kind: IrConvKind.I4 or IrConvKind.U4 },
-                    Children: [Instruction { Operation: BoundArrayLength, Children: [LdLoc receiver] }] } &&
-                Origin(receiver) is { } array)
-            {
-                WithLimit(index, array, visit);
-                return;
-            }
+            WithLimit(index, receiver, visit);
+            return;
         }
         visit();
-    }
-
-    private void WithLimit(ILVariable index, Instruction array, Action visit)
-    {
-        bool added = _limits.Add((index, array));
-        visit();
-        if (added) _limits.Remove((index, array));
     }
 
     protected override void Read(ILInstruction instruction, Scope scope)
     {
+        if (instruction is Instruction { Operation: BoundLoadElem or BoundStoreElem or BoundArrayElemRef or
+            BoundRuntimeCall { Operation: RuntimeOp.CheckArrayIndex } }) _positionsSeen++;
+        if (_guard != null) ObserveGuardedAccess(instruction);
         if (ReadConditional(instruction, scope)) return;
         if (instruction is ContainerValue region) Visit(region.Body, scope);
         // 紧邻取址的 ldind.ref 在同一位置执行范围检查。只有实际元素和地址类型相同，
@@ -130,7 +116,7 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             Origin(target) is { Operation: BoundNewArray { Layout.HasReferenceElements: true } reference } &&
             ReferenceFacts.ExactAddress(function, reference.Layout, addressOp))
         {
-            read.Rewrite(new BoundLoadElem(StackType.Object, false, addressOp.LoadCoercion), cell.Children);
+            read.Rewrite(new BoundLoadElem(StackType.Object, false, addressOp.Storage.LoadCoercion), cell.Children);
             function.Rewrites++;
         }
         foreach (var child in instruction.Children) Read(child, scope);
@@ -160,9 +146,8 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             _parameters.TryGetValue(input.Variable, out var parameter) && instruction is Instruction access && ElementAccess(access))
         {
             input.NonNull = true;
-            if (access.Operation is not BoundArrayLength)
-                RewriteElement(access, parameter.Layout, Int32Range.Of(access.Children[1]) is { Min: >= 0 } range &&
-                    range.Max < parameter.Minimum);
+            if (access.Operation is BoundLoadElem or BoundStoreElem)
+                RewriteElement(access, parameter.Layout, WithinMinimum(access.Children[1], parameter.Minimum));
             return;
         }
         if (Origin(receiver) is not { } array) return;
@@ -195,13 +180,13 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         if (observation || instruction is not Instruction use || use.Operation is BoundArrayLength ||
             !ReferenceFacts.NonNull(receiver)) return;
         var subscript = use.Children[1];
-        bool inRange = InBounds(array, subscript) ||
-            subscript is LdLoc counter && _limits.Contains((counter.Variable, array));
+        bool inRange = InBounds(array, subscript);
         // 分配点的长度只对未传出的引用保持有效。宿主可能对普通数组执行 pop，
         // 也可能转移 TypedArray 的缓冲区。等所有别名检查完毕再省掉边界检查。
-        bool endpoint = !inRange && _nonEmpty?.Contains(array) == true && IsEndpoint(array, subscript);
-        if ((inRange || endpoint) && receiver is LdLoc)
-            (_bounded ??= []).Add((array, use, layout, endpoint));
+        bool fromEnd = false;
+        if (!inRange) inRange = InGuardedRange(array, subscript, out fromEnd);
+        if (inRange && receiver is LdLoc)
+            (_bounded ??= []).Add((array, use, layout, fromEnd));
         else RewriteElement(use, layout, inRange);
     }
 
@@ -212,10 +197,14 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             ? Int32Range.Of(subscript, counters: counters) is { Min: >= 0 } offset && offset.Max < allocation.InitializerCount
             : Int32Range.InBounds(array.Children[0], subscript, counters);
 
-    private bool InBounds(Instruction array, ILInstruction subscript) => array.Operation is BoundNewArray allocation
-        ? InBounds(array, allocation, subscript, _counters)
-        : _slices != null && _slices.TryGetValue(array, out var slice) &&
-            Int32Range.Of(subscript, counters: _counters) is { Min: >= 0 } range && range.Max < slice.End - slice.Start;
+    private bool InBounds(Instruction array, ILInstruction subscript) =>
+        subscript is LdLoc counter && _limits.Contains((counter.Variable, array)) ||
+        (array.Operation is BoundNewArray allocation
+            ? InBounds(array, allocation, subscript, _counters)
+            : _slices != null && _slices.TryGetValue(array, out var slice) && WithinMinimum(subscript, slice.End - slice.Start));
+
+    private bool WithinMinimum(ILInstruction index, int minimum) =>
+        Int32Range.Of(index, counters: _counters) is { Min: >= 0 } range && range.Max < minimum;
 
     private void RewriteElement(Instruction use, IrArrayLayout layout, bool inRange)
     {

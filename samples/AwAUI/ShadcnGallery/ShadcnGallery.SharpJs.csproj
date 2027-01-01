@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <SampleName>ShadcnGallery</SampleName>
+  </PropertyGroup>
+  <ItemGroup>
+    <BrowserAsset Include="$(Upstream)/samples/ShadcnGallery/ShadcnGallery/THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+  <Import Project="../Browser.targets" />
+</Project>

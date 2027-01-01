@@ -462,7 +462,7 @@ public sealed class AsyncDisposalTests : SyntaxTest
               await 0;
             } finally {
               if (a !== null) {
-                const awaiter = GetAwaiter(EnsureNotNull(a).DisposeAsync());
+                const awaiter = GetAwaiter(a.DisposeAsync());
                 if (!IsAwaiterCompleted(awaiter)) {
                   try {
                     await awaiter.$task;

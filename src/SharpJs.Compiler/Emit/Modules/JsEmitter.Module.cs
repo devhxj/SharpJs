@@ -55,6 +55,8 @@ public static partial class JsEmitter
             if (worker != null) worker.Startup.Add(new NonSpecialExpressionStatement(Assign(entry, arrow)));
         }
         var registrationPoint = output.Count;
+        foreach (var key in plan.ModuleConstructors)
+            AddInitializer(InitializeType(plan.Imports.TypeName(key)));
         foreach (var statement in plan.TypeInitializers) AddInitializer(statement);
 
         void AddField(FieldPlan field)
@@ -90,7 +92,7 @@ public static partial class JsEmitter
         }
 
         var hasBody = plan.Fields.Count > 0 || plan.Initializers.Count != 0 || plan.HasTopLevelAwait ||
-            plan.StaticDefaults.Count != 0 || plan.TypeInitializers.Count != 0;
+            plan.StaticDefaults.Count != 0 || plan.ModuleConstructors.Count != 0 || plan.TypeInitializers.Count != 0;
         foreach (var cctor in plan.Initializers)
         {
             var wait = worker == null && plan.HasTopLevelAwait && cctor == plan.Initializers[^1];
@@ -148,7 +150,9 @@ public static partial class JsEmitter
         plan.Imports.WriteEnumTables(output);
         plan.Imports.WriteStorageDescriptors(output);
         var document = output.Build(plan.ModulePath, plan.HasTopLevelAwait, globalModule);
-        if (!plan.IsEntry || plan.HasInitializer || plan.Fields.Count == 0) return document;
+        // 自举模块也可能在循环中被其他模块的顶层语句提前调用。没有可观察初始化器时，
+        // 其未导出的私有零值与应用入口使用同一份提前初始化证明。
+        if (plan.HasInitializer || plan.Fields.Count == 0) return document;
         var defaults = plan.Fields.Where(field => !field.IsPublic && !field.IsLiteral && !field.IsStruct &&
             requiredExports?.Contains(field.JsName) != true).Select(field => field.JsName).ToHashSet(StringComparer.Ordinal);
         return defaults.Count == 0 ? document : document with { PrivateDefaults = defaults };

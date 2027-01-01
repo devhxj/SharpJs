@@ -366,8 +366,7 @@ public sealed class DispatchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const result = x >= 0 ? new B(x) : A.$new();
-          return IsInstance(result, "Probe/B")?.N ?? 7;
+          return IsInstance(x >= 0 ? new B(x) : A.$new(), "Probe/B")?.N ?? 7;
         }
 
         """u8,

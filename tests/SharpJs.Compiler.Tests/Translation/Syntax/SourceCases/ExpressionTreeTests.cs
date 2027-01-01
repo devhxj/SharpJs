@@ -69,8 +69,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => y + value2.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -144,8 +143,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => (y | 0) > 0 ? value2.x : 0 - value2.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -231,8 +229,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => Math.Max$23282dbc94dbd584(value2.x, y), "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -322,14 +319,13 @@ public sealed class ExpressionTreeTests : SyntaxTest
           const value2 = new Probe$Closure0_0;
           value2.x = x;
           const value = CreateDelegate({}, y => {
-            const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-            SetArrayElement(array2, 0, value2.x | 0, false);
-            SetArrayElement(array2, 1, y | 0, false);
-            return Sum(Select(array2, CreateDelegate({}, v => v + y | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1)));
+            const array = CreateArray(Int32Array, 2, "System.Int32", null);
+            SetArrayElement(array, 0, value2.x | 0, false);
+            SetArrayElement(array, 1, y | 0, false);
+            return Sum(Select(array, CreateDelegate({}, v => v + y | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1)));
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -403,8 +399,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => value2.x + y & 255, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -492,14 +487,13 @@ public sealed class ExpressionTreeTests : SyntaxTest
           const value2 = new Probe$Closure0_0;
           value2.x = x;
           const value = CreateDelegate({}, y => {
-            const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-            SetArrayElement(array2, 0, value2.x | 0, false);
-            SetArrayElement(array2, 1, 3, false);
-            return GetArrayElement(array2, y & 1, false) | 0;
+            const array = CreateArray(Int32Array, 2, "System.Int32", null);
+            SetArrayElement(array, 0, value2.x | 0, false);
+            SetArrayElement(array, 1, 3, false);
+            return GetArrayElement(array, y & 1, false) | 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -629,8 +623,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return box.get_N();
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -704,8 +697,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => (y | 0) > 0 ? y : value2.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -781,8 +773,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => (y | 0) !== 0 && DivideInt32(value2.x, y) > 0 ? 1 : 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -864,8 +855,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return ((value3 ?? null) === null ? null : (value2 ?? null) === null ? null : value3 + value2 | 0) ?? 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -941,8 +931,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => MultiplyCheckedInt32(value2.x, y), "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -965,7 +954,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -984,8 +973,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           x |= 0;
           const value4 = new Probe$Closure0_0;
           value4.x = x;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          value4.f = callback;
+          value4.f = BindDelegate(value4, value4.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           const value = CreateDelegate({}, y => {
             const f = value4.f;
             const value3 = y;
@@ -1021,7 +1009,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { BindDelegate, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1040,16 +1028,14 @@ public sealed class ExpressionTreeTests : SyntaxTest
           x |= 0;
           const value3 = new Probe$Closure0_0;
           value3.x = x;
-          const callback = CreateDelegate(value3, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          value3.f = callback;
+          value3.f = BindDelegate(value3, value3.$lambda$Run$0, "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>");
           const value = CreateDelegate({}, y => {
             const f = value3.f;
             const value2 = y;
             return EnsureNotNull(f)(value2) + value3.x | 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -1125,8 +1111,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => IsInstance(Box("System.Int32", y, true), "System.Int32") === null ? y : value2.x, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;
@@ -1200,8 +1185,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value2.x = x;
           const value = CreateDelegate({}, y => value2.x << y ^ y, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
-          const array = Int32Array.of(-1, 0, 1);
-          for (const item of array) {
+          for (const item of [-1, 0, 1]) {
             total = total * 5 + value(item) | 0;
           }
           return total;

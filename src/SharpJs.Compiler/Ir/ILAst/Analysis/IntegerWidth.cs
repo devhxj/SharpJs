@@ -56,7 +56,7 @@ internal static class IntegerWidth
         static (ILInstruction Value, bool? ZeroExtended)? Operand(ILInstruction value)
         {
             if (Constant(value) is { } n and >= int.MinValue and <= uint.MaxValue)
-                return (Literal(unchecked((int)n), value), n is >= 0 and <= int.MaxValue ? null : n > int.MaxValue);
+                return (Instruction.Int32(unchecked((int)n), value), n is >= 0 and <= int.MaxValue ? null : n > int.MaxValue);
             if (value is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
                 Kind: IrConvKind.I8 or IrConvKind.U8 } extension, Children: [var input] })
                 return (input, Int32Range.Of(input) is { Min: >= 0 } ? null : extension.Kind == IrConvKind.U8);
@@ -74,7 +74,7 @@ internal static class IntegerWidth
             case LdLoc { IsAddress: false } read:
                 return local?.Invoke(read)?.Value;
             case Instruction { Operation: BoundLoadConst { Value: long bits } }:
-                return Literal(unchecked((int)bits), value);
+                return Instruction.Int32(unchecked((int)bits), value);
             case Instruction { Operation: BoundConv { Kind: IrConvKind.I8 or IrConvKind.U8 or IrConvKind.I or IrConvKind.U,
                 SourceType: StackType.Int32 }, Children: [var input] }:
                 return input;
@@ -115,7 +115,7 @@ internal static class IntegerWidth
                 return null;
 
                 Instruction Binary(IrBinaryOp op, ILInstruction left, int right) =>
-                    new(shift with { Type = StackType.Int32, Op = op }, StackType.Int32, [left, Literal(right, amount)], value.Origin);
+                    new(shift with { Type = StackType.Int32, Op = op }, StackType.Int32, [left, Instruction.Int32(right, amount)], value.Origin);
             default: return null;
         }
     }
@@ -128,7 +128,4 @@ internal static class IntegerWidth
         LdLoc { IsAddress: false } read => local?.Invoke(read),
         _ => null
     };
-
-    private static Instruction Literal(int n, ILInstruction value) =>
-        new(new BoundLoadConst(StackType.Int32, n), StackType.Int32, [], value.Origin);
 }

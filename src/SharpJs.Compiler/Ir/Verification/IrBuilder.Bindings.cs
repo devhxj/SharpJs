@@ -164,6 +164,23 @@ public static partial class IrBuilder
         if (binding.SelfHosted is not { } sh)
             return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "缺少自举实现");
         var implParams = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes;
+        foreach (int parameter in binding.SequenceArguments)
+        {
+            var sequence = parameters[parameter];
+            if (MethodDispatch.ResolveEnumeration(ctx.Set, ctx.Formatter, ctx.OwnerAssembly, sequence) is not { } slots)
+                return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "无法解析序列形参的枚举接口");
+            var open = ctx.Session.MemberNames.Slot(slots.Open);
+            // 没有托管实现时，数组、查询和生成器直接提供原生迭代协议。
+            if (ctx.Scope.DispatchBridges?.Contains(open) == false) continue;
+            int index = hasReceiver ? parameter + 1 : parameter;
+            int adapted = ctx.TemporarySlot;
+            bool copy = TypeFacts.NeedsValueCopy(ctx.Set, sequence.Args[0], ctx.Formatter);
+            ctx.Ops.Add(new IrRuntimeCall(adapted, StackType.Object, RuntimeOp.ManagedSequence,
+                [args[index], LiteralArgument(ref ctx, open), CallbackArgument(ref ctx, slots.Move),
+                 CallbackArgument(ref ctx, slots.Current), CallbackArgument(ref ctx, slots.Dispose),
+                 LiteralArgument(ref ctx, copy ? 1 : 0)]));
+            args[index] = adapted;
+        }
         var target = new IrBoundCallTarget(binding)
         {
             TaskType = SuspensionShape.TaskTag(returnType),

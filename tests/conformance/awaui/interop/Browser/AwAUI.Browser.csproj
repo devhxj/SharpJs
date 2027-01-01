@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../Host.props" />
   <ItemGroup>
+    <Compile Include="../../../../../samples/AwAUI/interop/Browser/FrameBytes.cs" />
     <PackageReference Include="AwAUI.Platform" Version="0.4.0" />
     <Compile Include="$(HostSource)/src/Browser/AwAUI.Browser/**/*.cs" />
   </ItemGroup>

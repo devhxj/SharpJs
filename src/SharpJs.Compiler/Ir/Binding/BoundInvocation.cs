@@ -7,7 +7,8 @@ namespace SharpJs.Compiler.Ir;
 /// 投影出的 ILAst 仅在间接调用时执行，不能作为取址指令的子表达式参与外层方法的内联。
 /// 每个有副作用的中间结果只求值一次，默认值工厂和结构体复制的顺序与直接调用一致。
 /// </remarks>
-internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instruction Value)[] Prefix, ILInstruction Result)
+internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instruction Value)[] Prefix, ILInstruction Result,
+    ILInstruction? Receiver)
 {
     /// <summary>绑定阶段已证明调用按原顺序使用所有实参，没有需要先执行的操作。</summary>
     internal bool ForwardsInputs { get; private init; }
@@ -23,6 +24,8 @@ internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instr
             inputs[i] = new CapturedValue(parameters[i], null, invocation.Parameters[i]);
         }
 
+        // ldftn 也能指向实例方法。保留 HasThis 对应的实际节点，避免用首参名称或 JS 函数的 length 判断。
+        var receiver = isInstance ? inputs[0] : null;
         var operations = invocation.Operations;
         var operands = BoundMethod.ExpansionOperands(operations.AsSpan(), inputs.Length);
         var steps = new ILInstruction[operations.Length];
@@ -46,15 +49,15 @@ internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instr
                 {
                     // calli 和绑定首参的委托仍要逐项转换。不要把多个形参合并成一个 spread 再转换第一个值。
                     if (call.Target.Web is { Parameters.Length: > 0 })
-                        return new(parameters, [], step) { ForwardsInputs = true };
+                        return new(parameters, [], step, receiver) { ForwardsInputs = true };
                     var rest = new CapturedValue("$a", null, StackType.Object);
                     ILInstruction[] args = isInstance ? [inputs[0], rest] : [rest];
                     var forward = call with { Arity = args.Length, SpreadLast = true };
                     return new(isInstance ? [parameters[0], rest.Name] : [rest.Name], [],
-                        new Instruction(forward, step.ResultType, args, null)) { ForwardsInputs = true };
+                        new Instruction(forward, step.ResultType, args, null), receiver) { ForwardsInputs = true };
                 }
                 // 最后一步可能只是复制参数或前序结果，ExpandStep 已将它还原成原值。
-                return new(parameters, [.. prefix], step);
+                return new(parameters, [.. prefix], step, receiver);
             }
             if (step is Instruction { Operation: not BoundLoadConst } value)
             {

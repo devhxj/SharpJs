@@ -3,10 +3,10 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>System.DateTime 绑定：用 UTC ticks (BigInt) 表示公历 1–9999 年时间点。</summary>
+/// <summary>用 BigInt 保存公历 1–9999 年的 DateTime.Ticks。计算日历字段时不进行宿主时区换算。</summary>
 [Jazor(Op.Allowed, "System.DateTime", Carrier = ValueCarrier.BigInt)]
 [SharpJs.Web.Chunk("bcl/DateTimeModule.js")]
-internal static class DateTimeModule
+internal static partial class DateTimeModule
 {
     // 默认时间是零 ticks，不能用 null 占位，否则 DateTime? 无法区分无值和 MinValue。
     [Jazor(Op.Import, "ldsfld System.DateTime System.DateTime::MinValue", DefaultValueFor = "System.DateTime",
@@ -58,6 +58,48 @@ internal static class DateTimeModule
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
     public static object MaxValue() => MaxDateTicks();
 
+    private const string ArithmeticCase = "CalendarDates.Arithmetic";
+
+    [Jazor(Op.Import, "System.DateTime System.DateTime::get_Today()", DifferentialCase = "CalendarDates.LocalDay")]
+    public static object Today()
+    {
+        // 只读一次时钟，避免跨午夜时由两个日期拼出错误的本地日历字段。
+        var local = new Date();
+        return CreateDate3(local.GetFullYear(), (int)local.GetMonth() + 1, local.GetDate());
+    }
+
+    [Jazor(Op.Import, "instance System.DateTime System.DateTime::get_Date()", DifferentialCase = ArithmeticCase)]
+    public static BigInt DatePart(object? receiver)
+    {
+        var ticks = JsRuntime.ToBigInt(RuntimeModule.Deref(receiver));
+        return ticks - ticks % BigInt.From(TimeSpan.TicksPerDay);
+    }
+
+    [Jazor(Op.Import, "instance System.DateTime System.DateTime::AddYears(int32)", DifferentialCase = ArithmeticCase)]
+    public static BigInt AddYears(object? receiver, int value)
+    {
+        if (value < -10000 || value > 10000) throw new ArgumentOutOfRangeException("value");
+        return ShiftMonth(receiver, value * 12, "value");
+    }
+
+    [Jazor(Op.Import, "instance System.DateTime System.DateTime::AddMonths(int32)", DifferentialCase = ArithmeticCase)]
+    public static BigInt AddMonths(object? receiver, int months)
+    {
+        if (months < -120000 || months > 120000) throw new ArgumentOutOfRangeException("months");
+        return ShiftMonth(receiver, months, "months");
+    }
+
+    private static BigInt ShiftMonth(object? receiver, int offset, string argument)
+    {
+        // 月序从公元 1 年 1 月开始。移动时截断到目标月末，保留不足一毫秒的余数。
+        var ticks = JsRuntime.ToBigInt(RuntimeModule.Deref(receiver));
+        int index = (GetYear(ticks) - 1) * 12 + GetMonth(ticks) - 1 + offset;
+        if (index < 0 || index >= 9999 * 12) throw new ArgumentOutOfRangeException(argument);
+        int year = index / 12 + 1, month = index % 12 + 1;
+        int day = Math.Min(GetDay(ticks), DateTime.DaysInMonth(year, month));
+        return JsRuntime.ToBigInt(CreateDate3(year, month, day)) + ticks % BigInt.From(TimeSpan.TicksPerDay);
+    }
+
     [Jazor(Op.Import, "instance System.DateTime System.DateTime::AddDays(float64)",
         DifferentialCase = "language:audit/text/DateAdd.cs")]
     public static object AddDays(object? receiver, double value)
@@ -100,6 +142,16 @@ internal static class DateTimeModule
     }
 
     private static double Milliseconds(object? date) => JsRuntime.DateMilliseconds(RuntimeModule.Deref(date));
+
+    // GregorianCalendar 的托管算法通过同一个内部入口解构日期。先读完接收者再写 out。
+    [Jazor(Op.Import, "instance void System.DateTime::GetDate(int32&, int32&, int32&)", DifferentialCase = "CalendarDates.Calendars")]
+    public static void GetDate(object? date, object year, object month, object day)
+    {
+        var ms = Milliseconds(date);
+        JsRuntime.SetRef(year, JsRuntime.UtcYear(ms));
+        JsRuntime.SetRef(month, JsRuntime.UtcMonth(ms));
+        JsRuntime.SetRef(day, JsRuntime.UtcDay(ms));
+    }
 
     [Jazor(Op.Import, "instance int32 System.DateTime::get_Year()",
         DifferentialCase = "language:audit/text/DateAdd.cs")]
