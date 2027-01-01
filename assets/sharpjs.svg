@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">SharpJs</title>
+  <g fill="#FFBF00">
+    <path d="M 89 24.5 L 110 41 C 117 46.5 117 51.333 110 56 L 92 68 L 76 62 L 94 50 L 72 39 Z"/>
+    <path d="M 39 103.5 L 18 87 C 11 81.5 11 76.667 18 72 L 36 60 L 52 66 L 34 78 L 56 89 Z"/>
+  </g>
+  <path fill="#5416B8" d="M 36 60 L 52 48 L 92 68 L 76 80 Z"/>
+  <path fill="#7332EA" d="M 36 60 L 32 58 C 23 53 23 42 32 37 L 69 18 Q 76 14.5 82 19 L 96 30 Z"/>
+  <path fill="#7332EA" d="M 92 68 L 96 70 C 105 75 105 86 96 91 L 59 110 Q 52 113.5 46 109 L 32 98 Z"/>
+</svg>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SharpJs · 将 C# 编译成原生 JavaScript</title>
+  <meta name="description" content="SharpJs 将 .NET 程序集编译成 ES2022 模块，同时生成 TypeScript 声明。在线运行 C# 示例，体验 AwAUI 组件和应用。">
+  <link rel="icon" href="./assets/sharpjs.svg">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="modulepreload" href="./features/greetings.js">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.15c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.1-.75.4-1.25.73-1.54-2.57-.29-5.27-1.28-5.27-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.44-2.71 5.41-5.29 5.7.42.36.79 1.06.79 2.14v3.15c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .75Z"/>
+    </symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="./"><img src="./assets/sharpjs.svg" width="42" height="42" alt="">SharpJs</a>
+      <a href="#examples" class="nav-link" data-en="Examples">示例</a>
+      <a href="#start" class="nav-link" data-en="Quick start">快速开始</a>
+      <a href="https://github.com/devhxj/SharpJs/blob/main/docs/SDK.md"><span data-en="SDK guide">SDK 文档</span><svg class="out"><use href="#arrow"/></svg></a>
+      <button id="language" type="button"><svg><use href="#globe"/></svg><span data-en="中文">EN</span></button>
+      <a class="github" aria-label="GitHub" href="https://github.com/devhxj/SharpJs"><svg><use href="#github"/></svg><span>GitHub</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap hero-layout">
+        <div class="intro">
+          <div class="eyebrow"><i></i>.NET 11 <svg><use href="#arrow"/></svg> ES2022</div>
+          <h1><span data-en="Write C#.">把 C# 编译成</span><br><span data-en="Ship ">原生 </span><em>JavaScript<svg viewBox="0 0 330 22" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 17Q123 -3 324 8Q216 4 41 19Q24 21 3 17" fill="#ffbf00"/>
+          </svg></em></h1>
+          <p data-en="SharpJs turns .NET assemblies into JavaScript modules with TypeScript declarations. Import them directly in a browser or Node.js, with no .NET runtime to load.">SharpJs 把 .NET 程序集编译为 JavaScript 模块，同时生成 TypeScript 声明。在浏览器或 Node.js 中直接导入，无需加载 .NET 运行时。</p>
+          <div class="actions">
+            <a class="primary" href="./shadcn/"><span data-en="Open gallery">打开组件库</span><svg><use href="#arrow"/></svg></a>
+            <a class="secondary" href="#start"><span data-en="Quick start">快速开始</span><svg class="down"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+
+        <div class="editor">
+          <div class="filebar">
+            <b class="badge cs">C#</b>Greetings.cs
+            <button type="button" class="copy" data-copy="source" aria-label="复制 C#"><svg><use href="#copy"/></svg></button>
+          </div>
+          <pre id="source" tabindex="0"><code><span class="keyword">using</span> <span class="type">SharpJs</span>.<span class="type">Web</span>;
+
+[<span class="call">Chunk</span>(<span class="literal">&quot;features/greetings.js&quot;</span>)]
+<span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="type">Greetings</span>
+{
+    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">string</span> <span class="call">Create</span>(<span class="keyword">string</span> name) =&gt; <span class="literal">$&quot;Hello, {name}&quot;</span>;
+}</code></pre>
+          <div class="filebar outputs">
+            <button type="button" aria-pressed="true" aria-controls="module" class="switch"><b class="badge js">JS</b>greetings.js</button>
+            <button type="button" aria-pressed="false" aria-controls="types" class="switch"><b class="badge ts">TS</b>greetings.d.ts</button>
+            <button type="button" class="copy" data-copy="module" aria-label="复制 JavaScript"><svg><use href="#copy"/></svg></button>
+          </div>
+          <div class="generated">
+            <pre id="module" tabindex="0"><code><span class="keyword">export</span> <span class="keyword">function</span> <span class="call">Create</span>(name) {
+  <span class="keyword">return</span> <span class="literal">&quot;Hello, &quot;</span> + (name ?? <span class="literal">&quot;&quot;</span>);
+}</code></pre>
+            <pre id="types" tabindex="0" hidden><code><span class="keyword">export</span> <span class="keyword">function</span> <span class="call">Create</span>(name: <span class="keyword">string</span>): <span class="keyword">string</span>;</code></pre>
+          </div>
+          <div class="run">
+            <label for="name"><svg viewBox="0 0 20 20"><path d="M4 3l7 7-7 7m7 0h6"/></svg>Create(<input id="name" value="Ada" maxlength="40" spellcheck="false" autocomplete="off" aria-label="名字">)</label>
+            <svg><use href="#arrow"/></svg>
+            <output for="name"></output>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap" id="examples">
+      <div class="section-title">
+        <h2 data-en="AwAUI in the browser">在浏览器里体验 AwAUI</h2>
+        <a class="text-link" href="https://github.com/devhxj/SharpJs/tree/main/samples/AwAUI">
+          <span data-en="Sample source">示例源码</span><svg class="out"><use href="#arrow"/></svg>
+        </a>
+      </div>
+      <div class="showcase">
+        <a class="sample gallery" href="./shadcn/">
+          <div><h3>ShadcnGallery <svg class="out"><use href="#arrow"/></svg></h3>
+            <p data-en="Explore components and charts, then open Source to see their code.">浏览组件和交互图表，点击 Source 查看对应源码。</p>
+          </div>
+          <img src="./assets/gallery.webp" width="1366" height="768" loading="lazy" decoding="async" alt="ShadcnGallery · Charts">
+        </a>
+        <a class="sample workspace" href="./workspace/">
+          <div><h3>WorkspaceApp <svg class="out"><use href="#arrow"/></svg></h3>
+            <p data-en="Filter projects, check the schedule and change settings.">查看仪表盘、筛选项目、浏览日程和调整设置。</p>
+          </div>
+          <img src="./assets/workspace.webp" width="1366" height="768" loading="lazy" decoding="async" alt="WorkspaceApp · Dashboard">
+        </a>
+      </div>
+      <p class="note"><span data-en="Both examples use the original AwAUI components. SharpJs loads additional pages as you navigate.">两个示例沿用 AwAUI 原版组件，切换页面时按需加载相应模块。</span>
+        <a href="https://github.com/devhxj/SharpJs/blob/main/docs/AwAUI.md" data-en="Read the migration notes">查看迁移记录</a>
+      </p>
+    </section>
+
+    <section class="wrap" id="start">
+      <div>
+        <h2 data-en="Quick start">快速开始</h2>
+        <p data-en="Clone the repository, then run these commands from its root with the .NET 11 SDK and Node.js.">克隆仓库并安装 .NET 11 SDK 和 Node.js，在仓库根目录运行这些命令。</p>
+        <p><span data-en="Expected output">运行结果</span> <code>Hello, Ada</code></p>
+        <a class="text-link" href="https://github.com/devhxj/SharpJs/blob/main/docs/SDK.md"><span data-en="Integrate with MSBuild">接入自己的项目</span><svg class="out"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="terminal">
+        <div class="filebar">
+          <svg viewBox="0 0 20 20"><path d="M4 3l7 7-7 7m7 0h6"/></svg>Terminal
+          <button type="button" class="copy" data-copy="commands" aria-label="复制命令"><svg><use href="#copy"/></svg></button>
+        </div>
+        <pre id="commands" tabindex="0"><code>dotnet pack src/SharpJs.Sdk -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
+dotnet pack src/SharpJs.Web -c Release -p:MinVerVersionOverride=0.1.0 -o artifacts/packages
+dotnet build samples/Greetings -c Release
+node samples/Greetings/demo.mjs</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="./"><img src="./assets/sharpjs.svg" alt="" width="32" height="32">SharpJs</a>
+      <a href="./LICENSE.txt">MITNC-1.1</a>
+      <a href="https://github.com/AwAUI/AwAUI">AwAUI <svg class="out"><use href="#arrow"/></svg></a>
+      <a href="https://github.com/devhxj/SharpJs">GitHub <svg class="out"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <div id="notice" role="status"></div>
+</body>
+</html>
