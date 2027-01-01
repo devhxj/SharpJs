@@ -29,7 +29,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return ConvertChecked(value, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -102,7 +102,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -139,7 +139,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -212,7 +212,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return ConvertChecked(value, 0, 4294967295);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -248,8 +248,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = value;
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return value ^ value >> 31;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -279,15 +278,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedWide(BigInt(value), 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value2 ^ BigInt.asUintN(64, value2) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -324,7 +323,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            return ConvertChecked(value >>> 0, -128, 127, false, false);
+            return ConvertChecked(value >>> 0, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -540,8 +539,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            const value2 = value >>> 0;
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return value;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -577,8 +575,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            const value2 = value >>> 0;
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            return value;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -615,7 +612,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return ConvertChecked(value, -128, 127, false, false);
+            return ConvertChecked(value, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -652,7 +649,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return ConvertChecked(value, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -689,7 +686,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -726,7 +723,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -799,7 +796,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return ConvertChecked(value, 0, 4294967295);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -835,8 +832,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = value;
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return value ^ value >> 31;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -866,15 +862,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedWide(BigInt(value), 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value2 ^ BigInt.asUintN(64, value2) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -911,7 +907,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            return ConvertChecked(value >>> 0, -128, 127, false, false);
+            return ConvertChecked(value >>> 0, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -948,7 +944,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            return ConvertChecked(value >>> 0, 0, 255, false, false);
+            return ConvertChecked(value >>> 0, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -985,7 +981,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            return ConvertChecked(value >>> 0, -32768, 32767, false, false);
+            return ConvertChecked(value >>> 0, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1129,8 +1125,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            const value2 = value >>> 0;
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return value;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1166,8 +1161,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            const value2 = value >>> 0;
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            return value;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1204,7 +1198,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ConvertChecked(ch >>> 0, -128, 127, false, false);
+            return ConvertChecked(ch >>> 0, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1241,7 +1235,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ConvertChecked(ch >>> 0, 0, 255, false, false);
+            return ConvertChecked(ch >>> 0, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1278,7 +1272,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ConvertChecked(ch >>> 0, -32768, 32767, false, false);
+            return ConvertChecked(ch >>> 0, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1422,8 +1416,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            const value = ch >>> 0;
-            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+            return ch | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1459,8 +1452,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            const value = ch >>> 0;
-            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+            return ch | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1496,7 +1488,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, -128, 127, false, false);
+            return ConvertChecked(x, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1532,7 +1524,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, 0, 255, false, false);
+            return ConvertChecked(x, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1568,7 +1560,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, -32768, 32767, false, false);
+            return ConvertChecked(x, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1604,7 +1596,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, 0, 65535, false, false);
+            return ConvertChecked(x, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1640,7 +1632,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, 0, 65535, false, false);
+            return ConvertChecked(x, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1676,7 +1668,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, 0, 4294967295, false, false);
+            return ConvertChecked(x, 0, 4294967295);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1711,8 +1703,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            const value = x;
-            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+            return x ^ x >> 31;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1742,14 +1733,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           try {
-            const value = ConvertChecked(x, 0, 1.8446744073709552E+19, true, false);
-            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+            const value = ConvertCheckedWide(BigInt(x), 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value ^ BigInt.asUintN(64, value) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1785,7 +1776,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, -128, 127, false, false);
+            return ConvertChecked(x >>> 0, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1821,7 +1812,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, 0, 255, false, false);
+            return ConvertChecked(x >>> 0, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1857,7 +1848,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, -32768, 32767, false, false);
+            return ConvertChecked(x >>> 0, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1893,7 +1884,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, 0, 65535, false, false);
+            return ConvertChecked(x >>> 0, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1929,7 +1920,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, 0, 65535, false, false);
+            return ConvertChecked(x >>> 0, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1965,7 +1956,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x >>> 0, -2147483648, 2147483647, false, false);
+            return ConvertChecked(x >>> 0, -2147483648, 2147483647);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2000,8 +1991,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            const value = x >>> 0;
-            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+            return x;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2036,8 +2026,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            const value = x >>> 0;
-            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+            return x;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2067,14 +2056,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, -128, 127, false, false);
+            return Number(ConvertCheckedWide(value, -128n, 127n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2104,14 +2093,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return Number(ConvertCheckedWide(value, 0n, 255n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2141,14 +2130,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, -32768, 32767, false, false);
+            return Number(ConvertCheckedWide(value, -32768n, 32767n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2178,14 +2167,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return Number(ConvertCheckedWide(value, 0n, 65535n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2215,14 +2204,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return Number(ConvertCheckedWide(value, 0n, 65535n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2252,14 +2241,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, -2147483648, 2147483647, false, false);
+            return Number(ConvertCheckedWide(value, -2147483648n, 2147483647n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2289,14 +2278,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return Number(ConvertCheckedWide(value, 0n, 4294967295n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2326,15 +2315,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedWide(value, 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value2 ^ BigInt.asUintN(64, value2) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2364,14 +2353,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -128, 127, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), -128n, 127n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2401,14 +2390,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 255, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), 0n, 255n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2438,14 +2427,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -32768, 32767, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), -32768n, 32767n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2475,14 +2464,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 65535, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), 0n, 65535n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2512,14 +2501,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 65535, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), 0n, 65535n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2549,14 +2538,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -2147483648, 2147483647, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), -2147483648n, 2147483647n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2586,14 +2575,14 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 4294967295, false, false);
+            return Number(ConvertCheckedWide(BigInt.asUintN(64, value), 0n, 4294967295n)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2623,15 +2612,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = ConvertChecked(value, 0, 9.223372036854776E+18, true, false);
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedWide(BigInt.asUintN(64, value), -9223372036854775808n, 9223372036854775807n);
+            return Number(BigInt.asIntN(32, value2 ^ value2 >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2668,7 +2657,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, -128, 127, false, false);
+            return ConvertChecked(value, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2705,7 +2694,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return ConvertChecked(value, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2742,7 +2731,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, -32768, 32767, false, false);
+            return ConvertChecked(value, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2779,7 +2768,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2816,7 +2805,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2853,7 +2842,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, -2147483648, 2147483647, false, false);
+            return ConvertChecked(value, -2147483648, 2147483647);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2890,7 +2879,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return ConvertChecked(value, 0, 4294967295);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2920,15 +2909,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedFloatWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedFloatWide(value, -9223372036854775808n, 9223372036854775807n);
+            return Number(BigInt.asIntN(32, value2 ^ value2 >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2958,15 +2947,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedFloatWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = Math.fround(Math.fround(x) / 2);
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedFloatWide(value, 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value2 ^ BigInt.asUintN(64, value2) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3003,7 +2992,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, -128, 127, false, false);
+            return ConvertChecked(value, -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3040,7 +3029,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return ConvertChecked(value, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3077,7 +3066,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, -32768, 32767, false, false);
+            return ConvertChecked(value, -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3114,7 +3103,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3151,7 +3140,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(value, 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3188,7 +3177,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, -2147483648, 2147483647, false, false);
+            return ConvertChecked(value, -2147483648, 2147483647);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3225,7 +3214,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           const value = x / 2;
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return ConvertChecked(value, 0, 4294967295);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3255,15 +3244,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedFloatWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = x / 2;
           try {
-            const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedFloatWide(value, -9223372036854775808n, 9223372036854775807n);
+            return Number(BigInt.asIntN(32, value2 ^ value2 >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3293,15 +3282,15 @@ public sealed class CheckedConversionTests : SyntaxTest
         }
         """,
         """
-        import { ConvertChecked } from "./bcl/NumericModule.js";
+        import { ConvertCheckedFloatWide } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
           const value = x / 2;
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
-            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
+            const value2 = ConvertCheckedFloatWide(value, 0n, 18446744073709551615n);
+            return Number(BigInt.asIntN(32, value2 ^ BigInt.asUintN(64, value2) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3336,7 +3325,7 @@ public sealed class CheckedConversionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
+          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0));
           try {
             return _87bb8767b60b19b0(value);
           } catch ($caught) {
@@ -3373,10 +3362,10 @@ public sealed class CheckedConversionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
+          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0));
           try {
             const value2 = _64bfd71b3ca51c19(value);
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return Number(BigInt.asIntN(32, value2 ^ value2 >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;

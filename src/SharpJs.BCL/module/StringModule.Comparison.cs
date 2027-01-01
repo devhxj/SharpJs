@@ -7,12 +7,90 @@ internal static partial class StringModule
 {
     internal static string OrdinalUpper(string text) => ChangeCase(text, upper: true, ordinal: true);
 
+    [Jazor(Op.Import, "char System.Char::ToUpperInvariant(char)", DifferentialCase = "TextWindows.CharCase")]
+    public static char UpperChar(char value) =>
+        (char)JsRuntime.CharCodeAt(ChangeCase(JsRuntime.FromCharCode(value), upper: true, ordinal: false), 0);
+
+    [Jazor(Op.Import, "char System.Char::ToLowerInvariant(char)", DifferentialCase = "TextWindows.CharCase")]
+    public static char LowerChar(char value) =>
+        (char)JsRuntime.CharCodeAt(ChangeCase(JsRuntime.FromCharCode(value), upper: false, ordinal: false), 0);
+
+    [Jazor(Op.Import, "int32 System.String::CompareOrdinal(string, int32, string, int32, int32)",
+        DifferentialCase = "TextWindows.SliceComparison")]
+    public static int CompareOrdinalRange(string? left, int a, string? right, int b, int length) =>
+        CompareRange(left, a, right, b, length, (int)StringComparison.Ordinal);
+
+    [Snippet("__arg1.codePointAt(__arg2)")]
+    private static extern int CodePoint(string value, int offset);
+
+    /// <summary>截断到两侧的实际剩余长度。按序号比较时保留第一个不同码元的差，不能只返回正负号。</summary>
+    [Jazor(Op.Import, "int32 System.String::Compare(string, int32, string, int32, int32, System.StringComparison)",
+        DifferentialCase = "TextWindows.SliceComparison")]
+    public static int CompareRange(string? left, int a, string? right, int b, int length, int comparison)
+    {
+        if (comparison < 0 || comparison > (int)StringComparison.OrdinalIgnoreCase)
+            throw new ArgumentException(FrameworkResources.Argument_InvalidArgumentForComparison);
+        if (left == null || right == null) return left != null ? 1 : right != null ? -1 : 0;
+        if (length < 0) throw new ArgumentOutOfRangeException("length");
+        if (a < 0 || b < 0) throw new ArgumentOutOfRangeException(a < 0 ? "indexA" : "indexB");
+        int countA = Math.Min(length, JsRuntime.StringLength(left) - a);
+        int countB = Math.Min(length, JsRuntime.StringLength(right) - b);
+        if (countA < 0 || countB < 0) throw new ArgumentOutOfRangeException(countA < 0 ? "indexA" : "indexB");
+        if (length == 0 || a == b && JsRuntime.Equal(left, right)) return 0;
+        int limit = Math.Min(countA, countB);
+        if (IgnoreCase(comparison))
+        {
+            // 切片后再折叠，防止借用窗口之外的代理项。成对代理项按标量比较，
+            // 单个码元和一对代理项之间的比较只返回 -1 或 1。
+            var x = OrdinalUpper(JsRuntime.SliceText(left, a, countA));
+            var y = OrdinalUpper(JsRuntime.SliceText(right, b, countB));
+            for (int i = 0; i < limit;)
+            {
+                int u = CodePoint(x, i), v = CodePoint(y, i);
+                if ((u > 0xffff) != (v > 0xffff)) return u > 0xffff ? 1 : -1;
+                if (u != v) return u - v;
+                i += u > 0xffff ? 2 : 1;
+            }
+        }
+        else
+        {
+            for (int i = 0; i < limit; i++)
+            {
+                int difference = JsRuntime.CharCodeAt(left, a + i) - JsRuntime.CharCodeAt(right, b + i);
+                if (difference != 0) return difference;
+            }
+        }
+        return countA - countB;
+    }
+
+    /// <summary>跨度转换即使完全原地也不允许重叠。先检查重叠，再判断容量，失败时不写任何字符。</summary>
+    [Jazor(Op.Import, "int32 System.MemoryExtensions::ToLowerInvariant(System.ReadOnlySpan<char>, System.Span<char>)",
+        DifferentialCase = "TextWindows.Lower")]
+    public static int LowerSpan(object? source, object? destination)
+    {
+        int count = SpanModule.GetSpanLength(source);
+        int capacity = SpanModule.GetSpanLength(destination);
+        if (SpanModule.Overlaps(source, count, destination, capacity, sizeof(char), allowSameStart: false))
+            throw new InvalidOperationException("This operation is invalid on overlapping buffers.");
+        if (count > capacity) return -1;
+        var text = ChangeCase(SpanModule.SpanToString(source), upper: false, ordinal: false);
+        SpanModule.CopySpanTo(SpanModule.StringAsSpan(text), destination);
+        return count;
+    }
+
     [Jazor(Op.Import, "instance int32 System.String::GetHashCode(System.StringComparison)", DifferentialCase = "TextWindows.Hash")]
     public static int Hash(string text, int comparison)
     {
         if (text == null) throw new NullReferenceException();
         return HashCodeModule.TextHash(IgnoreCase(comparison) ? OrdinalUpper(text) : text);
     }
+
+    /// <summary>与相同内容的字符串共用序号散列，不能读取窗口两端之外的字符。</summary>
+    [Jazor(Op.Import, "int32 System.String::GetHashCode(System.ReadOnlySpan<char>)", DifferentialCase = "TextWindows.SpanHash")]
+    public static int HashSpan(object? span) => HashCodeModule.TextHash(SpanModule.SpanToString(span));
+
+    [Jazor(Op.Import, "int32 System.String::GetHashCode(System.ReadOnlySpan<char>, System.StringComparison)", DifferentialCase = "TextWindows.SpanHash")]
+    public static int HashSpanWithComparison(object? span, int comparison) => Hash(SpanModule.SpanToString(span), comparison);
 
     [Snippet(@"/^[\x00-\x7f]*$/.test(__arg1)")]
     private static extern bool IsAscii(string text);

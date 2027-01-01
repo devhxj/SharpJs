@@ -76,13 +76,11 @@ internal static partial class LoopRecovery
         var load = (BoundLoadElem)element.Operation;
         var item = new ILVariable(VariableKind.StackSlot, load.Type)
         {
-            DeclareAtStore = true, IsIterationVariable = true, StoreCount = 1, LoadCount = 1
+            DeclareAtStore = true, IsIterationVariable = true, StoreCount = 1, LoadCount = 1,
+            IterationCoercion = layout.Storage.ReadCoercion(load.CoerceKind)
         };
         function.Temporaries.Add(item);
-        ILInstruction operand = new LdLoc(item, element.Origin);
-        if (layout.Storage.ReadCoercion(load.CoerceKind) == "i4")
-            operand = new Instruction(new BoundConv(load.Type, IrConvKind.I4, load.Type), load.Type, [operand], element.Origin);
-        parent.Children[position] = operand;
+        parent.Children[position] = new LdLoc(item, element.Origin);
         index.StoreCount = index.LoadCount = 0;
         source.LoadCount--;
         return new ForEach([item], array, loop.Body);

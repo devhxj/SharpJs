@@ -188,11 +188,11 @@ public sealed class ArgumentTests : SyntaxTest
           return n + 1 | 0;
         }
         function Pick$e1ea4b1efbe973b0(n) {
-          return (n | 0) + 2 | 0;
+          return Number(BigInt.asIntN(32, n)) + 2 | 0;
         }
         export function Run(x) {
           x |= 0;
-          return Pick$60bad587a9873fe3(x) * 10 + Pick$e1ea4b1efbe973b0(x) | 0;
+          return Pick$60bad587a9873fe3(x) * 10 + Pick$e1ea4b1efbe973b0(BigInt(x)) | 0;
         }
 
         """u8,

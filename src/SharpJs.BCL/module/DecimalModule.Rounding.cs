@@ -12,9 +12,9 @@ internal static partial class DecimalModule
     [Jazor(Op.Import, "System.Decimal System.Decimal::Remainder(System.Decimal, System.Decimal)", DifferentialCase = RoundingCase)]
     public static object? Remainder(object? a, object? b)
     {
-        var right = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
+        var right = Coefficient(b);
         if (BigInt.Equal(right, BigInt.Zero)) throw new DivideByZeroException();
-        var left = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
+        var left = Coefficient(a);
         int sa = Scale(a), sb = Scale(b);
         if (sa < sb) left *= BigInt.Pow(BigInt.From(10), BigInt.From(sb - sa));
         if (sb < sa) right *= BigInt.Pow(BigInt.From(10), BigInt.From(sa - sb));
@@ -51,7 +51,7 @@ internal static partial class DecimalModule
             throw new ArgumentException("Invalid midpoint rounding mode.", "mode");
         int drop = Scale(value) - decimals;
         if (drop <= 0) return value;
-        var coefficient = JsRuntime.GetBigInt(value, DecimalLayout.Coefficient);
+        var coefficient = Coefficient(value);
         return CreateDecimal(RoundDecimalDigits(coefficient, drop, mode), decimals, IsNegative(value));
     }
 }

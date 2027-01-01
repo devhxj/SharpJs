@@ -38,7 +38,11 @@ internal sealed partial class ILAstTranslation
             var type = owner.Types.Close(element);
             var storage = new TypeNameFormatter(owner.Types.Set).EnumStorage(type) ?? type;
             if (!PrimitiveStorage.FromType(storage).IsPrimitive)
-                throw new Rejected(conversion, "unsupported native reference layout");
+            {
+                var layout = owner.session?.Storage(storage) ?? throw new Rejected(conversion, "unsupported native reference layout");
+                return Operation(new BoundRuntimeCall(StackType.ManagedRef, RuntimeOp.MemoryStructReference, 1, false)
+                    { Storage = layout }, address.Origin, address);
+            }
             return Operation(new BoundRuntimeCall(StackType.ManagedRef, RuntimeOp.MemoryReference, 1, false)
                 { ElementTag = TypeFacts.RuntimeTypeTag(storage) }, address.Origin, address);
         }
@@ -52,13 +56,26 @@ internal sealed partial class ILAstTranslation
 
         protected override IrInstruction VisitLocAllocSpan(IL.LocAllocSpan inst, List<StLoc> prefix)
         {
-            // 无元素类型的 localloc 按字节计数，带 Span 类型时才按元素宽度换算。
-            var tag = inst.Type.TypeArguments.Count == 1 ? owner.Types.Tag(inst.Type.TypeArguments[0]) : typeof(byte).FullName!;
-            var size = MemoryLayout.ElementSize(tag);
-            if (size == 0) throw new Rejected(inst, "unverified span element width");
             var origin = owner.Origin(inst);
-            return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.MemoryLocAllocSpan, 1, false)
-                { ElementTag = tag }, origin, Read(inst.Argument, prefix));
+            var formatter = new TypeNameFormatter(owner.Types.Set);
+            var type = inst.Type.TypeArguments.Count == 1 ? owner.Types.Close(inst.Type.TypeArguments[0])
+                : formatter.GetPrimitiveType(System.Reflection.Metadata.PrimitiveTypeCode.Byte);
+            var element = formatter.EnumStorage(type) ?? type;
+            var count = Read(inst.Argument, prefix);
+            if (PrimitiveStorage.FromType(element).IsPrimitive)
+                return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.MemoryLocAllocSpan, 1, false)
+                    { ElementTag = TypeFacts.RuntimeTypeTag(element) }, origin, count);
+
+            // ILSpy 将 localloc 和 Span(void*, int) 合并后只留下元素数。结构体仍需复用指针构造器的
+            // 字节布局与释放协议，且有副作用的长度不能在分配和创建窗口时各求值一次。
+            var layout = owner.session?.Storage(element) ?? throw new Rejected(inst, "unverified span element width");
+            if (count is not Instruction { Operation: BoundLoadConst })
+                count = owner.Snapshot(count, prefix, "stack allocation length");
+            var bytes = Operation(new BoundBinary(StackType.NativeInt, IrBinaryOp.MulOvfUn, false), origin,
+                count, Constant(layout.Size, StackType.NativeInt, origin));
+            var address = Operation(new BoundRuntimeCall(StackType.NativeInt, RuntimeOp.MemoryLocAlloc, 1, false), origin, bytes);
+            return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.MemoryStructSpan, 2, false)
+                { Storage = layout }, origin, address, count);
         }
 
         protected override IrInstruction VisitCpblk(IL.Cpblk inst, List<StLoc> prefix) =>
@@ -137,7 +154,13 @@ internal sealed partial class ILAstTranslation
             var init = expressions.Read(inst.Init, stores);
             var origin = owner.Origin(inst) ?? init.Origin;
             var binding = owner.Variable(inst.Variable);
-            var pointer = Operation(new BoundRuntimeCall(binding.StackType, RuntimeOp.MemoryPinnedReference, 1, false), origin, init);
+            // ILSpy 会消去 fixed 入口的 conv.u。应从固定变量的闭合指针类型恢复元素宽度，
+            // 不从数组第一个值推断布局（空数组、切片和默认元素都必须可固定）。
+            BinaryStorage? layout = null;
+            if (inst.Variable.Type is PointerType { ElementType: { } element } && !element.IsKnownType(KnownTypeCode.Void))
+                layout = owner.session?.Storage(owner.Types.Close(element));
+            var pointer = Operation(new BoundRuntimeCall(binding.StackType, RuntimeOp.MemoryPinnedReference, 1, false)
+                { Storage = layout }, origin, init);
             // 固定表达式的副作用先完成。记下进入 fixed 时的帧边界，避免循环、
             // continue 和异常路径把每次固定的数组都保留到函数退出。
             var mark = owner.Snapshot(Operation(new BoundRuntimeCall(StackType.Int32, RuntimeOp.MemoryMark, 0, false),

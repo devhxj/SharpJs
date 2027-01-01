@@ -14,6 +14,31 @@ public static partial class IrBuilder
 
         switch (math.Form)
         {
+            case PrimitiveMath.Kind.NaN or PrimitiveMath.Kind.NegativeZero:
+            {
+                bool single = TypeShapeInfo.PrimitiveCode(numeric) == PrimitiveTypeCode.Single;
+                double value = math.Form == PrimitiveMath.Kind.NaN ? double.NaN : -0.0;
+                ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.Float64, single, exactType: numeric),
+                    StackType.Float64, single ? (object)(float)value : value));
+                break;
+            }
+            case PrimitiveMath.Kind.Lerp:
+            {
+                // IFloatingPointIeee754.Lerp 的次序是 a * (1 - t) + b * t。使用普通浮点 IR，
+                // 三个实参已经在调用点按序求值。保留 single 的舍入边界与 non-fused 目标的一致性。
+                bool single = TypeShapeInfo.PrimitiveCode(numeric) == PrimitiveTypeCode.Single;
+                int one = ctx.TemporarySlot;
+                ctx.Ops.Add(new IrLoadConst(one, StackType.Float64, single ? (object)1f : 1d));
+                int weight = ctx.TemporarySlot;
+                ctx.Ops.Add(new IrBinary(weight, StackType.Float64, IrBinaryOp.Sub, one, args[2], single));
+                int left = ctx.TemporarySlot;
+                ctx.Ops.Add(new IrBinary(left, StackType.Float64, IrBinaryOp.Mul, args[0], weight, single));
+                int right = ctx.TemporarySlot;
+                ctx.Ops.Add(new IrBinary(right, StackType.Float64, IrBinaryOp.Mul, args[1], args[2], single));
+                ctx.Ops.Add(new IrBinary(ctx.Push(StackType.Float64, single, exactType: numeric),
+                    StackType.Float64, IrBinaryOp.Add, left, right, single));
+                break;
+            }
             case PrimitiveMath.Kind.Conversion:
                 LowerNumericConversion(ref ctx, call.Signature.ParameterTypes[0], numeric, args[0], math.Checked);
                 break;
@@ -34,7 +59,7 @@ public static partial class IrBuilder
                 }
                 int constant = ctx.TemporarySlot;
                 int unit = negate ? 0 : 1;
-                ctx.Ops.Add(new IrLoadConst(constant, stack, stack is StackType.Int64 or StackType.NativeInt
+                ctx.Ops.Add(new IrLoadConst(constant, stack, stack == StackType.Int64
                     ? (object)(long)unit : unit));
                 LowerNumericBinary(ref ctx, numeric, unary == NumericUnary.Increment ? IrBinaryOp.Add : IrBinaryOp.Sub,
                     true, negate ? constant : args[0], negate ? args[0] : constant);

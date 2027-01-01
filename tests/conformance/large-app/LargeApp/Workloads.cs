@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Text;
 using SharpJs.Web;
 
@@ -87,13 +86,13 @@ internal static class LongSetWorkloads
 
         var result = 0;
         result = unchecked(result * 31 + union.IntervalCount);
-        result = unchecked(result * 31 + (union.Count() > BigInteger.Zero ? 1 : 0));
+        result = unchecked(result * 31 + (union.Count() > 0 ? 1 : 0));
         result = unchecked(result * 31 + intersection.IntervalCount);
         result = unchecked(result * 31 + inverted.IntervalCount);
         result = unchecked(result * 31 + excepted.IntervalCount);
         result = unchecked(result * 31 + shifted.IntervalCount);
-        result = unchecked(result * 31 + (universe.Contains(IlSpyAlgorithms.LongInterval.MinValue) ? 1 : 0));
-        result = unchecked(result * 31 + (universe.Contains(IlSpyAlgorithms.LongInterval.MaxValue) ? 1 : 0));
+        result = unchecked(result * 31 + (universe.Contains(long.MinValue) ? 1 : 0));
+        result = unchecked(result * 31 + (universe.Contains(long.MaxValue) ? 1 : 0));
         result = unchecked(result * 31 + (empty.IsEmpty ? 1 : 0));
         result = unchecked(result * 31 + (a.Contains(9) ? 1 : 0));
         result = unchecked(result * 31 + (a.Contains(10) ? 1 : 0));
@@ -104,11 +103,11 @@ internal static class LongSetWorkloads
 
         var split = IlSpyAlgorithms.LongSet.FromIntervals(new[]
         {
-            IlSpyAlgorithms.LongInterval.Inclusive(IlSpyAlgorithms.LongInterval.MaxValue - 2, IlSpyAlgorithms.LongInterval.MaxValue)
+            IlSpyAlgorithms.LongInterval.Inclusive(long.MaxValue - 2, long.MaxValue)
         }, 1).AddOffset(1);
         result = unchecked(result * 31 + split.IntervalCount);
-        result = unchecked(result * 31 + (split.Contains(IlSpyAlgorithms.LongInterval.MinValue) ? 1 : 0));
-        result = unchecked(result * 31 + (split.Contains(IlSpyAlgorithms.LongInterval.MaxValue) ? 1 : 0));
+        result = unchecked(result * 31 + (split.Contains(long.MinValue) ? 1 : 0));
+        result = unchecked(result * 31 + (split.Contains(long.MaxValue) ? 1 : 0));
         return result;
     }
 }

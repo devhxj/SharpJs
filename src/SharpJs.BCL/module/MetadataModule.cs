@@ -90,10 +90,18 @@ internal sealed class ManagedLayout : IShapeObject
     public TaskCompletion? Task { get; set; }
     public ValueTaskSourceBinding? TaskSource { get; set; }
     public bool SkipContext { get; set; }
+    /// <summary>该续体已捕获调度器，调用包装只向其 Post。Yield 应在注册期间完成投递。</summary>
+    public bool PostsToContext { get; set; }
     public object? ProducedTask { get; set; }
     public object? InnerExceptions { get; set; }
     public object? EnumMap { get; set; }
     public object? Prototype { get; set; }
+    /// <summary>默认比较器的闭合元素身份。只由默认工厂登记，用户比较器始终按虚槽调用。</summary>
+    public string? DefaultComparisonType { get; set; }
+    public bool OrdinalComparer { get; set; }
+    public object? KeyNormalizer { get; set; }
+    /// <summary>只共享闭合的比较规则。每次枚举的键和桶仍保存在各自的索引中。</summary>
+    public KeyComparison? KeyComparison { get; set; }
     public bool Tuple { get; set; }
     public object? ElementBox { get; set; }
     public string? ReferenceType { get; set; }
@@ -108,6 +116,9 @@ internal sealed class ManagedLayout : IShapeObject
     public int ByteStride { get; set; }
     public string? MemoryFormat { get; set; }
     public object? NumberElements { get; set; }
+    public object? BooleanElements { get; set; }
+    /// <summary>固定结构体数组的字节缓存按受影响的元素同步。仅在建立该缓存时绑定读写函数。</summary>
+    public object? TransferElement { get; set; }
     public object? NativeAddress { get; set; }
     public ReinterpretedAddress? Alias { get; set; }
     /// <summary>仅供引用比较。字段记所有者和最终存储名。结构体 this 直接指向原位写回的实例，没有字段名。</summary>

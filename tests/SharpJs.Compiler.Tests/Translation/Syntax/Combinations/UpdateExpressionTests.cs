@@ -573,8 +573,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x + 1;
-          return (value | 0) * 17 + (value | 0) | 0;
+          const value = x + 1 | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -593,8 +593,7 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return (value | 0) * 17 + (value + 1 | 0) | 0;
+          return x * 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -613,8 +612,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x - 1;
-          return (value | 0) * 17 + (value | 0) | 0;
+          const value = x - 1 | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -633,8 +632,7 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return (value | 0) * 17 + (value - 1 | 0) | 0;
+          return x * 17 + (x - 1) | 0;
         }
 
         """u8,
@@ -653,8 +651,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x + 1;
-          return (value | 0) * 17 + (value | 0) | 0;
+          const value = x + 1 | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -673,8 +671,7 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return (value | 0) * 17 + (value + 1 | 0) | 0;
+          return x * 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -693,8 +690,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x - 1;
-          return (value | 0) * 17 + (value | 0) | 0;
+          const value = x - 1 | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -713,8 +710,7 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return (value | 0) * 17 + (value - 1 | 0) | 0;
+          return x * 17 + (x - 1) | 0;
         }
 
         """u8,

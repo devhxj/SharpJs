@@ -1614,12 +1614,12 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
           const value = x & 1;
-          array.fill(0, value, value + 2);
+          array.fill(0n, value, value + 2);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1649,11 +1649,11 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
-          array.fill(x, 1, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
+          array.fill(BigInt(x), 1, 3);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1683,10 +1683,10 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1718,14 +1718,14 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
-          array.fill(0, 0, 2);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
+          array.fill(0n, 0, 2);
           array[x & 1]++;
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
-          return total * 17 + (array[x & 3] | 0) | 0;
+          return total * 17 + Number(BigInt.asIntN(32, array[x & 3])) | 0;
         }
 
         """u8,
@@ -1753,12 +1753,12 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(1, 2, 3, 4);
+          const array = BigInt64Array.of(1n, 2n, 3n, 4n);
           const value = x & 1;
-          array.fill(0, value, value + 2);
+          array.fill(0n, value, value + 2);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1788,11 +1788,11 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(1, 2, 3, 4);
-          array.fill(x, 1, 3);
+          const array = BigInt64Array.of(1n, 2n, 3n, 4n);
+          array.fill(BigInt(x), 1, 3);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1822,12 +1822,12 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(1, 2, 3, 4);
+          const array = BigInt64Array.of(1n, 2n, 3n, 4n);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
-          return total * 17 + (array[x & 3] | 0) | 0;
+          return total * 17 + Number(BigInt.asIntN(32, array[x & 3])) | 0;
         }
 
         """u8,
@@ -1857,14 +1857,14 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(1, 2, 3, 4);
-          array.fill(0, 0, 2);
+          const array = BigInt64Array.of(1n, 2n, 3n, 4n);
+          array.fill(0n, 0, 2);
           array[x & 1]++;
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
-          return total * 17 + (array[x & 3] | 0) | 0;
+          return total * 17 + Number(BigInt.asIntN(32, array[x & 3])) | 0;
         }
 
         """u8,
@@ -1887,12 +1887,12 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
           const value = x & 1;
-          array.fill(0, value, value + 2);
+          array.fill(0n, value, value + 2);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1917,11 +1917,11 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
-          array.fill(x, 1, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
+          array.fill(BigInt(x), 1, 3);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1946,10 +1946,10 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
           return total;
         }
@@ -1976,14 +1976,14 @@ public sealed class SliceMutationTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x, 1, 2, 3);
-          array.fill(0, 0, 2);
+          const array = BigInt64Array.of(BigInt(x), 1n, 2n, 3n);
+          array.fill(0n, 0, 2);
           array[x & 1]++;
           let total = 0;
           for (let i = 0; i < 4; i++) {
-            total = total * 17 + (array[i] | 0) | 0;
+            total = total * 17 + Number(BigInt.asIntN(32, array[i])) | 0;
           }
-          return total * 17 + (array[x & 3] | 0) | 0;
+          return total * 17 + Number(BigInt.asIntN(32, array[x & 3])) | 0;
         }
 
         """u8,

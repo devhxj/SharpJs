@@ -21,9 +21,7 @@ internal static class JsIdentifier
     /// <summary>Escapes one CLR identifier. The enclosing scope checks for collisions.</summary>
     internal static string Escape(string name)
     {
-        if (string.IsNullOrEmpty(name)) return "$empty";
         var encoded = EncodeCharacters(name);
-        if (encoded[0] is >= '0' and <= '9') return "$" + encoded;
         if (ReservedWords.Contains(encoded)) return "$" + encoded;
         return encoded;
     }
@@ -53,8 +51,12 @@ internal static class JsIdentifier
 
     internal static string EncodeCharacters(string value)
     {
+        if (string.IsNullOrEmpty(value)) return "$empty";
         if (IsIdentifierName(value)) return value;
         var builder = new StringBuilder(value.Length);
+        // 类字段和方法允许关键字，但和词法绑定一样不能以数字开头。
+        // RVA 数据的元数据名可能是十六进制摘要，转义后仍需由所属作用域消解重名。
+        if (value[0] is >= '0' and <= '9') builder.Append('$');
         foreach (var c in value)
         {
             if (c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_' or '$') builder.Append(c);

@@ -23,7 +23,7 @@ internal sealed partial class ILAstTranslation
             pipeline.RecoverExport(input, kind.Value, bindings) is not { Function: { } function } result ||
             function.Body is not IL.BlockContainer { Kind: IL.ContainerKind.Normal }) return null;
         var locals = bindings.Variables;
-        var visitor = new ILAstTranslation(result, bindings.Method, pipeline.Bindings, plan, pipeline.Session.MemberNames)
+        var visitor = new ILAstTranslation(result, bindings.Method, pipeline.Bindings, plan, pipeline.Session)
             { recovery = bindings };
         visitor.target.Suspension = kind;
         for (int i = 0; i < locals.Length; i++)

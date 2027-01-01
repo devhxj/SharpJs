@@ -6,15 +6,11 @@ namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
-    // 由运行时声明的 GetEnumerator 返回类型推导游标集合，避免每个集合都要修改三个消费操作。
-    private static readonly Lazy<HashSet<string>> CollectionCursors = new(() =>
-        Bindings.WhiteList.Bcl.CollectionCursors().ToHashSet(StringComparer.Ordinal));
-
     private static bool IsCollectionCursor(TypeInfo? type)
     {
         type = DereferenceReceiver(type);
         return type != null && FrameworkAssembly.IsFrameworkScope(type) &&
-            CollectionCursors.Value.Contains(Naming.StripArity(type.DefinitionName));
+            Bindings.BindingTable.IsCollectionCursor(type.DefinitionName);
     }
 
     private static bool? CollectionCall(ref LowerContext ctx, IlInstruction insn, RawCall call, bool create)

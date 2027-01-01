@@ -48,8 +48,8 @@ public sealed class RecoveredTypeTests : TranslationTest
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import { Read, Stream, Watch } from "./probe.js";
-                assert.equal(await Read(0x80000000), 2147483650);
-                assert.equal(await Read(0xffffffff), 1);
+                assert.equal(await Read(0x80000000), 2147483650n);
+                assert.equal(await Read(0xffffffff), 1n);
                 const values = Stream(4);
                 assert.deepEqual([...values], [8, 10]);
                 assert.deepEqual([...values], [8, 10]);
@@ -194,7 +194,7 @@ public sealed class RecoveredTypeTests : TranslationTest
                 assert.equal(p.Compare(0x80000000), true);
                 assert.equal(p.Compare(0xffffffff), false);
                 assert.equal(p.Signed(-2), false);
-                assert.equal(p.Widen(0xffffffff), 4294967295);
+                assert.equal(p.Widen(0xffffffff), 4294967295n);
                 assert.equal(p.Next("A"), "B");
                 assert.equal(p.Next("\uffff"), "\u0000");
                 """);
@@ -249,9 +249,9 @@ public sealed class RecoveredTypeTests : TranslationTest
                 assert.equal(p.Run(4), 104);
                 assert.throws(() => p.Run(-1), { name: "System.ArgumentException" });
                 assert.equal(p.Calls(), 1);
-                assert.equal(p.Widen(null), -1);
-                assert.equal(p.Widen(0), 0);
-                assert.equal(p.Widen(4294967295), 4294967295);
+                assert.equal(p.Widen(null), -1n);
+                assert.equal(p.Widen(0), 0n);
+                assert.equal(p.Widen(4294967295), 4294967295n);
                 assert.equal(p.Narrow(0), 0);
                 assert.equal(p.Narrow(255), 255);
                 assert.throws(() => p.Narrow(null), { name: "System.InvalidOperationException" });
@@ -295,9 +295,9 @@ public sealed class RecoveredTypeTests : TranslationTest
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import * as p from "./probe.js";
-                assert.equal(p.FromMember(), 4294967295);
-                assert.equal(p.FromNode(), 2147483647);
-                assert.equal(p.Wide(), 2 ** 63);
+                assert.equal(p.FromMember(), 4294967295n);
+                assert.equal(p.FromNode(), 2147483647n);
+                assert.equal(p.Wide(), 9223372036854775807n);
                 assert.equal(p.Unsigned(-2), 2147483647);
                 assert.equal(p.Signed(-4), -2);
                 assert.equal(p.Twice(), true);
@@ -435,13 +435,13 @@ public sealed class RecoveredTypeTests : TranslationTest
                 assert.equal(p.Text(), 11);
                 assert.equal(p.Static(), 42);
                 assert.equal(p.Missing(), "missing");
-                assert.equal(p.Wide(), 3);
+                assert.equal(p.Wide(), 3n);
                 assert.equal(p.Equal(), true);
-                assert.equal(p.Low(), Number(9223372036854775807n) | 0);
+                assert.equal(p.Low(), -1);
                 assert.equal(p.Mixed(), 1.5);
-                assert.equal(p.Shift(), 2);
+                assert.equal(p.Shift(), 2n);
                 assert.equal(p.Overflow(), true);
-                assert.equal(p.Wrapped(), 2 ** 63);
+                assert.equal(p.Wrapped(), -(1n << 63n));
                 """);
         }
         finally { dir.Delete(true); }

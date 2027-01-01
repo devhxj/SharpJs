@@ -172,7 +172,7 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
         // 传播端点事实或直接改写之前退出，让所有别名共同阻止消除布局。
         if (layout.HasReferenceElements && instruction is Instruction { Operation: BoundStoreElem write } &&
             !ReferenceFacts.AcceptsElement(function, layout, write, instruction.Children[2])) return;
-        // 惰性投影只从 GetIterator 读取源。该协议按实际视图处理 uint，
+        // 惰性投影只从 GetIterator 读取源。该协议按实际视图处理 uint 和 ulong，
         // 不观察向量的 CLR 身份，其他引用仍须通过统一的逃逸检查。
         if (instruction is Instruction { Operation: BoundCall query } && layout.TypedArrayCtor != null &&
             function.Bindings?.Runtime?.QueryProjection(query) != null)
@@ -182,7 +182,7 @@ internal sealed partial class LocalArrayAccess(StructuredMethodIr function) : Le
             return;
         }
         // 判空只观察引用。元素地址和固定指针能读写底层存储，但不能将数组本身交给调用方。
-        // 宽整数仍须登记整数的字节格式，防止 fixed 将 Float64 的二进制表示当成整数。
+        // 原生整数仍须登记整数的字节格式，防止 fixed 将 Float64 的二进制表示当成整数。
         bool address = instruction is Instruction { Operation: BoundArrayElemRef { CloneStruct: false } }
             && layout.HasScalarElements || layout.TypedArrayCtor != null && instruction is Instruction
                 { Operation: BoundRuntimeCall { Operation: RuntimeOp.MemoryGetPinnableReference or RuntimeOp.MemoryPinnedReference } };

@@ -221,7 +221,9 @@ public sealed class WhiteListLookupTests
         Assert.True(core.Main.TryFindType("System.SR", out var real));
         var resolved = core.Main.DefinitionType(real);
         Assert.True(bindings.TryGet(core, resolved, key, out var row));
-        Assert.Equal("NegationOverflow", row.SelfHosted?.ExportName);
+        Assert.Equal(BindingKind.Inline, row.Kind);
+        Assert.Equal("\"Negating the minimum value of a twos complement number is invalid.\"", row.InlineTemplate);
+        Assert.Null(row.SelfHosted);
         Assert.True(table.TryGetDefaultValue(core, resolved, out var factory));
         Assert.Same(entry, factory);
         Assert.True(table.IsRuntimeInterceptedType(resolved.Display, true, core.Main.Name));

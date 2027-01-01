@@ -8,11 +8,12 @@ internal static partial class UnsafeModule
     private static object TemporaryWindow(int size) => JsRuntime.BufferWindow(JsRuntime.AllocateBytes(size));
 
     /// <summary>按声明的偏移读出完整副本。未对齐的起始位置仍按小端读取。</summary>
-    internal static object? ReadStorage(object view, int offset, BinaryLayout layout, object? result = null)
+    internal static object? ReadStorage(object view, int offset, BinaryLayout layout, object? result = null, bool raw = false)
     {
         if (layout.Format != null)
         {
-            var value = ArrayModule.ReadWindow(view, offset, layout.Size, layout.Format);
+            var value = raw ? JsRuntime.DataRead(view, offset, layout.Format) :
+                ArrayModule.ReadWindow(view, offset, layout.Size, layout.Format);
             if (layout.Boolean) return JsRuntime.Truthy(value);
             return value;
         }
@@ -22,17 +23,18 @@ internal static partial class UnsafeModule
         for (int i = 0; i < fields.Length; i++)
         {
             var field = fields[i];
-            var item = ReadStorage(view, offset + field.Offset, field.Storage, JsRuntime.Get(target, field.Name));
+            var item = ReadStorage(view, offset + field.Offset, field.Storage, JsRuntime.Get(target, field.Name), raw);
             JsRuntime.Set(target, field.Name, item);
         }
         return result;
     }
 
-    internal static void WriteStorage(object view, int offset, BinaryLayout layout, object? value)
+    internal static void WriteStorage(object view, int offset, BinaryLayout layout, object? value, bool raw = false)
     {
         if (layout.Format != null)
         {
-            ArrayModule.WriteWindow(view, offset, layout.Size, layout.Format, value);
+            if (raw) JsRuntime.DataWrite(view, offset, layout.Format, value);
+            else ArrayModule.WriteWindow(view, offset, layout.Size, layout.Format, value);
             return;
         }
         if (layout.Tuple) value = ValueTupleModule.TupleItems(value);
@@ -40,7 +42,7 @@ internal static partial class UnsafeModule
         for (int i = 0; i < fields.Length; i++)
         {
             var field = fields[i];
-            WriteStorage(view, offset + field.Offset, field.Storage, JsRuntime.Get(value, field.Name));
+            WriteStorage(view, offset + field.Offset, field.Storage, JsRuntime.Get(value, field.Name), raw);
         }
     }
 
@@ -65,6 +67,7 @@ internal static partial class UnsafeModule
     private static BinaryLayout ByteLayout => _byteLayout ??= new() { Size = 1, Format = "Uint8" };
 
     /// <summary>非托管指针属于 MemoryModule 的字节区间。按完整宽度检查，避免跨越相邻分配。</summary>
+    [Jazor(Op.Import, RuntimeOp.MemoryStructLoad)]
     [Jazor(Op.Import, "generic<1> T System.Runtime.CompilerServices.Unsafe::ReadUnaligned(void*)",
         Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.PointerReadWrite")]
     public static object? ReadPointer(int source, BinaryLayout layout)
@@ -73,6 +76,7 @@ internal static partial class UnsafeModule
         return ReadStorage(region.Window, source - region.Start, layout);
     }
 
+    [Jazor(Op.Import, RuntimeOp.MemoryStructStore)]
     [Jazor(Op.Import, "generic<1> void System.Runtime.CompilerServices.Unsafe::WriteUnaligned(void*, T)",
         Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.PointerReadWrite")]
     public static void WritePointer(int destination, object? value, BinaryLayout layout)
@@ -82,6 +86,7 @@ internal static partial class UnsafeModule
     }
 
     /// <summary>指针转换仅产生地址。null 指针可用于 IsNullRef，直到实际解引用才应失败。</summary>
+    [Jazor(Op.Import, RuntimeOp.MemoryStructReference)]
     [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::AsRef(void*)",
         Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.PointerReadWrite")]
     public static object? PointerReference(int source, BinaryLayout layout)

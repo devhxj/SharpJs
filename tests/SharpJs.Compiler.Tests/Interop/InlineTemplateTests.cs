@@ -8,6 +8,25 @@ namespace SharpJs.Compiler.Tests;
 public sealed class InlineTemplateTests
 {
     [Fact]
+    public void OnlySingleReadsInGlobalConversionsCanTakeEffectfulOperandsDirectly()
+    {
+        var read = new Parser().ParseExpression("read() >>> 0");
+        foreach (var source in new[] { "BigInt(__arg1)", "Number(__arg1)", "String(__arg1)" })
+        {
+            var template = InlineTemplate.Required(source, 1);
+            Assert.False(template.NeedsSnapshot(1, 0));
+            var call = Assert.IsType<CallExpression>(template.Expand([read]));
+            Assert.Same(read, Assert.Single(call.Arguments));
+        }
+        foreach (var source in new[] { "other.BigInt(__arg1)", "BigInt(__arg1 + __arg1)", "BigInt?.(__arg1)" })
+        {
+            var template = InlineTemplate.Required(source, 1);
+            Assert.True(template.NeedsSnapshot(1, 0));
+            Assert.IsType<ArrowFunctionExpression>(Assert.IsType<CallExpression>(template.Expand([read])).Callee);
+        }
+    }
+
+    [Fact]
     public void OnlyTheFinalCoalescingFallbackGuaranteesADefinedValue()
     {
         Assert.True(Parse("__arg1?.address(__arg2) ?? null").CoalescesUndefined);

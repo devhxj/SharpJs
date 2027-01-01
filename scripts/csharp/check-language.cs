@@ -125,12 +125,6 @@ try
                 reports.Add(new(area, name, true, actual["stage"]!.GetValue<string>(), error.GetValue<string>()));
             else if (!sample.Matches(expected, actual["outputs"]))
                 reports.Add(new(area, name, true, "mismatch", $"CoreCLR {JsonSerializer.Serialize(expected)} JS {actual["outputs"]?.ToJsonString()}"));
-            else if (sample.Numbers.Count > 0)
-            {
-                var detail = $"CoreCLR {JsonSerializer.Serialize(expected)} JS {actual["outputs"]!.ToJsonString()}";
-                Console.WriteLine($"{relative} number={sample.Numbers.Count} {detail}");
-                reports.Add(new(area, name, true, "pass", detail));
-            }
             else reports.Add(new(area, name, true, "pass", ""));
         }
         catch (Exception error)

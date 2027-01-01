@@ -40,6 +40,7 @@ public sealed class ReachabilityResult
     internal IReadOnlyDictionary<string, StructComparison> StructComparisons { get; init; } = new Dictionary<string, StructComparison>();
     internal IReadOnlyDictionary<string, string[]> DelegateConversions { get; init; } = new Dictionary<string, string[]>();
     internal IReadOnlyDictionary<string, TypeInfo> TypeTests { get; init; } = ImmutableDictionary<string, TypeInfo>.Empty;
+    internal IReadOnlyCollection<TypeInfo> ReflectionTypes { get; init; } = [];
     internal ILookup<(LoadedAssembly, MethodDefinitionHandle), string>? DynamicTargets { get; init; }
     internal IReadOnlyCollection<TypeInfo> DynamicArguments { get; init; } = [];
     internal IReadOnlySet<string>? DynamicTypes { get; init; }
@@ -236,7 +237,7 @@ internal static partial class ReachabilityAnalyzer
             JsonGetters = _jsonGetters,
             StructComparisons = _structComparisons,
             DelegateConversions = DelegateConversions(),
-            TypeTests = _testedTypes,
+            TypeTests = _testedTypes, ReflectionTypes = _reflectionTypes,
             UncheckedReceivers = _uncheckedReceivers,
             IteratorImplementations = _iteratorImplementations.Count == 0 ? null : _iteratorImplementations,
             Modules = [.. catalog.Roots],

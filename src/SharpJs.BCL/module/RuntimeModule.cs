@@ -38,10 +38,37 @@ internal static partial class RuntimeModule
     [Snippet("Object.create(Object.getPrototypeOf(__arg1), Object.getOwnPropertyDescriptors(__arg1))")]
     private static extern object CopyProperties(object instance);
 
-    // The JS host has no managed stack reservation API. Recursive entry
-    // into the generated method is subject to the host's stack limit.
+    // 同一个 T 可能存储在字符串、普通数组、TypedArray 或合成引用中。泛型参数本身无法
+    // 保证以 CLR 字节布局连续存储，通用算法须通过托管元素比较。专用字节窗口仍可按位操作。
+    [Jazor(Op.Inline, "generic<1> bool System.Runtime.CompilerServices.RuntimeHelpers::IsBitwiseEquatable()", "false",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "ApplicationState.Search")]
+    public static extern bool IsBitwiseEquatable();
+
+    // 参数 T 在 JS 中已经擦除。按闭合 CIL 字段布局求值，不能用值对象的 JS 表示代替 GC 引用图。
+    [Jazor(Op.Compile, RuntimeOp.ContainsManagedReferences,
+        "generic<1> bool System.Runtime.CompilerServices.RuntimeHelpers::IsReferenceOrContainsReferences()",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MemoryWindows.References")]
+    public static extern bool ContainsManagedReferences();
+
+    // JS 没有可查询的剩余栈字节数。用一段无用户回调的非尾递归实际探测余量。
+    // 预留 64 个小帧给调用者的异常构造与展开，不能根据 Error.stack 的截断长度作决定。
+    private const int StackReserve = 64;
+    private static int ProbeDepth(int frames) => frames == 0 ? 0 : 1 + ProbeDepth(frames - 1);
+
+    [Jazor(Op.Import, "bool System.Runtime.CompilerServices.RuntimeHelpers::TryEnsureSufficientExecutionStack()",
+        DifferentialCase = "ApplicationState.Stack")]
+    public static bool TryEnsureExecutionStack()
+    {
+        try { return ProbeDepth(StackReserve) == StackReserve; }
+        catch { return false; }
+    }
+
     [Jazor(Op.Import, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()", DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]
-    public static void EnsureExecutionStack() { }
+    public static void EnsureExecutionStack()
+    {
+        if (!TryEnsureExecutionStack())
+            throw new InsufficientExecutionStackException(FrameworkResources.Arg_InsufficientExecutionStackException);
+    }
 
     // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
     private static object? _boxes;
@@ -100,7 +127,8 @@ internal static partial class RuntimeModule
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(JsRuntime.Truthy(payload));
         if (JsRuntime.Equal(tag, "System.Char")) return CharacterString(payload);
         if (JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.UnsignedNumber(payload);
-        if (NumericModule.IsUnsignedWide(tag)) return NumericModule.UnsignedWide(payload);
+        if (JsRuntime.Equal(tag, "System.UInt64")) return NumericModule.UnsignedWide(payload);
+        if (JsRuntime.Equal(tag, "System.UIntPtr")) return JsRuntime.RawNumber(BigInt.ToNumber(NumericModule.UnsignedWide(payload)));
         return payload;
     }
 
@@ -216,6 +244,7 @@ internal static partial class RuntimeModule
     {
         if (value is not null && JsRuntime.IsArray(value))
         {
+            if (JsRuntime.Equal(MetadataModule.Read(value).TypeName, DecimalLayout.TypeName)) return value;
             if (!MetadataModule.Read(value).InlineArray)
                 return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
             // 元素地址和 Span 都持有原数组。整体写回时必须保留它和每个元素的存储，

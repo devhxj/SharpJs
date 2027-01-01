@@ -473,7 +473,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
     });
     return {
         runtime,
-        shared: heap.shared,
+        outgoing: heap.outgoing,
         async execute(request) {
             const href = request.entry.href;
             const exports = loaded.get(href) ?? await importModule(href);

@@ -745,7 +745,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && ((EnsureNotNull(this).a ?? 0) | 0) > 0 ? 1 : 0;
+            return (EnsureNotNull(this).a ?? null) !== null && ((this.a ?? 0) | 0) > 0 ? 1 : 0;
           }
         }
 
@@ -1187,7 +1187,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return IsInstance(EnsureNotNull(this).a, "System.Int32") !== null && (UnboxAny(EnsureNotNull(this).a, "System.Int32", true) | 0) > 0 ? 1 : 0;
+            return IsInstance(EnsureNotNull(this).a, "System.Int32") !== null && (UnboxAny(this.a, "System.Int32", true) | 0) > 0 ? 1 : 0;
           }
         }
 
@@ -3016,7 +3016,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && EnsureNotNull(EnsureNotNull(this).a).length === 1 ? 1 : 0;
+            return (EnsureNotNull(this).a ?? null) !== null && EnsureNotNull(this.a).length === 1 ? 1 : 0;
           }
         }
 
@@ -3639,7 +3639,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            if ((EnsureNotNull(this).a ?? null) !== null && (EnsureNotNull(EnsureNotNull(this).a).N - 1 | 0) >>> 0 <= 1) {
+            if ((EnsureNotNull(this).a ?? null) !== null && (EnsureNotNull(this.a).N - 1 | 0) >>> 0 <= 1) {
               return 1;
             }
             return 0;
@@ -5167,7 +5167,7 @@ public sealed class PatternScopeTests : SyntaxTest
           }
           a = null;
           $lambda$Run$0() {
-            return (EnsureNotNull(this).a ?? null) !== null && (_108a0cebdc4430d6(EnsureNotNull(this).a) | 0) >= 1 && (_c1eba4adc0194ef4(EnsureNotNull(this).a, 0) | 0) === 97 ? 1 : 0;
+            return (EnsureNotNull(this).a ?? null) !== null && (_108a0cebdc4430d6(this.a) | 0) >= 1 && (_c1eba4adc0194ef4(this.a, 0) | 0) === 97 ? 1 : 0;
           }
         }
 

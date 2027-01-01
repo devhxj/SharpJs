@@ -73,7 +73,7 @@ internal sealed partial class ILAstTranslation
                 }
                 else if (block.Instructions.FirstOrDefault() is not IL.StLoc
                     { Variable: { Kind: IL.VariableKind.InitializerTarget, StoreCount: 1 } target } ||
-                    block.FinalInstruction is not IL.LdLoc result || result.Variable != target)
+                    !ReturnsInitializer(block.FinalInstruction, target))
                     throw new Rejected(block, "unverified initializer target");
                 owner.target.Decisions.Add("ILSpy block: " + block.Kind);
                 owner.target.Rewrites++;
@@ -81,6 +81,16 @@ internal sealed partial class ILAstTranslation
             foreach (var step in block.Instructions) owner.statements.Effect(step, prefix);
             if (block.FinalInstruction is IL.Nop) throw new Rejected(block, "missing block result");
             return Read(block.FinalInstruction, prefix);
+        }
+
+        // ILSpy 可把初始化后的隐式转换（如 T[] 到 ReadOnlySpan<T>）放进 final。
+        // 这里只验证唯一来源，转换仍由 Read 按原调用点执行，不能直接返回底层数组。
+        private static bool ReturnsInitializer(IL.ILInstruction value, IL.ILVariable target)
+        {
+            if (value is IL.Call { Arguments: [var operand] } call &&
+                HighLevelStatements.Operator(call.Method) == ICSharpCode.Decompiler.CSharp.Syntax.OperatorType.Implicit)
+                value = operand;
+            return value is IL.LdLoc result && result.Variable == target;
         }
 
         protected override ILInstruction VisitStLoc(IL.StLoc store, List<StLoc> prefix)

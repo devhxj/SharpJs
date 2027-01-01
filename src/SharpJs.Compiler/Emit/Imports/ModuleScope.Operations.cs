@@ -52,8 +52,13 @@ public static partial class JsEmitter
                 repeating = outer;
             }
 
-            protected override void Read(ILInstruction instruction, Scope scope)
+            protected override void Read(ILInstruction instruction, Scope scope) => Read(instruction, scope, null);
+
+            private void Read(ILInstruction instruction, Scope scope, Instruction? parent)
             {
+                // 共享常量可能出现在不同实参位置。先按调用登记，再对指令本身去重。
+                if (instruction is Instruction { Operation: BoundLoadConst { Value: ReflectionInput data } })
+                    module.UseReflection(data, parent);
                 if (!visited.Add(instruction)) return;
                 if (instruction is Instruction node)
                 {
@@ -69,9 +74,16 @@ public static partial class JsEmitter
                 if (instruction is ContainerValue region) Visit(region.Body, scope);
                 var outer = repeating;
                 repeating |= instruction is ExpressionFactoryValue;
-                foreach (var child in instruction.Children) Read(child, scope);
+                foreach (var child in instruction.Children) Read(child, scope, instruction as Instruction);
                 repeating = outer;
             }
+        }
+
+        private void UseReflection(ReflectionInput data, Instruction? parent)
+        {
+            var table = requirements.Reflection;
+            table.Request(data, parent);
+            _imports.AddPeer(table.Path, table.Name(data));
         }
 
         /// <summary>恢复的 async 正文可能会因协议不等价而拒绝。先登记候选依赖，实际引用由最终 ESTree 裁剪。</summary>
@@ -145,6 +157,7 @@ public static partial class JsEmitter
         /// <summary>按最终 IR 的值转换登记所需类型。嵌套布局由外层类型的方法引用，不进入调用模块的导入表。</summary>
         public void CollectProjection(MarshalSpec spec)
         {
+            if ((spec.NullableValue ?? spec).Kind == ValueKind.Decimal) UseHelper(RuntimeOp.DecimalInput);
             if (spec.ArrayElement != null) UseHelper(RuntimeOp.ExportArray);
             if (spec.InboundArray is { } array)
             {
@@ -197,6 +210,8 @@ public static partial class JsEmitter
                 _imports.AddExternal(source, imported);
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
                 CollectModuleCall(referenced, addressTaken, observeCall);
+            if (addressTaken && observeCall && op is BoundCall { Target: IrInternalStaticCallTarget pointer })
+                Frontend.ObservePointer(pointer.Assembly, pointer.Handle);
             // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
             // Shape 的 callvirt 判空与宿主实参投影相互独立，内部存储访问同样需要判空。
             if (op is BoundDispatchCall { DispatchSlot: not null } or
@@ -347,7 +362,8 @@ public static partial class JsEmitter
                 case BoundLoadFunction or BoundLoadCallback:
                     // 独立调用体在调用时才执行。这里只收集依赖，参数和中间值由箭头函数的子作用域分配。
                     var body = op is BoundLoadFunction method ? method.Invocation : ((BoundLoadCallback)op).Invocation;
-                    foreach (var (_, value) in body.Prefix) CollectOperation(value.Operation, observeCall: observeCall);
+                    foreach (var (_, value) in body.Prefix)
+                        CollectOperation(value.Operation, addressTaken: true, observeCall: observeCall);
                     if (body.Result is Instruction result)
                         CollectOperation(result.Operation, addressTaken: true, observeCall: observeCall);
                     if (op is BoundLoadFunction { IsVirtual: true }) UseHelper(RuntimeOp.NullCheck);

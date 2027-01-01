@@ -166,7 +166,11 @@ internal sealed class HighLevelStatements : IBlockTransform
                 if (left is LdObj or CallInstruction { Method.IsAccessor: true })
                 {
                     var key = left is LdObj load ? load.Target : left;
-                    sites.Updates.TryAdd(key, new(left, operation!, conversion, statement));
+                    var update = new RecoverySites.Update(left, operation!, conversion, statement);
+                    sites.Updates.TryAdd(key, update);
+                    // 后置自增可保留写端地址，并把旧值临时变量的 stloc 区间赋给合成运算。
+                    // 两端指向同一组已验证操作，由 ILSpy 判定它们是否能合并，不按字段名查找。
+                    if (statement is StObj store) sites.Updates.TryAdd(store.Target, update);
                     candidate = true;
                 }
             }

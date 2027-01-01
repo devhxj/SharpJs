@@ -9,6 +9,11 @@ internal static class HashCodeModule
 {
     private const string HashCase = "language:bcl/ValueHashes.cs";
 
+    // HashCode 的静态构造器只需一次非加密随机种子，后续混合算法继续执行 CoreLib 的 IL。
+    [Jazor(Op.Inline, "uint32 System.HashCode::GenerateGlobalSeed()", "Math.random() * 4294967296 >>> 0",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "ApplicationState.Hashing")]
+    public static extern uint GlobalSeed();
+
     // 栈上的窄整数已经扩展。UInt32 在 JS 里可以是正的 Number，散列取同一位模式的有符号值。
     [Jazor(Op.Inline, "instance int32 System.SByte::GetHashCode()", "__arg1 | 0", DifferentialCase = HashCase)]
     [Jazor(Op.Inline, "instance int32 System.Byte::GetHashCode()", "__arg1 | 0", DifferentialCase = HashCase)]
@@ -63,7 +68,7 @@ internal static class HashCodeModule
         // Boolean 在 JS 边界也可能是 true/false。CIL 的 i4 散列必须始终返回数字。
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.IntegerValue(item);
         if (JsRuntime.Equal(tag, "System.Guid")) return GuidHash(JsRuntime.ObjectText(item));
-        if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalHash(item);
+        if (JsRuntime.Equal(tag, DecimalLayout.TypeName)) return DecimalHash(item);
         var kind = JsRuntime.TypeOf(item);
         if (NumericModule.IntegerWidth(tag) == 64 || JsRuntime.Equal(kind, "bigint")) return WideHash(item);
         if (JsRuntime.Equal(kind, "number"))
@@ -146,9 +151,9 @@ internal static class HashCodeModule
     // 先移除十进制尾零，让不同标度的相等值（例如 1m 和 1.00m）得到相同的四个 32 位字。
     internal static int DecimalHash(object? value)
     {
-        var coefficient = JsRuntime.GetBigInt(value, DecimalLayout.Coefficient);
+        var coefficient = DecimalModule.Coefficient(value);
         if (BigInt.Equal(coefficient, BigInt.Zero)) return 0;
-        int scale = JsRuntime.GetInt32(value, DecimalLayout.Scale);
+        int scale = DecimalModule.Scale(value);
         bool negative = coefficient < BigInt.Zero;
         if (negative) coefficient = -coefficient;
         var ten = BigInt.From(10);

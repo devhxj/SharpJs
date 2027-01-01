@@ -154,13 +154,13 @@ internal static partial class ArrayModule
             WriteElement(result, i, copy, ReadElement(source, start + i, false));
     }
 
-    /// <summary>同布局的视图使用重叠安全复制。宽整数在地址空间和数值向量之间按元素转换。</summary>
+    /// <summary>同布局的视图使用重叠安全复制。本机整数在地址空间和数值向量之间按元素转换。</summary>
     internal static void CopyView(object? output, int target, object? input, int start, int count)
     {
         bool readWindow = JsRuntime.IsDataWindow(input);
         bool writeWindow = JsRuntime.IsDataWindow(output);
         if (readWindow != writeWindow &&
-            JsRuntime.Equal(MetadataModule.Read(readWindow ? input : output).MemoryFormat, "BigInt64"))
+            JsRuntime.Equal(MetadataModule.Read(readWindow ? input : output).MemoryFormat, BinaryLayout.NativeFormat))
         {
             // 同一缓冲区可同时被固定指针和数组窗口引用。按实际字节位置决定复制方向。
             var numbers = NumberElements(readWindow ? input : output);
@@ -224,12 +224,26 @@ internal static partial class ArrayModule
         if (!boolean) TransferBytes(view, 0, length, true);
     }
 
+    /// <summary>克隆保留运行时元素类型和维度。重新分配 TypedArray 的存储，逐元素复制可变值。</summary>
+    [Jazor(Op.Import, "instance object System.Array::Clone()", DifferentialCase = "ArrayStorage.Copy")]
+    public static object? CloneArray(object? source) => SpanModule.CopyArraySlice(source, 0, Length(source));
+
+    [Jazor(Op.Import, "instance void System.Array::CopyTo(System.Array, int32)", DifferentialCase = "ArrayStorage.Copy")]
+    public static void CopyTo(object? source, object? destination, int index)
+    {
+        int length = Length(source);
+        if (destination == null) throw new ArgumentNullException("destinationArray");
+        if (Rank(destination) != 1) throw new ArgumentException(FrameworkResources.Arg_RankMultiDimNotSupported);
+        Copy5(source, 0, destination, index, length);
+    }
+
     [Jazor(Op.Import, "void System.Array::Copy(System.Array, int32, System.Array, int32, int32)",
         DifferentialCase = "language:m13-types/M13ArrayOverlap.cs")]
     public static void Copy5(object? source, int sourceIndex, object? destination, int destinationIndex, int length)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("sourceArray");
         if (JsRuntime.IsNullish(destination)) throw new ArgumentNullException("destinationArray");
+        if (Rank(source) != Rank(destination)) throw new RankException(FrameworkResources.Rank_MustMatch);
         if (length < 0) throw new ArgumentOutOfRangeException("length");
         if (sourceIndex < 0) throw new ArgumentOutOfRangeException("sourceIndex");
         if (destinationIndex < 0) throw new ArgumentOutOfRangeException("destinationIndex");

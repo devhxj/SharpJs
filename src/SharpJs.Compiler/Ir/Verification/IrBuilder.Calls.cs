@@ -215,10 +215,23 @@ public static partial class IrBuilder
         if (name == ".ctor" && signature.Header.IsInstance)
         {
             var receiver = ctx.Peek(ArgumentCount(signature));
-            if (binding.ExceptionConstructor is { } constructor && ctx.IsConstructor && ctx.IsInstance &&
-                insn.OpCode == ILOpCode.Call && receiver.ExactType == ctx.Parameters[0].Type && ctx.Bindings.IsExceptionBase(owner))
-                return LowerExceptionBase(ref ctx, constructor, signature);
-            if (receiver.Type != StackType.ManagedRef) return null;
+            if (ctx.IsConstructor && ctx.IsInstance && insn.OpCode == ILOpCode.Call && receiver.ExactType == ctx.Parameters[0].Type)
+            {
+                if (binding.ExceptionConstructor is { } constructor && ctx.Bindings.IsExceptionBase(owner))
+                    return LowerExceptionBase(ref ctx, constructor, signature);
+                if (binding.ExtraArguments.Payload == ImportPayload.SequenceConstructor &&
+                    ctx.Parameters[0].Type.Handle is { Kind: HandleKind.TypeDefinition } token)
+                {
+                    var parent = ctx.OwnerAssembly.Metadata.GetTypeDefinition((TypeDefinitionHandle)token).BaseType;
+                    if (parent.IsNil || !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly,
+                        TokenResolver.TypeOf(ctx.OwnerAssembly, parent, ctx.Formatter, ctx.Inst), owner))
+                        return ctx.CallError(insn, lookup.Signature, DiagnosticIds.UnmappedApi, "只能初始化直接序列基类");
+                    return LowerBindingCall(ref ctx, insn, binding, lookup.Signature, signature.ParameterTypes,
+                        TypeInfo.Void, declaringType: owner);
+                }
+            }
+            if (binding.ExtraArguments.Payload == ImportPayload.SequenceConstructor ||
+                receiver.Type != StackType.ManagedRef) return null;
             if (!definition.IsNil) owner = owner with { Display = Naming.TypeWithArgs(owner.Display, owner.Args) };
             return LowerBoundInitialization(ref ctx, insn, binding, signature.ParameterTypes, owner);
         }
@@ -237,9 +250,8 @@ public static partial class IrBuilder
                 return ctx.CallError(insn, lookup.Signature, DiagnosticIds.UnmappedApi, "无法解析等待器的续体注册接口");
             notification = ctx.Session.MemberNames.Slot(registration);
         }
-        var comparison = binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
-            MethodDispatch.DefaultComparerElement(ctx.Set, ctx.OwnerAssembly, owner, name, signature) is { } elementType
-            ? TypeShapeInfo.PrimitiveCode(elementType) : default;
+        var comparison = MethodDispatch.DefaultComparerElement(ctx.Set, ctx.OwnerAssembly, owner, name, signature,
+            binding.ResultDefinition);
         return LowerBindingCall(ref ctx, insn, binding, lookup.Signature, signature.ParameterTypes, signature.ReturnType,
             hasReceiver: signature.Header.IsInstance, callbackSlot: callbackSlot, declaringType: lookup.BindingOwner ?? owner,
             defaultComparison: comparison, declaration: definition.IsNil ? null : owner.Owner!.Metadata.GetMethodDefinition(definition),
@@ -353,8 +365,10 @@ public static partial class IrBuilder
                 return true;
 
             // 接口声明的调用分派到用户实现的槽；资源协议（IDisposable、异步枚举器等）由编译器生成的
-            // 状态机与迭代器承载，不属于白名单成员。其余成员在闭包内没有实现者时必然失败，提前报告。
-            var managedFrameworkBody = ctx.Scope.FrameworkBodies?.Contains(targetAsm, targetHandle, targetInst) == true;
+            // 状态机与迭代器承载。只有通过闭包验证的托管声明才允许没有自举载体或现成的转发桥。
+            var managedFrameworkBody = ctx.Scope.FrameworkBodies is { } frameworkBodies &&
+                (frameworkBodies.Contains(targetAsm, targetHandle, targetInst) ||
+                 effectiveVirtual && frameworkBodies.HasDispatch(targetAsm, targetHandle, targetInst));
             if (FrameworkAssembly.IsFramework(targetAsm) && !managedFrameworkBody && !constrainedNeedsBox)
             {
                 bool resource = MethodDispatch.IsResourceSlot(targetAsm, declaringType, methodName, sig) &&

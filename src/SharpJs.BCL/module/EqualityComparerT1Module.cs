@@ -3,32 +3,13 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>按闭合类型缓存默认比较器，装箱调用保留比较器的类型检查。</summary>
+/// <summary>相等比较器的值比较与散列。装箱调用保留默认工厂登记的实际元素类型。</summary>
 [SharpJs.Web.Chunk("bcl/EqualityComparerT1Module.js")]
 internal static class EqualityComparerT1Module
 {
     private const string ComparerCase = "language:generics/ComparerDispatch.cs";
 
     private const string ObjectComparerCase = "language:collections/ComparerIdentity.cs";
-
-    private static Map<string, object>? _comparers;
-
-    /// <summary>缓存闭合比较器的实例。类型对象有自己的身份，不能复用 typeof(T)。</summary>
-    /// <remarks>缓存命中不再拆分类型列表。可赋值类型取自元数据，载荷来自原工厂的 T，
-    /// 通过逆变接口访问时也不能改用调用方更窄的类型。</remarks>
-    [Jazor(Op.Import, "System.Collections.Generic.EqualityComparer<T> System.Collections.Generic.EqualityComparer<T>::get_Default()",
-        FactoryType = typeof(EqualityComparer<>), DifferentialCase = ComparerCase)]
-    public static object EqualityComparerDefault(string types, string element)
-    {
-        var table = _comparers ??= new Map<string, object>();
-        var value = table.Get(types);
-        if (JsRuntime.IsNotNullish(value)) return value!;
-        var comparer = JsRuntime.NewObject();
-        MetadataModule.TagResult(comparer, types);
-        JsRuntime.Set(comparer, "$comparison", element);
-        table.Set(types, comparer);
-        return comparer;
-    }
 
     /// <summary>非泛型比较首先按引用短路。StringComparer 对非字符串调用原对象槽，默认比较器则检查 T。</summary>
     [Jazor(Op.Import, "instance bool System.Collections.IEqualityComparer::Equals(object, object)", DifferentialCase = ObjectComparerCase)]
@@ -38,10 +19,11 @@ internal static class EqualityComparerT1Module
         RuntimeModule.EnsureNotNull(comparer);
         if (JsRuntime.StrictEquals(left, right)) return true;
         if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right)) return false;
-        if (JsRuntime.GetBoolean(comparer, "$ordinal"))
+        var layout = MetadataModule.Read(comparer);
+        if (layout.OrdinalComparer)
             return RuntimeModule.IsString(left) && RuntimeModule.IsString(right) ? StringComparerModule.OrdinalEquals(comparer, left, right) :
                 RuntimeModule.FieldEquals(left, right, "System.Object");
-        var tag = JsRuntime.GetText(comparer, "$comparison");
+        var tag = layout.DefaultComparisonType!;
         return RuntimeModule.ValueEquals(ComparerArgument(left, tag), ComparerArgument(right, tag), tag);
     }
 
@@ -50,11 +32,12 @@ internal static class EqualityComparerT1Module
     public static int ComparerObjectHash(object? comparer, object? value)
     {
         RuntimeModule.EnsureNotNull(comparer);
-        if (JsRuntime.GetBoolean(comparer, "$ordinal"))
+        var layout = MetadataModule.Read(comparer);
+        if (layout.OrdinalComparer)
             return JsRuntime.IsNullish(value) || RuntimeModule.IsString(value) ? StringComparerModule.OrdinalHash(comparer, value) :
                 HashCodeModule.ValueHash(value, "System.Object");
         if (JsRuntime.IsNullish(value)) return 0;
-        var tag = JsRuntime.GetText(comparer, "$comparison");
+        var tag = layout.DefaultComparisonType!;
         return HashCodeModule.ValueHash(ComparerArgument(value, tag), tag);
     }
 
@@ -83,8 +66,9 @@ internal static class EqualityComparerT1Module
     public static bool EqualityComparerEquals(object? comparer, object? left, object? right, string tag)
     {
         RuntimeModule.EnsureNotNull(comparer);
-        if (JsRuntime.GetBoolean(comparer, "$ordinal")) return StringComparerModule.OrdinalEquals(comparer, left, right);
-        return RuntimeModule.ValueEquals(left, right, JsRuntime.GetText(comparer, "$comparison") ?? tag);
+        var layout = MetadataModule.Read(comparer);
+        if (layout.OrdinalComparer) return StringComparerModule.OrdinalEquals(comparer, left, right);
+        return RuntimeModule.ValueEquals(left, right, layout.DefaultComparisonType ?? tag);
     }
 
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.EqualityComparer<T>::GetHashCode(T)",
@@ -94,7 +78,8 @@ internal static class EqualityComparerT1Module
     public static int EqualityComparerHash(object? comparer, object? value, string tag)
     {
         RuntimeModule.EnsureNotNull(comparer);
-        if (JsRuntime.GetBoolean(comparer, "$ordinal")) return StringComparerModule.OrdinalHash(comparer, value);
-        return HashCodeModule.ValueHash(value, JsRuntime.GetText(comparer, "$comparison") ?? tag);
+        var layout = MetadataModule.Read(comparer);
+        if (layout.OrdinalComparer) return StringComparerModule.OrdinalHash(comparer, value);
+        return HashCodeModule.ValueHash(value, layout.DefaultComparisonType ?? tag);
     }
 }

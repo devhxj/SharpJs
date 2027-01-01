@@ -3,6 +3,15 @@ using System.Linq;
 using System.Text;
 using SharpJs.Web;
 
+[Chunk("target-features.js")]
+public static class TargetFeatures
+{
+    // The reference CoreCLR runs with JIT enabled. The SharpJs target has no managed JIT.
+    public static bool ManagedCode() =>
+        System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported == !OperatingSystem.IsBrowser() &&
+        System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeCompiled == !OperatingSystem.IsBrowser();
+}
+
 [Chunk("console-output.js")]
 public static class ConsoleOutput
 {
@@ -18,6 +27,13 @@ public static class ConsoleOutput
     public static void Integer(int value) => Console.WriteLine(value);
     public static void Text(string? text) => Console.WriteLine(text);
     public static void Interpolate(int a) => Console.WriteLine($"{a}bbbb");
+    public static int Writers()
+    {
+        var error = Console.Error;
+        var output = Console.Out;
+        return error == Console.Error && output == Console.Out && output != error ? 1 : 0;
+    }
+    public static void WriteViaOutput(string? text) => Console.Out.WriteLine(text);
 }
 
 [Chunk("strings.js")]

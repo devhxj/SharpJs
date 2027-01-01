@@ -78,6 +78,111 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     }
 
     [Fact]
+    public async Task IntegerOrderEliminatesTheDefaultFactoryWithoutNarrowingTheDifference()
+    {
+        var result = Compile("""
+            using System;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("order.mjs")]
+            public static class Order
+            {
+                public static int Narrow(short x, short y) => Comparer<short>.Default.Compare(x, y);
+                public static int Signed(int x, int y) => Comparer<int>.Default.Compare(x, y);
+                public static int Unsigned(uint x, uint y) => Comparer<uint>.Default.Compare(x, y);
+                public static int Wide(long x, long y) => Comparer<long>.Default.Compare(x, y);
+                public static int High(ulong x, ulong y) => Comparer<ulong>.Default.Compare(x, y);
+                public static int Large(Int128 x, Int128 y) => Comparer<Int128>.Default.Compare(x, y);
+                public static int Top(UInt128 x, UInt128 y) => Comparer<UInt128>.Default.Compare(x, y);
+                public static bool Same(Int128 x, Int128 y) => EqualityComparer<Int128>.Default.Equals(x, y);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Empty(result.GeneratedModules.Paths);
+        Assert.Empty(result.ModuleDependencies);
+        var module = Parse(result, "order.mjs");
+        Assert.Empty(Calls(module, "DefaultComparer"));
+        Assert.Equal(8, result.MethodTranslations.Count(t => t.CompletedStages.Contains("WhitelistOptimization")));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./order.mjs";
+                assert.equal(p.Narrow(32767, -32768), 65535);
+                assert.equal(p.Narrow(-32768, 32767), -65535);
+                assert.equal(p.Signed(-2147483648, 2147483647), -1);
+                assert.equal(p.Signed(2147483647, -2147483648), 1);
+                assert.equal(p.Unsigned(4294967295, 0), 1);
+                assert.equal(p.Unsigned(2147483647, 2147483648), -1);
+                assert.equal(p.Signed(0, 0), 0);
+                for (const [compare, high] of [[p.Wide, 1n << 60n], [p.High, 1n << 63n],
+                                               [p.Large, 1n << 125n], [p.Top, 1n << 127n]]) {
+                    assert.equal(compare(high, high - 1n), 1);
+                    assert.equal(compare(high, high + 1n), -1);
+                    assert.equal(compare(high, high), 0);
+                }
+                assert.equal(p.Wide(-(1n << 63n), 1n), -1);
+                assert.equal(p.Large(-(1n << 127n), 1n), -1);
+                assert.equal(p.Same(1n << 111n, (1n << 111n) + 1n), false);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task DefaultOrderKeepsSideEffectsNullableValuesAndReceiverIdentity()
+    {
+        var result = Compile("""
+            using System;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("order.mjs")]
+            public static class Order
+            {
+                private static int trace;
+                private static long Read(int step)
+                {
+                    trace = trace * 10 + step;
+                    return (1L << 58) + step;
+                }
+                public static int Run()
+                {
+                    trace = 0;
+                    int result = Comparer<long>.Default.Compare(Read(1), Read(2));
+                    return trace * 10 + result;
+                }
+                public static bool Cached() => ReferenceEquals(Comparer<long>.Default, Comparer<long>.Default);
+                public static int Maybe(long? a, long? b) => Comparer<long?>.Default.Compare(a, b);
+                public static int Float(double a, double b) => Comparer<double>.Default.Compare(a, b);
+                public static int Money(decimal a, decimal b) => Comparer<decimal>.Default.Compare(a, b);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var functions = Functions(Parse(result, "order.mjs"));
+        Assert.Equal(2, Calls(functions["Run"], "Read").Count());
+        Assert.Equal(2, Calls(functions["Cached"], "DefaultComparer").Count());
+        foreach (var name in new[] { "Maybe", "Float", "Money" })
+            Assert.Single(Calls(functions[name], "DefaultComparer"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./order.mjs";
+                assert.equal(p.Run(), 119);
+                assert.ok(p.Cached());
+                assert.equal(p.Maybe(0n, null), 1);
+                assert.equal(p.Maybe(null, 0n), -1);
+                assert.equal(p.Maybe(null, null), 0);
+                assert.equal(p.Float(NaN, -Infinity), -1);
+                assert.equal(p.Float(NaN, NaN), 0);
+                assert.equal(p.Money([12,0,0,65536], [120,0,0,131072]), 0);
+                assert.equal(p.Money([10,0,0,0], [2,0,0,0]), 1);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void ScalarProjectionRequiresBothResolvedDeclarationsAndExactOperandOrder()
     {
         var rules = WhiteList.CreateOptimizations();
@@ -96,7 +201,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             var actual = result.MethodTranslations.SelectMany(t => t.Decisions)
                 .Where(s => s.StartsWith("ILAst whitelist: ", StringComparison.Ordinal));
             Assert.Equal(expected ? ["ILAst whitelist: " + Close(candidate.Signature)] : Array.Empty<string>(), actual);
-            var calls = Calls(Parse(result, "scalar.mjs"), "EqualityComparerDefault");
+            var calls = Calls(Parse(result, "scalar.mjs"), "DefaultComparer");
             Assert.Equal(expected ? 1 : 2, calls.Count());
         }
         foreach (var candidate in new[] { equal, hash })
@@ -156,12 +261,12 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 import assert from "node:assert/strict";
                 import * as t from "./text.mjs";
                 assert.equal(t.Small(-1), "00FF");
-                assert.equal(t.Wide(-1), "ffffffffffffffff");
+                assert.equal(t.Wide(-1n), "ffffffffffffffff");
                 assert.equal(t.Pad(-23), "-0023");
                 assert.equal(t.Pad(-2147483648), "-2147483648");
                 assert.equal(t.Repeated(), "01002");
                 assert.equal(t.Repeated(), "03004");
-                assert.equal(t.Mixed(-1, 8, 3), "[FFFF    ] 000008/0011");
+                assert.equal(t.Mixed(-1, 8, 3n), "[FFFF    ] 000008/0011");
                 """);
         }
         finally { dir.Delete(true); }
@@ -842,7 +947,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                     ["Ushort", [0, 32767, 32768, 65535]],
                     ["Nint", [-(2 ** 63), -1, 0, 2 ** 63]],
                     ["Uint", [0, 1, 2147483648, 4294967295]],
-                    ["Ulong", [0, 1, 2 ** 63, 2 ** 64]],
+                    ["Ulong", [0n, 1n, 9007199254740993n, 1n << 63n, 18446744073709551615n]],
                     ["Nuint", [0, 1, 2 ** 63, 2 ** 64]]
                 ]) {
                     for (const a of values) for (const b of values) {

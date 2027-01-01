@@ -11,6 +11,14 @@ public sealed class BindingTable
     internal IReadOnlyDictionary<Metadata.LoadedAssembly, LinkedProducer> Sources { get; init; } =
         System.Collections.Immutable.ImmutableDictionary<Metadata.LoadedAssembly, LinkedProducer>.Empty;
     internal bool IsProducer(Metadata.LoadedAssembly assembly) => Sources.ContainsKey(assembly);
+
+    /// <summary>内部协议由已核实的自举映像直接声明。应用中的同名接口和转发声明不获得宿主能力。</summary>
+    internal bool ImplementsBuiltIn<T>(Metadata.LoadedAssembly image, TypeDefinitionHandle type) =>
+        Sources.TryGetValue(image, out var source) && source.IsBuiltIn &&
+        image.TryFindType(typeof(T).FullName!, out var marker) &&
+        image.Metadata.GetTypeDefinition(type).GetInterfaceImplementations().Any(
+            h => image.Metadata.GetInterfaceImplementation(h).Interface == marker);
+
     /// <summary>无成员签名的 CIL 操作与需要调用点语义的协议共用自举导出。</summary>
     internal IReadOnlyDictionary<RuntimeOp, SelfHostedBinding> Operations { get; init; } =
         System.Collections.Immutable.ImmutableDictionary<RuntimeOp, SelfHostedBinding>.Empty;
@@ -23,6 +31,7 @@ public sealed class BindingTable
     private readonly HashSet<string> _boundCtorTypes;
     private readonly HashSet<string> _explicitCtorTypes = new(StringComparer.Ordinal);
     private readonly HashSet<string> _exceptionBases = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<SelfHostedBinding>> _factoryResults = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BindingTable> _scoped = new(StringComparer.OrdinalIgnoreCase);
 
     internal BindingTable(IEnumerable<BindingEntry> entries)
@@ -65,11 +74,39 @@ public sealed class BindingTable
                 _exceptionBases.Add(constructor.Types[0]);
             if (FieldBindings.FromSignature(entry.FullSignature) != null) HasFieldBindings = true;
 
-            if (entry.Status == BindingStatus.Bound &&
-                SignatureIndex<BindingEntry>.Declaration(entry.FullSignature) is { MethodName: ".ctor" } template)
+            if (entry.Status != BindingStatus.Bound ||
+                SignatureIndex<BindingEntry>.Declaration(entry.FullSignature) is not { } template) continue;
+            if (template.MethodName == ".ctor")
             {
                 _boundCtorTypes.Add(template.DeclaringType.DefinitionName);
                 if (entry.Scope == BindingScope.Explicit) _explicitCtorTypes.Add(template.DeclaringType.DefinitionName);
+            }
+            if (entry is { ExtraArguments.Payload: ImportPayload.ResultType, ResultDefinition: null,
+                SelfHosted: { IsBuiltIn: true } factory })
+            {
+                var definition = (template.MethodName == ".ctor" ? template.DeclaringType : template.ReturnType).DefinitionName;
+                if (!_factoryResults.TryGetValue(definition, out var list)) _factoryResults.Add(definition, list = []);
+                if (!list.Contains(factory)) list.Add(factory);
+            }
+        }
+    }
+
+    /// <summary>构造器和普通工厂保留声明的结果类型身份，接口实现却可能来自自举工厂返回的托管类。
+    /// 这里只给出可能的实现上界，是否分配及是否实现目标接口仍由可达性分析确认。</summary>
+    internal IEnumerable<Metadata.TypeInfo> FactoryResults(Metadata.LoadedAssembly image, TypeDefinitionHandle type,
+        Metadata.TypeNameFormatter formatter)
+    {
+        if (!Metadata.FrameworkAssembly.IsFramework(image)) yield break;
+        var name = image.TypeName(type);
+        foreach (var table in new[] { this, _scoped.GetValueOrDefault(image.Name) })
+        {
+            if (table == null || !table._factoryResults.TryGetValue(name, out var factories)) continue;
+            foreach (var factory in factories)
+            {
+                var method = factory.Assembly.Metadata.GetMethodDefinition(factory.Handle);
+                var result = method.DecodeSignature(formatter, Metadata.Instantiation.Empty).ReturnType;
+                if (result.Owner == factory.Assembly && result.Source == Metadata.TypeSource.Definition)
+                    yield return result;
             }
         }
     }
@@ -121,6 +158,22 @@ public sealed class BindingTable
     internal bool IsExceptionBase(Metadata.TypeInfo type) =>
         _exceptionBases.Contains(type.DefinitionName) && Metadata.FrameworkAssembly.IsCoreScope(type);
 
+    // GetEnumerator 的返回值由集合协议创建。可达性和验证必须共享这个事实，
+    // 否则会在自举游标上编译读取 CLR _version、_list 等字段的 MoveNext 实现。
+    private static readonly Lazy<HashSet<string>> CollectionCursors = new(() =>
+        WhiteList.Bcl.CollectionCursors().ToHashSet(StringComparer.Ordinal));
+
+    internal static bool IsCollectionCursor(string definition) => CollectionCursors.Value.Contains(definition);
+
+    /// <summary>只有具体游标的字段由自举协议持有。接口仍须登记虚槽，允许托管实现和自举游标在同一站点分派。</summary>
+    internal bool IsRuntimeInterceptedType(Metadata.LoadedAssembly assembly, TypeDefinitionHandle handle)
+    {
+        var name = assembly.TypeName(handle);
+        bool framework = Metadata.FrameworkAssembly.IsFramework(assembly);
+        return IsRuntimeInterceptedType(name, framework, assembly.Name) ||
+            framework && IsCollectionCursor(name) && !Metadata.TypeFacts.IsInterfaceDefinition(assembly, handle);
+    }
+
     /// <summary>判断类型是否已由运行时投影、绑定构造器或显式类型声明接管。</summary>
     public bool IsRuntimeInterceptedType(string fullTypeName)
         => IsRuntimeInterceptedType(fullTypeName, framework: true);
@@ -141,6 +194,11 @@ public sealed class BindingTable
 
     internal static bool IsRuntimeProjection(Metadata.AssemblySet set, Metadata.TypeInfo type) =>
         WhiteList.Bcl.Types.ContainsKey(type.DefinitionName) && Metadata.FrameworkAssembly.IsFramework(set, type);
+
+    /// <summary>从受信框架声明取得实际 JS 存储。实例模板和类型声明必须使用同一个载体，用户同名类型不参与。</summary>
+    internal static ValueCarrier? Carrier(Metadata.AssemblySet set, Metadata.TypeInfo type) =>
+        WhiteList.Bcl.Carriers.TryGetValue(type.DefinitionName, out var carrier) && Metadata.FrameworkAssembly.IsFramework(set, type)
+            ? carrier : null;
 
     /// <summary>精确签名优先。开放模板依次按具体匹配数降序、变量数升序、签名字典序选择。</summary>
     /// <remarks>显式拒绝也是命中，调用方需检查 <see cref="BindingEntry.Status"/>。</remarks>

@@ -5,6 +5,10 @@ namespace SharpJs.BCL;
 
 internal static partial class NumericModule
 {
+    [Jazor(Op.Import, "instance string System.Single::ToString()", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "FrameworkMessages.Read")]
+    [Jazor(Op.Import, "instance string System.Double::ToString()", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "FrameworkMessages.Read")]
+    public static string DefaultText(object? value, string tag) => FormatNumber(value, null, tag);
+
     [Jazor(Op.Import, "instance string System.UInt32::ToString(System.IFormatProvider)", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "NumericText.Defaults")]
     [Jazor(Op.Import, "instance string System.Single::ToString(System.IFormatProvider)", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "NumericText.Defaults")]
     [Jazor(Op.Import, "instance string System.Double::ToString(System.IFormatProvider)", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "NumericText.Defaults")]
@@ -34,7 +38,7 @@ internal static partial class NumericModule
     [Jazor(Op.Import, "instance string System.Double::ToString(string)", Context = ImportContext.PrimitiveReceiver, DifferentialCase = "NumericText.Format")]
     public static string FormatNumber(object? value, string? format, string tag)
     {
-        if (IntegerWidth(tag) != 0) return FormatInteger(value, format, tag);
+        if (IntegerTextWidth(tag) != 0) return FormatInteger(value, format, tag);
         bool single = JsRuntime.Equal(tag, "System.Single");
         double number = JsRuntime.ToNumber(value);
         if (!JsRuntime.IsFinite(number)) return JsRuntime.NumberString(number);

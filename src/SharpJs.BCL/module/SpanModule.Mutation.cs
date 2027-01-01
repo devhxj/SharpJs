@@ -5,6 +5,42 @@ namespace SharpJs.BCL;
 
 internal static partial class SpanModule
 {
+    [Jazor(Op.Import, "generic<1> void System.MemoryExtensions::Reverse(System.Span<T>)", DifferentialCase = "ArrayOrdering.Flip")]
+    public static void Reverse(object? span)
+    {
+        var window = RuntimeModule.Deref(span);
+        int length = GetSpanLength(window);
+        if (length > 1) ArrayModule.ReverseWindow(JsRuntime.Get(window, "$arr"), JsRuntime.GetInt32(window, "$start"), length);
+    }
+
+    /// <summary>比较同一元素宽度的两个窗口。空窗口不重叠，允许调用方按 API 契约接受相同起点。</summary>
+    /// <remarks>不同 DataView、TypedArray 和托管投影视图可能共享存储。按字节计算距离，
+    /// 使用 number 保存大缓冲区上的偏移，避免把非对齐起点截断为相同元素下标。</remarks>
+    internal static bool Overlaps(object? source, int count, object? target, int capacity, int width, bool allowSameStart)
+    {
+        if (count == 0 || capacity == 0) return false;
+        var input = JsRuntime.Get(source, "$arr");
+        var output = JsRuntime.Get(target, "$arr");
+        double distance = ((double)JsRuntime.GetInt32(target, "$start") - JsRuntime.GetInt32(source, "$start")) * width;
+        if (!JsRuntime.StrictEquals(input, output))
+        {
+            if (JsRuntime.IsBufferView(input) && JsRuntime.IsBufferView(output))
+            {
+                if (!JsRuntime.SameBuffer(input, output)) return false;
+                distance += JsRuntime.ToNumber(JsRuntime.Get(output, "byteOffset")) -
+                    JsRuntime.ToNumber(JsRuntime.Get(input, "byteOffset"));
+            }
+            else
+            {
+                var a = MetadataModule.Read(input).Alias;
+                var b = MetadataModule.Read(output).Alias;
+                if (!JsRuntime.StrictEquals(a?.Source ?? input, b?.Source ?? output)) return false;
+                distance += (double)(b?.Offset ?? 0) - (a?.Offset ?? 0);
+            }
+        }
+        return (!allowSameStart || distance != 0) && distance < (double)count * width && distance > -(double)capacity * width;
+    }
+
     /// <summary>Clear 用闭合元素的默认值填充。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
     [Jazor(Op.Import, RuntimeOp.SpanFill, "instance void System.Span<T>::Clear()", Context = ImportContext.ElementDefault,
         DifferentialCase = "language:arrays/SpanClear.cs")]

@@ -5,6 +5,22 @@ namespace SharpJs.BCL;
 
 internal static partial class UnsafeModule
 {
+    [Jazor(Op.Inline, "generic<1> T& System.Runtime.CompilerServices.Unsafe::NullRef()", "null",
+        DifferentialCase = "MemoryWindows.Alias")]
+    public static extern object? NullRef();
+
+    // 相同闭合窗口的 BitCast 只复制不可变的窗口描述。禁止对元素类型不同的窗口作该推断。
+    [Jazor(Op.Inline, "generic<2> System.ReadOnlySpan<T> System.Runtime.CompilerServices.Unsafe::BitCast(System.ReadOnlySpan<T>)",
+        "__arg1", DifferentialCase = "MemoryWindows.Alias")]
+    [Jazor(Op.Inline, "generic<2> System.Span<T> System.Runtime.CompilerServices.Unsafe::BitCast(System.Span<T>)",
+        "__arg1", DifferentialCase = "MemoryWindows.Alias")]
+    public static extern object? IdentitySpan(object? span);
+
+    // 调用者已保证引用类型正确。VM 不检查类型，也不解箱或复制实参。
+    [Jazor(Op.Inline, "generic<1> T System.Runtime.CompilerServices.Unsafe::As(object)", "__arg1",
+        DifferentialCase = "ApplicationState.Identity")]
+    public static extern object? AsReference(object? value);
+
     // 两个 VM 内建操作只改变静态契约。即使 SkipInit 不写入，取址表达式仍可能抛出或有副作用。
     [Jazor(Op.Inline, "generic<1> T& System.Runtime.CompilerServices.Unsafe::AsRef(T&)", "__arg1",
         DifferentialCase = "ReferenceStorage.AsRef")]
@@ -61,7 +77,7 @@ internal static partial class UnsafeModule
         return state;
     }
 
-    // 固定的 64 位整数视图有一份按需同步的字节缓存。地址身份由原 number 缓冲区决定。
+    // nint 和 nuint 的字节缓存与原 number 缓冲区共享地址身份。long 和 ulong 直接使用 BigInt 视图。
     internal static object Identity(object? view) => JsRuntime.BufferOf(ArrayModule.NumberElements(view) ?? view);
 
     internal static ReinterpretedAddress At(ReinterpretedAddress origin, int delta, BinaryLayout output) => new()

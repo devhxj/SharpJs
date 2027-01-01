@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Numerics;
 using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
@@ -56,6 +54,12 @@ internal sealed partial class ILAstTranslation
                 return new CapturedValue(nameInTree, origin, Representation(load.ResultType));
             if (owner.statements.Exceptions.Contains(load.Variable)) return Operation(new BoundLoadException(), origin);
             var variable = owner.Variable(load.Variable);
+            // ILSpy 展开共享返回块时会把 stloc 和尾部 ldloc 的范围合到返回值上。
+            // 合流值已在各前驱求值，合成的返回读取没有独立 CIL 站点。普通读取仍需
+            // 核对原始站点上的捕获、引用和值复制，不能因为变量是栈槽就跳过验证。
+            if (load is { Variable: { Kind: IL.VariableKind.StackSlot, StoreCount: > 1, AddressCount: 0 },
+                    Parent: IL.Leave { IsLeavingFunction: true } } && !owner.source.OriginalRanges.ContainsKey(load))
+                return new LdLoc(variable, origin);
             var op = owner.Site(load).LastOrDefault();
             if (op != null && owner.projection.Captures.TryGetValue(op, out var name) == true)
                 return new CapturedValue(name, origin);
@@ -121,11 +125,12 @@ internal sealed partial class ILAstTranslation
             {
                 IL.StackType.I4 => Constant(0, StackType.Int32, origin),
                 IL.StackType.F4 or IL.StackType.F8 => Constant(0d, StackType.Float64, origin),
-                IL.StackType.I or IL.StackType.I8 => Constant(0L, Representation(inst.ResultType), origin),
+                IL.StackType.I => Constant(0, StackType.NativeInt, origin),
+                IL.StackType.I8 => Constant(0L, StackType.Int64, origin),
                 IL.StackType.Obj => Constant(null, StackType.Object, origin),
                 IL.StackType.VT when inst.Type.IsKnownType(KnownTypeCode.NullableOfT) =>
                     Constant(null, StackType.ValueType, origin),
-                IL.StackType.VT when inst.Type.IsKnownType(KnownTypeCode.Decimal) => DecimalConstant("0", 0, origin),
+                IL.StackType.VT when inst.Type.IsKnownType(KnownTypeCode.Decimal) => DecimalConstant(0m, origin),
                 _ => throw new Rejected(inst, "default requires a closed struct initializer")
             };
         }
@@ -157,17 +162,16 @@ internal sealed partial class ILAstTranslation
             if (!inst.ILRangeIsEmpty && owner.Site(inst).LastOrDefault() is BoundCall call &&
                 call.Target is not IrBoundCallTarget { Binding.Scope: Bindings.BindingScope.Framework, Binding.SelfHosted.IsBuiltIn: true })
                 throw new Rejected(inst, "preserve decimal construction without a verified framework adapter");
-            // JS Number 无法精确表示 96 位有效数字。单独传递带符号的整数文本和小数位数，
-            // 保留负零和尾随零，避免格式化时先发生舍入。
-            var bits = decimal.GetBits(inst.Value);
-            var magnitude = ((BigInteger)(uint)bits[2] << 64) | ((BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
-            var text = (bits[3] < 0 ? "-" : "") + magnitude.ToString(CultureInfo.InvariantCulture);
-            return DecimalConstant(text, (bits[3] >> 16) & 255, owner.Origin(inst));
+            return DecimalConstant(inst.Value, owner.Origin(inst));
         }
 
-        private static Instruction DecimalConstant(string text, int scale, SourcePosition? origin) =>
-            Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.DecimalConstant, 2, false), origin,
-                Constant(text, StackType.Object, origin), Constant(scale, StackType.Int32, origin));
+        // 直接传递 GetBits 顺序的四个有符号字，避免文本往返以及负零、尾随零丢失。
+        private static Instruction DecimalConstant(decimal value, SourcePosition? origin)
+        {
+            var words = decimal.GetBits(value);
+            return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.DecimalConstant, words.Length, false), origin,
+                [.. words.Select(word => Constant(word, StackType.Int32, origin))]);
+        }
 
         protected override ILInstruction VisitBinaryNumericInstruction(IL.BinaryNumericInstruction binary, List<StLoc> prefix)
         {
@@ -178,10 +182,12 @@ internal sealed partial class ILAstTranslation
             if (op is BoundUnary unary)
                 return Operation(unary, owner.Origin(binary), Read(binary.Right, prefix));
             if (op is not BoundBinary) throw new Rejected(binary, "unverified numeric operation");
-            if (op is BoundBinary { Type: StackType.NativeInt })
+            if (op is BoundBinary { Type: StackType.NativeInt } native)
             {
                 var args = Arguments([binary.Left, binary.Right], prefix);
-                for (int i = 0; i < args.Length; i++)
+                // 移位计数独立于被移位值的宽度，保持 i4 才能直接使用 CIL 的低六位。
+                var operands = native.Op is IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn ? 1 : args.Length;
+                for (int i = 0; i < operands; i++)
                     if (args[i].ResultType == StackType.Int32)
                         args[i] = Operation(new BoundConv(StackType.NativeInt, IrConvKind.I, StackType.Int32), args[i].Origin, args[i]);
                 return Operation(op, owner.Origin(binary), args);
@@ -327,7 +333,7 @@ internal sealed partial class ILAstTranslation
             }
             if (owner.Site(inst).LastOrDefault() is BoundRuntimeCall { Operation: RuntimeOp.MemoryPinnedReference } pin)
                 return Operation(pin, owner.Origin(inst), arg);
-            throw new Rejected(inst, "unverified numeric conversion");
+            throw new Rejected(inst, $"unverified numeric conversion {inst.InputType} -> {inst.TargetType} ({inst.Kind}, {owner.Site(inst).LastOrDefault()?.GetType().Name ?? "no site"})");
         }
 
         private ILInstruction Unary(IL.UnaryInstruction inst, List<StLoc> prefix)

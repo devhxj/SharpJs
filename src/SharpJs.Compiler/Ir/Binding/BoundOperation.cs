@@ -142,6 +142,7 @@ internal abstract record BoundOperation
         IrRuntimeCall op => new BoundRuntimeCall(op.ResultType, op.Operation, op.ArgSlots.Length, op.CloneReturn)
         {
             TaskType = op.TaskType, ElementTag = op.ElementTag, ValueStorage = op.ValueStorage, Storage = op.Storage,
+            NativeFieldOffset = op.NativeFieldOffset,
             CallbackSlot = op.CallbackSlot, NotificationSlot = op.NotificationSlot,
             DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
         },
@@ -268,7 +269,11 @@ internal sealed record BoundConv(StackType TargetType, IrConvKind Kind, StackTyp
         IrConvKind.I8 or IrConvKind.I when SourceType == StackType.Float64 => RuntimeOp.ConvFloatI8,
         IrConvKind.U8 or IrConvKind.U when SourceType == StackType.Float64 => RuntimeOp.ConvFloatU8,
         IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 when SourceType == StackType.Float64 => RuntimeOp.ConvFloatI4,
-        _ when NumericConversion.For(Kind).Overflow => RuntimeOp.ConvOvf,
+        _ when NumericConversion.For(Kind).Overflow => SourceType == StackType.Int64 ||
+            TargetType is StackType.Int64 or StackType.NativeInt
+                ? SourceType == StackType.Float64 ? RuntimeOp.ConvOvfFloatWide : RuntimeOp.ConvOvfWide
+                : RuntimeOp.ConvOvf,
+        _ when SourceType == StackType.Int64 && RoundToSingle => RuntimeOp.ConvI8Float32,
         _ => null,
     };
 }
@@ -297,6 +302,8 @@ internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operati
     internal StackType? ValueStorage { get; init; }
     /// <inheritdoc cref="IrRuntimeCall.Storage"/>
     internal BinaryStorage? Storage { get; init; }
+    /// <inheritdoc cref="IrRuntimeCall.NativeFieldOffset"/>
+    internal int? NativeFieldOffset { get; init; }
 
     /// <summary>复合存储的取址与读取共享位置操作数。元组取址末尾的复制标记只供写回使用。</summary>
     internal (RuntimeOp Operation, int Arity)? StorageRead => Operation switch
@@ -340,7 +347,7 @@ internal sealed record BoundArrayElemRef(bool CloneStruct, Metadata.TypeInfo? Ex
     internal string LoadCoercion { get; init; } = "";
 }
 internal sealed record BoundLoadException() : BoundOperation;
-internal sealed record BoundNewException(ImmutableArray<string> Types, string DefaultMessage, bool HasMessage, bool HasInner, bool HasParameter) : BoundOperation;
+internal sealed record BoundNewException(ImmutableArray<string> Types, string? DefaultMessage, bool HasMessage, bool HasInner, bool HasParameter) : BoundOperation;
 internal sealed record BoundThrow() : BoundOperation;
 internal sealed record BoundRethrow() : BoundOperation;
 internal sealed record BoundEndFinally() : BoundOperation;

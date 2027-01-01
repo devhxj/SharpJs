@@ -75,7 +75,7 @@ public static partial class IrBuilder
 
     private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
         ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false,
-        string? callbackSlot = null, TypeInfo? declaringType = null, PrimitiveTypeCode defaultComparison = default,
+        string? callbackSlot = null, TypeInfo? declaringType = null, TypeInfo? defaultComparison = null,
         MethodDefinition? declaration = null, RawCall? reference = null, string? notification = null)
     {
         if (binding.Status == BindingStatus.Refused)
@@ -113,6 +113,13 @@ public static partial class IrBuilder
         {
             if (binding.RuntimeOperation is not { } operation)
                 return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "缺少编译操作");
+            if (operation == RuntimeOp.ContainsManagedReferences)
+            {
+                if (ctx.Members.Method(insn.Entity).MethodArgs is not [var type] ||
+                    MemoryLayout.ContainsManagedReferences(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter) is not { } contains)
+                    return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "无法确定闭合类型的托管引用布局");
+                return LowerInline(ref ctx, insn, fullSig, contains ? "true" : "false", args, returnType, false);
+            }
             if (operation == RuntimeOp.NewException)
             {
                 if (!isConstructor || insn.OpCode != ILOpCode.Newobj ||
@@ -146,8 +153,10 @@ public static partial class IrBuilder
             // 模板直接在接收者上取成员，无法先分派到用户实现。
             if (!slotOperands.IsDefaultOrEmpty)
                 return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "需要分派到用户实现，不能使用内联模板");
+            // 不可变标量的模板接收当前值。先计算所有实参，再从地址取值，保证后续实参对接收者的写入可见。
             if (hasReceiver && binding.Kind == BindingKind.Inline && (ctx.ConstrainedType ?? declaringType) is { } type &&
-                TypeFacts.IsPrimitiveValueType(type))
+                (TypeFacts.IsPrimitiveValueType(type) || BindingTable.Carrier(ctx.Set, type) is
+                    ValueCarrier.String or ValueCarrier.Number or ValueCarrier.BigInt))
                 args[0] = ScalarReceiver(ref ctx, args[0], receiver, type);
             var source = binding.InlineTemplate ?? string.Empty;
             return LowerInline(ref ctx, insn, fullSig, source, args, returnType, isConstructor, binding.Kind == BindingKind.Alias);
@@ -190,7 +199,12 @@ public static partial class IrBuilder
 
         // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
         var extra = binding.ExtraArguments;
-        if (extra.Payload == ImportPayload.ReferenceStorage)
+        if (extra.Payload is ImportPayload.EntryAssembly or ImportPayload.ReflectionTypes or ImportPayload.ManifestResources)
+        {
+            // 清单的闭包在所有自举方法完成验证后才确定，IR 只记录需要的不可变表。
+            args = [.. args, LiteralArgument(ref ctx, new ReflectionInput(extra.Payload))];
+        }
+        else if (extra.Payload == ImportPayload.ReferenceStorage)
         {
             if (parameters is not [var source] || !TypeShapeInfo.IsByReference(source, out var from) ||
                 !TypeShapeInfo.IsByReference(returnType, out var to))
@@ -227,6 +241,14 @@ public static partial class IrBuilder
             }
             target = target with { Storage = layouts.MoveToImmutable() };
         }
+        else if (extra.Payload == ImportPayload.GenericEnum)
+        {
+            if (ctx.Members.Method(insn.Entity).MethodArgs is not [var item] || item.IsGenericParameter)
+                return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "枚举表要求一个闭合方法类型实参");
+            var map = ctx.Formatter.EnumDefinition(item) is { } definition
+                ? ctx.Scope.EnumTable(ctx.Formatter, definition, item) : null;
+            args = [.. args, LiteralArgument(ref ctx, map)];
+        }
         else if (extra.Payload == ImportPayload.PrimitiveReceiver)
         {
             // 先求值格式等实参，再读接收者地址。后续实参可能已经改写了同一个变量。
@@ -248,7 +270,8 @@ public static partial class IrBuilder
                 if (projection.ProjectsValue) target = target with { ValueProjection = projection };
             }
         }
-        else if (extra.Payload == ImportPayload.TaskContinuation && returnType.Args is [var callbackResult])
+        else if (extra.Payload is ImportPayload.TaskContinuation or ImportPayload.TaskResult &&
+            returnType.Args is [var callbackResult])
         {
             var projection = MarshallingTable.Boundary(callbackResult, ctx.Formatter, ctx.Session.Structs);
             if (projection.ProjectsValue) target = target with { ValueProjection = projection };
@@ -293,22 +316,28 @@ public static partial class IrBuilder
             if (!TryArrayLayout(ref ctx, insn, element, out var layout)) return false;
             target = target with { ArrayFactory = layout };
         }
-        else if (extra.Payload is ImportPayload.Sequence or ImportPayload.ResultType)
+        else if (extra.Payload is ImportPayload.Sequence or ImportPayload.SequenceConstructor or ImportPayload.ResultType)
         {
             // 工厂返回的载体要能通过声明类型和接口测试。类型身份包括 Nullable 外壳，
             // 比较时使用的载荷则与普通的闭合实参遵循同一规则。
-            var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, returnType, binding.ResultDefinition,
-                extra.Payload == ImportPayload.Sequence ? declaringType : null);
+            var sequence = extra.Payload != ImportPayload.ResultType;
+            var baseCall = extra.Payload == ImportPayload.SequenceConstructor && !isConstructor;
+            var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter,
+                baseCall ? declaringType! : returnType, binding.ResultDefinition, sequence ? declaringType : null);
             if (graph == null)
                 return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法解析工厂与返回值匹配的闭合类型");
             var tags = TypeFacts.ProjectTypeTags(ctx.Set, ctx.Formatter, graph, ctx.Scope.TypeTests,
                 includeDeclarations: false, out var sequenceElement);
             int types = LiteralArgument(ref ctx, string.Join("|", tags));
-            if (extra.Payload == ImportPayload.Sequence)
+            if (sequence)
             {
                 if (sequenceElement == null)
                     return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法确定序列的闭合元素类型");
                 args = [.. args, types, LiteralArgument(ref ctx, ElementBox(ref ctx, sequenceElement))];
+                // 基构造调用的 this 在显式实参下方。只在绑定操作数中调整位置，
+                // CIL 的求值顺序仍由投影层保持，基构造返回的对象不再压入求值栈。
+                if (extra.Payload == ImportPayload.SequenceConstructor)
+                    args = [.. args, baseCall ? ctx.Pop() : LiteralArgument(ref ctx, null)];
             }
             else args = returnType.Args is [var element]
                     ? [.. args, types, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(element))]
@@ -321,9 +350,23 @@ public static partial class IrBuilder
         }
         if (binding.Comparison is { } comparison)
         {
-            if (extra.RequiresComparison)
-                args = [.. args, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(comparison.Resolve(parameters)))];
-            if (extra.Comparer != ComparerUse.None)
+            var element = comparison.Resolve(parameters, declaringType);
+            if (extra.RequiresOrdering)
+            {
+                var ordering = MethodDispatch.ResolveOrdering(ctx.Set, ctx.Formatter, ctx.OwnerAssembly, element,
+                    extra.Comparer == ComparerUse.None ? null : parameters[^1]);
+                args = [.. args, LiteralArgument(ref ctx, ordering.Tag), ordering.Comparable is { } compareTo
+                    ? CallbackArgument(ref ctx, compareTo) : LiteralArgument(ref ctx, null)];
+                if (extra.Comparer != ComparerUse.None)
+                {
+                    if (ordering.Comparer is not { } compare)
+                        return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法解析排序比较器的闭合接口");
+                    args = [.. args, CallbackArgument(ref ctx, compare)];
+                }
+            }
+            else if (extra.RequiresComparison)
+                args = [.. args, LiteralArgument(ref ctx, TypeFacts.ComparisonTag(element))];
+            if (!extra.RequiresOrdering && extra.Comparer != ComparerUse.None)
             {
                 if (MethodDispatch.ResolveComparerSlots(ctx.Set, ctx.Formatter, ctx.OwnerAssembly,
                     parameters[comparison.Parameter]) is not { } slots)

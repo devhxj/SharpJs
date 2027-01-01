@@ -271,7 +271,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
 
         class Double {
           static IsNegative(d) {
-            return BitConverter.DoubleToInt64Bits(d) < 0 ? 1 : 0;
+            return BitConverter.DoubleToInt64Bits(d) < 0n ? 1 : 0;
           }
         }
 

@@ -7,6 +7,37 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class QueryProjectionTests : TranslationTest
 {
     [Fact]
+    public Task UnsignedVectorsRestoreTheStackValueBeforeCallingPredicatesAndSelectors() => CompareExports("""
+        using System.Linq;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Filter(int x)
+            {
+                var a = new[] { ulong.MaxValue, (ulong)x, 1UL << 63 }.Where(v => (long)v < 0).ToArray();
+                return a.Length;
+            }
+            public static int Select(int x)
+            {
+                int count = 0;
+                foreach (var item in new[] { ulong.MaxValue, (ulong)x }.Select(v => v == ulong.MaxValue ? 1 : 2))
+                    count = 10 * count + item;
+                return count;
+            }
+            public static int Signed(int x)
+            {
+                var a = new[] { long.MaxValue, (long)x, long.MinValue }.Where(v => v < 0).ToArray();
+                return a.Length;
+            }
+        }
+        """, [int.MinValue, -1, 0, 1, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            Assert.Single(MemberCalls(methods["Signed"], "filter"));
+            Assert.Empty(MemberCalls(methods["Filter"], "filter"));
+        });
+
+    [Fact]
     public Task MaterializingPrivateTypedVectorsUsesFreshStorageAndInputIndices() => CompareExports("""
         using System.Linq;
         [SharpJs.Web.Chunk("probe.js")]

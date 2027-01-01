@@ -229,9 +229,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -502,9 +500,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -774,9 +770,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -1049,9 +1043,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -1059,8 +1051,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x2 = value.x;
-          const value2 = "v=" + String(x2);
+          const value2 = "v=" + String(value.x);
           value.s = value2;
           value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
@@ -1315,9 +1306,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -1325,8 +1314,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x2 = value.x;
-          const value2 = "\n\t" + String(x2) + "Ω";
+          const value2 = "\n\t" + String(value.x) + "Ω";
           value.s = value2;
           value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
@@ -1581,9 +1569,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -1591,8 +1577,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x2 = value.x;
-          const value2 = "a\\b" + String(x2);
+          const value2 = "a\\b" + String(value.x);
           value.s = value2;
           value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
@@ -1849,9 +1834,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 
@@ -1899,18 +1882,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
-          let merged;
-          if (x >= 0) {
-            const ch = x + 65 & 65535;
-            merged = String.fromCharCode(ch);
-          } else {
-            merged = "";
-          }
-          return _108a0cebdc4430d6(merged);
+          return (x >= 0 ? String.fromCharCode(x + 65 & 65535) : "").length;
         }
 
         """u8,
@@ -1933,8 +1907,7 @@ public sealed class TextConsumerTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const value = String.fromCharCode(ch);
+          const value = String.fromCharCode(x + 65 & 65535);
           let total = 0;
           for (let i = 0; i < (value.length | 0); i++) {
             total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
@@ -1959,8 +1932,7 @@ public sealed class TextConsumerTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const text = String.fromCharCode(ch);
+          const text = String.fromCharCode(x + 65 & 65535);
           if ((text.length | 0) <= 0) {
             return -1;
           }
@@ -1984,8 +1956,7 @@ public sealed class TextConsumerTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const text = String.fromCharCode(ch);
+          const text = String.fromCharCode(x + 65 & 65535);
           return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
@@ -2004,8 +1975,7 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          return String.fromCharCode(ch) !== "C" ? 1 : x;
+          return String.fromCharCode(x + 65 & 65535) !== "C" ? 1 : x;
         }
 
         """u8,
@@ -2029,8 +1999,7 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const text = String.fromCharCode(ch);
+          const text = String.fromCharCode(x + 65 & 65535);
           if (text !== null && !text.length) {
             return 0;
           }
@@ -2064,8 +2033,7 @@ public sealed class TextConsumerTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const text = String.fromCharCode(ch);
+          const text = String.fromCharCode(x + 65 & 65535);
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
           return GetItem(value, text, "System.String");
@@ -2087,8 +2055,7 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const text = String.fromCharCode(ch);
+          const text = String.fromCharCode(x + 65 & 65535);
           const array = [text, text + String(x)];
           return array[x & 1].length;
         }
@@ -2108,8 +2075,7 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          return `[${String.fromCharCode(ch)}]${x}`;
+          return `[${String.fromCharCode(x + 65 & 65535)}]${x}`;
         }
 
         """u8,
@@ -2131,9 +2097,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -2141,8 +2105,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value2 = new Probe$Closure0_0;
           value2.x = x;
-          const ch = value2.x + 65 & 65535;
-          const value = String.fromCharCode(ch);
+          const value = String.fromCharCode(value2.x + 65 & 65535);
           value2.s = value;
           value2.x = value2.x + 1 | 0;
           return value2.$lambda$Run$0();
@@ -2164,8 +2127,7 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         export async function Run(x) {
           x |= 0;
-          const ch = x + 65 & 65535;
-          const s = String.fromCharCode(ch);
+          const s = String.fromCharCode(x + 65 & 65535);
           await 0;
           return s.length + x | 0;
         }
@@ -2411,9 +2373,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -2680,24 +2640,16 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 
         export function Run(x) {
           x |= 0;
-          let merged;
           const value = new Probe$Closure0_0;
           value.x = x;
-          if ((value.x | 0) >= 0) {
-            const x2 = value.x;
-            merged = String(x2);
-          } else {
-            merged = "";
-          }
-          value.s = merged;
+          const result = (value.x | 0) >= 0 ? String(value.x) : "";
+          value.s = result;
           value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
@@ -3015,9 +2967,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 
@@ -3336,9 +3286,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -3656,9 +3604,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 
@@ -4006,9 +3952,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = this.s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (this.s ?? "") + String(this.x);
           }
         }
 
@@ -4289,9 +4233,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 
@@ -4556,9 +4498,7 @@ public sealed class TextConsumerTests : SyntaxTest
           s = null;
           x = 0;
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = this.x;
-            return (s ?? "") + String(x);
+            return (EnsureNotNull(this).s ?? "") + String(this.x);
           }
         }
 

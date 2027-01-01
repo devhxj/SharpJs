@@ -168,18 +168,31 @@ public sealed class ExtensionMemberTests : SyntaxTest
         }
         """,
         """
-        export function Add(n, m) {
+        export function Add(hash, ...args) {
+          switch (hash) {
+            case "26d3766c9d08ae1f":
+              if (args.length === 2)
+                return Add$26d3766c9d08ae1f(...args);
+              break;
+            case "b77319ee7ca2cdea":
+              if (args.length === 2)
+                return Add$b77319ee7ca2cdea(...args);
+              break;
+          }
+          throw new globalThis.TypeError("No matching overload for Add");
+        }
+        export function Add$26d3766c9d08ae1f(n, m) {
           n |= 0;
           m |= 0;
           return n + m | 0;
         }
         export function Add$b77319ee7ca2cdea(n, m) {
           n |= 0;
-          return n + (m | 0) + 1 | 0;
+          return n + Number(BigInt.asIntN(32, m)) + 1 | 0;
         }
         export function Run(x) {
           x |= 0;
-          return Add(x, 2) * 10 + Add$b77319ee7ca2cdea(x, 2) | 0;
+          return Add$26d3766c9d08ae1f(x, 2) * 10 + Add$b77319ee7ca2cdea(x, 2n) | 0;
         }
 
         """u8,

@@ -12,9 +12,9 @@ public sealed class JsTypeMappingTests : TranslationTest
 {
     private static readonly (string Family, string[] Types)[] Families =
     [
-        ("Number", ["byte", "sbyte", "short", "ushort", "int", "uint", "float", "double", "decimal", "Half",
-            "Web.Number", "Code", "long", "ulong", "nint", "nuint", "Int128", "UInt128", "LongCode"]),
-        ("BigInt", ["System.Numerics.BigInteger", "Web.BigInt"]),
+        ("Number", ["byte", "sbyte", "short", "ushort", "int", "uint", "float", "double", "Half",
+            "decimal", "Web.Number", "Code", "nint", "nuint"]),
+        ("BigInt", ["long", "ulong", "Int128", "UInt128", "LongCode", "System.Numerics.BigInteger", "Web.BigInt"]),
         ("String", ["char", "string", "Guid", "System.Text.StringBuilder", "System.Globalization.CultureInfo", "Text"]),
         ("Boolean", ["bool"]),
         ("Date", ["DateTime", "DateOnly", "Web.Date"]),
@@ -95,7 +95,7 @@ public sealed class JsTypeMappingTests : TranslationTest
     }
 
     [Fact]
-    public Task WideArithmeticKeepsNativeRoundingAtTheIntermediateResult() =>
+    public Task WideArithmeticPreservesOffsetsAcrossTheNumberPrecisionLimit() =>
         CompareExports("""
             [SharpJs.Web.Chunk("probe.js")]
             public static class Probe
@@ -106,16 +106,13 @@ public sealed class JsTypeMappingTests : TranslationTest
             """, [-1, 0, 1, 2, 3], module =>
             {
                 Assert.Empty(module.Body.OfType<ImportDeclaration>());
+                // 两个表达式只观察低 32 位，完整的 i8 偏移在此处可以完全消去。
                 Assert.Empty(Nodes(module).OfType<CallExpression>());
-            },
-            // At 2^53 the representable positive offsets are even. Ties round to the even significand.
-            new Dictionary<string, Func<int, (int Clr, int Number)>>
-            {
-                ["Across"] = x => (x, x switch { 1 => 0, 3 => 4, _ => x })
+                Assert.Empty(Nodes(module).OfType<BigIntLiteral>());
             });
 
     [Fact]
-    public async Task BigIntegerAndDateTimeKeepExactCarriersWhileTicksReturnANumber()
+    public async Task BigIntegerDateTimeAndTicksKeepExactCarriers()
     {
         var result = Compile("""
             using System;
@@ -135,7 +132,7 @@ public sealed class JsTypeMappingTests : TranslationTest
         Assert.Contains("function Increment(n: bigint): bigint;", dts);
         Assert.Contains("function Zero(): bigint;", dts);
         Assert.Contains("function Maximum(): bigint;", dts);
-        Assert.Contains("function Ticks(date: bigint): number;", dts);
+        Assert.Contains("function Ticks(date: bigint): bigint;", dts);
         var directory = Directory.CreateTempSubdirectory();
         try
         {
@@ -146,14 +143,14 @@ public sealed class JsTypeMappingTests : TranslationTest
                 assert.equal(Difference(1n, 2n ** 53n), 1n);
                 assert.equal(Zero(), 0n);
                 assert.equal(Maximum(), 3155378975999999999n);
-                assert.equal(Ticks(Maximum()), Number(3155378975999999999n));
+                assert.equal(Ticks(Maximum()), 3155378975999999999n);
                 """);
         }
         finally { directory.Delete(true); }
     }
 
     [Fact]
-    public async Task WideIntegerOverloadsAreNumbersAndExplicitBigIntKeepsAllBits()
+    public async Task WideIntegerOverloadsShareBigIntAndNativeIntegersUseNumber()
     {
         var result = Compile("""
             using System;
@@ -168,6 +165,13 @@ public sealed class JsTypeMappingTests : TranslationTest
                 public static UInt128 Pick(UInt128 x) => x + 6;
                 public static Int128[] Pair(Int128 x) => [x, default];
                 public static long[] Values(long x) => [x, x + 1];
+                public static ulong[] Unsigned(ulong x) => [x, x + 1];
+                public static ulong Read(ulong[] values) => values[0];
+                public static long Signed(ulong[] values) => (long)values[0] >> 1;
+                public static long Add(long x) => x + 1;
+                public static UInt128 Full(UInt128 x) => x + 1;
+                public static long Low(Int128 x) => (long)x;
+                public static Int128 High(ulong x) => (Int128)x;
                 public static SharpJs.Web.BigInt Exact(SharpJs.Web.BigInt bits) => bits;
             }
             """);
@@ -175,24 +179,40 @@ public sealed class JsTypeMappingTests : TranslationTest
         var exports = Assert.Single(result.Reachability.Modules, m => m.OutputPath == "wide.js").Exports.Values
             .Where(item => item.Implementation.StartsWith("Pick", StringComparison.Ordinal)).ToArray();
         Assert.Equal(6, exports.Length);
-        Assert.Single(exports, e => e.Implementation == "Pick");
-        Assert.All(exports, e => Assert.Null(e.SignatureHash));
+        Assert.DoesNotContain(exports, e => e.Implementation == "Pick");
+        Assert.Equal(2, exports.Count(e => e.SignatureHash != null));
         var dts = Assert.Single(result.Files, f => f.RelativePath == "wide.d.ts").Content;
-        foreach (var item in exports)
-            Assert.Contains($"function {item.Implementation}(x: number): number;", dts);
-        Assert.Contains("function Values(x: number): Float64Array;", dts);
+        var numbers = exports.Where(e => dts.Contains($"function {e.Implementation}(x: number): number;")).ToArray();
+        var bigints = exports.Where(e => dts.Contains($"function {e.Implementation}(x: bigint): bigint;")).ToArray();
+        Assert.Equal(2, numbers.Length);
+        Assert.Equal(4, bigints.Length);
+        var numberHash = Assert.Single(numbers, e => e.SignatureHash != null).SignatureHash;
+        var bigintHash = Assert.Single(bigints, e => e.SignatureHash != null).SignatureHash;
+        Assert.Contains("function Values(x: bigint): BigInt64Array;", dts);
+        Assert.Contains("function Unsigned(x: bigint): BigUint64Array;", dts);
         Assert.Contains("function Exact(bits: bigint): bigint;", dts);
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            await Execute(dir, result, """
+            await Execute(dir, result, $$"""
                 import assert from "node:assert/strict";
                 import * as api from "./wide.js";
-                const functions = Object.keys(api).filter(k => k.startsWith("Pick")).map(k => api[k]);
-                for (const f of functions) assert.equal(f.length, 1);
-                assert.deepEqual(functions.map(f => f(10)).sort(), [11, 12, 13, 14, 15, 16]);
-                assert.deepEqual(api.Pair(42), [42, 0]);
-                assert.deepEqual(api.Values(2 ** 53), Float64Array.of(2 ** 53, 2 ** 53));
+                const narrow = [{{string.Join(", ", numbers.Select(e => "api." + e.Implementation))}}];
+                const wide = [{{string.Join(", ", bigints.Select(e => "api." + e.Implementation))}}];
+                assert.deepEqual(narrow.map(f => f(10)).sort(), [13, 14]);
+                assert.deepEqual(wide.map(f => f(10n)).sort(), [11n, 12n, 15n, 16n]);
+                assert.equal(typeof api.Pick("{{numberHash}}", 10), "number");
+                assert.equal(typeof api.Pick("{{bigintHash}}", 10n), "bigint");
+                assert.deepEqual(api.Pair(42n), [42n, 0n]);
+                assert.deepEqual(api.Values(2n ** 53n), BigInt64Array.of(2n ** 53n, 2n ** 53n + 1n));
+                const max = 2n ** 64n - 1n;
+                assert.deepEqual(api.Unsigned(max), BigUint64Array.of(max, 0n));
+                assert.equal(api.Read(api.Unsigned(max)), max);
+                assert.equal(api.Signed(api.Unsigned(max)), -1n);
+                assert.equal(api.Add(2n ** 63n - 1n), -(2n ** 63n));
+                assert.equal(api.Full(2n ** 128n - 1n), 0n);
+                assert.equal(api.Low(2n ** 120n + 5n), 5n);
+                assert.equal(api.High(max), max);
                 assert.equal(api.Exact(2n ** 110n + 1n), 2n ** 110n + 1n);
                 """);
         }

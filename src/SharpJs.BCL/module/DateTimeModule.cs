@@ -27,8 +27,7 @@ internal static class DateTimeModule
 
     [Jazor(Op.Import, "instance int64 System.DateTime::get_Ticks()",
         DifferentialCase = "language:m13-text/M13DateFraction.cs")]
-    public static double GetTicks(object? date)
-        => JsRuntime.ToNumber(RuntimeModule.Deref(date));
+    public static object? GetTicks(object? date) => RuntimeModule.Deref(date);
 
     [Jazor(Op.Import, "instance int32 System.DateTime::GetHashCode()", DifferentialCase = "language:bcl/ValueHashes.cs")]
     public static int GetHash(object? receiver) => HashCodeModule.WideHash(receiver);
@@ -70,8 +69,8 @@ internal static class DateTimeModule
         // Split days before scaling. Multiplying the full double loses ticks
         // for dates more than a few decades apart.
         double days = JsRuntime.Trunc(value);
-        var ticks = JsRuntime.ToBigInt(RuntimeModule.Deref(receiver)) + BigInt.From((double)(long)days) * BigInt.From(TimeSpan.TicksPerDay)
-            + BigInt.From((double)(long)((value - days) * TimeSpan.TicksPerDay));
+        var ticks = JsRuntime.ToBigInt(RuntimeModule.Deref(receiver)) + BigInt.From((long)days) * BigInt.From(TimeSpan.TicksPerDay)
+            + BigInt.From((long)((value - days) * TimeSpan.TicksPerDay));
         if (ticks < BigInt.Zero || ticks > MaxDateTicks()) throw new ArgumentOutOfRangeException("value");
         return ticks;
     }
@@ -94,10 +93,10 @@ internal static class DateTimeModule
 
     [Jazor(Op.Import, "instance void System.DateTime::.ctor(int64)",
         DifferentialCase = "language:m13-text/M13DateFraction.cs")]
-    public static object FromTicks(long ticks)
+    public static BigInt FromTicks(BigInt ticks)
     {
-        if (ticks < 0 || ticks > BigInt.ToNumber(MaxDateTicks())) throw new ArgumentOutOfRangeException("ticks");
-        return ticks == BigInt.ToNumber(MaxDateTicks()) ? MaxDateTicks() : BigInt.From(ticks);
+        if (ticks < BigInt.Zero || ticks > MaxDateTicks()) throw new ArgumentOutOfRangeException("ticks");
+        return ticks;
     }
 
     private static double Milliseconds(object? date) => JsRuntime.DateMilliseconds(RuntimeModule.Deref(date));

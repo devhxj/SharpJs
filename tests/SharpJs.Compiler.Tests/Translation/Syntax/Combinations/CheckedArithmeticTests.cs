@@ -35,7 +35,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 24 >> 24;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(AddCheckedInt32(value, value2), -128, 127, false, false);
+            return ConvertChecked(AddCheckedInt32(value, value2), -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -78,7 +78,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 24 >> 24;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(SubtractCheckedInt32(value, value2), -128, 127, false, false);
+            return ConvertChecked(SubtractCheckedInt32(value, value2), -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -121,7 +121,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 24 >> 24;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(MultiplyCheckedInt32(value, value2), -128, 127, false, false);
+            return ConvertChecked(MultiplyCheckedInt32(value, value2), -128, 127);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -158,7 +158,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = ConvertChecked(AddCheckedInt32(value, 1), -128, 127, false, false);
+            const value2 = ConvertChecked(AddCheckedInt32(value, 1), -128, 127);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -196,7 +196,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -128, 127, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -128, 127) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -233,7 +233,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127, false, false);
+            const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -271,7 +271,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 24 >> 24;
           try {
-            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -314,7 +314,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 255;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(AddCheckedInt32(value, value2), 0, 255, false, false);
+            return ConvertChecked(AddCheckedInt32(value, value2), 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -357,7 +357,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 255;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 255, false, false);
+            return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -400,7 +400,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 255;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 255, false, false);
+            return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -437,7 +437,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255, false, false);
+            const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -475,7 +475,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -512,7 +512,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255, false, false);
+            const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -550,7 +550,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 255;
           try {
-            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -593,7 +593,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 16 >> 16;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(AddCheckedInt32(value, value2), -32768, 32767, false, false);
+            return ConvertChecked(AddCheckedInt32(value, value2), -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -636,7 +636,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 16 >> 16;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(SubtractCheckedInt32(value, value2), -32768, 32767, false, false);
+            return ConvertChecked(SubtractCheckedInt32(value, value2), -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -679,7 +679,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x << 16 >> 16;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(MultiplyCheckedInt32(value, value2), -32768, 32767, false, false);
+            return ConvertChecked(MultiplyCheckedInt32(value, value2), -32768, 32767);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -716,7 +716,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767, false, false);
+            const value2 = ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -754,7 +754,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -791,7 +791,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767, false, false);
+            const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -829,7 +829,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x << 16 >> 16;
           try {
-            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -872,7 +872,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 65535;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(AddCheckedInt32(value, value2), 0, 65535, false, false);
+            return ConvertChecked(AddCheckedInt32(value, value2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -915,7 +915,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 65535;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 65535, false, false);
+            return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -958,7 +958,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const value = x & 65535;
           const value2 = (x & 2) + 1;
           try {
-            return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 65535, false, false);
+            return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -995,7 +995,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false);
+            const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -1033,7 +1033,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1070,7 +1070,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false);
+            const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535);
             return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -1108,7 +1108,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const value = x & 65535;
           try {
-            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1151,7 +1151,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const ch = x & 65535;
           const ch2 = (x & 2) + 1;
           try {
-            return ConvertChecked(AddCheckedInt32(ch, ch2), 0, 65535, false, false);
+            return ConvertChecked(AddCheckedInt32(ch, ch2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1194,7 +1194,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const ch = x & 65535;
           const ch2 = (x & 2) + 1;
           try {
-            return ConvertChecked(SubtractCheckedInt32(ch, ch2), 0, 65535, false, false);
+            return ConvertChecked(SubtractCheckedInt32(ch, ch2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1237,7 +1237,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           const ch = x & 65535;
           const ch2 = (x & 2) + 1;
           try {
-            return ConvertChecked(MultiplyCheckedInt32(ch, ch2), 0, 65535, false, false);
+            return ConvertChecked(MultiplyCheckedInt32(ch, ch2), 0, 65535);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1274,7 +1274,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            const value = ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false);
+            const value = ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535);
             return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -1312,7 +1312,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ch * 17 + ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false) | 0;
+            return ch * 17 + ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1349,7 +1349,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            const value = ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false);
+            const value = ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535);
             return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -1387,7 +1387,7 @@ public sealed class CheckedArithmeticTests : SyntaxTest
           x |= 0;
           const ch = x & 65535;
           try {
-            return ch * 17 + ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false) | 0;
+            return ch * 17 + ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1971,10 +1971,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return AddCheckedInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, AddCheckedInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2014,10 +2014,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return SubtractCheckedInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, SubtractCheckedInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2057,10 +2057,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return MultiplyCheckedInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, MultiplyCheckedInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2095,10 +2095,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = AddCheckedInt64(value, 1);
-            return (value2 | 0) * 17 + (value2 | 0) | 0;
+            const value2 = AddCheckedInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value2)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2133,10 +2133,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = AddCheckedInt64(value, 1);
-            return (value | 0) * 17 + (value2 | 0) | 0;
+            const value2 = AddCheckedInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2171,10 +2171,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = SubtractCheckedInt64(value, 1);
-            return (value2 | 0) * 17 + (value2 | 0) | 0;
+            const value2 = SubtractCheckedInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value2)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2209,10 +2209,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = SubtractCheckedInt64(value, 1);
-            return (value | 0) * 17 + (value2 | 0) | 0;
+            const value2 = SubtractCheckedInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2252,10 +2252,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return AddCheckedUInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, AddCheckedUInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2295,10 +2295,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return SubtractCheckedUInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, SubtractCheckedUInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2338,10 +2338,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
-          const value2 = (x & 2) + 1;
+          const value = BigInt(x);
+          const value2 = BigInt((x & 2) + 1);
           try {
-            return MultiplyCheckedUInt64(value, value2) | 0;
+            return Number(BigInt.asIntN(32, MultiplyCheckedUInt64(value, value2)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -2376,10 +2376,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = AddCheckedUInt64(value, 1);
-            return (value2 | 0) * 17 + (value2 | 0) | 0;
+            const value2 = AddCheckedUInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value2)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2414,10 +2414,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = AddCheckedUInt64(value, 1);
-            return (value | 0) * 17 + (value2 | 0) | 0;
+            const value2 = AddCheckedUInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2452,10 +2452,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = SubtractCheckedUInt64(value, 1);
-            return (value2 | 0) * 17 + (value2 | 0) | 0;
+            const value2 = SubtractCheckedUInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value2)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2490,10 +2490,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = x;
+          const value = BigInt(x);
           try {
-            const value2 = SubtractCheckedUInt64(value, 1);
-            return (value | 0) * 17 + (value2 | 0) | 0;
+            const value2 = SubtractCheckedUInt64(value, 1n);
+            return Number(BigInt.asIntN(32, value)) * 17 + Number(BigInt.asIntN(32, value2)) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;

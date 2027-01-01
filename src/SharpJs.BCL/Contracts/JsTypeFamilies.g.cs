@@ -75,10 +75,10 @@ internal static partial class JsTypeFamilies
         types.Add("System.IComparable`1", new("Object"));
         types.Add("System.IDisposable", new("Object"));
         types.Add("System.Index", new("Object"));
-        types.Add("System.Int128", new("Number"));
+        types.Add("System.Int128", new("BigInt"));
         types.Add("System.Int16", new("Number"));
         types.Add("System.Int32", new("Number"));
-        types.Add("System.Int64", new("Number"));
+        types.Add("System.Int64", new("BigInt"));
         types.Add("System.Linq.Enumerable", new("Array", "System.Linq", [176, 63, 95, 127, 17, 213, 10, 58]));
         types.Add("System.Linq.IGrouping`2", new("Array", "System.Linq", [176, 63, 95, 127, 17, 213, 10, 58]));
         types.Add("System.Linq.ILookup`2", new("Array", "System.Linq", [176, 63, 95, 127, 17, 213, 10, 58]));
@@ -101,10 +101,10 @@ internal static partial class JsTypeFamilies
         types.Add("System.Threading.Tasks.ValueTask", new("Promise"));
         types.Add("System.TimeOnly", new("Object"));
         types.Add("System.TimeSpan", new("Object"));
-        types.Add("System.UInt128", new("Number"));
+        types.Add("System.UInt128", new("BigInt"));
         types.Add("System.UInt16", new("Number"));
         types.Add("System.UInt32", new("Number"));
-        types.Add("System.UInt64", new("Number"));
+        types.Add("System.UInt64", new("BigInt"));
         types.Add("System.Uri", new("globalThis.URL", "System.Private.Uri", [176, 63, 95, 127, 17, 213, 10, 58]));
         types.Add("System.ValueTuple", new("Object"));
         types.Add("System.WeakReference", new("WeakRef"));

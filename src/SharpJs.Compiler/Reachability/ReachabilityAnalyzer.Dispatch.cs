@@ -17,13 +17,15 @@ internal static partial class ReachabilityAnalyzer
             ModuleRecord Module, TypeInfo? Components)> _allocatedTypes = [];
         private readonly HashSet<(string Slot, string? Bridge, ReceiverLimit? Limit)> _virtualSlotKeys = [];
         private readonly List<VirtualSlot> _virtualSlots = [];
+        private readonly HashSet<(LoadedAssembly, TypeDefinitionHandle)> _carrierInterfaces = [];
+        private int _carrierImages;
         private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> _uncheckedReceivers = [];
         private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle),
             HashSet<(LoadedAssembly, MethodDefinitionHandle)>> _forwardedReceivers = [];
         private readonly HashSet<(MethodDispatch.Owner Receiver, MethodDispatch.Method Declaration,
             MethodDispatch.Method Implementation, string? FixedName)> _bridges = [];
 
-        /// <summary>先登记直接目标，再用分配事实和虚槽补齐运行时可能调用的实现。</summary>
+        /// <summary>直接调用登记目标方法。动态调用用分配事实和虚槽补齐运行时可能调用的实现。</summary>
         private void ProcessMethodTarget(MethodItem item, ResolvedMethod target, CallSite site)
         {
             var (opcode, constrainedType, _) = site;
@@ -39,11 +41,15 @@ internal static partial class ReachabilityAnalyzer
 
             var declaration = target.Declaration;
             var attributes = declaration.Definition.Attributes;
+            bool virtualCall = opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn && declaration.IsVirtual;
             // constrained. ldftn 也要保留闭合实现。只有接口声明可达时，委托能构造却无法调用。
             if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldftn && constrainedType is { } constraint &&
                 MethodDispatch.IsStaticInterfaceMember(declaration))
                 EnqueueStaticImplementation(declaration, constraint, item.Module);
-            else
+            // 抽象类不能独立实例化。只有存在继承该实现的具体接收者时才展开它，
+            // 包括先登记槽、后发现 newobj 的情形。base.M() 与 ldftn 仍然直接指向声明。
+            // Object.ToString 的默认行为由载体提供，虚调用只需搜集用户重写。
+            else if (!virtualCall || !DispatchThroughSlot(declaration))
                 EnqueueMethod(target, opcode.GetDisplayName(), item.Module);
 
             // 任意一个可能传入 null 的调用点都足以保留方法体内的解引用检查。
@@ -61,8 +67,66 @@ internal static partial class ReachabilityAnalyzer
             }
             if (opcode == ILOpCode.Newobj)
                 AllocateType(target.Assembly, target.DeclaringType, new(target.Inst.TypeArgs, []), item.Module);
-            else if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn && attributes.HasFlag(MethodAttributes.Virtual))
+            else if (virtualCall)
                 ProcessVirtualCall(item, target, site);
+        }
+
+        private bool DispatchThroughSlot(MethodDispatch.Method declaration)
+        {
+            var owner = declaration.Owner;
+            if (FrameworkAssembly.IsFramework(owner.Assembly))
+            {
+                if (!TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type))
+                    return IsObjectStringSlot(declaration) || IsManagedClassSlot(declaration);
+                // 已绑定接口由 RecordBoundCall 直接登记。未绑定的纯托管接口即使
+                // 还没有实例也保留 callvirt，包括参数求值和 null 检查。
+                if (!_frameworkBodies.CanDispatchInterface(set, bindings, declaration, _formatter) ||
+                    HasCarrierInterface(owner)) return false;
+                _frameworkBodies.RegisterAbstractSlot(declaration);
+                return true;
+            }
+            const System.Reflection.TypeAttributes mask =
+                System.Reflection.TypeAttributes.Abstract | System.Reflection.TypeAttributes.Interface;
+            return (owner.Definition.Attributes & mask) == System.Reflection.TypeAttributes.Abstract &&
+                !WebProjection.IsHost(owner.Assembly, owner.Type);
+        }
+
+        // 数字、数组和宿主对象可能满足 CLR 接口，却没有托管原型可供调用。按实际映像
+        // 和 InterfaceImpl 展开这些载体的接口，不能因某个调用点没有 newobj 就假定存在 JS 方法。
+        private bool HasCarrierInterface(MethodDispatch.Owner contract)
+        {
+            while (_carrierImages < set.Assemblies.Count)
+            {
+                var image = set.Assemblies[_carrierImages++];
+                var framework = FrameworkAssembly.IsFramework(image);
+                foreach (var type in image.Metadata.TypeDefinitions)
+                {
+                    if (TypeFacts.IsInterfaceDefinition(image, type) ||
+                        !(framework && (bindings.IsRuntimeInterceptedType(image, type) ||
+                            TypeShapeInfo.PrimitiveCode(image.DefinitionType(type)) != default) ||
+                          WebProjection.IsHost(image, type) || catalog.External.IsExternal(image, type))) continue;
+                    foreach (var ancestor in TypeFacts.AssignableTypes(set, image, type, _formatter, []))
+                        if (ancestor is { Owner: { } owner, Handle: { Kind: HandleKind.TypeDefinition } handle } &&
+                            TypeFacts.IsInterfaceDefinition(owner, (TypeDefinitionHandle)handle))
+                            _carrierInterfaces.Add((owner, (TypeDefinitionHandle)handle));
+                }
+            }
+            return _carrierInterfaces.Contains((contract.Assembly, contract.Type));
+        }
+
+        private bool IsObjectStringSlot(MethodDispatch.Method declaration) =>
+            ObjectSlot(RuntimeOp.ObjectString) is { } text &&
+            declaration.Owner.Assembly == text.Owner.Assembly && declaration.Handle == text.Handle;
+
+        // 只有普通托管对象的虚槽可沿原型链分派。接口、宿主载体和绑定负责的重写各有协议。
+        private bool IsManagedClassSlot(MethodDispatch.Method declaration)
+        {
+            var owner = declaration.Owner;
+            return (owner.Definition.Attributes &
+                    (System.Reflection.TypeAttributes.Interface | System.Reflection.TypeAttributes.Sealed)) == 0 &&
+                (declaration.Definition.Attributes & MethodAttributes.Final) == 0 &&
+                FrameworkBodies.TryDescribeLayout(set, bindings, owner.Assembly, owner.Type,
+                    new(owner.Inst.TypeArgs, []), _formatter, out _);
         }
 
         /// <summary>call 可以把 null 传给实例方法。沿同一 this 的转发关系传播到不动点，
@@ -138,15 +202,24 @@ internal static partial class ReachabilityAnalyzer
             {
                 if (FrameworkAssembly.IsFramework(assembly) &&
                     !_frameworkBodies.RegisterLayout(set, bindings, assembly, typeHandle, inst, _formatter)) return;
-                if (bindings.IsRuntimeInterceptedType(assembly.TypeName(typeHandle), FrameworkAssembly.IsFramework(assembly), assembly.Name)) return;
+                if (bindings.IsRuntimeInterceptedType(assembly, typeHandle)) return;
             }
             if (!_allocatedKeys.Add(InstanceKey(assembly, typeHandle, inst.Key))) return;
             _allocatedTypes.Add((assembly, typeHandle, inst, fromModule, components));
+            _reflectionTypes.Add(assembly.DefinitionType(typeHandle) with { GenericArgs = inst.TypeArgs });
             if (components == null)
             {
                 RecordType(assembly, typeHandle, inst.TypeArgs);
                 // 即使基类没有字段或独立的 newobj，继承方法和基类构造器仍属于它的原型。
                 var owner = new MethodDispatch.Owner(assembly, typeHandle, inst);
+                // 值载体的原型方法由 JS 调用，CIL 中没有 callvirt。与内部辅助方法分开收集。
+                if (bindings.ImplementsBuiltIn<IArrayValue>(assembly, typeHandle))
+                {
+                    const MethodAttributes mask = MethodAttributes.MemberAccessMask | MethodAttributes.Static | MethodAttributes.SpecialName;
+                    foreach (var method in owner.Definition.GetMethods())
+                        if ((assembly.Metadata.GetMethodDefinition(method).Attributes & mask) == MethodAttributes.Public)
+                            EnqueueMethod(new(assembly, method, inst, typeHandle), "array value prototype", fromModule);
+                }
                 foreach (var parent in owner.Hierarchy(set, _formatter, includeSelf: false))
                 {
                     MarkOwner(parent, fromModule);
@@ -179,19 +252,23 @@ internal static partial class ReachabilityAnalyzer
             var owner = declaration.Owner;
             var methodName = declaration.Name;
             var sig = declaration.Definition.DecodeSignature(_formatter, owner.Inst);
-            // 框架内部的虚调用不进入应用闭包。ToString 和资源协议仍会回调用户实现。
+            // JS 载体的框架内部虚调用不进入应用闭包。普通托管布局仍要按实际分配类型选择实现。
             // 接口声明不受此限：接收者可能是实现了该接口的用户类型，白名单只覆盖原生载体。
             if (boundClassSlot == null && FrameworkAssembly.IsFramework(owner.Assembly) &&
                 !TypeFacts.IsInterfaceDefinition(owner.Assembly, owner.Type))
             {
                 // 原始栈适配保留 Object.ToString 的声明。其对象槽与比较器回调共用同一个元数据身份。
-                if (ObjectSlot(RuntimeOp.ObjectString) is { } text &&
-                    owner.Assembly == text.Owner.Assembly && declaration.Handle == text.Handle)
+                if (IsObjectStringSlot(declaration))
                 {
                     operation = RuntimeOp.ObjectString;
                     boundClassSlot = ObjectCallbackSlot(operation.Value);
                 }
-                else if (!MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig)) return;
+                else if (!MethodDispatch.IsResourceSlot(owner.Assembly, owner.Type, methodName, sig))
+                {
+                    if (!IsManagedClassSlot(declaration)) return;
+                    if ((declaration.Definition.Attributes & MethodAttributes.Abstract) != 0)
+                        _frameworkBodies.RegisterAbstractSlot(declaration);
+                }
             }
             // 这里只保存宿主和运行时约定的固定名。普通接口槽尚未看完全部闭合实参。
             var bridge = boundClassSlot;
@@ -233,7 +310,17 @@ internal static partial class ReachabilityAnalyzer
             }
             var receiver = new MethodDispatch.Owner(candidateAsm, candidateType,
                 new(candidateInst.TypeArgs, contract.Inst.MethodArgs));
-            if (MethodDispatch.Resolve(set, _formatter, receiver, declaration) is not { } impl) return;
+            // 业务派生类可以继承中间框架类的重写，例如 Stream 的抽象槽在 MemoryStream 中实现。
+            // 只跨越布局已验证的框架父类。宿主载体和装箱类型仍由各自的桥处理。
+            var chain = slot.Bridge == null && FrameworkAssembly.IsFramework(contract.Assembly)
+                ? ManagedImplementations(receiver) : null;
+            if (MethodDispatch.Resolve(set, _formatter, receiver, declaration, chain) is not { } impl) return;
+            // InterfaceImpl 可以落在自举载体的基类上。继承者没有该 CLR 方法的 JS 原型，
+            // 生成转发桥反而会遮住接口绑定。派生类重新实现接口时仍会选中它自己的方法。
+            if (TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type) &&
+                FrameworkAssembly.IsFramework(impl.Owner.Assembly) &&
+                bindings.IsRuntimeInterceptedType(impl.Owner.Assembly, impl.Owner.Type))
+                return;
             // 未重写的框架成员继续由载体提供。把原始声明入队会拉入 CoreLib IL，且生成不存在的用户方法。
             if (slot.Bridge != null && impl == declaration && !TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type))
             {
@@ -244,9 +331,24 @@ internal static partial class ReachabilityAnalyzer
                 return;
             }
             EnqueueMethod(ResolvedMethod.From(impl), "virtual", fromModule);
+            if (slot.Bridge == null && FrameworkAssembly.IsFramework(contract.Assembly) &&
+                (!TypeFacts.IsInterfaceDefinition(contract.Assembly, contract.Type) ||
+                 _frameworkBodies.HasDispatch(contract.Assembly, declaration.Handle, contract.Inst)))
+                _frameworkBodies.RegisterDispatch(declaration, impl);
             if (TypeFacts.IsInterfaceDefinition(impl.Owner.Assembly, impl.Owner.Type))
                 MarkOwner(impl.Owner, fromModule);
             _bridges.Add((receiver, declaration, impl, slot.Bridge));
+        }
+
+        private IEnumerable<MethodDispatch.Owner> ManagedImplementations(MethodDispatch.Owner receiver)
+        {
+            foreach (var owner in receiver.Hierarchy(set, _formatter, includeFramework: true))
+            {
+                if (FrameworkAssembly.IsFramework(owner.Assembly) &&
+                    !_frameworkBodies.RegisterLayout(set, bindings, owner.Assembly, owner.Type,
+                        new(owner.Inst.TypeArgs, []), _formatter)) yield break;
+                yield return owner;
+            }
         }
 
         /// <summary>类、接口和默认实现共享完整可达集合。相同的 JS 槽由原型链直接提供，无需转发。</summary>

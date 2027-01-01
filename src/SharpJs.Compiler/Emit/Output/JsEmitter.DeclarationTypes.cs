@@ -25,7 +25,7 @@ public static partial class JsEmitter
         {
             var owner = field.Assembly.Metadata.GetFieldDefinition(field.Handle).GetDeclaringType();
             return Describe(field.Type, field.Marshal,
-                TypeNullability.Read(set, formatter, field.Type, field.Assembly, owner, field.Handle));
+                TypeNullability.Read(set, formatter, field.Type, field.Assembly, owner, field.Handle), output: true);
         }
 
         /// <summary>返回值对应序号 0。即使没有对应的 Param 行，也要沿方法和声明类型查找可空上下文。</summary>
@@ -47,21 +47,22 @@ public static partial class JsEmitter
         }
 
         internal string Describe(TypeInfo type, MarshalSpec? marshal = null, TypeNullability? nullability = null,
-            string[]? parameters = null)
+            string[]? parameters = null, bool output = false)
         {
-            var name = DescribeCore(type, marshal, nullability, parameters);
+            var name = DescribeCore(type, marshal, nullability, parameters, output);
             return nullability?.Nullable == true && name is not ("unknown" or "never" or "void") &&
                    !name.EndsWith(" | null", StringComparison.Ordinal) && !TypeFacts.IsValueType(set, type, formatter)
                 ? name + " | null" : name;
         }
 
-        private string DescribeCore(TypeInfo type, MarshalSpec? marshal, TypeNullability? nullability, string[]? parameters)
+        private string DescribeCore(TypeInfo type, MarshalSpec? marshal, TypeNullability? nullability, string[]? parameters, bool output)
         {
             if (type.IsGenericParameter && parameters != null && (uint)type.GenericParameterIndex < parameters.Length)
                 return parameters[type.GenericParameterIndex];
             marshal ??= MarshallingTable.Boundary(type, formatter, session.Structs);
             if (NullableTypeInfo.TryGetUnderlying(type, out var payload))
-                return Describe(payload, marshal.NullableValue, nullability?.Element(0), parameters) + " | null";
+                return Describe(payload, marshal.NullableValue, nullability?.Element(0), parameters, output) + " | null";
+            if (marshal.Kind == ValueKind.Decimal) return output ? MarshallingTable.DecimalValue : MarshallingTable.DecimalTuple;
             if (marshal.Structure is { } layout)
             {
                 if (layout.Members.IsEmpty) return "object";
@@ -78,7 +79,7 @@ public static partial class JsEmitter
                     var open = layout.Assembly.Metadata.GetFieldDefinition(member.Field).DecodeSignature(formatter, Instantiation.Empty);
                     var annotation = TypeNullability.Read(set, formatter, open, layout.Assembly, layout.Definition,
                         member.Field, declaringType: nullability);
-                    var projected = Describe(member.Type, member.Marshal, annotation, parameters);
+                    var projected = Describe(member.Type, member.Marshal, annotation, parameters, output);
                     return $"{(member.Writable ? "" : "readonly ")}{key}: {projected}";
                 });
                 var body = "{ " + string.Join("; ", properties) + " }";
@@ -95,19 +96,18 @@ public static partial class JsEmitter
                     PrimitiveStorage.FromType(formatter.EnumStorage(element) ?? element).TypedArray != null)
                     return GlobalType(marshal.DtsType);
                 var item = marshal.ArrayElement is { } projection
-                    ? Describe(element, projection, nullability?.Element(0), parameters)
+                    ? Describe(element, projection, nullability?.Element(0), parameters, output)
                     : DescribeStorage(element, nullability?.Element(0), parameters);
                 return $"{GlobalType("Array")}<{item}>";
             }
             if (SuspensionShape.Classify(type).Kind == StateMachineKind.Async)
             {
                 var payloadType = type.Args is [var result]
-                    ? Describe(result, marshal.PromiseResult, nullability?.Element(0), parameters) : "void";
+                    ? Describe(result, marshal.PromiseResult, nullability?.Element(0), parameters, output) : "void";
                 return $"{GlobalType("Promise")}<{payloadType}>";
             }
             if (marshal.DtsType != "unknown" || !type.IsNamed) return marshal.DtsType;
-            if (WhiteList.Bcl.Carriers.TryGetValue(type.DefinitionName, out var carrier) &&
-                FrameworkAssembly.IsFramework(set, type))
+            if (BindingTable.Carrier(set, type) is { } carrier)
                 return DescribeCarrier(carrier, type, nullability, parameters);
             var definition = formatter.ResolveDefinition(type);
             if (definition is not { Owner: { } image, Handle: { Kind: HandleKind.TypeDefinition } token })
@@ -143,8 +143,8 @@ public static partial class JsEmitter
                     var allocated = JsNaming.AllocateParameters([.. Enumerable.Range(0, signature.ParameterTypes.Length)
                         .Select(i => argumentNames.GetValueOrDefault(i + 1) is { Length: > 0 } raw ? raw : "arg" + i)], new());
                     var args = signature.ParameterTypes.Select((p, index) =>
-                        allocated[index] + ": " + Describe(p, nullability: annotations[index + 1], parameters: parameters));
-                    return $"(({string.Join(", ", args)}) => {Describe(signature.ReturnType, nullability: annotations[0], parameters: parameters)})";
+                        allocated[index] + ": " + Describe(p, nullability: annotations[index + 1], parameters: parameters, output: !output));
+                    return $"(({string.Join(", ", args)}) => {Describe(signature.ReturnType, nullability: annotations[0], parameters: parameters, output: output)})";
                 }
                 finally { delegates.Remove((image, handle)); }
             }
@@ -158,7 +158,7 @@ public static partial class JsEmitter
             if (NullableTypeInfo.TryGetUnderlying(item, out var payload))
                 return DescribeStorage(payload, nullability?.Element(0), parameters) + " | null";
             var storage = MarshallingTable.Storage(item, formatter);
-            return storage.Kind == ValueKind.Char ? "number" : Describe(item, storage, nullability, parameters);
+            return storage.Kind == ValueKind.Char ? "number" : Describe(item, storage, nullability, parameters, output: true);
         }
 
         private string DescribeCarrier(ValueCarrier carrier, TypeInfo type, TypeNullability? nullability, string[]? parameters)
@@ -175,8 +175,7 @@ public static partial class JsEmitter
                 ValueCarrier.String => "string",
                 ValueCarrier.Number => "number",
                 ValueCarrier.BigInt => "bigint",
-                ValueCarrier.Decimal => $"{{ readonly {CarrierKeys.Coefficient}: bigint; readonly {CarrierKeys.Scale}: number; " +
-                    $"readonly {CarrierKeys.NegativeZero}?: boolean; toString(): string }}",
+                ValueCarrier.Decimal => MarshallingTable.DecimalValue,
                 ValueCarrier.Array => $"{GlobalType("ReadonlyArray")}<{Item(0)}>",
                 ValueCarrier.Iterable => $"{GlobalType("Iterable")}<{Item(0)}>",
                 ValueCarrier.Entry => Entry(),

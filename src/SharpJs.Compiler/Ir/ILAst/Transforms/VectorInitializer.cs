@@ -143,12 +143,14 @@ internal static class VectorInitializer
                     _ => BinaryPrimitives.ReadInt32LittleEndian(source)
                 };
             }
+            else if (storage.IsInt64)
+                value = BinaryPrimitives.ReadInt64LittleEndian(source);
             else if (storage.RequiresByteConversion)
             {
                 var number = BinaryPrimitives.ReadInt64LittleEndian(source);
                 const long exactLimit = 1L << 53;
                 if (number is < -exactLimit or > exactLimit) return false;
-                value = number;
+                value = (double)number;
             }
             else
             {
@@ -165,7 +167,7 @@ internal static class VectorInitializer
     private static void FillDefaults(PrimitiveStorage storage, ILInstruction[] elements, SourcePosition? origin)
     {
         for (int i = 0; i < elements.Length; i++)
-            elements[i] ??= storage.ViewElement != null ? Literal(storage, 0, origin)
+            elements[i] ??= storage.ViewElement != null ? Literal(storage, storage.IsInt64 ? (object)0L : 0, origin)
                 : storage.IsPrimitive ? new Instruction(new BoundLoadConst(StackType.Int32, false), StackType.Int32, [], origin)
                 : new Instruction(new BoundLoadConst(StackType.Object, null), StackType.Object, [], origin);
     }
@@ -173,7 +175,7 @@ internal static class VectorInitializer
     private static Instruction Literal(PrimitiveStorage storage, object value, SourcePosition? origin)
     {
         var type = storage.TruncatesInt32 ? StackType.Int32 :
-            storage.RequiresByteConversion ? StackType.Int64 : StackType.Float64;
+            storage.IsInt64 ? StackType.Int64 : storage.RequiresByteConversion ? StackType.NativeInt : StackType.Float64;
         return new Instruction(new BoundLoadConst(type, value), type, [], origin);
     }
 }

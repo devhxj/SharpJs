@@ -51,6 +51,18 @@ call Mul(0.1m, 0.2m)
 call Mul(-1.5m, 4.0m)
 # @scenario decimal.mul.zero | decimal multiplication by zero yields zero
 call Mul(123456.789m, 0m)
+# @scenario decimal.mul.zero-single-word | A one-word product preserves the zero sign and scale.
+call Mul(-0.00m, 4294967295m)
+# @scenario decimal.mul.zero-multi-word | A zero product with a multi-word coefficient clears the flags.
+call Mul(-0.00m, 4294967296m)
+# @scenario decimal.mul.zero-high-word | The high coefficient word also selects the full multiplication path.
+call Mul(-79228162514264337593543950335m, 0.000m)
+# @scenario decimal.mul.scale47 | A 19-digit reduction of the compact product retains the sign of rounded zero.
+call Mul(-0.0000000000000000000000000001m, 0.0000000000000000001m)
+# @scenario decimal.mul.scale48 | Discarding more than 19 digits of a compact product produces default decimal.
+call Mul(-0.0000000000000000000000000001m, 0.00000000000000000001m)
+# @scenario decimal.mul.wide-rounded-zero | A larger coefficient can round to signed zero at the same combined scale.
+call Mul(-0.0000000000000000004294967296m, 0.00000000000000000001m)
 # @scenario decimal.mul.overflow | decimal multiplication past max throws OverflowException
 call Mul(79228162514264337593543950335m, 2m)
 # @scenario decimal.div.third | decimal division rounds to 28-29 significant digits
@@ -89,6 +101,14 @@ call ToIntChecked(42.75m)
 call ToLong(123456789012.75m)
 # @scenario decimal.to-long.overflow | unchecked decimal to long throws on overflow
 call ToLong(9223372036854775808m)
+# @scenario decimal.to-ulong.max | The unsigned conversion retains every bit after truncating a fraction.
+call ToUnsignedLong(18446744073709551615.99m)
+# @scenario decimal.to-ulong.overflow | 2^64 cannot fit in UInt64.
+call ToUnsignedLong(18446744073709551616m)
+# @scenario decimal.to-ulong.negative | Reject a negative integral part.
+call ToUnsignedLong(-1.001m)
+# @scenario decimal.to-ulong.fraction | A negative fraction truncates to zero before the range check.
+call ToUnsignedLong(-0.999m)
 # @scenario decimal.to-double | decimal converts to double
 call ToDouble(0.1m)
 # @scenario decimal.compare.less | decimal less-than comparison reports its branch

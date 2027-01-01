@@ -125,7 +125,13 @@ internal static partial class StringModule
     /// <summary>按源序列顺序消费一次，null 元素占一个空字段。枚举结束或抛出时均释放游标。</summary>
     [Jazor(Op.Import, "string System.String::Join(string, System.Collections.Generic.IEnumerable<string>)",
         DifferentialCase = "ListMutations.Join")]
-    public static string JoinStrings(string? separator, object? values)
+    public static string JoinStrings(string? separator, object? values) => JoinSequence(separator, values, true);
+
+    [Jazor(Op.Import, "generic<1> string System.String::Join(string, System.Collections.Generic.IEnumerable<T>)",
+        DifferentialCase = "CompositeText.Join")]
+    public static string JoinValues(string? separator, object? values) => JoinSequence(separator, values, false);
+
+    private static string JoinSequence(string? separator, object? values, bool strings)
     {
         if (JsRuntime.IsNullish(values)) throw new ArgumentNullException("values");
         var cursor = CollectionModule.GetIterator(values);
@@ -136,10 +142,29 @@ internal static partial class StringModule
             {
                 var step = JsRuntime.Next(cursor);
                 if (JsRuntime.GetBoolean(step, "done")) return parts.Join(separator ?? "");
-                parts.Push(JsRuntime.GetText(step, "value") ?? "");
+                // T 可为值类型。先按源序列的闭合类型装箱，再通过 Object 槽调用用户重写。
+                // 直接使用 JS join 会改变 bool、char 和 enum 的文本，并延迟 ToString 到枚举结束后。
+                parts.Push(strings ? JsRuntime.GetText(step, "value") ?? "" :
+                    CollectionModule.BoxElement(values, JsRuntime.Get(step, "value"))?.ToString() ?? "");
             }
         }
         finally { JsRuntime.CloseIterator(cursor); }
+    }
+
+    [Jazor(Op.Import, "string System.String::Join(string, object[])", DifferentialCase = "CompositeText.Join")]
+    public static string JoinObjects(string? separator, object?[]? values)
+    {
+        if (values is null) throw new ArgumentNullException("values");
+        return JoinSpan(separator, values);
+    }
+
+    [Jazor(Op.Import, "string System.String::Join(string, System.ReadOnlySpan<object>)", DifferentialCase = "CompositeText.Join")]
+    public static string JoinSpan(string? separator, ReadOnlySpan<object?> values)
+    {
+        // 各元素的 ToString 可能修改同一窗口的后续元素，必须逐个读取。
+        var parts = new SharpJs.Web.Array<string>();
+        for (int i = 0; i < values.Length; i++) parts.Push(values[i]?.ToString() ?? "");
+        return parts.Join(separator ?? "");
     }
 
     /// <summary>string System.String::Join(string, string[])</summary>

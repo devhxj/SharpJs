@@ -24,7 +24,7 @@ internal static class Program
     private const string EntryMethod = "Run";
     private const string DecompilerAssembly = "ICSharpCode.Decompiler";
     private const string FastenshteinAssembly = "Fastenshtein";
-    private static readonly int[] PackedSizes = [31, 53, 54, 64, 193];
+    private static readonly int[] PackedSizes = [31, 53, 54, 63, 64, 65, 127, 128, 129, 193];
 
     private static readonly (string Assembly, string Type, string Method)[] RequiredRealMethods =
     [
@@ -170,7 +170,7 @@ internal static class Program
             var packed = type.GetMethod("PackedBits", BindingFlags.Public | BindingFlags.Static)
                 ?? throw new MissingMethodException("CoreCLR method 'PackedBits' not found.");
             foreach (int size in PackedSizes)
-                if (packed.Invoke(null, [size]) is not int bits || bits != PackedResult(size, round: false))
+                if (packed.Invoke(null, [size]) is not int bits || bits != PackedResult(size))
                     throw new InvalidOperationException($"PackedBits({size}) did not match the exact word model.");
             long before = GC.GetAllocatedBytesForCurrentThread();
             var stopwatch = Stopwatch.StartNew();
@@ -332,27 +332,19 @@ internal static class Program
         return moduleCount;
     }
 
-    /// <summary>Compare the unmodified library's packed words with an independent model.
-    /// A stored signed 64-bit word on the number path rounds at each write, including the union.</summary>
-    private static int PackedResult(int size, bool round)
+    /// <summary>Validate both engines against a set of indices independent of the package's word layout.</summary>
+    private static int PackedResult(int size)
     {
-        long Store(long value) => round ? (long)(double)value : value;
-        var words = new long[(size + 63) / 64];
-        var odd = new long[words.Length];
-        for (int i = 0; i < size; i += 3) words[i / 64] = Store(words[i / 64] | 1L << (i % 64));
-        for (int i = 1; i < size; i += 2) odd[i / 64] = Store(odd[i / 64] | 1L << (i % 64));
-        int result = words.Where((word, i) => (word & odd[i]) != 0).Any() ? 17 : 0;
-        for (int i = 0; i < words.Length; i++) words[i] = Store(words[i] | odd[i]);
-        result = result * 31 + (odd.Where((word, i) => (word & ~words[i]) != 0).Any() ? 0 : 1);
-        for (int i = 0; i < words.Length; i++) words[i] = Store(words[i] & odd[i]);
-        result = result * 31 + (words.SequenceEqual(odd) ? 1 : 0);
+        var indices = Enumerable.Range(0, size).Where(i => i % 3 == 0).ToHashSet();
+        var odd = Enumerable.Range(0, size).Where(i => i % 2 != 0).ToHashSet();
+        int result = indices.Overlaps(odd) ? 17 : 0;
+        indices.UnionWith(odd);
+        result = result * 31 + (odd.IsSubsetOf(indices) ? 1 : 0);
+        indices.IntersectWith(odd);
+        result = result * 31 + (indices.SetEquals(odd) ? 1 : 0);
         for (int i = size - 1; i >= 0; i--)
-        {
-            long bit = 1L << (i % 64);
-            result = unchecked(result * 31 + ((words[i / 64] & bit) == 0 ? 0 : i));
-            words[i / 64] = Store(words[i / 64] & ~bit);
-        }
-        return unchecked(result * 31 + (words.Any(word => word != 0) ? 1 : 0));
+            result = unchecked(result * 31 + (indices.Remove(i) ? i : 0));
+        return unchecked(result * 31 + (indices.Count != 0 ? 1 : 0));
     }
 
     private static (string Stdout, double ElapsedMs, long AllocatedBytes) RunSharpJs(CompilationResult compilation, string outDir)
@@ -360,7 +352,7 @@ internal static class Program
         Directory.CreateDirectory(outDir);
         compilation.WriteTo(outDir);
         var runnerPath = Path.Combine(outDir, "__real-library-runner.mjs");
-        var packed = string.Join(",", PackedSizes.Select(size => FormattableString.Invariant($"[{size},{PackedResult(size, round: true)}]")));
+        var packed = string.Join(",", PackedSizes.Select(size => FormattableString.Invariant($"[{size},{PackedResult(size)}]")));
         File.WriteAllText(runnerPath, $$"""
             const module = await import("./real-library.js");
             if (typeof module.Run !== "function") throw new TypeError("Run export is not callable");

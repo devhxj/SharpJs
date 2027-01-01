@@ -196,6 +196,29 @@ public static class Delegates
         return _log;
     }
 
+    public static string EnumerateInvocations(int mode)
+    {
+        _log = "";
+        Action first = LogA;
+        Action second = LogB;
+        Action? source = mode == 0 ? null : first;
+        if (mode >= 2)
+            source += second + first;
+        if (mode == 3)
+            source -= first;
+        foreach (var item in Delegate.EnumerateInvocationList(source))
+        {
+            if (!ReferenceEquals(item, first) && !ReferenceEquals(item, second))
+                return "lost identity";
+            item();
+            if (mode == 4)
+                source -= item;
+        }
+        _log = string.Concat(_log, "|");
+        source?.Invoke();
+        return _log;
+    }
+
     public static bool MismatchedDelegates(bool remove)
     {
         Action<int> numbers = IgnoreNumber;

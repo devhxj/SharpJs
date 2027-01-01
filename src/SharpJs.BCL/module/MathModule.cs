@@ -8,12 +8,11 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/MathModule.js")]
 internal static partial class MathModule
 {
-    // CoreLib 的 binary64 实现以 ulong 保存符号位和尾数。number 无法无损保存整个位串，
-    // 直接使用宿主浮点操作，避免在绝对值、有限性等测试中破坏输入。
+    // Math.abs 直接处理 binary64 的符号位，包括负零，无需在浮点数与整数位模式间转换。
     [Jazor(Op.Inline, "float64 System.Math::Abs(float64)", "Math.abs(__arg1)", DifferentialCase = "MathOps.DoubleOps")]
     public static extern double Absolute(double value);
 
-    /// <summary>保留 Math.Round 的托管舍入算法。只读符号位，避免用 ulong 往返破坏 x 的低位。</summary>
+    /// <summary>保留 Math.Round 的托管舍入算法。直接读取 y 的符号位，以区分正负零与带符号的 NaN。</summary>
     [Jazor(Op.Import, "float64 System.Math::CopySign(float64, float64)",
         DifferentialCase = "language:audit/numeric/CopySign.cs")]
     public static double CopySign(double x, double y)
@@ -23,10 +22,16 @@ internal static partial class MathModule
     }
 
     [Jazor(Op.Import, "int64 System.Math::Abs(int64)", DifferentialCase = "MathOps.LongAbsMin")]
-    [Jazor(Op.Import, "native int System.Math::Abs(native int)", DifferentialCase = "MathOps.AbsNative")]
-    public static double AbsoluteInteger(double value)
+    public static long AbsoluteInt64(long value)
     {
-        if (value == long.MinValue) throw new OverflowException(SRModule.NegationOverflow());
+        if (value == long.MinValue) throw new OverflowException(FrameworkResources.Overflow_NegateTwosCompNum);
+        return value < 0 ? -value : value;
+    }
+
+    [Jazor(Op.Import, "native int System.Math::Abs(native int)", DifferentialCase = "MathOps.AbsNative")]
+    public static double AbsoluteNative(double value)
+    {
+        if (value == long.MinValue) throw new OverflowException(FrameworkResources.Overflow_NegateTwosCompNum);
         return System.Math.Abs(value);
     }
 
@@ -89,7 +94,7 @@ internal static partial class MathModule
 
     /// <summary>按闭合的整数表示生成上下界文本，保留 CoreLib 的异常类型和中性消息。</summary>
     /// <remarks>签名中的 object 接收原始 JS 数值。8/16 位参数已按各自符号扩展，
-    /// 宽整数保留调用方的 number 精度。
+    /// 宽整数按 bigint 保留全部有效位。
     /// 该规则不适用于任意装箱值，因此不能接管 SR.Format。</remarks>
     [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(int8, int8)",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampSByte")]
@@ -101,15 +106,15 @@ internal static partial class MathModule
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampUShort")]
     [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(int32, int32)",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampMessage")]
+    [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(int64, int64)",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampLong")]
     public static void ThrowInvalidBounds(object? min, object? max) =>
         throw new ArgumentException(SRModule.Argument_MinMaxValue(JsRuntime.ObjectText(min), JsRuntime.ObjectText(max)));
 
-    [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(int64, int64)",
-        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampLong")]
     [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(native int, native int)",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampNative")]
-    public static void ThrowInvalidWideBounds(double min, double max) =>
-        ThrowInvalidBounds(NumericModule.SignedBits(min), NumericModule.SignedBits(max));
+    public static void ThrowInvalidNativeBounds(object? min, object? max) =>
+        ThrowInvalidBounds(NumericModule.NativeSignedBits(min), NumericModule.NativeSignedBits(max));
 
     /// <summary>uint32 在 CIL 栈上可能为负。按无符号值恢复上下界后再转成文本。</summary>
     [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(uint32, uint32)",
@@ -122,6 +127,6 @@ internal static partial class MathModule
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampULong")]
     [Jazor(Op.Import, "generic<1> void System.Math::ThrowMinMaxException(native uint, native uint)",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.ClampUNative")]
-    public static void ThrowInvalidUnsignedWideBounds(double min, double max) =>
-        ThrowInvalidBounds(NumericModule.UnsignedBits(min), NumericModule.UnsignedBits(max));
+    public static void ThrowInvalidUnsignedWideBounds(object? min, object? max) =>
+        ThrowInvalidBounds(NumericModule.UnsignedWide(min), NumericModule.UnsignedWide(max));
 }

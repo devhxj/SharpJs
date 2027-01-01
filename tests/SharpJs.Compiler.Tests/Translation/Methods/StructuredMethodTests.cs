@@ -294,6 +294,63 @@ public sealed class StructuredMethodTests : TranslationTest
     }
 
     [Fact]
+    public Task SuspendedShortCircuitLoopKeepsTheSharedTail()
+    {
+        const string code = """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Probe
+            {
+                private static int reads, checks, cleanups;
+                private static bool Enabled(int item, int mode)
+                {
+                    checks++;
+                    return (mode & item) != 0;
+                }
+                private static async Task<int[]?> Read(int item, int mode)
+                {
+                    reads++;
+                    if ((mode & 8) != 0) await Task.Yield();
+                    if ((mode & 16) != 0 && item == 2) throw new System.InvalidOperationException();
+                    return item == 2 ? null : new[] { item };
+                }
+                private static async Task<int> Collect(List<int> items, int mode)
+                {
+                    int sum = 0;
+                    try
+                    {
+                        foreach (int item in items)
+                            if (Enabled(item, mode) && await Read(item, mode).ConfigureAwait(true) is { } data)
+                                sum = sum * 10 + data[0];
+                    }
+                    catch (System.InvalidOperationException) { sum += 50; }
+                    finally { cleanups++; }
+                    return sum;
+                }
+                public static async Task<int> Run(int x)
+                {
+                    reads = checks = cleanups = 0;
+                    var list = new List<int>();
+                    if (x >= 0) { list.Add(1); list.Add(2); list.Add(4); }
+                    int sum = await Collect(list, x);
+                    return cleanups * 10000 + checks * 1000 + reads * 100 + sum;
+                }
+            }
+            """;
+        var result = Compile(code);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var resume = Assert.Single(result.MethodTranslations, method =>
+            method.Method.Contains("<Collect>", StringComparison.Ordinal) && method.Method.Contains(" MoveNext("));
+        Assert.True(resume.Structured, resume.FallbackReason);
+        Assert.Contains("await: short-circuit loop with shared condition", resume.Decisions);
+        return CompareExports(code, [-1, 0, 1, 2, 4, 5, 7, 8, 9, 10, 12, 13, 15, 23, 31], module =>
+            Assert.DoesNotContain(Nodes(module), node => node is Acornima.Ast.SwitchStatement
+                { Discriminant: Acornima.Ast.Identifier { Name: "$pc" } }));
+    }
+
+    [Fact]
     public void AsyncEntryAndResumptionMatchCompleteModuleGoldens()
     {
         var directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/async-delegates-generics"));

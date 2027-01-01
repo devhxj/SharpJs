@@ -266,14 +266,16 @@ public sealed class SuspendedBoundaryTests : TranslationTest
         var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("export let Tags: Int32Array;", dts);
-        Assert.Contains("export let Sizes: Float64Array;", dts);
-        Assert.Contains("export function Values(): Float64Array;", dts);
+        Assert.Contains("export let Sizes: BigInt64Array;", dts);
+        Assert.Contains("export function Values(): BigInt64Array;", dts);
         Assert.Contains("export function Matrix(): Array<Array<\"A\" | \"B\">>;", dts);
         Assert.Contains("export function Choose(flag: boolean): Promise<\"A\" | \"B\" | null>;", dts);
         Assert.Contains("export function Letters(): Iterable<string>;", dts);
+        Assert.Contains("export function Wide(): Iterable<bigint>;", dts);
+        Assert.Contains("export function High(): Promise<bigint>;", dts);
         Assert.Contains("export function Characters(): AsyncIterable<string>;", dts);
         Assert.Contains("yield \"B\"", js);
-        Assert.Contains("1.8446744073709552E+19", js);
+        Assert.Contains("yield 18446744073709551615n", js);
         Assert.DoesNotContain(".then(", js);
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -282,8 +284,8 @@ public sealed class SuspendedBoundaryTests : TranslationTest
                 import assert from "node:assert/strict";
                 import * as p from "./probe.js";
                 assert.ok(p.Tags instanceof Int32Array);
-                assert.ok(p.Sizes instanceof Float64Array);
-                assert.ok(p.Values() instanceof Float64Array);
+                assert.ok(p.Sizes instanceof BigInt64Array);
+                assert.ok(p.Values() instanceof BigInt64Array);
                 assert.deepEqual(p.Matrix(), [["B"], ["A"]]);
                 assert.deepEqual(p.Colors(), ["B", null]);
                 assert.equal(await p.Choose(true), "B");
@@ -292,11 +294,11 @@ public sealed class SuspendedBoundaryTests : TranslationTest
                 assert.equal(await task, "A");
                 assert.deepEqual(Object.keys(task), []);
                 assert.equal(await p.Next(), 66);
-                assert.equal(await p.High(), 2 ** 64);
+                assert.equal(await p.High(), 18446744073709551615n);
                 assert.equal(await p.Signed(), true);
                 assert.deepEqual([...p.Letters()], ["A", "B"]);
                 assert.deepEqual([...p.Words()], [4294967295]);
-                assert.deepEqual([...p.Wide()], [2 ** 64]);
+                assert.deepEqual([...p.Wide()], [18446744073709551615n]);
                 assert.deepEqual([...p.Labels()], ["B"]);
                 assert.equal(p.Sum(), 131);
                 assert.equal(p.Query(), 66);

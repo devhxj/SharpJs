@@ -7,6 +7,22 @@ namespace SharpJs.Compiler.Tests.Translation;
 /// <summary>用同一组业务声明核对公开名、本地绑定和跨模块引用，包含不参与导出的原生类型。</summary>
 public sealed class ModuleNamingTests : TranslationTest
 {
+    [Fact]
+    public void MetadataNamesStartingWithDigitsAreValidInClassAndBindingPositions()
+    {
+        Assert.Equal("$01AB", JsIdentifier.EncodeCharacters("01AB"));
+        Assert.Equal("$01AB", JsIdentifier.Escape("01AB"));
+        Assert.Equal("default", JsIdentifier.EncodeCharacters("default"));
+        Assert.Equal("$default", JsIdentifier.Escape("default"));
+        Assert.Equal("A01", JsIdentifier.EncodeCharacters("A01"));
+        var scope = new Compiler.Emit.JsNameScope();
+        var names = scope.DeclareNumbered(new[] { "01AB", "$01AB", "$01AB$1" }, JsIdentifier.EncodeCharacters)
+            .ToDictionary(item => item.Member, item => item.Name);
+        Assert.Equal("$01AB$2", names["$01AB"]);
+        Assert.Equal("$01AB$1", names["$01AB$1"]);
+        foreach (var name in names.Values) Assert.True(JsIdentifier.CanBind(name));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

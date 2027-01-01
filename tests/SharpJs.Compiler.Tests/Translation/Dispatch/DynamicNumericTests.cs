@@ -62,19 +62,6 @@ public sealed class DynamicNumericTests : TranslationTest
         Assert.NotEmpty(Calls(functions["Unsigned"], "DynamicConvert"));
         Assert.All(Calls(functions["Implicit"], "DynamicConvert"),
             c => Assert.Equal(0, Assert.IsType<NumericLiteral>(c.Arguments[2]).Value));
-    }, new Dictionary<string, Func<int, (int, int)>>
-    {
-        ["Wide"] = x =>
-        {
-            long bits = (long)x << 32 | 0x12345678;
-            return (3 + (int)bits, 3 + (int)(long)(double)bits);
-        },
-        ["Narrow"] = x =>
-        {
-            static int Sum(long n) => (byte)n + (sbyte)n * 2 + (short)n * 3 + (ushort)n * 4 + (char)n * 5 + (int)(uint)n;
-            long bits = (1L << 55) + x;
-            return (Sum(bits), Sum((long)(double)bits));
-        }
     });
 
     [Fact]
@@ -112,15 +99,5 @@ public sealed class DynamicNumericTests : TranslationTest
         var functions = Functions(module);
         Assert.Single(Calls(functions["Single"], "DynamicConvert"));
         Assert.Single(Calls(functions["FromWide"], "DynamicConvert"));
-    }, new Dictionary<string, Func<int, (int, int)>>
-    {
-        ["FromWide"] = x =>
-        {
-            const ulong start = 1UL << 63;
-            ulong value = start + (1UL << 39) + (ulong)(long)x;
-            return ((float)value > start ? 1 : 2, (float)(double)value > start ? 1 : 2);
-        },
-        // 正无穷先饱和到 long.MaxValue，转成 number 后等于 2^63，低 32 位从 -1 变为 0。
-        ["NonFinite"] = x => (x > 0 ? int.MaxValue : x < 0 ? int.MinValue : 0, x == 0 ? 0 : int.MinValue)
     });
 }

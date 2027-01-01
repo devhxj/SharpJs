@@ -34,6 +34,9 @@ public sealed class LocalObjectTests : TranslationTest
             }
             static int Branch(Point p, bool use) => (use ? p.X : 1) + p.Y;
             static int Optional(Point p) => (p?.Read() ?? 0) + p.Y;
+            static int BeforeBranch(Point p, bool use) => p.X + (use ? p.Y : 1) + p.Read();
+            static int BeforeOptional(Point p, Point other) => p.X + (other?.Read() ?? 0) + p.Y;
+            static int BeforeInline(Point p, int x) => p.X + Math.Max(x, 1) + p.Y;
             static int Recover(Point p)
             {
                 try { return p.X; }
@@ -50,6 +53,9 @@ public sealed class LocalObjectTests : TranslationTest
                 try { value += Alias(p); } catch (NullReferenceException) { value += 4; }
                 try { value += Branch(p, x != 0); } catch (NullReferenceException) { value += 8; }
                 try { value += Optional(p); } catch (NullReferenceException) { value += 16; }
+                try { value += BeforeBranch(p, x != 1); } catch (NullReferenceException) { value += 64; }
+                try { value += BeforeOptional(p, x == 1 ? null : p); } catch (NullReferenceException) { value += 128; }
+                try { value += BeforeInline(p, x); } catch (NullReferenceException) { value += 256; }
                 try { value += Recover(p); } catch (NullReferenceException) { value += 32; }
                 return value;
             }
@@ -59,6 +65,8 @@ public sealed class LocalObjectTests : TranslationTest
             var functions = Functions(module);
             var names = new[] { "Sum", "Shift", "Pair", "Optional", "Branch", "Recover", "Alias" };
             Assert.Equal([1, 1, 1, 1, 2, 2, 2], names.Select(name => Calls(functions[name], "EnsureNotNull").Count()));
+            foreach (var name in new[] { "BeforeBranch", "BeforeOptional", "BeforeInline" })
+                Assert.Single(Calls(functions[name], "EnsureNotNull"));
         });
 
     [Fact]

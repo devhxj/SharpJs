@@ -168,7 +168,7 @@ public static partial class IrBuilder
             { ValueStorage = valueStorage });
     }
 
-    /// <summary>只读的基元和枚举适配按值接收。</summary>
+    /// <summary>只读的基元、枚举和 JS 标量载体按值接收。</summary>
     private static int ScalarReceiver(ref LowerContext ctx, int slot, SlotState state, TypeInfo storage)
         => ReadReceiver(ref ctx, slot, state, StackTypeOf(storage));
 

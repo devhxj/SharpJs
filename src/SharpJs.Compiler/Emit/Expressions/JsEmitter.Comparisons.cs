@@ -33,7 +33,8 @@ public static partial class JsEmitter
         bool unsigned = IsUnsignedOrUnordered(kind);
         if (type is StackType.Int64 or StackType.NativeInt)
         {
-            Expression Normalize(Expression value) => unsigned ? UnsignedWide(value) : value;
+            Expression Normalize(Expression value) => !unsigned ? value :
+                type == StackType.Int64 ? UnsignedWide(value) : UnsignedNative(value);
             return Binary(ComparisonOperator(kind, true), Normalize(left), Normalize(right));
         }
         if (type == StackType.Float64)

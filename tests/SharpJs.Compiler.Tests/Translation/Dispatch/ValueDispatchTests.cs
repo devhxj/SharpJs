@@ -80,7 +80,7 @@ public sealed class ValueDispatchTests : TranslationTest
             var emitted = DependencyFunctions(result);
             Assert.DoesNotContain("ValueHash", emitted);
             Assert.DoesNotContain("FieldEquals", emitted);
-            Assert.DoesNotContain("EqualityComparerDefault", emitted);
+            Assert.DoesNotContain("DefaultComparer", emitted);
             await Expect(dir, result, 3, scale: 2);
         }
         finally { dir.Delete(true); }
@@ -158,8 +158,8 @@ public sealed class ValueDispatchTests : TranslationTest
                 assert.equal(MinValue(), 0n);
                 const fake = { get $type() { assert.fail(); }, get value() { assert.fail(); } };
                 assert.ok(!DateEqualsObject(MinValue(), fake));
-                assert.ok(!DateEqualsObject(MinValue(), Box("System.Int64", 0, true)));
-                assert.ok(DateEqualsObject(MinValue(), Box("System.DateTime", FromTicks(0), true)));
+                assert.ok(!DateEqualsObject(MinValue(), Box("System.Int64", 0n, true)));
+                assert.ok(DateEqualsObject(MinValue(), Box("System.DateTime", FromTicks(0n), true)));
                 """);
             var formats = CompileCase(dir, "GuidFormats", maps, "bcl");
             var parsing = Parse(formats, "probe.js");

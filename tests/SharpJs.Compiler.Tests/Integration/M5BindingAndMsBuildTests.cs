@@ -166,6 +166,7 @@ public sealed class M5BindingAndMsBuildTests
         var exclusions = new List<OptimizationExclusion>();
         var rawStackSignatures = new HashSet<string>(StringComparer.Ordinal);
         var operations = new Dictionary<RuntimeOp, int>();
+        var metadataQueries = new HashSet<RuntimeOp>();
         var inline = new Dictionary<RuntimeOp, int>();
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
@@ -186,7 +187,13 @@ public sealed class M5BindingAndMsBuildTests
                     inline.Add(operation, arity);
                     continue;
                 }
-                Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
+                if ((SharpJs.BCL.Contracts.Op)op == SharpJs.BCL.Contracts.Op.Compile &&
+                    assembly.Metadata.GetMethodDefinition(handle).RelativeVirtualAddress == 0)
+                {
+                    Assert.NotNull(signature);
+                    Assert.True(metadataQueries.Add(operation));
+                }
+                else Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
                 if (signature == null)
                 {
                     Assert.Equal(SharpJs.BCL.Contracts.Op.Import, (SharpJs.BCL.Contracts.Op)op);
@@ -214,10 +221,13 @@ public sealed class M5BindingAndMsBuildTests
         }
         Assert.NotEmpty(expected);
         Assert.NotEmpty(inline);
-        Assert.Equal(Enum.GetValues<RuntimeOp>().Order(), operations.Keys.Concat(inline.Keys).Order());
+        Assert.Equal(Enum.GetValues<RuntimeOp>().Order(), operations.Keys.Concat(inline.Keys).Concat(metadataQueries).Order());
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
         var allBindings = BindingScanner.LoadBuiltIns(bclSet, diagnostics);
+        Assert.Equal(metadataQueries.Order(), allBindings.Entries
+            .Where(e => e.Kind == BindingKind.Compile && !allBindings.Operations.ContainsKey(e.RuntimeOperation!.Value))
+            .Select(e => e.RuntimeOperation!.Value).Distinct().Order());
         Assert.Equal(inline.OrderBy(p => p.Key), allBindings.InlineOperations.ToDictionary(p => p.Key, p => p.Value.Arity).OrderBy(p => p.Key));
         Assert.Equal(operations.OrderBy(p => p.Key), allBindings.Operations.ToDictionary(p => p.Key, p => p.Value.Token).OrderBy(p => p.Key));
         Assert.Empty(diagnostics);

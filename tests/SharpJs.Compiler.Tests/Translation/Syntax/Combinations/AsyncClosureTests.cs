@@ -9260,7 +9260,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            return NullableDefault((EnsureNotNull(this).x | 0) >= 0 ? EnsureNotNull(this).x : null, arg1.get().y);
+            return NullableDefault((EnsureNotNull(this).x | 0) >= 0 ? this.x : null, arg1.get().y);
           }
         }
 
@@ -11581,7 +11581,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -11695,7 +11695,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -11814,7 +11814,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   const reference = CreateReference(() => this, $v => {
                     Clone($v, this);
                   });
-                  const result2 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+                  const result2 = (EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x;
                   reference.get()._3C_3E7__wrap3 = result2 | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
@@ -11992,7 +11992,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                result = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+                result = (EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x;
               }
             } catch ($caught) {
               const value3 = $caught;
@@ -12108,7 +12108,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -12207,7 +12207,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  result2 = GetAwaiter(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"));
+                  result2 = GetAwaiter(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -12298,7 +12298,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            return (EnsureNotNull(this).x | 0) < 0 || (EnsureNotNull(this).x | 0) >= 3 ? EnsureNotNull(this).x : arg1.get().y;
+            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : arg1.get().y;
           }
         }
 
@@ -12454,7 +12454,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0));
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (value2.x | 0) < 3 ? this.y : value2.x), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;

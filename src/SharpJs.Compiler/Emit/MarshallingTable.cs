@@ -44,16 +44,21 @@ public sealed record MarshalSpec(ValueKind Kind, string DtsType, bool NeedsBound
     internal bool StoresBoundaryValue { get; init; }
     // 基元向量由 TypedArray 表达位宽及符号。Nullable<T> 需要容纳 null，存储在普通
     // Array 中。若 T 需要边界转换，必须逐元素转换，不能借用非空向量的位模式。
-    internal bool ProjectsArrayElement => TextEnum != null || Structure != null || ArrayElement != null ||
+    internal bool ProjectsArrayElement => Kind == ValueKind.Decimal || TextEnum != null || Structure != null || ArrayElement != null ||
         NullableValue != null;
     internal bool TracksArrays => ArrayElement != null || StructLayout?.TracksArrays == true;
-    internal bool NeedsInbound => NeedsBoundaryWrapper || InboundArray != null;
+    internal bool NeedsInbound => NeedsBoundaryWrapper || InboundArray != null || Kind == ValueKind.Decimal || NullableValue?.NeedsInbound == true;
     internal bool ProjectsValue => NeedsBoundaryWrapper || Kind == ValueKind.Boolean;
 }
 
 /// <summary>把已解码的签名映射为 JS 边界转换和对应的 TypeScript 类型。</summary>
 public static class MarshallingTable
 {
+    internal const string DecimalTuple = "readonly [lo: number, mid: number, hi: number, flags: number]";
+
+    // 入站允许只有四个字的 JSON 数据。出站总是已经构造的只读数组，公开按十进制数值比较的方法。
+    internal const string DecimalValue = DecimalTuple + " & { equals(other: readonly number[]): boolean }";
+
     /// <summary>只在签名已闭合时判定枚举值域。内部槽与算术继续使用整数。</summary>
     internal static MarshalSpec Boundary(TypeInfo type, TypeNameFormatter formatter, StructProjection? structs = null)
     {
@@ -61,7 +66,7 @@ public static class MarshallingTable
         {
             var inner = Boundary(underlying, formatter, structs);
             return new MarshalSpec(ValueKind.Object, inner.DtsType + " | null", inner.NeedsBoundaryWrapper)
-                { NullableValue = inner.NeedsBoundaryWrapper ? inner : null };
+                { NullableValue = inner.NeedsInbound ? inner : null };
         }
         if (TypeShapeInfo.IsSZArray(type, out var element))
         {
@@ -130,8 +135,8 @@ public static class MarshallingTable
             PrimitiveTypeCode.SByte or PrimitiveTypeCode.Int16 or PrimitiveTypeCode.Int32 => new MarshalSpec(ValueKind.Int32, "number"),
             PrimitiveTypeCode.Byte or PrimitiveTypeCode.UInt16 => new MarshalSpec(ValueKind.UInt32, "number"),
             PrimitiveTypeCode.UInt32 => new MarshalSpec(ValueKind.UInt32, "number", true),
-            PrimitiveTypeCode.Int64 => new MarshalSpec(ValueKind.Int64, "number"),
-            PrimitiveTypeCode.UInt64 => new MarshalSpec(ValueKind.UInt64, "number", true),
+            PrimitiveTypeCode.Int64 => new MarshalSpec(ValueKind.Int64, "bigint"),
+            PrimitiveTypeCode.UInt64 => new MarshalSpec(ValueKind.UInt64, "bigint", true),
             PrimitiveTypeCode.IntPtr => new MarshalSpec(ValueKind.NativeInt, "number"),
             PrimitiveTypeCode.UIntPtr => new MarshalSpec(ValueKind.NativeUInt, "number", true),
             PrimitiveTypeCode.Single => new MarshalSpec(ValueKind.Float32, "number"),
@@ -142,7 +147,7 @@ public static class MarshallingTable
             _ when SuspensionShape.Classify(type).Kind == StateMachineKind.Async =>
                 new MarshalSpec(ValueKind.Object, type.Args is [var result] ? $"Promise<{For(result).DtsType}>" : "Promise<void>"),
             _ when type.DefinitionName == typeof(decimal).FullName && FrameworkAssembly.IsCoreScope(type) =>
-                new MarshalSpec(ValueKind.Decimal, "unknown"),
+                new MarshalSpec(ValueKind.Decimal, DecimalTuple),
             _ when TypeShapeInfo.HasVectorShape(type) => MapArray(type),
             _ => new MarshalSpec(ValueKind.Other, "unknown"),
         };

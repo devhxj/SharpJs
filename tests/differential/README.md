@@ -2,7 +2,7 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR 和 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` 执行 ESM，无需本机 `node`）上运行，默认逐条比较返回值和输出（GOAL §10.1）。
 
-宽整数使用 JS `number`。已知精度差异用 `# @number <CoreCLR> | <JavaScript> | <reason>` 绑定到具体步骤。运行器分别检查两端的预期值，任意一端变化都会失败。现有 3,354 步中 29 步有独立预期，其余 3,325 步严格相等。
+[64 位和 128 位整数](../../docs/GOAL.md#43-编组表边界默认值o3-已关闭)按 `bigint` 传值，运行器使用十进制文本保留全部位。`decimal` 按 `decimal.GetBits` 的顺序比较四个字，并检查 JS 返回值已冻结。当前 29 个项目共 4,498 个场景，其中 4,497 个逐值比较。只有 [`Numerics.NIntWrap`](../corpus/numerics-and-objects/case.txt) 的一个输入在两端分别指定预期，任意一端偏离预期都会失败。
 
 **验证范围**　普通输出与带 Source Map 的输出都经过白名单优化。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
@@ -35,7 +35,7 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -c Release -- "$CHR
 
 ## 用例清单 `case.txt` 格式
 
-每条语料放在 `tests/corpus/<name>/` 下，包含一个 `.csproj` 与一份 `case.txt`（由 `Differential/CaseFile.cs` 解析）。解析器识别 `# @scenario` 标记，忽略其他注释与空行。
+每条语料放在 `tests/corpus/<name>/` 下，包含一个 `.csproj` 与一份 `case.txt`（由 [CaseFile.cs](Differential/CaseFile.cs) 解析）。解析器识别 `# @scenario` 和 `# @number` 标记，忽略其他注释与空行。
 
 | 指令 | 说明 |
 |---|---|
@@ -45,9 +45,12 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -c Release -- "$CHR
 | `call <MethodName>(arg1, arg2)` | 调用当前模块的公开静态方法（无参可省略括号）并记录返回值 |
 | `stdout <MethodName>(args)` | 同时比较调用结果和本次调用写到 `Console.Out` 与 `console.log` 的文本。行结束符统一为 LF，正文中的换行原样保留。步骤结束后恢复输出 |
 | `take N <MethodName>(args)` | 调用整数序列入口，最多消费 N 个元素并关闭同步或异步枚举器。后续步骤可以观察提前退出触发的清理 |
-| `# @scenario <id> \| <intent>` | 全量运行必需的场景标记。紧随其后的 `call`、`stdout`、`take` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
+| `# @scenario` | 全量运行必需的场景标记。紧随其后的 `call`、`stdout`、`take` 或 `field` 计入 M7 的 2000 场景门槛，`id` 在仓库内唯一 |
+| `# @number` | 仅用于已知的数值精度差异。写在对应的 `@scenario` 和执行指令之间，列出两个不同的预期值和原因 |
 
-`tests/corpus/` 下所有语料都用 `# @scenario` 为每个行为场景标注稳定 id 与意图说明；运行器按原有 `case.txt` 语法逐条执行，因此场景数与差分覆盖直接绑定。专项语料覆盖整数、浮点、decimal、布尔与字符边界，既有语料覆盖模块图、对象/结构体、异常、异步/委托/泛型、BCL 绑定、span/range 与扩展 API。
+每个场景用 `# @scenario <id> | <intent>` 标注稳定 ID 和意图。需要独立预期时，下一行写 `# @number <CoreCLR> | <JavaScript> | <reason>`。例如 `NIntWrap` 对原生整数最大值加一，CoreCLR 回绕，JS 的 `number` 保留正号。[64 位整数语料](../corpus/scenario-int64/case.txt)中的 `Factorial(21)` 和 `BitCount(-1L)` 均直接比较两端结果。
+
+运行器按 `case.txt` 逐条执行，每个场景对应一个差分步骤。专项语料覆盖整数、浮点、decimal、布尔与字符边界，既有语料覆盖模块图、对象/结构体、异常、异步/委托/泛型、BCL 绑定、span/range 与扩展 API。
 
 清单使用 C# 元数据名称，例如 `field Account` 和 `call set_Snapshot(40)`。运行器按名称和参数个数筛选方法，优先选择所需转换次数最少的候选，同分时优先非泛型方法。仍有歧义则报告对应步骤。字面量后缀参与匹配，例如 `7`、`7L`、`7UL` 分别对应 `int`、`long`、`ulong`。泛型推断只处理直接作为形参类型的泛型参数，重复出现时必须推断出相同类型。清单只支持这组规则，未实现完整的 C# 重载决议。
 

@@ -70,16 +70,24 @@ public sealed class NullableAdoptionTests : TranslationTest
                 public static int Float(double x, double y) =>
                     Nullable.Compare<double>(x, y) * 10 + (Nullable.Equals<double>(x, y) ? 1 : 0);
                 public static int Long(long x, long y) => Nullable.Compare<long>(x, y);
+                public static int Signed(Int128? x, Int128? y) =>
+                    Nullable.Compare(x, y) * 10 + (Nullable.Equals(x, y) ? 1 : 0);
+                public static int Unsigned(UInt128? x, UInt128? y) =>
+                    Nullable.Compare(x, y) * 10 + (Nullable.Equals(x, y) ? 1 : 0);
             }
             """, """
-            import { Flags, Float, Long } from "./comparers.mjs";
+            import { Flags, Float, Long, Signed, Unsigned } from "./comparers.mjs";
+            const large = 1n << 100n;
+            const high = 1n << 127n;
             process.stdout.write(JSON.stringify([
                 Flags(-1,-1), Flags(0,-1), Flags(0,0), Flags(0,1), Flags(1,0),
                 Float(NaN,NaN), Float(-Infinity,NaN), Float(NaN,Infinity), Float(0,-0),
-                Long(2 ** 53 + 1, 2 ** 53), Long(2 ** 53 - 1, 2 ** 53)
+                Long(2n ** 53n + 1n, 2n ** 53n), Long(2n ** 53n - 1n, 2n ** 53n),
+                Signed(-large, -large + 1n), Signed(large, large), Signed(0n, null),
+                Unsigned(high, high - 1n), Unsigned(high, high + 1n), Unsigned(null, null)
             ]));
             """);
-        Assert.Equal("[1,10,1,-10,10,1,10,-10,1,0,-1]", output);
+        Assert.Equal("[1,10,1,-10,10,1,10,-10,1,1,-1,-10,1,10,10,-10,1]", output);
     }
 
     [Fact]

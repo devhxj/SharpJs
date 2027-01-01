@@ -5,6 +5,28 @@ namespace SharpJs.BCL;
 
 internal static partial class ExceptionModule
 {
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.OutOfMemoryException::.ctor()",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.EndOfStreamException::.ctor()",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.EndOfStreamException::.ctor(string)",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.FileNotFoundException::.ctor(string)",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.DirectoryNotFoundException::.ctor(string)",
+        DifferentialCase = "FileOperations.Files")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.UnauthorizedAccessException::.ctor(string)",
+        DifferentialCase = "FileOperations.Files")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.UnauthorizedAccessException::.ctor()",
+        DifferentialCase = "FileOperations.Views")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.IOException::.ctor(string)",
+        DifferentialCase = "StreamOperations.Memory")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.IOException::.ctor(string, System.Exception)",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.InsufficientExecutionStackException::.ctor(string)",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Diagnostics.UnreachableException::.ctor()",
+        DifferentialCase = "ExecutionEnvironment.Failure")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Text.EncoderFallbackException::.ctor()",
         DifferentialCase = "TextCodecs.Custom")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Text.DecoderFallbackException::.ctor()",
@@ -43,6 +65,8 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateArithmeticException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArithmeticException::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateArithmeticException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.RankException::.ctor(string)",
+        DifferentialCase = "ArrayStorage.Copy")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArrayTypeMismatchException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateArrayTypeMismatchException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArrayTypeMismatchException::.ctor(string)",
@@ -135,9 +159,12 @@ internal static partial class ExceptionModule
         DifferentialCase = "MathOps.UnsupportedPlatform")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.PlatformNotSupportedException::.ctor(string)",
         DifferentialCase = "ExceptionConstructors.PlatformMessage")]
-    public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
+    public static Error CreateException(Array<string> types, string? message, object? inner, string? parameter)
     {
-        var error = new Error(FormatExceptionMessage(message, parameter));
+        // 某些 CoreLib 重载（如 FileNotFoundException(string?)）确实返回 null 消息。
+        // new Error(null) 会把它转成文本 "null"，因此需要显式保留空引用。
+        var error = new Error(FormatExceptionMessage(message ?? "", parameter));
+        if (message == null) JsRuntime.Set(error, "message", null);
         var layout = MetadataModule.Define(error);
         layout.TypeName = types[0];
         layout.Types = types;
@@ -150,12 +177,12 @@ internal static partial class ExceptionModule
     /// <remarks>只有缺省消息中的基类名随实际类型变化，用户传入的文本必须逐字保留。</remarks>
     [Jazor(Op.Import, RuntimeOp.InitializeException)]
     public static void InitializeException(Error error, string? message, object? inner, string? parameter,
-        string defaultMessage, string baseType)
+        string? defaultMessage, string baseType)
     {
         var name = MetadataModule.Read(error).TypeName;
         JsRuntime.Set(error, "name", name);
-        message ??= JsRuntime.ReplaceAll(defaultMessage, baseType, name);
-        JsRuntime.Set(error, "message", FormatExceptionMessage(message, parameter));
+        if (message == null && defaultMessage != null) message = JsRuntime.ReplaceAll(defaultMessage, baseType, name);
+        JsRuntime.Set(error, "message", message == null ? null : FormatExceptionMessage(message, parameter));
         SetExceptionDetails(error, inner, parameter);
     }
 
@@ -183,11 +210,22 @@ internal static partial class ExceptionModule
 
     [Jazor(Op.Import, RuntimeOp.ExceptionMessage, "instance string System.Exception::get_Message()",
         DifferentialCase = "Exceptions.InnerExceptionMessage")]
-    public static string GetExceptionMessage(Error ex)
+    public static string? GetExceptionMessage(Error ex)
     {
         if (ex is null) throw new NullReferenceException();
-        var message = ex.Message ?? "";
+        var message = ex.Message;
+        if (JsRuntime.StrictEquals(message, null)) return null;
+        message ??= "";
         var tag = MetadataModule.Read(ex).TypeName;
+        if (JsRuntime.Equal(tag, "System.ArgumentOutOfRangeException") && ActualValue(ex) is { } actual)
+            return message + "\n" + SRModule.ArgumentOutOfRange_ActualValue(actual.ToString() ?? "");
+        if (MetadataModule.Read(ex).InnerExceptions is { } view)
+        {
+            // AggregateException 保存异常身份，不缓存它们的 Message。读取时子异常的状态可能已改变。
+            var errors = CollectionModule.UnwrapCollectionView(view);
+            for (int i = 0; i < JsRuntime.Length(errors); i++)
+                message = message + " (" + JsRuntime.AsException(JsRuntime.GetIndex(errors, i)).Message + ")";
+        }
         if (JsRuntime.Equal(tag, "System.ObjectDisposedException"))
         {
             var name = ObjectName(ex);
@@ -210,19 +248,32 @@ internal static partial class ExceptionModule
 
     /// <summary>任务和取消回调交付非空的异常快照。每次读取 Task.Exception 都创建新包装，
     /// 同一包装的 InnerExceptions 始终返回同一只读视图。嵌套的用户异常不自动展开。</summary>
-    internal static System.Exception Aggregate(object? errors)
+    internal static System.Exception Aggregate(object? errors) => Aggregate(null, errors);
+
+    [Jazor(Op.Import, "instance void System.AggregateException::.ctor(System.Exception[])",
+        DifferentialCase = "FrameworkMessages.Group")]
+    public static System.Exception CreateAggregateDefault(object? errors) => CreateAggregate(null, errors);
+
+    [Jazor(Op.Import, "instance void System.AggregateException::.ctor(string, System.Exception[])",
+        DifferentialCase = "FrameworkMessages.Group")]
+    public static System.Exception CreateAggregate(string? message, object? errors)
+    {
+        if (errors == null) throw new ArgumentNullException("innerExceptions");
+        var snapshot = JsRuntime.ArraySlice(errors, 0, JsRuntime.Length(errors));
+        for (int i = 0; i < JsRuntime.Length(snapshot); i++)
+            if (JsRuntime.IsNullish(JsRuntime.GetIndex(snapshot, i)))
+                throw new ArgumentException(FrameworkResources.AggregateException_ctor_InnerExceptionNull);
+        return Aggregate(message, snapshot);
+    }
+
+    private static System.Exception Aggregate(string? message, object? errors)
     {
         var types = new Array<string>();
         types.Push("System.AggregateException");
         types.Push("System.Exception");
         types.Push("System.Object");
-        var message = "One or more errors occurred.";
-        for (var i = 0; i < JsRuntime.Length(errors); i++)
-        {
-            var reason = JsRuntime.GetIndex(errors, i);
-            message = JsRuntime.Concat2(message, JsRuntime.Concat2(" (", JsRuntime.Concat2(JsRuntime.GetText(reason, "message") ?? "", ")")));
-        }
-        var aggregate = CreateException(types, message, JsRuntime.GetIndex(errors, 0), null);
+        var aggregate = CreateException(types, message ?? FrameworkResources.AggregateException_ctor_DefaultMessage,
+            JsRuntime.Length(errors) == 0 ? null : JsRuntime.GetIndex(errors, 0), null);
         MetadataModule.Define(aggregate).InnerExceptions = CollectionModule.CreateCollectionView(errors,
             "System.Collections.ObjectModel.ReadOnlyCollection`1<System.Exception>", null);
         return JsRuntime.AsException(aggregate);

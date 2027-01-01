@@ -120,8 +120,7 @@ internal static partial class ReachabilityAnalyzer
                 return null;
             }
             var (assembly, typeHandle) = definition;
-            var typeName = assembly.TypeName(typeHandle);
-            if (!directStatic && bindings.IsRuntimeInterceptedType(typeName, framework, assembly.Name))
+            if (!directStatic && bindings.IsRuntimeInterceptedType(assembly, typeHandle))
                 return null;
             if (TypeFacts.IsDelegateDefinition(set, assembly, typeHandle, _formatter))
                 return null;
@@ -142,6 +141,9 @@ internal static partial class ReachabilityAnalyzer
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
             RecordTaskEffect(item, site, binding, lookup.Signature);
             var signature = call.Signature;
+            if (site.OpCode == ILOpCode.Newobj) _reflectionTypes.Add(call.Parent);
+            else if (binding.ExtraArguments.Payload is ImportPayload.ResultType or ImportPayload.Sequence ||
+                TypeShapeInfo.IsSZArray(signature.ReturnType, out _)) _reflectionTypes.Add(signature.ReturnType);
             if (binding.ExtraArguments.Payload is ImportPayload.ReferenceStorage or ImportPayload.BinaryStorage)
                 foreach (var argument in call.MethodArgs) RecordConstructedDefault(argument, item.Module);
             if (binding.ExtraArguments.Payload == ImportPayload.DeclaringStorage)
@@ -171,11 +173,18 @@ internal static partial class ReachabilityAnalyzer
                 RecordObjectComparerUse(comparisonOp, item.Module);
             if (binding.Comparison is { } comparison)
             {
-                var element = comparison.Resolve(signature.ParameterTypes);
+                var element = comparison.Resolve(signature.ParameterTypes, lookup.BindingOwner ?? call.Parent);
                 var extra = binding.ExtraArguments;
                 if (extra.RequiresKey)
                     DiscoverCollectionKey(element, signature.Header.IsInstance ? call.Parent : signature.ParameterTypes[0], item.Module);
-                if (extra.Comparer != ComparerUse.None &&
+                if (extra.RequiresOrdering)
+                {
+                    var ordering = MethodDispatch.ResolveOrdering(set, _formatter, item.Assembly, element,
+                        extra.Comparer == ComparerUse.None ? null : signature.ParameterTypes[^1]);
+                    if (ordering.Comparable is { } comparable) RecordVirtualSlot(comparable);
+                    if (ordering.Comparer is { } comparer) RecordVirtualSlot(comparer);
+                }
+                else if (extra.Comparer != ComparerUse.None &&
                     MethodDispatch.ResolveComparerSlots(set, _formatter, item.Assembly, signature.ParameterTypes[comparison.Parameter]) is { } slots)
                 {
                     // 仅存储比较器的工厂不会执行比较。即时查询（如 Contains）只登记实际使用的槽。

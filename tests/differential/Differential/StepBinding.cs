@@ -27,8 +27,11 @@ internal sealed record StepBinding(int MemberToken, string ReturnTag, bool IsAsy
     private static string Tag(Type type)
     {
         if (type == typeof(void)) return "void";
-        if (type == typeof(nint)) return "int64";
-        if (type == typeof(nuint)) return "uint64";
+        type = Nullable.GetUnderlyingType(type) ?? type;
+        if (type == typeof(nint)) return "nint";
+        if (type == typeof(nuint)) return "nuint";
+        if (type == typeof(Int128)) return "int128";
+        if (type == typeof(UInt128)) return "uint128";
         return Type.GetTypeCode(type) switch
         {
             TypeCode.Boolean => "bool",

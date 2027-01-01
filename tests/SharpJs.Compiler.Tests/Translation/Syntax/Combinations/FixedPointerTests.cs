@@ -169,7 +169,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -179,7 +178,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 - value2, 1) | 0, x) + 1 | 0;
+              return Math.imul(value2 + 4 - value2 | 0, x) + 1 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -475,7 +474,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -485,7 +483,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 - value2, 1) | 0, x) + 1 | 0;
+              return Math.imul(value2 + 4 - value2 | 0, x) + 1 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -781,7 +779,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -791,7 +788,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 2 - value2, 2) | 0, x) + 2 | 0;
+              return Math.imul((value2 + 4 * 2 - value2) / 2 | 0, x) + 2 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1087,7 +1084,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1097,7 +1093,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 2 - value2, 2) | 0, x) + 2 | 0;
+              return Math.imul((value2 + 4 * 2 - value2) / 2 | 0, x) + 2 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1393,7 +1389,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1403,7 +1398,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 2 - value2, 2) | 0, x) + 2 | 0;
+              return Math.imul((value2 + 4 * 2 - value2) / 2 | 0, x) + 2 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1699,7 +1694,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1709,7 +1703,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 4 - value2, 4) | 0, x) + 4 | 0;
+              return Math.imul((value2 + 4 * 4 - value2) / 4 | 0, x) + 4 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2005,7 +1999,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -2015,7 +2008,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 4 - value2, 4) | 0, x) + 4 | 0;
+              return Math.imul((value2 + 4 * 4 - value2) / 4 | 0, x) + 4 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2160,19 +2153,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2199,19 +2191,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2238,19 +2229,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2276,19 +2266,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + (1 + (x & 1)) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2314,19 +2303,17 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 8 - value2, 8) | 0, x) + 8 | 0;
+              return Math.imul((value2 + 4 * 8 - value2) / 8 | 0, x) + 8 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2353,21 +2340,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 8, MemoryLoad(value2 + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
               }
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2394,7 +2380,6 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
@@ -2402,14 +2387,14 @@ public sealed class FixedPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 8, "BigInt64");
               const value = reference.get();
-              reference.set(value + 1);
-              return (MemoryLoad(value3, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value3 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              reference.set(BigInt.asIntN(64, value + 1n));
+              return Number(BigInt.asIntN(32, MemoryLoad(value3, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value3 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value3 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -2436,19 +2421,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigInt64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2474,19 +2458,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2513,19 +2496,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2552,19 +2534,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2590,19 +2571,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + (1 + (x & 1)) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2628,19 +2608,17 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 8 - value2, 8) | 0, x) + 8 | 0;
+              return Math.imul((value2 + 4 * 8 - value2) / 8 | 0, x) + 8 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2667,21 +2645,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 8, MemoryLoad(value2 + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
               }
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2708,7 +2685,6 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
@@ -2716,14 +2692,14 @@ public sealed class FixedPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 8, "BigInt64");
               const value = reference.get();
-              reference.set(value + 1);
-              return (MemoryLoad(value3, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value3 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              reference.set(BigInt.asIntN(64, value + 1n));
+              return Number(BigInt.asIntN(32, MemoryLoad(value3, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value3 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value3 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -2750,19 +2726,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const array = BigUint64Array.of(BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
-              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2939,7 +2914,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -2949,7 +2923,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 4 - value2, 4) | 0, x) + 4 | 0;
+              return Math.imul((value2 + 4 * 4 - value2) / 4 | 0, x) + 4 | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3245,7 +3219,6 @@ public sealed class FixedPointerTests : SyntaxTest
         """,
         """
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -3255,7 +3228,7 @@ public sealed class FixedPointerTests : SyntaxTest
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              return Math.imul(DivideInt64(value2 + 4 * 8 - value2, 8) | 0, x) + 8 | 0;
+              return Math.imul((value2 + 4 * 8 - value2) / 8 | 0, x) + 8 | 0;
             } finally {
               MemoryRelease(value, true);
             }

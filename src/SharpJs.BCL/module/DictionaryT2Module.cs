@@ -5,6 +5,7 @@ namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
 [Jazor(Op.Allowed, "System.Collections.Generic.Dictionary<K, V>", Carrier = ValueCarrier.Entries)]
+[Jazor(Op.Allowed, "System.Collections.Concurrent.ConcurrentDictionary<K, V>", Carrier = ValueCarrier.Entries)]
 [SharpJs.Web.Chunk("bcl/DictionaryT2Module.js")]
 internal static class DictionaryT2Module
 {
@@ -77,6 +78,11 @@ internal static class DictionaryT2Module
     public static object Create(string types, object? box)
         => KeyCollectionModule.CreateKeyCollection(true, types, box);
 
+    /// <summary>一个 JS 执行环境内共享键索引，单次调用同步完成。普通托管对象不会跨 Worker 共享。</summary>
+    [Jazor(Op.Import, "instance void System.Collections.Concurrent.ConcurrentDictionary<K, V>::.ctor()",
+        Context = ImportContext.Sequence, DifferentialCase = "ConcurrentKeys.Map")]
+    public static object CreateConcurrent(string types, object? box) => CollectionModule.Concurrent(Create(types, box));
+
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor(System.Collections.Generic.IEqualityComparer&lt;K&gt;)</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
@@ -139,6 +145,8 @@ internal static class DictionaryT2Module
 
     private static object? DictionaryValueAt(object? map, int index) => JsRuntime.GetIndex(JsRuntime.Get(map, "$values"), index);
 
+    [Jazor(Op.Import, "instance bool System.Collections.Concurrent.ConcurrentDictionary<K, V>::TryAdd(K, V)",
+        ComparisonType = "K", Compare = ComparisonUse.Key, DifferentialCase = "ConcurrentKeys.Map")]
     [Jazor(Op.Import, "instance bool System.Collections.Generic.Dictionary<K, V>::TryAdd(K, V)",
         ComparisonType = "K", Compare = ComparisonUse.Key, DifferentialCase = "KeyOperations.Copy")]
     public static bool TryAdd(object? map, object? key, object? value, string tag)
@@ -154,6 +162,8 @@ internal static class DictionaryT2Module
     [Jazor(Op.Import,
         "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)", ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V",
         DifferentialCase = "Collections.DictTryGet")]
+    [Jazor(Op.Import, "instance bool System.Collections.Concurrent.ConcurrentDictionary<K, V>::TryGetValue(K, V&)",
+        ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V", DifferentialCase = "ConcurrentKeys.Map")]
     public static bool TryGetValue(object? map, object? key, out object? value, object? missing, string tag)
     {
         var index = FindDictionaryKey(map, key, tag);
@@ -195,6 +205,8 @@ internal static class DictionaryT2Module
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K, V&)",
         ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V", DifferentialCase = "KeyOperations.Remove")]
+    [Jazor(Op.Import, "instance bool System.Collections.Concurrent.ConcurrentDictionary<K, V>::TryRemove(K, V&)",
+        ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V", DifferentialCase = "ConcurrentKeys.Map")]
     public static bool RemoveValue(object? map, object? key, out object? value, object? missing, string tag)
     {
         // 比较器可能有副作用。删除和取回必须共享一次槽位查找，未命中也要覆盖 out 的旧值。
@@ -210,6 +222,7 @@ internal static class DictionaryT2Module
         "instance void System.Collections.Generic.Dictionary<K, V>::Clear()",
         Note = "Clears keys, values and normalized lookup keys.",
         DifferentialCase = "Collections.DictExtras")]
+    [Jazor(Op.Import, "instance void System.Collections.Concurrent.ConcurrentDictionary<K, V>::Clear()", DifferentialCase = "ConcurrentKeys.Map")]
     public static void Clear(object? map)
     {
         if (JsRuntime.IsNullish(map)) throw new NullReferenceException();

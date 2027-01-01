@@ -62,7 +62,7 @@ public sealed class GlobalReferenceTests : TranslationTest
             assert.equal(api.Square(9), 81);
             assert.equal(api.Square(2147483647), 1);
             assert.equal(api.Letter(64), "A");
-            assert.equal(api.Bits(2 ** 64), 0);
+            assert.equal(api.Bits(18446744073709551615n), 0n);
             assert.equal(api.Vector(2).constructor, Int32Array);
             assert.equal(api.Limit(0), Infinity);
             assert.ok(Number.isNaN(api.Limit(1)));
@@ -101,6 +101,33 @@ public sealed class GlobalReferenceTests : TranslationTest
             assert.equal(api.Total(-2), -6 + 5 + 6 - 1 + 20);
             delete globalThis.check;
             """);
+    }
+
+    [Fact]
+    public async Task ExplicitBigIntConversionInsideSnippetRunsBeforeWideArithmetic()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [Chunk("probe.js")] public static class Probe
+            {
+                [Snippet("BigInt.asIntN(64, __arg1)")]
+                private static extern long Read(string text);
+                [Snippet("BigInt.asUintN(64, __arg1)")]
+                private static extern ulong ReadUnsigned(string text);
+                public static long Add(string text) => Read(text) + 1;
+                public static ulong AddUnsigned(string text) => ReadUnsigned(text) + 1;
+                public static long Chain(long a, long b) => (a + b) * 3 - b;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        await Run(result, """
+            assert.equal(api.Add("3"), 4n);
+            assert.equal(api.AddUnsigned("-1"), 0n);
+            assert.throws(() => api.Add("3.5"), SyntaxError);
+            assert.equal(api.Chain(0x7fffffffffffffffn, 1n), 0x7fffffffffffffffn);
+            """);
+        var methods = Functions(Parse(result, "probe.js"));
+        Assert.Single(MemberCalls(methods["Chain"], "asIntN"));
     }
 
     [Fact]

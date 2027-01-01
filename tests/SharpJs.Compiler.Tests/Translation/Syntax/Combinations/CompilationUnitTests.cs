@@ -81,7 +81,6 @@ public sealed class CompilationUnitTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { NegationOverflow } from "./bcl/SRModule.js";
 
         class Math {
           static Abs$816af3d95a8bf233(value) {
@@ -94,7 +93,7 @@ public sealed class CompilationUnitTests : SyntaxTest
             return value;
           }
           static ThrowNegateTwosCompOverflow() {
-            const value = NegationOverflow();
+            const value = "Negating the minimum value of a twos complement number is invalid.";
             throw CreateException(["System.OverflowException", "System.ArithmeticException", "System.SystemException", "System.Exception", "System.Object"], value ?? "Arithmetic operation resulted in an overflow.", null, null);
           }
         }

@@ -11,9 +11,12 @@ internal static class NullableModule
     public static int NullableCompareTyped(object? left, object? right, string tag)
     {
         if (JsRuntime.IsNullish(left) || JsRuntime.IsNullish(right)) return NullableCompare(left, right);
-        if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalModule.CompareDecimal(left, right);
+        if (JsRuntime.Equal(tag, DecimalLayout.TypeName)) return DecimalModule.CompareDecimal(left, right);
         if (JsRuntime.Equal(tag, "System.UInt32")) return NullableCompare(JsRuntime.UnsignedNumber(left), JsRuntime.UnsignedNumber(right));
         if (NumericModule.IsUnsignedWide(tag)) return NullableCompare(NumericModule.UnsignedWide(left), NumericModule.UnsignedWide(right));
+        // 两个窄整数相减总能装入 Int32。CompareTo 的调用者可以观察差值的大小。
+        if (NumericModule.IntegerWidth(tag) is 8 or 16 || JsRuntime.Equal(tag, "System.Char"))
+            return JsRuntime.IntegerValue(left) - JsRuntime.IntegerValue(right);
         return NullableCompare(left, right);
     }
 

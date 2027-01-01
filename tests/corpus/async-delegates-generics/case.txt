@@ -124,3 +124,14 @@ call Trace()
 call Compute(0)
 # @scenario async.order.throw.trace | Cleanup runs before the fault is observed and the second yield is skipped.
 call Trace()
+module: Delegates
+# @scenario async-delegates-generics.delegates.enumerateinvocations0 | Empty invocation list for null
+call EnumerateInvocations(0)
+# @scenario async-delegates-generics.delegates.enumerateinvocations1 | Single delegate keeps its identity
+call EnumerateInvocations(1)
+# @scenario async-delegates-generics.delegates.enumerateinvocations2 | Multicast order includes repeated entries
+call EnumerateInvocations(2)
+# @scenario async-delegates-generics.delegates.enumerateinvocations3 | Removal targets the last occurrence
+call EnumerateInvocations(3)
+# @scenario async-delegates-generics.delegates.enumerateinvocations4 | Mutation during iteration keeps the original snapshot
+call EnumerateInvocations(4)

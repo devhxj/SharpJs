@@ -44,20 +44,10 @@ internal static partial class ListT1Module
         return false;
     }
 
-    [Jazor(Op.Import, "instance int32 System.Collections.Generic.List<T>::BinarySearch(T)", DifferentialCase = "ListMutations.Search")]
-    public static int BinarySearch(object? list, object? value)
-    {
-        int low = 0, high = Count(list) - 1;
-        while (low <= high)
-        {
-            int middle = low + ((high - low) >> 1);
-            int order = CollectionModule.Compare(null, JsRuntime.GetIndex(list, middle), value);
-            if (order == 0) return middle;
-            if (order < 0) low = middle + 1;
-            else high = middle - 1;
-        }
-        return ~low;
-    }
+    [Jazor(Op.Import, "instance int32 System.Collections.Generic.List<T>::BinarySearch(T)",
+        ComparisonType = "T", Compare = ComparisonUse.Ordering, DifferentialCase = "ListMutations.Search")]
+    public static int BinarySearch(object? list, object? value, string tag, string? elementSlot) =>
+        ArrayModule.BinarySearch(list, 0, Count(list), value, null, tag, elementSlot, null);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Reverse()", DifferentialCase = "ListMutations.Ranges")]
     public static void Reverse(Array<object?> list)
@@ -68,13 +58,9 @@ internal static partial class ListT1Module
     }
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Sort(System.Collections.Generic.IComparer<T>)",
-        DifferentialCase = "ListMutations.Ranges")]
-    public static void SortComparer(object? list, object? comparer)
-    {
-        RuntimeModule.EnsureNotNull(list);
-        try { CollectionModule.SortCollection(list, comparer); }
-        catch (Exception error) { throw new InvalidOperationException("Failed to compare two elements in the array.", error); }
-    }
+        ComparisonType = "T", Compare = ComparisonUse.Ordering, Comparer = ComparerUse.Slots, DifferentialCase = "ListMutations.Ranges")]
+    public static void SortComparer(object? list, object? comparer, string tag, string? elementSlot, string? compareSlot) =>
+        CollectionModule.SortCollection(list, comparer, tag, elementSlot, compareSlot);
 
     [Jazor(Op.Import, "instance System.Collections.Generic.List<T> System.Collections.Generic.List<T>::GetRange(int32, int32)",
         Context = ImportContext.Sequence, DifferentialCase = "ListMutations.Ranges")]

@@ -34,9 +34,10 @@ internal static class JazorTypeAliases
             // DateTime 与 DateOnly 的存储别名是 Object，调用分组仍分别使用 Number 与 Date。
             var name = symbol.SpecialType switch
             {
-                // SharpJs 的定宽整数均按 JS number 传值。BigInteger 和显式宿主 BigInt 保留独立分组。
-                SpecialType.System_Decimal or SpecialType.System_Int64 or SpecialType.System_UInt64 => "Number",
-                _ when definition == typeof(Int128).FullName || definition == typeof(UInt128).FullName => "Number",
+                // 分组只选择重载代表。decimal 的实际传值仍由四字布局处理。
+                SpecialType.System_Decimal => "Number",
+                SpecialType.System_Int64 or SpecialType.System_UInt64 => "BigInt",
+                _ when definition == typeof(Int128).FullName || definition == typeof(UInt128).FullName => "BigInt",
                 SpecialType.System_DateTime => "Date",
                 _ when definition == typeof(DateOnly).FullName => "Date",
                 _ => HostPath(alias.Target)

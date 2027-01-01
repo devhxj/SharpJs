@@ -13,8 +13,8 @@
   - `BitSet` 覆盖 64、128 和 193 位的位操作、集合关系、索引器及跨字边界写回。
   - `NewLine` 检查换行符类型、长度、字符串恢复以及两个 out 参数的写回。
 - `Fastenshtein` 覆盖 `Levenshtein` 构造器、长度、实例与静态距离计算以及 `AutoCompleteLevenshtein.Distance`。
-- 包装层以 `BigInteger` 精确汇总。为保证主负载的 64 位结果可对照，位集合使用两个分区，每个字的每个分区最多保留连续 32 位。第三方 DLL 仍使用原有的 `ulong[]` 和操作方法。
-- `PackedBits(size)` 另行保留原始未分区的位集合，覆盖 31、53、54、64、193 位。比较器独立计算完整位字和按 binary64 舍入的预期，分别核对 CoreCLR 与 Node 的返回值。
+- 包装层使用 `long` 汇总。第三方 DLL 沿用原有的 `ulong[]` 和操作方法，每个字保留全部 64 位。
+- `PackedBits(size)` 覆盖 31、53、54、63、64、65、127、128、129、193 位。比较器用独立的 `HashSet<int>` 模型计算同一份预期，逐项核对 CoreCLR 和 Node 的结果。
 
 ## 比较器
 

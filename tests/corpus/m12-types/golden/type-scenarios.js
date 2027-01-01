@@ -66,7 +66,7 @@ function Encode(value) {
   return NullableValue(value) ? 2 : 1;
 }
 export function ExactDecimal() {
-  return DecimalConstant("-79228162514264337593543950335", 2);
+  return DecimalConstant(-1, -1, -1, -2147352576);
 }
 function Flag(input) {
   if ((input | 0) >= 0) {

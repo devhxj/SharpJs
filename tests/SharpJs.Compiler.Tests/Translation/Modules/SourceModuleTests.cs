@@ -396,6 +396,109 @@ public sealed class SourceModuleTests : TranslationTest
     }
 
     [Fact]
+    public async Task InheritanceChainStaysOrderedAcrossAnIntermediateModule()
+    {
+        (string, string)[] files =
+        [
+            ("Root.cs", """
+                namespace Shop;
+                public abstract class Root
+                {
+                    public static int Read() => Factory.Create();
+                    public abstract int Price();
+                }
+                """),
+            ("Base.cs", "namespace Shop; public abstract class Base : Root { }"),
+            ("Book.cs", "namespace Shop; public sealed class Book : Base { public override int Price() => 19; }"),
+            ("Factory.cs", """
+                namespace Shop;
+                [SharpJs.Web.Chunk] public static class Factory
+                {
+                    public static int Create() => new Book().Price();
+                }
+                """),
+            ("Checkout.cs", """
+                [SharpJs.Web.Chunk] public static class Checkout
+                {
+                    public static int Read() => Shop.Root.Read();
+                }
+                """)
+        ];
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, true, false, files);
+            var reverse = Build(directory, false, false, [.. files.Reverse()]);
+            Assert.Empty(result.Diagnostics);
+            Assert.Equal(result.Files.ToArray(), reverse.Files.ToArray());
+            Assert.Equal(["Base", "Book", "Root"], ClassNames(Parse(result, "Shop/Root.js")));
+            Assert.Empty(ClassNames(Parse(result, "Shop/Factory.js")));
+            // 两个入口都能先加载。只测工厂入口时，ESM 恰好可能按安全顺序求值。
+            await Execute(directory, result, """
+                import { Read } from "./Checkout.js";
+                import assert from "node:assert/strict";
+                assert.equal(Read(), 19);
+                """);
+            await Execute(directory, result, """
+                import { Create } from "./Shop/Factory.js";
+                import assert from "node:assert/strict";
+                assert.equal(Create(), 19);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ClosedFactoryChildrenKeepIndependentNamesAndStorageAcrossAFileCycle()
+    {
+        (string, string)[] files =
+        [
+            ("Product.cs", """
+                namespace Shop;
+                public abstract class Product
+                {
+                    public static Product Create(int Edition) =>
+                        Edition == 0 ? new Edition<int>() : new Edition<string>();
+                    public abstract int Price();
+                }
+                """),
+            ("Edition.cs", """
+                namespace Shop;
+                public sealed class Edition<T> : Product
+                {
+                    static int count;
+                    public override int Price() => ++count;
+                }
+                """),
+            ("Checkout.cs", """
+                [SharpJs.Web.Chunk] public static class Checkout
+                {
+                    public static int Read(int index) => Shop.Product.Create(index).Price();
+                    public static int Other() => new Shop.Edition<string>().Price();
+                }
+                """)
+        ];
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, true, false, files);
+            var reverse = Build(directory, false, false, [.. files.Reverse()]);
+            Assert.Empty(result.Diagnostics);
+            Assert.Equal(result.Files.ToArray(), reverse.Files.ToArray());
+            var classes = ClassNames(Parse(result, "Shop/Product.js"));
+            Assert.Contains("Product", classes);
+            Assert.Equal(2, classes.Where(n => n.StartsWith("Edition", StringComparison.Ordinal)).Distinct().Count());
+            Assert.DoesNotContain(result.Files, f => f.RelativePath.StartsWith("Shop/Edition", StringComparison.Ordinal));
+            await Execute(directory, result, """
+                import { Read, Other } from "./Checkout.js";
+                import assert from "node:assert/strict";
+                assert.deepEqual([Read(0), Read(0), Other(), Read(1), Read(0)], [1, 2, 1, 2, 3]);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public void GeneratedFilesRespectExistingDirectoriesMapsAndPreferredNames()
     {
         var paths = new SharpJs.Compiler.Emit.GeneratedModulePaths(maps: true);

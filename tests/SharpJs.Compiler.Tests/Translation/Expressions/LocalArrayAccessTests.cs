@@ -8,6 +8,41 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class LocalArrayAccessTests : TranslationTest
 {
     [Fact]
+    public Task IterationAndStackWindowsPreserveTheSignedStackBitsOfUnsignedArrays() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Wide(int x)
+            {
+                int sum = 0;
+                foreach (var item in new[] { ulong.MaxValue, (ulong)x, 1UL << 63 })
+                    sum += item == ulong.MaxValue ? 10 : (long)item < 0 ? 1 : 0;
+                return sum;
+            }
+            public static int Word(int x)
+            {
+                int sum = 0;
+                foreach (var item in new[] { uint.MaxValue, (uint)x, 1U << 31 })
+                    sum += item == uint.MaxValue ? 10 : (int)item < 0 ? 1 : 0;
+                return sum;
+            }
+            public static int Stack(int x)
+            {
+                Span<ulong> a = stackalloc ulong[] { (ulong)x, ulong.MaxValue };
+                return (long)a[0] < 0 && a[1] == ulong.MaxValue ? 1 : 0;
+            }
+        }
+        """, [int.MinValue, -1, 0, 1, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            Assert.Single(Nodes(methods["Wide"]).OfType<ForOfStatement>());
+            Assert.Single(Nodes(methods["Word"]).OfType<ForOfStatement>());
+            Assert.Empty(Calls(methods["Stack"], "LocAlloc"));
+            Assert.Empty(module.Body.OfType<ImportDeclaration>());
+        });
+
+    [Fact]
     public Task LocalSliceCopiesRetainIdentityChecksAndRejectInvalidRanges() => CompareExports("""
         using System;
         [SharpJs.Web.Chunk("probe.js")]
@@ -578,6 +613,18 @@ public sealed class LocalArrayAccessTests : TranslationTest
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe
         {
+            public static int Prefix(int x)
+            {
+                int[] a = [x];
+                int next = unchecked(++a[0]);
+                return next == a[0] ? next : 7;
+            }
+            public static int Postfix(int x)
+            {
+                int[] a = [x];
+                int before = unchecked(a[0]++);
+                return before == x ? a[0] : 7;
+            }
             public static int Compound(int x)
             {
                 var a = new int[] { x, 2 };
@@ -751,7 +798,7 @@ public sealed class LocalArrayAccessTests : TranslationTest
         Assert.Single(Calls(functions["Fetch"], "ThrowIndexOutOfRange"));
         Assert.Empty(Calls(functions["Doubles"], "InitializeArray"));
         Assert.Single(Calls(functions["Nan"], "InitializeArray"));
-        Assert.Single(Calls(functions["Wide"], "InitializeArray"));
+        Assert.Empty(Calls(functions["Wide"], "InitializeArray"));
         var dir = Directory.CreateTempSubdirectory();
         try
         {
@@ -764,7 +811,7 @@ public sealed class LocalArrayAccessTests : TranslationTest
                 assert.equal(a.Fetch(3), 4);
                 assert.deepEqual([...a.Doubles()], [-0, 1.5, -123.5, 3]);
                 assert.deepEqual([...a.Nan()], [1, NaN, 2, 3]);
-                assert.deepEqual([...a.Wide()], [1, 2, 3, 9007199254740992]);
+                assert.deepEqual(a.Wide(), BigInt64Array.of(1n, 2n, 3n, 9007199254740993n));
                 """);
         }
         finally { dir.Delete(true); }

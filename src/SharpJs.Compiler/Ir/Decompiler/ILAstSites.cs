@@ -1,4 +1,5 @@
 using System.Reflection.Metadata;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -10,10 +11,11 @@ namespace SharpJs.Compiler.Ir;
 /// <summary>在 ILSpy 变换前提取原始块、跨块操作数和数值运算，供同一次方法绑定使用。</summary>
 /// <remarks>ILReader 已完成栈合并、类型调整和不可达块删除。内联和结构化会移动或消除这些
 /// 节点，因此只记录当时的范围与类型，变换后不再读取节点。结束偏移可跨过指令前缀。</remarks>
-internal sealed class ILAstSites(AssemblySet set)
+internal sealed class ILAstSites(AssemblySet set, BindingTable? bindings = null)
 {
     internal readonly List<(int Start, int End)> Blocks = [];
-    internal bool HasTypeTokens { get; private set; }
+    internal bool RequiresClosedInput { get; private set; }
+    internal void RecordGenericCondition() => RequiresClosedInput = true;
     private Dictionary<int, int>? closedJumps;
     internal void RecordJump(int end, int target) => (closedJumps ??= [])[end] = target;
     internal int? ClosedJump(int end) => closedJumps != null && closedJumps.TryGetValue(end, out int target) ? target : null;
@@ -63,7 +65,7 @@ internal sealed class ILAstSites(AssemblySet set)
     {
         if (receivers == null || !receivers.TryGetValue(end, out var recorded)) return default;
         var (receiver, origins) = recorded;
-        if (origins == null) return receiver;
+        if (origins == null) return WithFactoryResults(receiver, members);
 
         var sources = new List<ReceiverLimit>(receiver.Sources ?? []);
         foreach (int offset in origins)
@@ -75,7 +77,27 @@ internal sealed class ILAstSites(AssemblySet set)
             if (!sources.Any(s => s.Exact && s.Matches(set, image, definition, type.Args)))
                 sources.Add(new(image, definition, true, type.Args));
         }
-        return new(receiver.Identity, [.. sources]);
+        return WithFactoryResults(new(receiver.Identity, [.. sources]), members);
+    }
+
+    // using 和普通接口调用可直接来自 newobj，也可能来自被异步状态机提升的字段。
+    // 保留原上界和类型身份，只为带有托管返回类的绑定补充其实际载体。两端使用同一套来源。
+    private DispatchReceiver WithFactoryResults(DispatchReceiver receiver, MemberContext members)
+    {
+        if (bindings == null || receiver.Sources == null) return receiver;
+        List<ReceiverLimit>? expanded = null;
+        foreach (var source in receiver.Sources)
+        {
+            if (!bindings.IsRuntimeInterceptedType(source.Assembly, source.Type)) continue;
+            foreach (var result in bindings.FactoryResults(source.Assembly, source.Type, members.Formatter))
+            {
+                if (!TypeFacts.TryResolve(set, members.Assembly, result, out var assembly, out var type)) continue;
+                var candidate = new ReceiverLimit(assembly, type, false, result.Args);
+                expanded ??= [.. receiver.Sources];
+                if (!expanded.Contains(candidate)) expanded.Add(candidate);
+            }
+        }
+        return expanded == null ? receiver : new(receiver.Identity, [.. expanded]);
     }
 
     private TypeInfo? ConstructedType(IlInstruction? site, MemberContext members)
@@ -162,7 +184,7 @@ internal sealed class ILAstSites(AssemblySet set)
         switch (node)
         {
             case IL.LdTypeToken:
-                HasTypeTokens = true;
+                RequiresClosedInput = true;
                 break;
             case IL.CallVirt { Arguments.Count: > 0 } call:
                 ObserveReceiver(call.EndILOffset, call.Arguments[0], call.Method);

@@ -6,6 +6,9 @@ namespace SharpJs.BCL.Contracts;
 /// <remarks>仅根结构体需要工厂。嵌套字段已由根 default(T) 初始化，读取只写入现有字段。</remarks>
 internal sealed class BinaryLayout : IShapeObject
 {
+    /// <summary>本机整数用 number 参与寻址，只在 DataView 边界转为小端 64 位整数。</summary>
+    internal const string NativeFormat = "NativeInt";
+
     public int Size { get; set; }
     public string? Format { get; set; }
     public bool Boolean { get; set; }

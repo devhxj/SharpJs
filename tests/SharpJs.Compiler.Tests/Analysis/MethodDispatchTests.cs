@@ -161,6 +161,49 @@ public sealed class MethodDispatchTests : TranslationTest
     }
 
     [Fact]
+    public async Task AbstractClassSlotsFollowActualReceiversAndDirectBaseCalls()
+    {
+        var result = Compile("""
+            using System;
+            using SharpJs.Web;
+            abstract class Parent<T>
+            {
+                public virtual int Read() => Unused();
+                private static int Unused() => 99;
+                public int ViaThis() => Read();
+                public Func<int> Capture() => Read;
+            }
+            sealed class Override : Parent<int> { public override int Read() => 3; }
+            sealed class Inherit : Parent<string> { }
+            sealed class Forward : Parent<byte> { public override int Read() => base.Read() + 1; }
+            [Chunk("slots.js")]
+            public static class Slots
+            {
+                static int Virtual<T>(Parent<T> value) => value.ViaThis();
+                public static int Run()
+                {
+                    var first = new Override();
+                    return Virtual(first) + first.Capture()() + Virtual(new Inherit()) + Virtual(new Forward());
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var defaults = result.Reachability.Methods.Where(m => m.DisplayName.Contains("::int32 Unused()")).ToArray();
+        Assert.Equal(2, defaults.Length);
+        Assert.DoesNotContain(defaults, m => m.Inst.TypeArgs.Single().Display == "int32");
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./slots.js";
+                assert.equal(Run(), 205);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task NewVirtualSlotAndOriginalOverrideChainRemainDistinct()
     {
         await Check("""

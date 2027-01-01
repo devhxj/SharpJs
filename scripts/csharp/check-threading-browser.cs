@@ -23,7 +23,8 @@ foreach (var name in new[] { "host.mjs", "worker.mjs", "heap.mjs", "managed.mjs"
 foreach (var name in new[] { "check.mjs", "entries.mjs" }) Add($"{tests}/{name}");
 foreach (var file in Directory.EnumerateFiles(Path.Combine(root, tests, "bin/Release/js"), "*.js", SearchOption.AllDirectories))
     Add(Path.GetRelativePath(root, file));
-var expected = File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt")).Split(',').Select(long.Parse).ToArray();
+// Int64 以文本送达页面。Playwright 序列化成 JS number 会在断言前就丢失低位。
+var expected = File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt"));
 
 var builder = WebApplication.CreateSlimBuilder();
 builder.Logging.ClearProviders();

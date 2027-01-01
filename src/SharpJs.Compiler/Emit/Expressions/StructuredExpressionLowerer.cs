@@ -141,7 +141,7 @@ public static partial class JsEmitter
                     NodeList.From<Expression?>(values.Children.Select(value => Lower(value)).ToArray())), values),
                 InterpolatedStringValue text => new TranslatedExpression(Template(text), text),
                 ExpressionFactoryValue tree => new TranslatedExpression(ExpressionFactory(tree), tree),
-                LdLoc load => new TranslatedExpression(Variable(load.Variable), instruction),
+                LdLoc load => new TranslatedExpression(ReadElement(Variable(load.Variable), load.Variable.IterationCoercion), instruction),
                 ComparisonValue comparison => new TranslatedExpression(
                     LowerCondition((Transfer)comparison.Children[0], true), comparison, ExpressionUse.Boolean),
                 OrderedValue ordered => new TranslatedExpression(new SequenceExpression(NodeList.From(
@@ -184,15 +184,6 @@ public static partial class JsEmitter
                 (instruction.Operation is BoundCastClass cast && cast.TypeTag == tested.TestedType ||
                  instruction.Operation is BoundIsInst type && type.TypeTag == tested.TestedType))
                 return new(Lower(tested), instruction);
-            if (instruction is { Operation: BoundConv { Kind: IrConvKind.I4 or IrConvKind.U4 or
-                IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I1 or IrConvKind.U1 } narrow, Children: [var bits] } &&
-                IsWideBitOperation(bits))
-            {
-                var low = WideBitResult(bits, 32);
-                return new(narrow.Kind is IrConvKind.I4 or IrConvKind.U4 ? low : RenderConv(imports, narrow, low), instruction);
-            }
-            if (IsWideBitOperation(instruction))
-                return new(WideBitResult(instruction, 64), instruction);
             if (NullableFacts.Unboxed(instruction) is { } original)
                 return new(Lower(original), instruction);
             if (instruction.Operation is BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.And } &&
@@ -206,6 +197,10 @@ public static partial class JsEmitter
                 IrBinaryOp.Div or IrBinaryOp.Rem or IrBinaryOp.DivUn or IrBinaryOp.RemUn } division &&
                 TryDivide(division.Op, instruction.Children[0], instruction.Children[1]) is { } quotient)
                 return new(quotient, instruction);
+            if (instruction.Operation is BoundBinary { Type: StackType.Int64 or StackType.NativeInt, Op:
+                IrBinaryOp.Div or IrBinaryOp.Rem or IrBinaryOp.DivUn or IrBinaryOp.RemUn } wideDivision &&
+                TryDivideWide(wideDivision, instruction.Children[0], instruction.Children[1]) is { } wideQuotient)
+                return new(wideQuotient, instruction);
             if (instruction.Operation is BoundBinary { Type: StackType.Int32,
                 Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul } arithmetic)
             {
@@ -280,6 +275,24 @@ public static partial class JsEmitter
                 return new(Member(Lower(instruction.Children[0]), "length"), instruction);
             if (instruction.Operation is BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I4 or IrConvKind.U4 })
                 return new(Signed(instruction.Children[0]), instruction);
+            if (instruction is { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.U8 or IrConvKind.U },
+                Children: [var input] } && Int32Range.Of(input) is { Min: >= 0 })
+                return new(instruction.ResultType == StackType.Int64 ? ToBigInt(Lower(input)) : Lower(input), instruction);
+            // 原生整数以 number 存储，移位的完整中间值可能越过安全整数范围。
+            // 后继只取低字时，先在 bigint 域完成截断，避免浮点舍入吃掉低位。
+            if (instruction is { Operation: BoundConv { SourceType: StackType.NativeInt, Kind:
+                IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 } narrow,
+                Children: [Instruction { Operation: BoundBinary bits } expression] } && IsNativeBitOperation(bits))
+            {
+                var args = TranslateOperands(expression);
+                return new(RenderConv(imports, narrow with { SourceType = StackType.Int64 },
+                    NativeBits(bits.Op, args[0], args[1])), instruction);
+            }
+            if (instruction is { Operation: BoundConv { SourceType: StackType.NativeInt, Kind: IrConvKind.I4 or IrConvKind.U4 },
+                Children: [Instruction { Operation: BoundBinary { Type: StackType.NativeInt, Op: IrBinaryOp.Div or IrBinaryOp.Rem } native,
+                    Children: [var dividend, var divisor] }] } &&
+                TryDivideWide(native, dividend, divisor, narrow: true) is { } word)
+                return new(Int32Value(word), instruction);
             return new(RenderSemantic(instruction, TranslateOperands(instruction)), instruction);
         }
 
@@ -306,6 +319,9 @@ public static partial class JsEmitter
             // 这些 CIL 操作本身只读低位。检查算术、除法和余数必须看到已回绕的有符号值。
             if (instruction.Operation is BoundBinary { Type: StackType.Int32, RequiredHelper: null, ComparisonKind: null } binary)
                 return [LowInt32Bits(instruction.Children[0]), LowInt32Bits(ShiftCount(binary, instruction.Children[1]))];
+            if (instruction.Operation is BoundBinary { Type: StackType.Int64 or StackType.NativeInt,
+                Op: IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn } shift)
+                return [Lower(instruction.Children[0]), WideShiftCount(shift, instruction.Children[1])];
             if (instruction.Operation is BoundUnary { Type: StackType.Int32, Op: IrUnaryOp.Neg or IrUnaryOp.Not } or
                 BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 })
                 return [LowInt32Bits(instruction.Children[0])];
@@ -432,6 +448,11 @@ public static partial class JsEmitter
             {
                 expression = CompareInt32(integer.Kind, operands[0], operands[1], positive);
             }
+            else if (transfer.End is Comparison { OperandType: StackType.Int64 } wide &&
+                IntegerWidth.CommonWords(operands[0], operands[1]) is { } words)
+            {
+                expression = CompareInt32(wide.Kind, words.Left, words.Right, positive, words.ZeroExtended);
+            }
             else if (transfer.End is Predicate predicate && operands is [ComparisonValue { Children: [Transfer nested] }])
             {
                 // 将分支极性传给原比较。整数可反转关系，浮点数仍由原比较保留 unordered 语义。
@@ -469,16 +490,20 @@ public static partial class JsEmitter
             return expression;
         }
 
-        private Expression CompareInt32(IrCmpKind kind, ILInstruction left, ILInstruction right, bool positive)
+        private Expression CompareInt32(IrCmpKind kind, ILInstruction left, ILInstruction right, bool positive,
+            bool zeroExtended = false)
         {
             if (kind is IrCmpKind.Eq or IrCmpKind.NeUn && TryBooleanComparison(left, right, out var condition))
                 return (kind == IrCmpKind.Eq) == positive ? condition : Negate(condition);
             if (kind == IrCmpKind.GtUn && right is Instruction { Operation: BoundLoadConst { Value: 0 } })
                 return Binary(positive ? Operator.StrictInequality : Operator.StrictEquality, Signed(left), Integer(0));
             var op = ComparisonOperator(kind, positive);
-            return IsUnsignedOrUnordered(kind)
-                ? Binary(op, Uint32Value(Lower(left)), Uint32Value(Lower(right)))
+            return IsUnsignedOrUnordered(kind) || zeroExtended && kind is not (IrCmpKind.Eq or IrCmpKind.NeUn)
+                ? Binary(op, Unsigned(left), Unsigned(right))
                 : Binary(op, Signed(left), Signed(right));
+
+            Expression Unsigned(ILInstruction value) =>
+                Int32Range.Of(value) is { Min: >= 0 } ? Lower(value) : Uint32Value(Lower(value));
         }
 
         private Expression Signed(ILInstruction operand) =>

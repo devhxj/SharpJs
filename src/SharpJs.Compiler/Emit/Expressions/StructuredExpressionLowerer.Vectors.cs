@@ -39,22 +39,31 @@ public static partial class JsEmitter
             var value = UnwrapVectorValue(layout, store.Children[2]);
             var result = VectorElement(layout, value);
             if (value is Instruction
-                { Operation: BoundBinary { Type: StackType.Int32 or StackType.Float64 or StackType.Int64 }, Children:
-                    [Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "" or "i4" },
+                { Operation: BoundBinary { Type: StackType.Int32 or StackType.Float64 or StackType.Int64 } operation, Children:
+                    [Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "" or "i4" or "i64" },
                         Children: [var receiver, var subscript] }, _] } &&
                 array is LdLoc { IsAddress: false, Variable.AddressCount: 0 } a && receiver is LdLoc b &&
                 a.Variable == b.Variable && Int32Range.SameIndex(index, subscript) &&
                 // 复合赋值只能吞掉左侧那个元素读取。除余和右移的外层可能还有 | 0，
                 // 也可能在运算前先改变符号解释，不能把整段运算错认成 array[i] |= 0。
-                result is NonLogicalBinaryExpression { Left: MemberExpression } binary &&
+                result is NonLogicalBinaryExpression binary &&
+                (binary.Left is MemberExpression || CanReadUnsignedElement(operation, binary.Left)) &&
                 EstreeOptimizer.CompoundOperator(binary.Operator) is { } compound)
             {
-                if (binary.Right is NumericLiteral { Value: 1 } && binary.Operator is Operator.Addition or Operator.Subtraction)
+                if (binary.Operator is Operator.Addition or Operator.Subtraction &&
+                    (binary.Right is NumericLiteral { Value: 1 } || binary.Right is BigIntLiteral one && one.Value.IsOne))
                     return new UpdateExpression(binary.Operator == Operator.Addition ? Operator.Increment : Operator.Decrement,
                         target, prefix: false);
                 return new AssignmentExpression(compound, target, binary.Right);
             }
             return Assign(target, result);
+
+            // BigUint64Array 读出无符号值，写入截取低 64 位。按位运算不观察符号，
+            // 无符号除余及逻辑右移恰好要求这一读法。算术右移和有符号除余必须先恢复符号。
+            bool CanReadUnsignedElement(BoundBinary operation, Expression left) =>
+                layout.IsUInt64 && operation.Type == StackType.Int64 &&
+                operation.Op is IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor or IrBinaryOp.ShrUn
+                    or IrBinaryOp.DivUn or IrBinaryOp.RemUn && LowBits(left, 64) is MemberExpression;
         }
 
         private Expression VectorElement(PrimitiveStorage layout, ILInstruction value)
@@ -62,6 +71,7 @@ public static partial class JsEmitter
             if (!layout.TruncatesInt32 || value.ResultType != StackType.Int32)
             {
                 var scalar = Lower(value);
+                if (layout.IsInt64) return LowBits(scalar, 64);
                 // Float32Array 的每次写入已经执行单精度舍入，只消去写入紧邻的最后一次 fround。
                 if (layout.IsFloat32 && scalar is CallExpression { Optional: false, Arguments: [Expression operand],
                     Callee: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "Math" } math,

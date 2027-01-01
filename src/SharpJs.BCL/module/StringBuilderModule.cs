@@ -7,12 +7,15 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/StringBuilderModule.js")]
 internal static class StringBuilderModule
 {
-    [Snippet("({ $parts: [], $len: 0 })")]
-    private static extern object Allocate();
+    private const int DefaultCapacity = 16;
+    private const int MaxChunk = 8000;
 
-    private static object CreateEmpty()
+    [Snippet("({ $parts: [], $len: 0, $capacity: __arg1, $lastChunk: __arg1 })")]
+    private static extern object Allocate(int capacity);
+
+    private static object CreateEmpty(int capacity = DefaultCapacity)
     {
-        var builder = Allocate();
+        var builder = Allocate(capacity);
         MetadataModule.Define(builder).TypeName = "System.Text.StringBuilder";
         return builder;
     }
@@ -28,6 +31,63 @@ internal static class StringBuilderModule
 
     [Snippet("String((__arg1) | 0)")]
     private static extern string FormatI32(int value);
+
+    [Snippet("String((__arg1) >>> 0)")]
+    private static extern string FormatUInt32(uint value);
+
+    [Jazor(Op.Import, "instance int32 System.Text.StringBuilder::get_Capacity()", DifferentialCase = "TextWindows.Capacity")]
+    public static int Capacity(object builder)
+    {
+        if (builder == null) throw new NullReferenceException();
+        return JsRuntime.GetInt32(builder, "$capacity");
+    }
+
+    // JS 片段只保存内容。Capacity 观察的是 CoreLib 的字符块，先填满旧块，
+    // 再按所需的剩余长度和已占满的容量中较大的值扩展，常规增长每块最多 8000。
+    private static void AppendPart(object builder, string text, int count)
+    {
+        int length = GetLen(builder);
+        if (count > int.MaxValue - length) throw new ArgumentOutOfRangeException("requiredLength");
+        int next = length + count;
+        int capacity = Capacity(builder);
+        if (next > capacity)
+        {
+            int chunk = Math.Max(next - capacity, Math.Min(capacity, MaxChunk));
+            if (chunk > int.MaxValue - capacity) throw new OutOfMemoryException();
+            JsRuntime.SetInt32(builder, "$lastChunk", chunk);
+            JsRuntime.SetInt32(builder, "$capacity", capacity + chunk);
+        }
+        GetParts(builder).Push(text);
+        SetLen(builder, next);
+    }
+
+    [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(System.ReadOnlySpan<char>)",
+        DifferentialCase = "TextWindows.Capacity")]
+    public static object AppendSpan(object builder, object? value)
+    {
+        if (builder == null) throw new NullReferenceException();
+        return _7c5a93b3187a7702(builder, SpanModule.SpanToString(value));
+    }
+
+    [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(char[], int32, int32)",
+        DifferentialCase = "StreamText.Append")]
+    public static object AppendCharacters(object builder, object? value, int start, int count)
+    {
+        RuntimeModule.EnsureNotNull(builder);
+        if (start < 0) throw new ArgumentOutOfRangeException("startIndex");
+        if (count < 0) throw new ArgumentOutOfRangeException("charCount");
+        if (value == null)
+        {
+            if (start == 0 && count == 0) return builder;
+            throw new ArgumentNullException("value");
+        }
+        if (count > JsRuntime.Length(value) - start) throw new ArgumentOutOfRangeException("charCount");
+        return count == 0 ? builder : AppendSpan(builder, SpanModule.MakeSpan(value, start, count, false));
+    }
+
+    [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(uint32)",
+        DifferentialCase = "TextWindows.Capacity")]
+    public static object AppendUInt32(object builder, uint value) => _7c5a93b3187a7702(builder, FormatUInt32(value));
 
     [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(char, int32)", DifferentialCase = "TextWindows.Builder")]
     public static object AppendRepeated(object builder, char value, int count)
@@ -77,7 +137,7 @@ internal static class StringBuilderModule
     public static object CreateWithCapacity(int capacity)
     {
         if (capacity < 0) throw new ArgumentOutOfRangeException("capacity");
-        return CreateEmpty();
+        return CreateEmpty(capacity == 0 ? DefaultCapacity : capacity);
     }
 
     /// <summary>instance void System.Text.StringBuilder::.ctor(string)</summary>
@@ -87,7 +147,7 @@ internal static class StringBuilderModule
         DifferentialCase = "Collections.StringBuilderNullAndChar")]
     public static object _2587605c713e2991(string? value)
     {
-        var sb = CreateEmpty();
+        var sb = CreateEmpty(value == null ? DefaultCapacity : Math.Max(DefaultCapacity, JsRuntime.StringLength(value)));
         if (value is not null)
         {
             var len = JsRuntime.StringLength(value);
@@ -111,11 +171,7 @@ internal static class StringBuilderModule
         if (value is not null)
         {
             var len = JsRuntime.StringLength(value);
-            if (len > 0)
-            {
-                GetParts(sb).Push(value);
-                SetLen(sb, GetLen(sb) + len);
-            }
+            if (len > 0) AppendPart(sb, value, len);
         }
         return sb;
     }
@@ -154,11 +210,7 @@ internal static class StringBuilderModule
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _8c5d10a844fc7217(object sb, int value)
     {
-        if (sb is null) throw new NullReferenceException();
-        var s = FormatI32(value);
-        GetParts(sb).Push(s);
-        SetLen(sb, GetLen(sb) + JsRuntime.StringLength(s));
-        return sb;
+        return _7c5a93b3187a7702(sb, FormatI32(value));
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(char)</summary>
@@ -169,8 +221,7 @@ internal static class StringBuilderModule
     public static object _0a36af34934186f7(object sb, char value)
     {
         if (sb is null) throw new NullReferenceException();
-        GetParts(sb).Push(JsRuntime.FromCharCode(value));
-        SetLen(sb, GetLen(sb) + 1);
+        AppendPart(sb, JsRuntime.FromCharCode(value), 1);
         return sb;
     }
 
@@ -182,6 +233,16 @@ internal static class StringBuilderModule
     public static object _9d51d559cc83d608(object sb)
     {
         if (sb is null) throw new NullReferenceException();
+        // Clear 跨过块边界时会合并存储。CoreLib 为后续追加保留原长度的 120%，
+        // 至少保留最后一块的大小，且不超过原有容量。单块容量不变。
+        int capacity = Capacity(sb);
+        int last = JsRuntime.GetInt32(sb, "$lastChunk");
+        if (last < capacity)
+        {
+            capacity = Math.Min(capacity, Math.Max(GetLen(sb) * 6 / 5, last));
+            JsRuntime.SetInt32(sb, "$capacity", capacity);
+            JsRuntime.SetInt32(sb, "$lastChunk", capacity);
+        }
         GetParts(sb).Clear();
         SetLen(sb, 0);
         return sb;

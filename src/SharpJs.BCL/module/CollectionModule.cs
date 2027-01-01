@@ -47,6 +47,17 @@ internal static partial class CollectionModule
 
     private static string? CarrierKind(object? value) => State(value)?.Kind;
 
+    /// <summary>冻结发生在填充完成后。字典和集合通过可写接口调用时也必须拒绝修改。</summary>
+    internal static object Freeze(object value, string keyType)
+    {
+        State(value)!.FrozenKeyType = keyType;
+        return value;
+    }
+
+    internal static string? FrozenKeyType(object? value) => State(value)?.FrozenKeyType;
+
+    internal static bool IsFrozen(object? value) => FrozenKeyType(value) != null;
+
     /// <summary>登记闭合元素的装箱信息。引用为 null，值类型为标签，枚举为声明表。</summary>
     internal static void RegisterSequence(object value, string kind, string types, object? box)
     {
@@ -102,7 +113,8 @@ internal static partial class CollectionModule
     internal static bool IsArrayCarrier(object? value) => IsSequenceCarrier(value) && !IsListCarrier(value);
 
     /// <summary>序列载体：列表或数组。只读包装不是序列，要先经 <see cref="UnwrapCollectionView"/> 取出被包装的载体。</summary>
-    internal static bool IsSequenceCarrier(object? value) => JsRuntime.IsArray(value) || JsRuntime.IsTypedArray(value);
+    internal static bool IsSequenceCarrier(object? value) => JsRuntime.IsTypedArray(value) ||
+        JsRuntime.IsArray(value) && !JsRuntime.Equal(MetadataModule.Read(value).TypeName, DecimalLayout.TypeName);
 
     internal static bool IsDictionaryCarrier(object? value) => JsRuntime.Equal(CarrierKind(value), DictionaryKind);
 
@@ -131,17 +143,23 @@ internal static partial class CollectionModule
     }
 
     /// <summary>创建只读集合包装。它保持对 <paramref name="source"/> 的实时观察，并带可枚举协议。</summary>
-    internal static object? CreateCollectionView(object? source, string types, object? box) =>
-        CreateView(CollectionView, source, types, box);
+    internal static object? CreateCollectionView(object? source, string types, object? box, object? instance = null) =>
+        CreateView(CollectionView, source, types, box, instance);
 
     /// <summary>创建只读字典包装。</summary>
-    internal static object? CreateDictionaryView(object? source, string types, object? box) =>
-        CreateView(DictionaryView, source, types, box);
+    internal static object? CreateDictionaryView(object? source, string types, object? box, object? instance = null) =>
+        CreateView(DictionaryView, source, types, box, instance);
 
-    private static unsafe object? CreateView(string kind, object? source, string types, object? box)
+    private static object? CreateView(string kind, object? source, string types, object? box, object? instance)
     {
-        var view = JsRuntime.NewObject();
-        RegisterSequence(view, kind, types, box);
+        var view = instance ?? JsRuntime.NewObject();
+        if (instance is null) RegisterSequence(view, kind, types, box);
+        else
+        {
+            // 派生实例已有托管原型和实际类型图。基构造只登记集合状态，不能将它重新标成基类。
+            RegisterCarrier(view, kind);
+            MetadataModule.Define(view).ElementBox = box;
+        }
         BindView(view, source);
         return view;
     }
@@ -179,7 +197,7 @@ internal static partial class CollectionModule
     internal static void RequireWritableDictionaryView(object? value)
     {
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
-        if (IsDictionaryView(value)) throw new NotSupportedException("Collection is read-only.");
+        if (IsDictionaryView(value) || IsFrozen(value)) throw new NotSupportedException("Collection is read-only.");
     }
 
     // ---- 可变列表与数组的读写。List<T> 模块与接口模块共用，保证两处的边界检查和版本递增一致 ----
@@ -195,6 +213,7 @@ internal static partial class CollectionModule
     internal static void InvalidateCursors(object? storage)
     {
         var state = State(storage)!;
+        if (state.Concurrent) return;
         state.Version = unchecked(state.Version + 1);
     }
 
@@ -238,14 +257,15 @@ internal static partial class CollectionModule
         CarrierIndexOf(sequence, item, tag) >= 0;
 
     internal static int CarrierIndexOf(object? sequence, object? item, string tag, bool reverse = false)
+        => IndexOfRange(RuntimeModule.EnsureNotNull(sequence), item, tag, 0, JsRuntime.Length(sequence), reverse);
+
+    internal static int IndexOfRange(object? sequence, object? item, string tag, int start, int count, bool reverse)
     {
-        if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
         bool objects = RuntimeModule.IsReferenceArray(sequence);
         sequence = ManagedElements(sequence);
-        int count = JsRuntime.Length(sequence);
         for (int offset = 0; offset < count; offset++)
         {
-            int i = reverse ? count - offset - 1 : offset;
+            int i = start + (reverse ? count - offset - 1 : offset);
             var value = JsRuntime.GetIndex(sequence, i);
             // Array.IndexOf 对 null 直接找空槽，不会执行元素的 Equals(null)。
             if (JsRuntime.IsNullish(item) ? JsRuntime.IsNullish(value) :
@@ -333,7 +353,8 @@ internal static partial class CollectionModule
     private static bool CarrierIsReadOnly(object? collection)
     {
         if (JsRuntime.IsNullish(collection)) throw new NullReferenceException();
-        return IsCollectionView(collection) || IsDictionaryView(collection) || IsKeyProjection(collection) || IsArrayCarrier(collection);
+        return IsCollectionView(collection) || IsDictionaryView(collection) || IsKeyProjection(collection) ||
+            IsArrayCarrier(collection) || IsFrozen(collection);
     }
 
     internal static bool CarrierSetContains(object? set, object? item, string tag)
@@ -344,27 +365,28 @@ internal static partial class CollectionModule
 
     internal static bool CarrierSetAdd(object? set, object? item, string tag)
     {
-        RequireSetCarrier(set);
+        RequireSetCarrier(set, true);
         return KeyCollectionModule.KeySlot(set, item, tag, true, false) < 0;
     }
 
     internal static bool CarrierSetRemove(object? set, object? item, string tag)
     {
-        RequireSetCarrier(set);
+        RequireSetCarrier(set, true);
         return KeyCollectionModule.KeySlot(set, item, tag, false, true) >= 0;
     }
 
     internal static void CarrierSetClear(object? set)
     {
-        RequireSetCarrier(set);
+        RequireSetCarrier(set, true);
         KeyCollectionModule.ResetKeyStorage(set, false);
     }
 
-    /// <summary>要求接收者是 Set 载体。HashSet&lt;T&gt; 没有只读包装，其他载体一律是不受支持的集合。</summary>
-    private static void RequireSetCarrier(object? value)
+    /// <summary>先检查集合身份，写操作还须在比较键前拒绝冻结集合。</summary>
+    private static void RequireSetCarrier(object? value, bool writing = false)
     {
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
         if (!IsSetCarrier(value)) throw new NotSupportedException("Collection is not a set.");
+        if (writing && IsFrozen(value)) throw new NotSupportedException("Collection is read-only.");
     }
 
     // ---- 接口成员的载体入口：先解开只读包装，再走上面的共享语义 ----
@@ -387,7 +409,7 @@ internal static partial class CollectionModule
 
     internal static void InterfaceCollectionAdd(object? self, object? item, string tag)
     {
-        if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
+        RequireWritableDictionaryView(self);
         if (IsSetCarrier(self))
         {
             CarrierSetAdd(self, item, tag);
@@ -399,25 +421,25 @@ internal static partial class CollectionModule
             DictionaryT2Module.Add(self, KeyValuePairT2Module.GetKey(item), KeyValuePairT2Module.GetValue(item), types[0]);
             return;
         }
-        if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
+        if (IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         CarrierAdd(self, item);
     }
 
     internal static void InterfaceCollectionClear(object? self)
     {
-        if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
+        RequireWritableDictionaryView(self);
         if (IsSetCarrier(self)) CarrierSetClear(self);
         else if (IsDictionaryCarrier(self)) DictionaryT2Module.Clear(self);
-        else if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
+        else if (IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         else CarrierClear(self);
     }
 
     internal static bool InterfaceCollectionRemove(object? self, object? item, string tag)
     {
-        if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
+        RequireWritableDictionaryView(self);
         if (IsSetCarrier(self)) return CarrierSetRemove(self, item, tag);
         if (IsDictionaryCarrier(self)) return DictionaryT2Module.MatchDictionaryPair(self, item, true);
-        if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
+        if (IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         return CarrierRemove(self, item, tag);
     }
 

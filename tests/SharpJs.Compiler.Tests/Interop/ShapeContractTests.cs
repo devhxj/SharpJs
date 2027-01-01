@@ -51,7 +51,7 @@ public sealed class ShapeContractTests : TranslationTest
                 return;
             }
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            var expected = type switch { "string" => "null", "long" => "0", _ => "0" };
+            var expected = type switch { "string" => "null", "long" => "0n", _ => "0" };
             await Execute(directory, result, $$"""
                 import { Create } from "./probe.js";
                 import assert from "node:assert/strict";

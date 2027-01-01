@@ -32,6 +32,51 @@ public sealed class StorageRewriteTests
     }
 
     [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void ImmediateReferenceReadKeepsTheAddressCheckUntilTheAllocatedElementTypeIsKnown(
+        bool allocated, bool exact, bool dynamicIndex)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("References", _ => { });
+        var text = PrimitiveSignature.Decode(System.Reflection.Metadata.PrimitiveTypeCode.String);
+        var layout = new IrArrayLayout(text, null) { HasReferenceElements = true };
+        ILInstruction vector = allocated
+            ? new Instruction(new BoundNewArray(1, layout), StackType.Object, [Literal], null)
+            : new LdLoc(new(VariableKind.Parameter, StackType.Object));
+        ILInstruction index = dynamicIndex
+            ? new LdLoc(new(VariableKind.Parameter, StackType.Int32))
+            : new Instruction(new BoundLoadConst(StackType.Int32, 0), StackType.Int32, [], null);
+        var address = new Instruction(new BoundArrayElemRef(false, exact ? text : Reference) { LoadCoercion = "ref" },
+            StackType.ManagedRef, [vector, index], null);
+        var read = new Instruction(new BoundLoadIndirect(StackType.Object, false), StackType.Object, [address], null);
+        var block = new ILBlock([], new Transfer(new MethodReturn(true), [read], null));
+        var method = new StructuredMethodIr(new MethodSignature("Run", false, Reference, Object, [], [], [], null))
+        {
+            Bindings = new BindingFacts(assemblies: set),
+            Body = new Operations(block)
+        };
+        method.Blocks.Add(block);
+        new LocalArrayAccess(method).Run();
+        if (allocated && exact)
+        {
+            var load = Assert.IsType<BoundLoadElem>(read.Operation);
+            Assert.Equal("ref", load.CoerceKind);
+            Assert.Equal(dynamicIndex ? ArrayAccess.Managed : ArrayAccess.Direct, load.Access);
+            Assert.Same(vector, read.Children[0]);
+            Assert.Same(index, read.Children[1]);
+        }
+        else
+        {
+            // 即使地址只用于读取，ldelema object 作用于 string[] 仍可能抛出 ArrayTypeMismatchException。
+            Assert.IsType<BoundLoadIndirect>(read.Operation);
+            Assert.Same(address, Assert.Single(read.Children));
+        }
+    }
+
+    [Theory]
     [InlineData(true, false, false)]
     [InlineData(true, true, false)]
     [InlineData(true, false, true)]

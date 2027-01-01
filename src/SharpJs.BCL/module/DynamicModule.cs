@@ -34,30 +34,33 @@ internal static partial class DynamicModule
         return JsRuntime.ToI32Object(n);
     }
 
-    // 所有定宽整数都使用 number。装箱类型决定算术宽度，不能用 typeof 或整数形状猜测。
+    // 装箱身份提供整数提升规则。动态运算的上一步也可能已产生未装箱的 bigint。
     private static bool IsWideOperand(object? source) => RuntimeModule.IsBoxOf(source, "System.Int64")
-        || RuntimeModule.IsBoxOf(source, "System.UInt64");
+        || RuntimeModule.IsBoxOf(source, "System.UInt64") || JsRuntime.Equal(JsRuntime.TypeOf(source), "bigint");
 
     private static bool IsFloatingOperand(object? source, object? value) =>
         RuntimeModule.IsBoxOf(source, "System.Double") || RuntimeModule.IsBoxOf(source, "System.Single") ||
         !JsRuntime.IsInteger(JsRuntime.ToNumber(value));
 
-    private static double WideArithmetic(double a, double b, string operation, int flags)
+    private static BigInt WideArithmetic(BigInt a, BigInt b, string operation, int flags, bool unsigned)
     {
         var check = (flags & (int)CSharpBinderFlags.CheckedContext) != 0;
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Add)) || JsRuntime.Equal(operation, nameof(ExpressionType.AddChecked)))
-            return check ? NumericModule.AddCheckedInt64(a, b) : a + b;
+            return !check ? BigInt.AsIntN(64, a + b) : unsigned ? NumericModule.AddCheckedUInt64(a, b) : NumericModule.AddCheckedInt64(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Subtract)) || JsRuntime.Equal(operation, nameof(ExpressionType.SubtractChecked)))
-            return check ? NumericModule.SubtractCheckedInt64(a, b) : a - b;
+            return !check ? BigInt.AsIntN(64, a - b) : unsigned ? NumericModule.SubtractCheckedUInt64(a, b) : NumericModule.SubtractCheckedInt64(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Multiply)) || JsRuntime.Equal(operation, nameof(ExpressionType.MultiplyChecked)))
-            return check ? NumericModule.MultiplyCheckedInt64(a, b) : a * b;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.Divide))) return NumericModule.DivideInt64(a, b);
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.Modulo))) return NumericModule.RemainderInt64(a, b);
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.LeftShift))) return (long)a << (int)b;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.RightShift))) return (long)a >> (int)b;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.And))) return (long)a & (long)b;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.Or))) return (long)a | (long)b;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return (long)a ^ (long)b;
+            return !check ? BigInt.AsIntN(64, a * b) : unsigned ? NumericModule.MultiplyCheckedUInt64(a, b) : NumericModule.MultiplyCheckedInt64(a, b);
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Divide)))
+            return unsigned ? NumericModule.DivideUInt64(a, b) : NumericModule.DivideInt64(a, b);
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Modulo)))
+            return unsigned ? NumericModule.RemainderUInt64(a, b) : NumericModule.RemainderInt64(a, b);
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.LeftShift))) return BigInt.AsIntN(64, a << (b & BigInt.From(63)));
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.RightShift)))
+            return BigInt.AsIntN(64, (unsigned ? BigInt.AsUintN(64, a) : a) >> (b & BigInt.From(63)));
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.And))) return a & b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Or))) return a | b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return a ^ b;
         throw BinderError("Invalid binary operator.");
     }
 
@@ -66,6 +69,18 @@ internal static partial class DynamicModule
     {
         var a = Operand(left);
         var b = Operand(right);
+        bool unsigned = RuntimeModule.IsBoxOf(left, "System.UInt64") || RuntimeModule.IsBoxOf(right, "System.UInt64");
+        bool wide = IsWideOperand(left) || IsWideOperand(right);
+        if (wide && a != null && b != null && !RuntimeModule.IsString(a) && !RuntimeModule.IsString(b))
+        {
+            if (RuntimeModule.IsBoxOf(left, "System.UInt64")) a = NumericModule.UnsignedWide(a);
+            if (RuntimeModule.IsBoxOf(right, "System.UInt64")) b = NumericModule.UnsignedWide(b);
+            if (RuntimeModule.IsBoxOf(left, "System.UInt32")) a = JsRuntime.UnsignedNumber(a);
+            if (RuntimeModule.IsBoxOf(right, "System.UInt32")) b = JsRuntime.UnsignedNumber(b);
+            wide = !IsFloatingOperand(left, a) && !IsFloatingOperand(right, b);
+            a = wide ? JsRuntime.ToBigInt(a) : JsRuntime.NumericValue(a);
+            b = wide ? JsRuntime.ToBigInt(b) : JsRuntime.NumericValue(b);
+        }
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Equal))) return JsRuntime.LiftBool(JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.NotEqual))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Add)) && (RuntimeModule.IsString(a) || RuntimeModule.IsString(b)))
@@ -86,8 +101,7 @@ internal static partial class DynamicModule
             if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
             throw BinderError("Invalid boolean operation.");
         }
-        if ((IsWideOperand(left) || IsWideOperand(right)) && !IsFloatingOperand(left, a) && !IsFloatingOperand(right, b))
-            return JsRuntime.RawNumber(WideArithmetic(JsRuntime.ToNumber(a), JsRuntime.ToNumber(b), operation, flags));
+        if (wide) return WideArithmetic(JsRuntime.ToBigInt(a), JsRuntime.ToBigInt(b), operation, flags, unsigned);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.And))) return JsRuntime.BitAnd(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Or))) return JsRuntime.BitOr(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.BitXor(a, b);

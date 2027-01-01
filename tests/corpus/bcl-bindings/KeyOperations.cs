@@ -6,6 +6,27 @@ using System.Collections.ObjectModel;
 [Chunk("key-operations.js")]
 public static class KeyOperations
 {
+    public static string Links(int mode)
+    {
+        var list = new LinkedList<Slot>();
+        var last = list.AddFirst(new Slot { Id = 5 });
+        var first = list.AddFirst(new Slot { Id = 3 });
+        if (list.First != first || list.Last != last || first.Next != last || last.Next != null) return "bad links";
+        try
+        {
+            if (mode == 1) list.Remove(new LinkedListNode<Slot>(new Slot()));
+            if (mode == 2) list.Remove((LinkedListNode<Slot>)null!);
+            list.Remove(first);
+            list.RemoveLast();
+            if (mode == 3) list.RemoveLast();
+        }
+        catch (InvalidOperationException error) { return error.Message; }
+        if (first.Next != null || first.List != null || last.List != null) return "still linked";
+        var next = list.AddFirst(new Slot { Id = 9 });
+        list.Clear();
+        return list.Count + "/" + first.Value.Id + "/" + last.Value.Id + "/" + next.Value.Id + "/" + (next.List == null);
+    }
+
     public static bool Empty() => ReadOnlyCollection<int>.Empty.Count == 0 &&
         ReferenceEquals(ReadOnlyCollection<int>.Empty, ReadOnlyCollection<int>.Empty) &&
         !ReferenceEquals(ReadOnlyCollection<int>.Empty, ReadOnlyCollection<string>.Empty) &&

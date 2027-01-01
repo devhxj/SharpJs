@@ -186,7 +186,7 @@ public static partial class JsEmitter
                                 cases.Add(new SwitchCase(key == null ? new NullLiteral("null") : Literal(key), key == arm.Text[^1] ? statements : NodeList.Empty<Statement>()));
                         if (arm.Wide != null)
                             foreach (var key in arm.Wide)
-                                cases.Add(new SwitchCase(FloatingPoint(key), key == arm.Wide[^1] ? statements : NodeList.Empty<Statement>()));
+                                cases.Add(new SwitchCase(selection.Selector.ResultType == StackType.Int64 ? BigIntegerValue(key) : FloatingPoint(key), key == arm.Wide[^1] ? statements : NodeList.Empty<Statement>()));
                         foreach (var label in arm.Labels)
                             cases.Add(new SwitchCase(label is int key ? Integer(key) : null,
                                 label == arm.Labels[^1] ? statements : NodeList.Empty<Statement>()));

@@ -109,7 +109,7 @@ internal static partial class TaskModule
         if (JsRuntime.IsNullish(continuation)) throw new ArgumentNullException("continuation");
         var resume = ContextModule.CaptureCallback(JsRuntime.BindReceiver(JsRuntime.Function(&InvokeContinuation), continuation),
             CallbackDispatch.Awaiter, layout, flags);
-        if (JsRuntime.StrictEquals(aw, _yield)) JsRuntime.QueueMicrotask(resume);
+        if (JsRuntime.StrictEquals(aw, _yield)) ScheduleYield(resume);
         else JsRuntime.PromiseThen(AwaiterPromise(aw), resume, resume);
     }
 

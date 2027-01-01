@@ -175,7 +175,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Integer, Reference, Index } from "./app.js";
-            assert.equal(Integer(), 0);
+            assert.equal(Integer(), 0n);
             assert.equal(Reference(), null);
             assert.equal(Index(), 0);
             """);

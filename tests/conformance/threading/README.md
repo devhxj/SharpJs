@@ -80,13 +80,19 @@ ABI 2 提供 64 个可复用的 Worker 槽、1024 个显式共享 `Int32`、256 
 
 ## 字段与原子访问
 
+[单元素视图测试](check.mjs)把 `runtime.words[17]` 映射到一个 `Int32Array` 子类的第 0 项。传给 [AtomicProbe.Increment](AtomicProbe.cs) 后，`Interlocked.Increment(ref cells[0])` 将该槽从 `int.MaxValue` 加到 `int.MinValue`。另一个 Worker 再次递增时，视图读到新值，第一次调用返回的 `number` 保持原值。槽地址取决于宿主分配的缓冲区和字节偏移，单独创建子类实例不会自动接入共享区。
+
 编译器为同一模块内存储转换相同的字段复用引用工厂。宿主的 `fieldReference` 按取址时的接收者和字段查找共享单元，保留先取址再发布的引用。结构体内部指针随整值写回更新。公开静态字段按声明和存储名登记，导入别名和读写转换函数不参与身份比较。[跨模块用例](StaticPeer.cs)检查 `uint.MaxValue` 在 JS 导出上是 `4294967295`，在托管比较交换时和 `-1` 的 32 位模式相同。
 
-[AtomicProbe.cs](AtomicProbe.cs) 用两个 Worker 更新字段和偏移为 1 个元素的切片，同时检查未选中的首元素。`long`、`ulong` 使用 `number`，这里只验证 JS 安全整数区间内的结果。宽整数加法在同一位置执行比较交换，失败后直接以返回的旧值重试。`Volatile` 覆盖 13 种基元的读写，另用 `-0.0f` 和 `3.1` 检查浮点符号和精度。
+[AtomicProbe.cs](AtomicProbe.cs) 用两个 Worker 更新字段和偏移为 1 个元素的切片，同时检查未选中的首元素。`long` 和 `ulong` 的初值为 `(1L << 54) + 1`，覆盖超过 `number` 精确范围的低位、继承字段、并发累加和回绕。`Volatile` 覆盖 13 种基元的读写，另用 `-0.0f` 和 `3.1` 检查浮点符号和精度。
+
+JS 端的模块登记协议为 `SharpJs.Threading.Modules.v3`，编译器登记 64 位整数字段及冻结值布局。共享字段和切片使用 `BigInt64Array` 的原子操作，独立的 64 位数据槽不参与引用扫描。[ABI 测试](abi.mjs)检查连续 10,000 次宽整数原子操作不会继续占用共享堆。WASM ABI 仍为 2。
+
+独立 Worker 和线程池回传 `decimal` 时，布局描述和结果一起克隆，接收端把四个字恢复为本地冻结实例。嵌套数组、数据字段、`Map` 和 `Set` 中的重复引用会保留，普通四元素数组保持原样。布局检查跳过访问器，避免额外触发 getter。通过 getter 临时生成的值遵循宿主的结构化克隆规则。
 
 ## 实测
 
-2026-12-31 在 Linux 上以 .NET SDK 11.0.101、Rust 1.103.0-nightly 和 Binaryen 120 运行[线程工作流](../../../.github/workflows/threading.yml)中的检查。Node.js 26.15.1、Chromium 161、Firefox 162、WebKit 27.2 均通过。4 个 Worker 的原子计数和锁保护计数各为 40,000。显式共享槽、托管对象图、线程池、静态字段、本地原子操作、跨线程原子操作与 CoreCLR 的结果依次为 12,000、3,043、357、1,002、8,589,934,593、8,589,936,591。另检查 FIFO 唤醒、阻塞补偿、主循环响应、取消、异常清理、70 次顺序复用、65 次启动失败后的恢复、2 KiB 共享堆回收及缓存模块重装。主环境及 Worker 中的 `OperatingSystem.IsBrowser()` 均返回 `true`。
+2026-12-31 在 Linux 上以 .NET SDK 11.0.101、Rust 1.103.0-nightly 和 Binaryen 120 运行[线程工作流](../../../.github/workflows/threading.yml)中的检查。Node.js 26.15.1、Chromium 161、Firefox 162、WebKit 27.2 均通过。4 个 Worker 的原子计数和锁保护计数各为 40,000。显式共享槽、托管对象图、线程池、静态字段、本地原子操作、跨线程原子操作与 CoreCLR 的结果依次为 12,000、3,043、357、1,002、18,014,398,509,481,986、18,014,398,509,483,984。另检查 FIFO 唤醒、阻塞补偿、主循环响应、取消、异常清理、70 次顺序复用、65 次启动失败后的恢复、2 KiB 共享堆回收及缓存模块重装。主环境及 Worker 中的 `OperatingSystem.IsBrowser()` 均返回 `true`。
 
 [满载测试](check.mjs)让 64 个 Worker 递归获取同一把对象锁并等待。第 65 个启动请求被拒绝。`PulseAll` 唤醒全部 64 个等待者，随后每个 Worker 完成 1,000 轮竞争。原子计数和锁保护计数均为 64,000，退出后可再次启动线程。Node 和三种浏览器均通过。另在两个 CPU 核心上用 Node 连续运行 5 轮，结果一致。
 
@@ -95,13 +101,13 @@ ABI 2 提供 64 个可复用的 Worker 槽、1024 个显式共享 `Int32`、256 
 | 产物 | 未压缩字节 | Brotli 字节 |
 | --- | ---: | ---: |
 | `threading.wasm` | 4,270 | 2,285 |
-| `host.mjs` | 22,316 | 5,677 |
-| `worker.mjs` | 2,706 | 914 |
-| `heap.mjs` | 32,090 | 8,047 |
-| `managed.mjs` | 6,707 | 2,001 |
+| `host.mjs` | 22,320 | 5,679 |
+| `worker.mjs` | 2,570 | 896 |
+| `heap.mjs` | 38,195 | 9,403 |
+| `managed.mjs` | 6,965 | 2,088 |
 | `pool.mjs` | 7,545 | 1,962 |
 
-10 KiB 上限只计入 `wasm-opt -Oz` 后再经 Brotli 压缩的 WASM。与 `7be9f08` 相比，WASM 压缩后增加 312 字节，五份 JS 合计从 15,510 字节增至 18,601 字节。锁表和 64 个私有栈仍适配 10 页共享 WASM 内存。
+10 KiB 上限只计入 `wasm-opt -Oz` 后再经 Brotli 压缩的 WASM。与 `7be9f08` 相比，WASM 压缩后增加 312 字节，五份 JS 合计从 15,510 字节增至 20,028 字节。锁表和 64 个私有栈仍适配 10 页共享 WASM 内存。
 
 ### 对比运行时开销
 

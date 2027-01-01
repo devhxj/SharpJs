@@ -55,7 +55,7 @@ public sealed class AdoptionTests : TranslationTest
 
     [Theory]
     [InlineData("SumUnsigned", "Uint32Array")]
-    [InlineData("SumWide", "Float64Array")]
+    [InlineData("SumWide", "BigUint64Array")]
     [InlineData("SumSingles", "Float32Array")]
     [InlineData("SumEmpty", "Int32Array")]
     public void FreshBuffersHaveOneIterationBindingAndNoIndexRead(string method, string constructor)

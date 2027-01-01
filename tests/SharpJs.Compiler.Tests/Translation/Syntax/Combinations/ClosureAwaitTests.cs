@@ -3670,7 +3670,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? EnsureNotNull(this).x : null) ?? y;
+            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -3713,7 +3713,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? EnsureNotNull(this).x : null) ?? y;
+            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -3754,7 +3754,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return ((EnsureNotNull(this).x | 0) >= 0 ? EnsureNotNull(this).x : null) ?? y;
+            return ((EnsureNotNull(this).x | 0) >= 0 ? this.x : null) ?? y;
           }
         }
 
@@ -4899,7 +4899,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (EnsureNotNull(this).x | 0) >= 3 ? EnsureNotNull(this).x : y;
+            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 
@@ -4942,7 +4942,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (EnsureNotNull(this).x | 0) >= 3 ? EnsureNotNull(this).x : y;
+            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 
@@ -4983,7 +4983,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return (EnsureNotNull(this).x | 0) < 0 || (EnsureNotNull(this).x | 0) >= 3 ? EnsureNotNull(this).x : y;
+            return (EnsureNotNull(this).x | 0) < 0 || (this.x | 0) >= 3 ? this.x : y;
           }
         }
 

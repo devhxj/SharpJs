@@ -15,6 +15,65 @@ public sealed class EstreeOptimizerTests
     private static FunctionDeclaration Function(Module module, string name) =>
         module.Body.OfType<FunctionDeclaration>().Single(function => function.Id?.Name == name);
 
+    [Theory]
+    [InlineData("+", Operator.AdditionAssignment)]
+    [InlineData("-", Operator.SubtractionAssignment)]
+    [InlineData("*", Operator.MultiplicationAssignment)]
+    [InlineData("/", Operator.DivisionAssignment)]
+    [InlineData("%", Operator.RemainderAssignment)]
+    [InlineData("|", Operator.BitwiseOrAssignment)]
+    [InlineData("&", Operator.BitwiseAndAssignment)]
+    [InlineData("^", Operator.BitwiseXorAssignment)]
+    [InlineData("<<", Operator.LeftShiftAssignment)]
+    [InlineData(">>", Operator.RightShiftAssignment)]
+    [InlineData(">>>", Operator.UnsignedRightShiftAssignment)]
+    [InlineData("**", Operator.Assignment)]
+    public void CompoundAssignmentPreservesLocalIdentityAndOneRightHandCall(string token, Operator expected)
+    {
+        var module = Optimize($$"""
+            function f(input) {
+              let other, local = input;
+              local = local {{token}} next();
+              input = input {{token}} next();
+              global = global {{token}} next();
+              obj[key()] = obj[key()] {{token}} next();
+            }
+            """);
+        var writes = Function(module, "f").Body.Body.OfType<ExpressionStatement>()
+            .Select(s => Assert.IsType<AssignmentExpression>(s.Expression)).ToArray();
+        Assert.Equal([expected, expected, Operator.Assignment, Operator.Assignment], writes.Select(w => w.Operator));
+        foreach (var write in writes)
+        {
+            var right = write.Operator == Operator.Assignment
+                ? Assert.IsType<NonLogicalBinaryExpression>(write.Right).Right : write.Right;
+            Assert.Equal("next", Assert.IsType<Identifier>(Assert.IsType<CallExpression>(right).Callee).Name);
+        }
+    }
+
+    [Fact]
+    public void ABooleanAsAnIntegerCanOnlyLoseItsProjectionAtAProvenBooleanUse()
+    {
+        var module = Optimize("""
+            function f(x) {
+              return [1 === ((x > 0) | 0), 1 !== ((x > 0) | 0), 1 === (x | 0),
+                x ? true : false, x ? false : true, (x > 0) ? true : false,
+                !(x ? 1 : 0), 1.5 | 0, (x & 7n) | 0];
+            }
+            """);
+        var values = Assert.IsType<ArrayExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument).Elements;
+        Assert.Equal(Operator.GreaterThan, Assert.IsType<NonLogicalBinaryExpression>(values[0]).Operator);
+        Assert.Equal(Operator.LogicalNot, Assert.IsType<NonUpdateUnaryExpression>(values[1]).Operator);
+        Assert.Equal(Operator.StrictEquality, Assert.IsType<NonLogicalBinaryExpression>(values[2]).Operator);
+        Assert.True(values[3] is NonUpdateUnaryExpression { Operator: Operator.LogicalNot,
+            Argument: NonUpdateUnaryExpression { Operator: Operator.LogicalNot, Argument: Identifier { Name: "x" } } });
+        foreach (var index in new[] { 4, 6 })
+            Assert.True(values[index] is NonUpdateUnaryExpression { Operator: Operator.LogicalNot, Argument: Identifier { Name: "x" } });
+        Assert.Equal(Operator.GreaterThan, Assert.IsType<NonLogicalBinaryExpression>(values[5]).Operator);
+        // 浮点截断和混合 BigInt 的 TypeError 都可观察，必须保留 | 0。
+        Assert.All(values.Skip(7), v => Assert.Equal(Operator.BitwiseOr, Assert.IsType<NonLogicalBinaryExpression>(v).Operator));
+    }
+
     [Fact]
     public void LiteralGuardsPreserveLazyEffectsAndUnboundMethodCalls()
     {
@@ -32,6 +91,22 @@ public sealed class EstreeOptimizerTests
         Assert.True(Assert.IsType<BooleanLiteral>(values[3]).Value);
         Assert.IsType<LogicalExpression>(Assert.IsType<CallExpression>(values[4]).Callee);
         Assert.False(Assert.IsType<BooleanLiteral>(values[5]).Value);
+    }
+
+    [Fact]
+    public void BigIntLiteralsOnlyReplaceOneIntegralArgumentOfTheGlobalConversion()
+    {
+        var module = Parse("function f() { return [BigInt(64), BigInt(-2), BigInt(0.5), BigInt(1, effect()), BigInt(3)]; }");
+        static Expression?[] Results(Module module) => Assert.IsType<ArrayExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument).Elements.ToArray();
+        foreach (var call in Results(module).Take(4).Cast<CallExpression>())
+            JsGlobal.Mark(Assert.IsType<Identifier>(call.Callee));
+        var values = Results(EstreeOptimizer.Optimize(module));
+        Assert.Equal(64, (int)Assert.IsType<BigIntLiteral>(values[0]).Value);
+        var negative = Assert.IsType<NonUpdateUnaryExpression>(values[1]);
+        Assert.Equal(Operator.UnaryNegation, negative.Operator);
+        Assert.Equal(2, (int)Assert.IsType<BigIntLiteral>(negative.Argument).Value);
+        Assert.All(values.Skip(2), expression => Assert.IsType<CallExpression>(expression));
     }
 
     [Fact]

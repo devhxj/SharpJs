@@ -245,8 +245,8 @@ public sealed class DispatchIdentityTests : TranslationTest
                 import * as p from "./probe.js";
                 assert.equal(p.Display(), "val5");
                 assert.equal(p.Constrained(), 9);
-                assert.equal(p.Ticks(), 0);
-                assert.equal(p.First(), 0);
+                assert.equal(p.Ticks(), 0n);
+                assert.equal(p.First(), 0n);
                 assert.equal(p.Snapshot(), 2);
                 assert.equal(p.StringReceiver(), true);
                 """);

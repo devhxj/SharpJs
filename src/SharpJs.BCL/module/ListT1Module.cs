@@ -67,6 +67,24 @@ internal static partial class ListT1Module
     public static void Add(object? list, object? item)
         => CollectionModule.CarrierAdd(list, item);
 
+    /// <summary>窗口按原始长度读取并一次扩容。空输入不使已有枚举器失效。</summary>
+    [Jazor(Op.Import, "generic<1> void System.Collections.Generic.CollectionExtensions::AddRange(System.Collections.Generic.List<T>, System.ReadOnlySpan<T>)",
+        DifferentialCase = "ArrayOrdering.Append")]
+    public static void AppendSpan(object? list, object? span)
+    {
+        if (list == null) throw new ArgumentNullException("list");
+        var window = RuntimeModule.Deref(span);
+        int length = SpanModule.GetSpanLength(window);
+        if (length == 0) return;
+        CollectionModule.GrowList(list, checked(JsRuntime.Length(list) + length));
+        var array = JsRuntime.Get(window, "$arr");
+        int start = JsRuntime.GetInt32(window, "$start");
+        bool text = JsRuntime.GetBoolean(window, "$str");
+        for (int i = 0; i < length; i++)
+            JsRuntime.Push(list, RuntimeModule.ValueArgument(ArrayModule.ReadElement(array, start + i, text)));
+        CollectionModule.InvalidateCursors(list);
+    }
+
     /// <summary>自身追加只读原有长度。其他输入每次推进后才写入，枚举中途抛错时保留已追加的项。</summary>
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::AddRange(System.Collections.Generic.IEnumerable<T>)",
         DifferentialCase = "language:collections/ListRanges.cs")]
@@ -199,9 +217,9 @@ internal static partial class ListT1Module
         => CollectionModule.CarrierClear(list);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Sort()",
-        DifferentialCase = "language:collections/ListSort.cs")]
-    public static void Sort(object? list)
-        => CollectionModule.SortCollection(list, null);
+        ComparisonType = "T", Compare = ComparisonUse.Ordering, DifferentialCase = "language:collections/ListSort.cs")]
+    public static void Sort(object? list, string tag, string? elementSlot)
+        => CollectionModule.SortCollection(list, null, tag, elementSlot);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Sort(System.Comparison<T>)",
         DifferentialCase = "ListMutations.Order")]
@@ -209,7 +227,6 @@ internal static partial class ListT1Module
     {
         if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
         if (JsRuntime.IsNullish(comparison)) throw new ArgumentNullException("comparison");
-        try { CollectionModule.SortCollection(list, comparison); }
-        catch (Exception error) { throw new InvalidOperationException("Failed to compare two elements in the array.", error); }
+        CollectionModule.SortCollection(list, comparison);
     }
 }

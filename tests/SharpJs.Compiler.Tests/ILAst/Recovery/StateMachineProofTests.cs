@@ -96,7 +96,7 @@ public sealed class StateMachineProofTests : TranslationTest, IDisposable
         Assert.Contains("export async function Regions(", js);
         Assert.Contains("DivideInt32(", js);
         Assert.Contains("export let wire: number", dts);
-        Assert.Contains("export function Calc(n: number): Promise<number>", dts);
+        Assert.Contains("export function Calc(n: number): Promise<bigint>", dts);
         var dir = Directory.CreateTempSubdirectory();
         try
         {
@@ -104,15 +104,15 @@ public sealed class StateMachineProofTests : TranslationTest, IDisposable
                 import assert from "node:assert/strict";
                 import * as p from "./probe.js";
                 import * as peer from "./peer.js";
-                assert.equal(await p.Calc(255), 15);
+                assert.equal(await p.Calc(255), 15n);
                 assert.equal(p.wire, 3);
-                assert.equal(peer.Count, 12);
-                assert.equal(await p.Calc(1), 27);
+                assert.equal(peer.Count, 12n);
+                assert.equal(await p.Calc(1), 27n);
                 assert.equal(await p.Regions(0), -1);
                 assert.equal(await p.Regions(2), 21);
                 assert.equal(p.wire, 5);
                 assert.equal(await p.Ch(), "A");
-                assert.equal(await p.Max(), 2 ** 64);
+                assert.equal(await p.Max(), 18446744073709551615n);
                 """);
         }
         finally { dir.Delete(true); }

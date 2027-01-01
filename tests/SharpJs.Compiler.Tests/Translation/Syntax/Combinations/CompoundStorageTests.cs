@@ -1810,9 +1810,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] += (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] += BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1833,9 +1833,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] -= (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] -= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1856,9 +1856,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] *= (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] *= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1877,13 +1877,11 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = DivideInt64(array[0], (x & 2) + 1);
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] /= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1902,13 +1900,11 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = RemainderInt64(array[0], (x & 2) + 1);
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] %= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1929,9 +1925,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) & BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] &= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1952,9 +1948,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) | BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] |= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1975,9 +1971,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) ^ BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] ^= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -1998,9 +1994,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) << BigInt(x & 63)));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] <<= BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2021,9 +2017,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0])) >> BigInt(x & 63));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] >>= BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2044,9 +2040,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
-          return array[0] | 0;
+          const array = BigInt64Array.of(BigInt(x));
+          array[0] = BigInt.asUintN(64, array[0]) >> BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2067,9 +2063,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] += (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] += BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2090,9 +2086,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] -= (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] -= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2113,9 +2109,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] *= (x & 2) + 1;
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] *= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2134,17 +2130,15 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { DivideUInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = DivideUInt64(array[0], (x & 2) + 1);
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] /= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
-        StoredQuotient([int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]));
+        UnsignedQuotient([int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]));
 
     [Fact]
     public Task ULongRemainder() => Check(
@@ -2159,13 +2153,11 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { RemainderUInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = RemainderUInt64(array[0], (x & 2) + 1);
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] %= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2186,9 +2178,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) & BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] &= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2209,9 +2201,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) | BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] |= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2232,9 +2224,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) ^ BigInt((x & 2) + 1)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] ^= BigInt((x & 2) + 1);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2255,9 +2247,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) << BigInt(x & 63)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] <<= BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2278,9 +2270,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] >>= BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,
@@ -2301,9 +2293,9 @@ public sealed class CompoundStorageTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
-          return array[0] | 0;
+          const array = BigUint64Array.of(BigInt(x));
+          array[0] >>= BigInt(x & 63);
+          return Number(BigInt.asIntN(32, array[0]));
         }
 
         """u8,

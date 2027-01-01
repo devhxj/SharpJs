@@ -43,8 +43,7 @@ internal static partial class EnumerableModule
         JsRuntime.Set(query, "$result", result);
         JsRuntime.Set(query, "$keyType", tag);
         JsRuntime.SetBoolean(query, "$grouped", grouped);
-        JsRuntime.SetBoolean(query, "$nonNegativeHash", true);
-        KeyCollectionModule.AttachKeyComparer(query, comparer, equals, hash);
+        KeyCollectionModule.AttachKeyComparer(query, comparer, equals, hash, nonNegativeHash: true);
         return query;
     }
 

@@ -11,6 +11,35 @@ internal readonly record struct MemoryLayout(int Size, int Alignment)
 {
     // 畸形字段可能在递归时不断扩张泛型实参。仅按 TypeDef 判环会误拒绝合法的 Box<Box<int>>。
     internal const int MaxLayoutDepth = 64;
+
+    /// <summary>按闭合 CLR 存储判断是否含有 GC 引用，包括 ref struct 中的托管内部指针。</summary>
+    /// <remarks>只沿值类型的实例字段展开。静态字段、非托管指针以及 JS 载体的辅助字段不影响结果。
+    /// 无法解析的类型不能用于裁剪条件，也不能让 VM 的自调用占位方法进入普通翻译。</remarks>
+    internal static bool? ContainsManagedReferences(AssemblySet set, LoadedAssembly owner, TypeInfo type,
+        TypeNameFormatter formatter, int depth = 0)
+    {
+        if (type.IsGenericParameter || depth >= MaxLayoutDepth) return null;
+        if (TypeShapeInfo.IsPointer(type) || TypeShapeInfo.IsFunctionPointer(type) || TypeFacts.IsPrimitiveValueType(type))
+            return false;
+        if (TypeShapeInfo.HasByReferenceShape(type) || TypeShapeInfo.TryGetArray(type, out _, out _) ||
+            TypeShapeInfo.PrimitiveCode(type) is PrimitiveTypeCode.String or PrimitiveTypeCode.Object or PrimitiveTypeCode.TypedReference)
+            return true;
+        if (!TypeFacts.TryResolve(set, owner, type, out var image, out var handle)) return null;
+        if (!TypeFacts.IsValueTypeDefinition(set, image, handle, formatter)) return true;
+        var definition = image.Metadata.GetTypeDefinition(handle);
+        if (image.IsReferenceImage || definition.GetGenericParameters().Count != type.Args.Length) return null;
+        var instance = new Instantiation(type.Args, []);
+        foreach (var fieldHandle in definition.GetFields())
+        {
+            var field = image.Metadata.GetFieldDefinition(fieldHandle);
+            if ((field.Attributes & FieldAttributes.Static) != 0) continue;
+            var nested = field.DecodeSignature(formatter, instance);
+            var contains = ContainsManagedReferences(set, image, nested, formatter, depth + 1);
+            if (contains != false) return contains;
+        }
+        return false;
+    }
+
     private static readonly int ReferenceSize = PrimitiveStorage.FromCode(PrimitiveTypeCode.IntPtr).Width;
     private static readonly MemoryLayout Reference = new(ReferenceSize, ReferenceSize);
 

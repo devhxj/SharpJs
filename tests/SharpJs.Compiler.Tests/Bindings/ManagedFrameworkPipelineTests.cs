@@ -13,6 +13,73 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ManagedFrameworkPipelineTests : TranslationTest
 {
     [Fact]
+    public async Task ClosedGenericQueriesChooseManagedElementComparisonsAndRetainOrdinaryCalls()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("search.js")]
+            public static class Search
+            {
+                static int calls;
+                static bool IsBitwiseEquatable<T>() { calls++; return true; }
+                static int Find<T>(ReadOnlySpan<T> data, T item) where T : IEquatable<T> =>
+                    IsBitwiseEquatable<T>() ? data.IndexOf(item) : -2;
+                public static int Check() =>
+                    Find<char>("face", 'c') * 10 + Find<byte>(new byte[] { 7, 9 }, 9) + calls * 100;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.DoesNotContain(result.Reachability.Methods, m =>
+            m.DisplayName.Contains("System.PackedSpanHelpers::") ||
+            m.DisplayName.Contains("System.Runtime.CompilerServices.RuntimeHelpers::generic<1> bool IsBitwiseEquatable"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Check } from "./search.js";
+                assert.equal(Check(), 221);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task StackProbeReportsPressureAndRecoversAfterUnwinding()
+    {
+        var result = Compile("""
+            using System;
+            using System.Runtime.CompilerServices;
+            [SharpJs.Web.Chunk("reserve.js")]
+            public static class Reserve
+            {
+                public static int Depth()
+                {
+                    if (RuntimeHelpers.TryEnsureSufficientExecutionStack()) return Depth() + 1;
+                    return 0;
+                }
+                public static bool Recovered()
+                {
+                    RuntimeHelpers.EnsureSufficientExecutionStack();
+                    return RuntimeHelpers.TryEnsureSufficientExecutionStack();
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Depth, Recovered } from "./reserve.js";
+                assert.ok(Depth() > 0);
+                assert.equal(Recovered(), true);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void PrivateFieldWithoutTargetWritesDoesNotRequireBlockingCalls()
     {
         const string source = """
@@ -63,19 +130,128 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Fact]
+    public async Task UnallocatedManagedInterfaceRetainsNullCheckAndArgumentOrder()
+    {
+        var result = Compile("""
+            using System;
+            using System.Windows.Input;
+            [SharpJs.Web.Chunk("empty-interface.js")]
+            public static class Entry
+            {
+                static int calls;
+                static object Argument() { calls++; return null; }
+                static bool Check(ICommand command) => command.CanExecute(Argument());
+                public static int Run()
+                {
+                    try { Check(null); }
+                    catch (NullReferenceException) { return calls; }
+                    return -1;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./empty-interface.js";
+                assert.equal(Run(), 1);
+                assert.equal(Run(), 2);
+                """);
+        }
+        finally { dir.Delete(true); }
+
+        // 原生 Number 可以满足 IConvertible，但不能凭空在数字上生成接口方法。
+        var rejected = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("native-interface.js")]
+            public static class Entry
+            {
+                static int Read(IConvertible value) => value.ToInt32(null);
+                public static int Run() => Read(42);
+            }
+            """);
+        Assert.Contains(rejected.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("IConvertible"));
+    }
+
+    [Fact]
+    public async Task TargetSpecificNullFactoryPreservesArgumentsAndOtherEffects()
+    {
+        const string source = """
+            using System;
+            using System.Threading.Tasks;
+            [SharpJs.Web.Chunk("factory.js")]
+            public static class Entry
+            {
+                public static int Run(bool flag) => new Service().Run(flag);
+            }
+            public sealed class Service
+            {
+                private Task pending;
+                private int calls;
+                private static Task Start(Service owner, int count, bool flag)
+                {
+                    owner.calls = 10 * owner.calls + count;
+                    if (flag) return null;
+                    if (OperatingSystem.IsBrowser()) return null;
+                    return Task.Delay(1);
+                }
+                public int Run(bool flag)
+                {
+                    pending = Start(this, ++calls, flag);
+                    pending?.Wait();
+                    return calls;
+                }
+            }
+            """;
+        var result = Compile(source);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.DoesNotContain(result.Reachability.Methods, method => method.DisplayName.Contains("Task::"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./factory.js";
+                assert.equal(Run(false), 11);
+                assert.equal(Run(true), 11);
+                """);
+        }
+        finally { dir.Delete(true); }
+        var rejected = Compile(source.Replace("if (flag) return null;", "if (flag) return Task.Delay(5);"));
+        Assert.Contains(rejected.Diagnostics, d => d.Message.Contains("blocking-over-async"));
+    }
+
+    [Fact]
     public async Task TargetConstantsControlReachableBlocksWithoutChangingApplicationQueries()
     {
         var result = Compile("""
             using System;
+            using System.Runtime.InteropServices;
             using System.Threading.Tasks;
             [SharpJs.Web.Chunk("target.js")]
             public static class Target
             {
                 static int calls;
                 static bool IsBrowser() { calls++; return false; }
+                static bool IsOSPlatform(string name) { calls++; return name == "test"; }
+                static string Name() { calls++; return "WINDOWS"; }
+                public static bool Empty()
+                {
+                    try { return RuntimeInformation.IsOSPlatform(OSPlatform.Create("")); }
+                    catch (ArgumentException) { return true; }
+                }
                 public static int Branch()
                 {
                     if (!OperatingSystem.IsBrowser()) Task.Delay(1).Wait();
+                    if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported) Task.Delay(1).Wait();
+                    if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeCompiled) Task.Delay(1).Wait();
+                    if (!OperatingSystem.IsOSPlatform("BRoWSeR")) Task.Delay(1).Wait();
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) Task.Delay(1).Wait();
+                    if (!RuntimeInformation.IsOSPlatform(OSPlatform.Create("browser"))) Task.Delay(1).Wait();
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Create(Name()))) return -3;
+                    if (!IsOSPlatform("test")) return -4;
                     if (OperatingSystem.IsMacOS() || OperatingSystem.IsWindowsVersionAtLeast(10, 0, 15063)) Task.Delay(1).Wait();
                     if (OperatingSystem.IsWindowsVersionAtLeast(++calls)) return -2;
                     if (System.Runtime.Intrinsics.X86.Sse2.IsSupported) Task.Delay(1).Wait();
@@ -91,9 +267,10 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
-                import { Branch } from "./target.js";
-                assert.equal(Branch(), 2);
+                import { Branch, Empty } from "./target.js";
                 assert.equal(Branch(), 4);
+                assert.equal(Branch(), 8);
+                assert.equal(Empty(), true);
                 """);
         }
         finally { dir.Delete(true); }
@@ -149,10 +326,14 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             {
                 public static bool Browser() => System.OperatingSystem.IsBrowser();
                 public static bool Other() => Example.OperatingSystem.IsBrowser();
+                public static bool Dynamic() => System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported;
+                public static bool Compiled() => System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeCompiled;
+                public static bool UserFeature() => Example.RuntimeFeature.IsDynamicCodeSupported;
             }
             namespace Example
             {
                 public static class OperatingSystem { public static bool IsBrowser() => false; }
+                public static class RuntimeFeature { public static bool IsDynamicCodeSupported => true; }
             }
             """;
         var result = Compile(source);
@@ -167,9 +348,12 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
-                import { Browser, Other } from "./platform.js";
+                import { Browser, Other, Dynamic, Compiled, UserFeature } from "./platform.js";
                 assert.equal(Browser(), true);
                 assert.equal(Other(), false);
+                assert.equal(Dynamic(), false);
+                assert.equal(Compiled(), false);
+                assert.equal(UserFeature(), true);
                 """);
         }
         finally { dir.Delete(true); }
@@ -272,7 +456,12 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
             var references = result.Reachability.BoundReferences;
             var math = Assert.Single(result.Files, f => f.RelativePath == "bcl/MathModule.js").Content;
-            Assert.True(result.GeneratedModules.Contains("bcl/SRModule.js"));
+            var resource = Assert.Single(references, r => r.FullSignature == "string System.SR::get_Overflow_NegateTwosCompNum()");
+            Assert.Equal(BindingKind.Inline, resource.Binding.Kind);
+            Assert.Equal(System.Text.Json.JsonSerializer.Serialize(overflow), resource.Binding.InlineTemplate);
+            var coreMath = Assert.Single(result.Files, f => f.RelativePath == "integer.js").Content;
+            Assert.Contains(resource.Binding.InlineTemplate!, coreMath);
+            Assert.DoesNotContain("SRModule.js", coreMath);
             Assert.DoesNotContain("MathOps.ClampShort", math);
             Assert.DoesNotContain("ThrowInvalidUnsignedBounds", math);
             Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
@@ -285,8 +474,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             Assert.Equal(new[]
             {
                 "generic<1> void System.Math::ThrowMinMaxException(int32, int32)",
-                "int64 System.Math::Abs(int64)",
-                "string System.SR::get_Overflow_NegateTwosCompNum()"
+                "int64 System.Math::Abs(int64)"
             }, references.Where(r => r.Binding.SelfHosted != null).Select(r => r.FullSignature));
             Assert.Contains("MathOps.ClampMessage", math);
             Assert.DoesNotContain("MathOps.AbsI32", math);
@@ -296,11 +484,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 const overflow = {{System.Text.Json.JsonSerializer.Serialize(overflow)}};
                 const invalid = {{System.Text.Json.JsonSerializer.Serialize(invalid)}};
                 assert.equal(m.Abs(-2147483647), 2147483647);
-                assert.equal(m.Wide(Number.MIN_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
+                assert.equal(m.Wide(-9007199254740993n), 9007199254740993n);
                 assert.equal(m.Clamp(3, 4, 4), 4);
                 assert.equal(m.Clamp(-2, -3, 1), -2);
                 assert.throws(() => m.Abs(-2147483648), { name: "System.OverflowException", message: overflow });
-                assert.throws(() => m.Wide(-(2 ** 63)), { name: "System.OverflowException", message: overflow });
+                assert.throws(() => m.Wide(-(1n << 63n)), { name: "System.OverflowException", message: overflow });
                 assert.throws(() => m.Clamp(0, 2147483647, -2147483648), { name: "System.ArgumentException", message: invalid });
                 """);
         }
@@ -315,7 +503,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             public static class Absolute { public static int Run(short x) => System.Math.Abs(x); }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Contains("bcl/SRModule.js", result.GeneratedModules.Paths);
+        var math = Assert.Single(result.Files, f => f.RelativePath == "abs.js").Content;
+        Assert.Contains("Negating the minimum value of a twos complement number is invalid.", math);
+        Assert.DoesNotContain("SRModule.js", math);
         Assert.DoesNotContain("bcl/MathModule.js", result.GeneratedModules.Paths);
         Assert.DoesNotContain(result.Files, f => f.Content.Contains("Argument_MinMaxValue", StringComparison.Ordinal));
     }
@@ -416,9 +606,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import * as bits from "./bits.js";
-                assert.equal(bits.Signed(-0), -(2 ** 63));
-                assert.equal(bits.Unsigned(-0), 2 ** 63);
-                assert.equal(bits.Constant(), -2251799813685248);
+                assert.equal(bits.Signed(-0), -(1n << 63n));
+                assert.equal(bits.Unsigned(-0), 1n << 63n);
+                assert.equal(bits.Constant(), -2251799813685248n);
                 """);
 
             var other = Path.Combine(dir.FullName, "Different.dll");
@@ -557,13 +747,12 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             var values = Enumerable.Range(0, 64).SelectMany(i => new[] { 1UL << i, (1UL << i) - 1 })
                 .Concat(Enumerable.Range(0, 128).Select(_ => unchecked((ulong)random.NextInt64(long.MinValue, long.MaxValue))))
                 .Append(ulong.MaxValue);
-            // 每个输入先经过 JS number 的 binary64 舍入，计数仍由独立的 CLR 位运算核对。
+            // 直接传递无符号 64 位字面量，计数由独立的 CLR 位运算核对。
             var rows = string.Join(",\n", values.Select(value =>
             {
-                ulong n = ulong.CreateSaturating((double)value);
-                return $"[{value},{(uint)value},{uint.PopCount((uint)value)},{uint.LeadingZeroCount((uint)value)},{uint.Log2((uint)value)}," +
-                    $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}," +
-                    $"{uint.TrailingZeroCount((uint)value)},{int.TrailingZeroCount((int)value)},{ulong.TrailingZeroCount(n)}]";
+                return $"[{value}n,{(uint)value},{uint.PopCount((uint)value)},{uint.LeadingZeroCount((uint)value)},{uint.Log2((uint)value)}," +
+                    $"{ulong.PopCount(value)},{ulong.LeadingZeroCount(value)},{ulong.Log2(value)}," +
+                    $"{uint.TrailingZeroCount((uint)value)},{int.TrailingZeroCount((int)value)},{ulong.TrailingZeroCount(value)}]";
             }));
             Assert.Contains(result.MethodTranslations, m => m.Assembly == "System.Private.CoreLib" &&
                 m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
@@ -704,7 +893,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Fact]
-    public void CoreLibIntrinsicThrowStubIsNotAManagedFallback()
+    public void UnsafeReferenceCastIsAnIdentityWithoutVmStubOrImport()
     {
         const string code = """
             [SharpJs.Web.Chunk("unsafe.mjs")]
@@ -714,9 +903,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             }
             """;
         var result = Compile(code);
-        Assert.Empty(result.Files);
-        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As") &&
-            d.Message.Contains("异常占位体"));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Empty(result.GeneratedModules.Paths);
+        var body = Functions(Parse(result, "unsafe.mjs"))["Bits"].Body.Body;
+        Assert.True(Assert.Single(body) is Acornima.Ast.ReturnStatement
+            { Argument: Acornima.Ast.Identifier { Name: "x" } });
     }
 
     [Fact]
@@ -812,6 +1003,17 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     box.Value++;
                     return box.Value;
                 }
+                private struct Inner { public int Count; }
+                private struct Outer { public Inner Item; }
+                public static int ValueBox(int value)
+                {
+                    var original = new Outer { Item = new Inner { Count = value } };
+                    var box = new System.Runtime.CompilerServices.StrongBox<Outer>(original);
+                    original.Item.Count++;
+                    var copy = box.Value;
+                    box.Value.Item.Count += 2;
+                    return original.Item.Count * 100 + copy.Item.Count * 10 + box.Value.Item.Count;
+                }
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -833,8 +1035,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 assert.equal(o.Shared(), true);
                 assert.equal(o.Separate(), false);
                 assert.equal(o.Box(46), 47);
-                assert.equal(o.WideBox(42), 43);
-                assert.equal(o.WideBox(9007199254740993), 2 ** 53);
+                assert.equal(o.WideBox(42n), 43n);
+                assert.equal(o.ValueBox(4), 546);
+                assert.equal(o.WideBox(9007199254740993n), 9007199254740994n);
                 """);
         }
         finally { dir.Delete(recursive: true); }
@@ -1194,9 +1397,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             await Execute(directory, result, """
                 import assert from "node:assert/strict";
                 import * as operations from "./timespan.mjs";
-                assert.equal(operations.Construct(-42), -42);
-                assert.equal(operations.ZeroTicks(), 0);
-                assert.equal(operations.MaxTicks(), 2 ** 63);
+                assert.equal(operations.Construct(-42n), -42n);
+                assert.equal(operations.ZeroTicks(), 0n);
+                assert.equal(operations.MaxTicks(), 9223372036854775807n);
                 """);
         }
         finally { directory.Delete(recursive: true); }

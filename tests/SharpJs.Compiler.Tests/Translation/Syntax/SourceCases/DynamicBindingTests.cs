@@ -178,7 +178,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -371,7 +371,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -541,7 +541,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -715,7 +715,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -901,7 +901,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -1093,7 +1093,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -1284,7 +1284,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -1334,7 +1334,7 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick$a5314c339b58977b(v) {
-            return (v | 0) + 1 | 0;
+            return Number(BigInt.asIntN(32, v)) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
             return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
@@ -1416,7 +1416,7 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick$a5314c339b58977b(v) {
-            return (v | 0) + 1 | 0;
+            return Number(BigInt.asIntN(32, v)) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
             return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
@@ -1498,7 +1498,7 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick$a5314c339b58977b(v) {
-            return (v | 0) + 1 | 0;
+            return Number(BigInt.asIntN(32, v)) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
             return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
@@ -1535,7 +1535,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }
@@ -1729,7 +1729,7 @@ public sealed class DynamicBindingTests : SyntaxTest
           let result;
           const c = new C;
           if (x) {
-            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", BigInt(x), true);
           } else {
             result = Box("System.Int16", 2, true);
           }

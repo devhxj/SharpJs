@@ -1,3 +1,4 @@
+using SharpJs.BCL.Contracts;
 using SharpJs.Web;
 
 namespace SharpJs.BCL;
@@ -58,14 +59,12 @@ internal static partial class JsRuntime
     [Snippet("ArrayBuffer.isView(__arg1) && __arg1 instanceof DataView")]
     internal static extern bool IsDataWindow(object? view);
 
-    [Snippet("Number(__arg1['get' + __arg3](__arg2, true))")]
+    // DataView 的 BigInt64 直接交付 i8 栈槽。只有本机整数地址需要 number 值。
+    [Snippet("__arg3 === '" + BinaryLayout.NativeFormat + "' ? Number(__arg1.getBigInt64(__arg2, true)) : __arg1['get' + __arg3](__arg2, true)")]
     internal static extern object DataRead(object? view, int index, string format);
 
-    [Snippet("__arg1['set' + __arg3](__arg2, __arg3 === 'BigInt64' ? BigInt(__arg4) : __arg4, true)")]
+    [Snippet("__arg3 === '" + BinaryLayout.NativeFormat + "' ? __arg1.setBigInt64(__arg2, BigInt(__arg4), true) : __arg1['set' + __arg3](__arg2, __arg4, true)")]
     internal static extern void DataWrite(object? view, int index, string format, object? value);
-
-    [Snippet("__arg1 instanceof __arg2")]
-    internal static extern bool IsViewOf(object? view, object ctor);
 
     [Snippet("new TextEncoder().encode(__arg1)")]
     internal static extern object EncodeUtf8(string text);
@@ -76,7 +75,7 @@ internal static partial class JsRuntime
     [Snippet("Int32Array")]
     internal static extern object Int32View();
 
-    [Snippet("Uint32Array")]
-    internal static extern object Uint32View();
+    [Snippet("BigInt64Array")]
+    internal static extern object BigInt64View();
 
 }

@@ -56,6 +56,12 @@ internal static partial class RuntimeModule
         return JsRuntime.Equal(JsRuntime.TypeOf(receiver), "object") ? IdentityHash(receiver!) : HashCodeModule.ValueHash(receiver, "");
     }
 
+    /// <summary>跳过虚槽。引用和装箱值使用对象身份，JS 原始字符串只能以内容为键。</summary>
+    [Jazor(Op.Import, "int32 System.Runtime.CompilerServices.RuntimeHelpers::GetHashCode(object)",
+        DifferentialCase = "ApplicationState.Identity")]
+    public static int RuntimeHash(object? value) =>
+        MetadataModule.HasIdentity(value) ? IdentityHash(value!) : HashCodeModule.ValueHash(value, "");
+
     internal static int IdentityHash(object receiver)
     {
         var hashes = _identityHashes ??= new WeakMap<object, int>();
@@ -97,12 +103,18 @@ internal static partial class RuntimeModule
         if (JsRuntime.Equal(tag, "System.Range")) return RangeModule.Format(item);
         if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
         if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
-        if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
+        return JsRuntime.ObjectText(IntegerPayload(item, tag));
+    }
+
+    /// <summary>在格式化之前还原整数的数学值。非整数、窄整数和已有正确符号的 bigint 保持原值。</summary>
+    internal static object? IntegerPayload(object? item, string tag)
+    {
+        if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.UnsignedNumber(item);
         if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "native uint") || NumericModule.IsUnsignedWide(tag))
-            return JsRuntime.ObjectText(NumericModule.UnsignedBits(JsRuntime.ToNumber(item)));
+            return NumericModule.UnsignedWide(item);
         if (JsRuntime.Equal(tag, "int64") || JsRuntime.Equal(tag, "native int") || NumericModule.IsSignedWide(tag))
-            return JsRuntime.ObjectText(NumericModule.SignedBits(JsRuntime.ToNumber(item)));
-        return JsRuntime.ObjectText(item);
+            return NumericModule.NativeSignedBits(item);
+        return item;
     }
 
     // 基元模板接收按值读取的整数。窄整数在存储时已截断。
@@ -114,16 +126,16 @@ internal static partial class RuntimeModule
     [Jazor(Op.Inline, "instance string System.Int16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.UInt16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.Int32::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.Int64::ToString()", SignedText, DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int64::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.IntPtr::ToString()", SignedText, DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.UInt32::ToString()", "String(__arg1 >>> 0)", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", UnsignedText, DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.UIntPtr::ToString()", UnsignedText, DifferentialCase = IntegerTextCase)]
     private static void IntegerString() { }
 
     // Number.toString 给出能回读成同一 double 的最短文本，可能省略精确整数的末尾数位。
-    private const string SignedText = "String(" + StringExpressions.IntegerBits + ")";
-    private const string UnsignedText = "String(BigInt.asUintN(64, " + StringExpressions.IntegerBits + "))";
+    private const string SignedText = "String(" + StringExpressions.NativeBits + ")";
+    private const string UnsignedText = "String(BigInt.asUintN(64, " + StringExpressions.NativeBits + "))";
 
     // 已解析的实例接收者是单个 UTF-16 码元，包含未配对的代理项。擦除的装箱路径仍要先解引用。
     [Jazor(Op.Inline, "instance string System.Char::ToString()", "String.fromCharCode(__arg1)", DifferentialCase = "language:audit/types/BoxedChar.cs")]

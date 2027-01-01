@@ -290,7 +290,7 @@ public sealed class SuspensionTests : TranslationTest
             Assert.Single(Nodes(items).OfType<MemberExpression>(), member =>
                 member is { Computed: false, Property: Identifier { Name: "length" } });
             Assert.Empty(Calls(items, "Number"));
-            Assert.Empty(MemberCalls(functions["Numbers"], "asIntN"));
+            Assert.Single(MemberCalls(functions["Numbers"], "asIntN"));
             Assert.Equal(2, Nodes(functions["Numbers"]).OfType<YieldExpression>().Count());
             await Expect(dir, result, 105);
         }

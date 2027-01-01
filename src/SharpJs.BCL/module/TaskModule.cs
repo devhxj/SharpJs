@@ -303,6 +303,7 @@ internal static partial class TaskModule
     }
 
     /// <summary>在原状态机上同步执行编译器提供的接口回调，使首次挂起前的写入对调用方可见。</summary>
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncVoidMethodBuilder::Start(TStateMachine&)", DifferentialCase = VoidCase)]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::Start(TStateMachine&)", DifferentialCase = "AsyncCases.VoidCompleted")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::Start(TStateMachine&)", DifferentialCase = "AsyncCases.YieldAndResume")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderStart, "generic<1> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::Start(TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskVoid")]
@@ -346,6 +347,7 @@ internal static partial class TaskModule
         FailTask(JsRuntime.Get(b, "$task"), error, RuntimeModule.IsInstance(error, "System.OperationCanceledException") is not null);
     }
 
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncVoidMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = VoidCase)]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::SetStateMachine(System.Runtime.CompilerServices.IAsyncStateMachine)", DifferentialCase = "TaskProbes.ManualResume")]
@@ -357,6 +359,8 @@ internal static partial class TaskModule
     }
 
     /// <summary>用注册时的状态机实例和编译器提供的接口回调恢复执行。任务成功和失败都由同一入口处理。</summary>
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncVoidMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = VoidCase)]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncVoidMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = VoidCase)]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
@@ -384,11 +388,19 @@ internal static partial class TaskModule
         var layout = MetadataModule.Read(aw);
         var resume = ContextModule.CaptureCallback(resumeCallback, CallbackDispatch.Awaiter, layout);
         if (JsRuntime.StrictEquals(aw, _yield))
-            JsRuntime.QueueMicrotask(resume);
+            ScheduleYield(resume);
         else if (layout.TaskSource is { } source)
             RegisterSource(source, resume, null, source.Flags);
         else
             JsRuntime.PromiseThen(JsRuntime.PromiseResolve(AwaiterPromise(aw)), resume, resume);
+    }
+
+    // 有同步上下文时 CaptureCallback 返回的是调用 Post 的包装。Yield 在注册期间就应把
+    // 续体交给调度器，延后投递会让同步泵观察到空队列。默认调度器仍须异步恢复。
+    private static void ScheduleYield(object resume)
+    {
+        if (MetadataModule.Read(resume).PostsToContext) JsRuntime.Invoke1(resume, null);
+        else JsRuntime.QueueMicrotask(resume);
     }
 
     [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()", DifferentialCase = "AsyncCases.DelayAndResume")]

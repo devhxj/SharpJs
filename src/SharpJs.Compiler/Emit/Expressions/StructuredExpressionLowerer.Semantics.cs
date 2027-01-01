@@ -18,6 +18,7 @@ public static partial class JsEmitter
             switch (operation)
             {
                 case BoundLoadConst { Value: IrBuilder.EnumDescriptor descriptor }: return imports.EnumTable(descriptor);
+                case BoundLoadConst { Value: ReflectionInput data }: return new Identifier(imports.ReflectionMember(data));
                 case BoundLoadConst c: return Constant(c.Value);
                 case BoundCapture { Access: not CaptureAccess.Declare } c:
                     // 捕获来自父级词法作用域，不能被当前箭头函数的同名形参重新绑定。
@@ -93,7 +94,7 @@ public static partial class JsEmitter
                 case BoundNewException e:
                     int index = 0;
                     var types = new ArrayExpression(NodeList.From<Expression?>(e.Types.Select(static t => (Expression?)Literal(t)).ToArray()));
-                    var msg = e.HasMessage ? (Expression)Logical(Operator.NullishCoalescing, Child(index++), Literal(e.DefaultMessage)) : Literal(e.DefaultMessage);
+                    var msg = e.HasMessage ? (Expression)Logical(Operator.NullishCoalescing, Child(index++), Constant(e.DefaultMessage)) : Constant(e.DefaultMessage);
                     return imports.RuntimeCall(RuntimeOp.NewException, types, msg, e.HasInner ? Child(index++) : Null(),
                         e.HasParameter ? Child(index) : Null());
                 case BoundLoadCallback callbackBody:
@@ -125,16 +126,7 @@ public static partial class JsEmitter
                         : new MemberExpression(Child(0), Child(1), computed: true, optional: false);
                     if (e.Access == ArrayAccess.Checked)
                         raw = Logical(Operator.NullishCoalescing, raw, imports.RuntimeCall(RuntimeOp.ArrayBoundsFailure));
-                    return e.CoerceKind switch
-                    {
-                        "i1" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(24)), Integer(24)),
-                        "u1" => Binary(Operator.BitwiseAnd, raw, Integer(255)),
-                        "i2" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(16)), Integer(16)),
-                        "u2" => Binary(Operator.BitwiseAnd, raw, Integer(65535)),
-                        "i4" => Int32Value(raw),
-                        "f32" => MathMethod("fround", raw),
-                        _ => raw,
-                    };
+                    return ReadElement(raw, e.CoerceKind);
                 case BoundStoreElem e:
                     return imports.RuntimeCall(RuntimeOp.StElem, Child(0), Child(1), e.CloneStruct ? Child(2) :
                         StoredValue(Child(2), e.Marshal, instruction.Children[2]), ExprBoolean(e.CloneStruct));
@@ -146,6 +138,19 @@ public static partial class JsEmitter
                 default: throw new InvalidOperationException($"Unknown instruction {operation.GetType().Name}");
             }
         }
+
+        /// <summary>下标加载和原生迭代的元素均按同一条 ldelem 规则解释。</summary>
+        private static Expression ReadElement(Expression raw, string? coercion) => coercion switch
+        {
+            "i1" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(24)), Integer(24)),
+            "u1" => Binary(Operator.BitwiseAnd, raw, Integer(255)),
+            "i2" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(16)), Integer(16)),
+            "u2" => Binary(Operator.BitwiseAnd, raw, Integer(65535)),
+            "i4" => Int32Value(raw),
+            "i64" => SignedWide(raw),
+            "f32" => MathMethod("fround", raw),
+            _ => raw,
+        };
 
         private Expression MakeStaticReference(BoundMakeRef operation)
         {

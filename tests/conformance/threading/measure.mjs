@@ -129,7 +129,7 @@ try {
         const [Key, , Entry] = Entries[15];
         binding = { Key, Entry, Captured: false, Target: null };
     }
-    const registration = Symbol.for("SharpJs.Threading.Modules.v2");
+    const registration = Symbol.for("SharpJs.Threading.Modules.v3");
     const prior = Object.getOwnPropertyDescriptor(globalThis, registration);
     Object.defineProperty(globalThis, registration, { value: declarations, configurable: true });
     try {

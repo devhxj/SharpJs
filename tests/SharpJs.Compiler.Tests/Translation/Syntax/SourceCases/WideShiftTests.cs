@@ -4,13 +4,10 @@ namespace SharpJs.Compiler.Tests.Translation.Syntax.SourceCases;
 
 public sealed class WideShiftTests : SyntaxTest
 {
-    // 两次读取同一本地变量，输入在移位之前已按 number 存储。旋转后写入第二个宽整数槽。
-    private static NumberInputs Rotate(int[] inputs) => new(inputs, (count, exact) =>
+    private static CheckedInputs Rotate(int[] inputs) => new(inputs, (count, exact) =>
     {
         const ulong input = 0x8000000000000005ul;
         Assert.Equal(System.Numerics.BitOperations.RotateLeft(input, count).ToString(), exact);
-        var stored = unchecked((ulong)(long)(double)unchecked((long)input));
-        return NumberText(unchecked((long)System.Numerics.BitOperations.RotateLeft(stored, count)), unsigned: true);
     });
 
     [Fact]
@@ -26,12 +23,11 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, -5n << BigInt(x & 63)));
-          return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
+          return String(BigInt.asIntN(64, -5n << BigInt(x & 63)));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65]));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task SignedArithmetic() => Check(
@@ -46,12 +42,11 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, -5n) >> BigInt(x & 63));
-          return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
+          return String(-5n >> BigInt(x & 63));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65]));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task SignedLogical() => Check(
@@ -66,12 +61,11 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt.asUintN(64, -5n) >> BigInt(x & 63)));
-          return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
+          return String(BigInt.asIntN(64, 18446744073709551611n >> BigInt(x & 63)));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65]));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task SignedRotate() => Check(
@@ -86,13 +80,12 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = -5;
-          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt(64 - x & 63)));
-          return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+          const value = -5n;
+          return String(BigInt.asIntN(64, value << BigInt(x & 63)) | BigInt.asIntN(64, BigInt.asUintN(64, value) >> BigInt(64 - x & 63)));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65]));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task UnsignedShift() => Check(
@@ -107,12 +100,12 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, -9223372036854775803n << BigInt(x & 63)));
-          return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
+          const value = BigInt.asIntN(64, -9223372036854775803n << BigInt(x & 63));
+          return String(BigInt.asUintN(64, value));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65], unsigned: true));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task UnsignedArithmetic() => Check(
@@ -127,12 +120,12 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt.asUintN(64, -9223372036854775803n) >> BigInt(x & 63)));
-          return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
+          const value = BigInt.asIntN(64, 9223372036854775813n >> BigInt(x & 63));
+          return String(BigInt.asUintN(64, value));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65], unsigned: true));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task UnsignedLogical() => Check(
@@ -147,12 +140,12 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt.asUintN(64, -9223372036854775803n) >> BigInt(x & 63)));
-          return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
+          const value = BigInt.asIntN(64, 9223372036854775813n >> BigInt(x & 63));
+          return String(BigInt.asUintN(64, value));
         }
 
         """u8,
-        StoredBits([-65, -1, 0, 1, 31, 32, 63, 64, 65], unsigned: true));
+        [-65, -1, 0, 1, 31, 32, 63, 64, 65]);
 
     [Fact]
     public Task UnsignedRotate() => Check(
@@ -167,9 +160,9 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = -9.223372036854776E+18;
-          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt(64 - x & 63)));
-          return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+          const value = -9223372036854775803n;
+          const value2 = BigInt.asIntN(64, value << BigInt(x & 63)) | BigInt.asIntN(64, BigInt.asUintN(64, value) >> BigInt(64 - x & 63));
+          return String(BigInt.asUintN(64, value2));
         }
 
         """u8,

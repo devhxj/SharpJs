@@ -43,10 +43,12 @@ internal static partial class ArrayModule
     public static void Copy3(object? source, object? destination, int length)
         => Copy5(source, 0, destination, 0, length);
 
-    [Jazor(Op.Import, "void System.Array::Sort(System.Array)",
-        DifferentialCase = "language:arrays/ArraysSort.cs")]
-    [Jazor(Op.Import, "generic<1> void System.Array::Sort(T[])",
-        DifferentialCase = "language:arrays/ArraysSort.cs")]
-    public static void Sort(object? array)
-        => CollectionModule.SortCollection(array, null);
+    [Jazor(Op.Import, "void System.Array::Sort(System.Array)", DifferentialCase = "language:arrays/ArraysSort.cs")]
+    public static void SortArray(object? array)
+    {
+        if (array == null) throw new ArgumentNullException("array");
+        if (Rank(array) != 1) throw new RankException(FrameworkResources.Arg_RankMultiDimNotSupported);
+        var box = MetadataModule.Read(array).ElementBox;
+        Sort(array, box == null ? null : RuntimeModule.BoxType(box), null);
+    }
 }

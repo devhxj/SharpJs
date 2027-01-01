@@ -20,7 +20,9 @@ public static class StaticProbe
             StaticPeer.Mask != 42u) return false;
         Volatile.Write(ref StaticPeer.Mask, 0x8000_0000u);
         return Interlocked.CompareExchange(ref StaticPeer.Mask, 0u, 42u) == 0x8000_0000u &&
-            StaticPeer.ReadMask() == 0x8000_0000u && Interlocked.Increment(ref StaticPeer.Wide) == (1UL << 33) + 1;
+            StaticPeer.ReadMask() == 0x8000_0000u && Interlocked.Increment(ref StaticPeer.Wide) == 0 &&
+            Interlocked.CompareExchange(ref StaticPeer.Wide, 0x7ff9_0000_ffff_ffffUL, 0UL) == 0 &&
+            StaticPeer.ReadWide() == 0x7ff9_0000_ffff_ffffUL;
     }
 
     private static class Counts<T>

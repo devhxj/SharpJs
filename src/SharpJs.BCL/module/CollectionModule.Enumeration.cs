@@ -11,15 +11,15 @@ internal static partial class CollectionModule
     internal static bool IsFunction(object? value) => JsRuntime.StrictEquals(JsRuntime.TypeOf(value), "function");
 
     /// <summary>擦除泛型后的读取采用 ldelem 的栈表示，保留原始无符号数组和底层存储。</summary>
-    /// <remarks>Uint32Array 的 JS 迭代值为正，CIL 的 i4 却会将同一位模式读成负值。
+    /// <remarks>Uint32Array 和 BigUint64Array 的高位在 i4 和 i8 槽分别表示符号。
     /// 即使高位为 1，来自迭代器、索引读取和常量的键也应落在同一桶。较窄的无符号类型仍须零扩展。</remarks>
     internal static object? ManagedElements(object? source)
     {
         if (!JsRuntime.IsTypedArray(source)) return source;
-        var constructor = JsRuntime.Get(source, "constructor");
-        if (JsRuntime.StrictEquals(constructor, JsRuntime.Uint32View()))
-            return JsRuntime.View(JsRuntime.Int32View(), source, 0, JsRuntime.Length(source));
-        return source;
+        var width = ArrayModule.UnsignedStackWidth(source);
+        if (width == 0) return source;
+        return JsRuntime.View(width == 32 ? JsRuntime.Int32View() : JsRuntime.BigInt64View(),
+            source, 0, JsRuntime.Length(source));
     }
 
     /// <summary>从托管序列取得迭代器。保留宿主提供的迭代协议和自带 next 的游标。</summary>
@@ -48,6 +48,10 @@ internal static partial class CollectionModule
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.HashSet`1/Enumerator<T> System.Collections.Generic.HashSet<T>::GetEnumerator()", DifferentialCase = "language:collections/CustomComparers.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()", DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Concurrent.ConcurrentBag<T>::GetEnumerator()",
+        TargetAssembly = "System.Collections.Concurrent", DifferentialCase = "ConcurrentKeys.Bag")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<K, V>> System.Collections.Concurrent.ConcurrentDictionary<K, V>::GetEnumerator()",
+        DifferentialCase = "ConcurrentKeys.Map")]
     // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()", DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
@@ -160,6 +164,16 @@ internal static partial class CollectionModule
         return source;
     }
 
+    /// <summary>默认值类型枚举器可以读取泛型 Current 和释放，推进时才会访问缺失的集合。</summary>
+    [Jazor(Op.Import, RuntimeOp.CollectionDefault)]
+    public static object DefaultEnumerator(object? current)
+    {
+        var cursor = JsRuntime.NewObject();
+        JsRuntime.Set(cursor, "$current", current);
+        JsRuntime.SetBoolean(cursor, "$uninitialized", true);
+        return cursor;
+    }
+
     private static object CursorState(object? enumerator)
     {
         // 经 IEnumerator 接口传递的值类型游标保存在箱内，推进同一个箱必须修改同一份状态。
@@ -170,6 +184,7 @@ internal static partial class CollectionModule
 
     private static object? CheckedSource(object cursor)
     {
+        if (JsRuntime.GetBoolean(cursor, "$uninitialized")) throw new NullReferenceException();
         var source = JsRuntime.Get(cursor, "$source");
         CheckVersion(cursor, source);
         return source;

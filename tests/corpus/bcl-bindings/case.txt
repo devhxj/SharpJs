@@ -12,6 +12,12 @@ stdout Text(null)
 stdout Text("100% %s\r\nend")
 # @scenario bcl-bindings.console.interpolated | The formatted argument is written as one line.
 stdout Interpolate(42)
+# @scenario bcl-bindings.console.writers | Standard error and output each retain a distinct writer.
+call Writers()
+# @scenario bcl-bindings.console.writer-line | TextWriter virtual dispatch writes the exact string.
+stdout WriteViaOutput("100% %s")
+# @scenario bcl-bindings.console.writer-empty | A null string writes one empty line through the output writer.
+stdout WriteViaOutput(null)
 module: Strings
 # @scenario bcl-bindings.strings.empty | Reading string.Empty returns the empty string.
 call Empty()
@@ -171,7 +177,6 @@ call ClampUInt()
 # @scenario bcl-bindings.mathops.clamp-long | The error keeps every digit of the two signed long limits.
 call ClampLong()
 # @scenario bcl-bindings.mathops.clamp-ulong | Both unsigned limits exceed long.MaxValue and require exact BigInt text.
-# @number string:"'18446744073709551615' cannot be greater than 9223372036854775809." | string:"'18446744073709551615' cannot be greater than 9223372036854775808." | 2^63 + 1 loses its unit before the bound is formatted.
 call ClampULong()
 # @scenario bcl-bindings.mathops.clamp-native | The native signed limits follow the 64-bit baseline.
 call ClampNative()
@@ -252,7 +257,6 @@ call DoubleUnsignedBits(-1.0000000000000002)
 # @scenario bcl-bindings.bits.double-min | The lowest positive binary64 subnormal is not rounded down.
 call DoubleFromBits(1L)
 # @scenario bcl-bindings.bits.double-negative | A uint64 pattern with nonzero low bits must retain its precision.
-# @number float64:-1.0000000000000002 | float64:-1 | The low mantissa bit is lost at the unsigned number input.
 call DoubleFromUnsignedBits(13830554455654793217UL)
 # @scenario bcl-bindings.bits.single-classify-zero | A negative zero is finite and neither normal nor subnormal.
 call ClassifySingle(-2147483648)
@@ -729,6 +733,28 @@ call Angle(0.5)
 call MultiplyAdd(1.25, 2.5, -1)
 # @scenario bcl-bindings.numbers.int | The negative Int32 endpoint is accepted.
 call Signed("  -2147483648 ", 7)
+# @scenario bcl-bindings.numbers.big-signed | All 63 positive bits reach the signed out slot.
+call Signed("9223372036854775807", 7)
+# @scenario bcl-bindings.numbers.big-signed-over | The next integer must fail and clear the result.
+call Signed("9223372036854775808", 7)
+# @scenario bcl-bindings.numbers.big-negative | The negative endpoint is accepted.
+call Signed("-9223372036854775808", 7)
+# @scenario bcl-bindings.numbers.big-hex | Preserve high and low bits in a signed hex value.
+call Signed("8000000000000001", 515)
+# @scenario bcl-bindings.numbers.big-exponent | Shift an integral coefficient without passing through a double.
+call Signed("90071992547409930.000e-1", 167)
+# @scenario bcl-bindings.numbers.big-fraction | A small fraction at a large magnitude still prevents an integer parse.
+call Signed("9007199254740993.001", 167)
+# @scenario bcl-bindings.numbers.big-low | Overloads agree across the binary64 exact range.
+call Wide("9007199254740993", 7)
+# @scenario bcl-bindings.numbers.big-unsigned | Read the unsigned maximum exactly.
+call Wide("18446744073709551615", 7)
+# @scenario bcl-bindings.numbers.big-unsigned-over | Reject 2^64.
+call Wide("18446744073709551616", 7)
+# @scenario bcl-bindings.numbers.big-unsigned-hex | Recover an unsigned bit pattern from signed storage.
+call Wide("ffffffffffffffff", 515)
+# @scenario bcl-bindings.numbers.big-binary | Use the same bit width for binary input.
+call Wide("1000000000000000000000000000000000000000000000000000000000000001", 1027)
 # @scenario bcl-bindings.numbers.int-over | The adjacent positive number fits only in Int64.
 call Signed("+2147483648", 7)
 # @scenario bcl-bindings.numbers.null | A null input clears both out variables.
@@ -858,3 +884,1833 @@ call RefSlot()
 module: KeyOperations
 # @scenario bcl-bindings.key.empty | ReadOnlyCollection caches an empty instance per closed type.
 call Empty()
+module: FrozenKeys
+# @scenario bcl-bindings.frozen.map | The last duplicate wins, reuse requires the same comparer and the source stays independent.
+call Dictionary(true)
+# @scenario bcl-bindings.frozen.default | Missing values are initialized after freezing.
+call Dictionary(false)
+# @scenario bcl-bindings.frozen.set | A case-insensitive set has an independent key snapshot.
+call Set(true)
+# @scenario bcl-bindings.frozen.ordinal | Case-sensitive keys stay distinct.
+call Set(false)
+# @scenario bcl-bindings.frozen.alternate0 | Default ordinal comparison preserves case.
+call Alternate(0)
+# @scenario bcl-bindings.frozen.alternate1 | Alternate lookup consumes only the specified character slice.
+call Alternate(1)
+# @scenario bcl-bindings.frozen.alternate2 | An extra character in the slice prevents a match.
+call Alternate(2)
+# @scenario bcl-bindings.frozen.alternate3 | A default alternate lookup has no dictionary.
+call Alternate(3)
+# @scenario bcl-bindings.frozen.alternate4 | The explicit default comparer for the key type supports the character slice.
+call Alternate(4)
+# @scenario bcl-bindings.frozen.alternate5 | Contravariant object equality cannot compare an alternate character slice.
+call Alternate(5)
+# @scenario bcl-bindings.frozen.write0 | ISet rejects insertion.
+call Write(0)
+# @scenario bcl-bindings.frozen.write1 | ICollection rejects removal.
+call Write(1)
+# @scenario bcl-bindings.frozen.write2 | IDictionary rejects assignment.
+call Write(2)
+# @scenario bcl-bindings.frozen.write3 | The pair collection rejects clearing.
+call Write(3)
+module: TextWindows
+# @scenario bcl-bindings.text.search0 | SearchValues snapshots duplicate UTF-16 code units and detects the low surrogate.
+call Search(0)
+# @scenario bcl-bindings.text.search1 | Empty search values leave all code units outside the set.
+call Search(1)
+# @scenario bcl-bindings.text.search2 | A default span has no first or last matches.
+call Search(2)
+# @scenario bcl-bindings.text.search3 | Repeated hits on an array slice have no exception.
+call Search(3)
+# @scenario bcl-bindings.text.search4 | Null search values are rejected.
+call Search(4)
+module: ConcurrentKeys
+# @scenario bcl-bindings.concurrent.bag | The bag enumerator keeps its snapshot through TryTake, Clear and Add.
+call Bag()
+# @scenario bcl-bindings.concurrent.map | Concurrent dictionary preserves tuple keys and allows writes while enumerating.
+call Map(false)
+# @scenario bcl-bindings.concurrent.map-miss | A failed concurrent removal initializes the result.
+call Map(true)
+module: KeyOperations
+# @scenario bcl-bindings.key.links0 | Linked list node identity, detachment and value retention.
+call Links(0)
+# @scenario bcl-bindings.key.links1 | Removing a node outside the list uses the framework message.
+call Links(1)
+# @scenario bcl-bindings.key.links2 | Null nodes fail before any mutation.
+call Links(2)
+# @scenario bcl-bindings.key.links3 | Removing the last node from an empty list preserves the framework message.
+call Links(3)
+module: NumericText
+# @scenario bcl-bindings.numeric.native-u | Unsigned native equality preserves the high bit.
+call UnsignedNative(4294967295, 4294967295)
+# @scenario bcl-bindings.numeric.native-different | Unsigned native inequalities compare the actual values.
+call UnsignedNative(10, 11)
+module: TextWindows
+# @scenario bcl-bindings.text.compare | Ordinal slice comparison and char subtraction preserve UTF-16 offsets.
+call Compare(4)
+# @scenario bcl-bindings.text.compare-fold | Case-insensitive matching covers prefixes, suffixes and the entire slice.
+call Compare(5)
+# @scenario bcl-bindings.text.compare-invalid | An invalid comparison mode raises an argument error.
+call Compare(20)
+module: TextWindows
+# @scenario bcl-bindings.text.pin | The first UTF-16 unit is addressable.
+call Pinnable("aZ")
+# @scenario bcl-bindings.text.pin-empty | An empty string has a non-null reference to its terminator.
+call Pinnable("")
+# @scenario bcl-bindings.text.pin-null | A null receiver throws before acquiring the reference.
+call Pinnable(null)
+# @scenario bcl-bindings.text.lower0 | Disjoint adjacent slices allow lowercasing.
+call Lower(0)
+# @scenario bcl-bindings.text.lower1 | The same start is invalid for text conversion.
+call Lower(1)
+# @scenario bcl-bindings.text.lower2 | Overlap is checked before available capacity.
+call Lower(2)
+# @scenario bcl-bindings.text.lower3 | A short destination remains intact.
+call Lower(3)
+# @scenario bcl-bindings.text.lower4 | Empty slices do not overlap.
+call Lower(4)
+module: EnumParsing
+# @scenario bcl-bindings.enum.alias | Aliases and combined names work without Flags.
+call Text(" First, Right ", false)
+# @scenario bcl-bindings.enum.unicode | Names fold using ordinal ignore case.
+call Text("ÉTAGE,high", true)
+# @scenario bcl-bindings.enum.exact | Wrong case clears an earlier value.
+call Text("left", false)
+# @scenario bcl-bindings.enum.unknown | An invalid last component clears partially matched bits.
+call Text("Left,no", true)
+# @scenario bcl-bindings.enum.null | Null overwrites the output with zero.
+call Text(null, true)
+# @scenario bcl-bindings.enum.empty | An empty string cannot represent a name.
+call Text("", false)
+# @scenario bcl-bindings.enum.trailing | A trailing comma is invalid.
+call Text("Left,", false)
+# @scenario bcl-bindings.enum.numeric | Unnamed signed values accept decimal signs and whitespace.
+call Text(" -000127 ", true)
+# @scenario bcl-bindings.enum.leading | Leading Unicode space is trimmed before parsing decimal digits.
+call Text("　+127", false)
+# @scenario bcl-bindings.enum.overflow | The signed byte upper limit is checked.
+call Text("128", false)
+# @scenario bcl-bindings.enum.hex | Hexadecimal text is invalid.
+call Text("0x10", true)
+# @scenario bcl-bindings.enum.sign | An identical name retains its own signed or unsigned storage.
+call Distinct("High")
+# @scenario bcl-bindings.enum.unsigned | The unsigned byte accepts its maximum.
+call Distinct("255")
+# @scenario bcl-bindings.enum.negative | Unsigned values reject negative numbers.
+call Distinct("-1")
+# @scenario bcl-bindings.enum.wide | Masks retain bits above bit 31.
+call Mask("upper,low")
+# @scenario bcl-bindings.enum.long | Input outside signed 64-bit storage is rejected before truncation.
+call Mask("9223372036854775808")
+# @scenario bcl-bindings.enum.nonenum | A non-enum struct is rejected before empty text.
+call NonEnum("")
+# @scenario bcl-bindings.enum.nonenum-null | The null string overload writes default even for a non-enum.
+call NonEnum(null)
+module: EnumParsing
+# @scenario bcl-bindings.enum.defined | A signed value has its named bit pattern.
+call Defined(-128)
+# @scenario bcl-bindings.enum.combination | Unnamed combinations are not defined constants.
+call Defined(3)
+# @scenario bcl-bindings.enum.compare0 | Signed byte comparisons preserve the actual difference.
+call Compare(0)
+# @scenario bcl-bindings.enum.compare1 | Unsigned byte comparisons use unsigned magnitude.
+call Compare(1)
+# @scenario bcl-bindings.enum.compare2 | Wide underlying types compare by sign.
+call Compare(2)
+# @scenario bcl-bindings.enum.compare3 | Aliases compare equal.
+call Compare(3)
+# @scenario bcl-bindings.enum.compare4 | A null target sorts before any enum.
+call Compare(4)
+# @scenario bcl-bindings.enum.compare5 | Mismatched types throw even with the same storage width.
+call Compare(5)
+module: ExecutionEnvironment
+# @scenario bcl-bindings.environment.value | A stored value expands without recursively interpreting the output.
+call Variables("_SHARPJS_PROBE_", "%raw%")
+# @scenario bcl-bindings.environment.empty | An empty variable is distinct from a missing one.
+call Variables("_SHARPJS_PROBE_", "")
+# @scenario bcl-bindings.environment.remove | Removing a variable leaves the expansion text intact.
+call Variables("_SHARPJS_PROBE_", null)
+# @scenario bcl-bindings.environment.null | Reading a null variable name throws.
+call Variables(null, "1")
+# @scenario bcl-bindings.environment.invalid | Names containing equals are rejected.
+call Variables("bad=name", "1")
+# @scenario bcl-bindings.environment.folder | An unavailable special folder is an empty string.
+call Folder(17)
+# @scenario bcl-bindings.environment.invalid-folder | Invalid special folders throw an argument error.
+call Folder(-1)
+# @scenario bcl-bindings.environment.clock | A frequency interval converts to one second with monotonic samples.
+call Clock()
+module: TextWindows
+# @scenario bcl-bindings.text.capacity0 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(-1)
+# @scenario bcl-bindings.text.capacity1 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(0)
+# @scenario bcl-bindings.text.capacity2 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(2)
+# @scenario bcl-bindings.text.capacity3 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(12)
+# @scenario bcl-bindings.text.capacity4 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(16)
+# @scenario bcl-bindings.text.capacity5 | Builder capacity follows initialization, append growth, and clear.
+call Capacity(20)
+# @scenario bcl-bindings.text.chunk-limit | Growth after a 10000 character block is capped at 8000.
+call LargeBuilder(10001)
+# @scenario bcl-bindings.text.chunk-bulk | A single large append can exceed the usual block cap.
+call LargeBuilder(22000)
+module: ExecutionEnvironment
+# @scenario bcl-bindings.environment.failure0 | Out of memory preserves message, category and cause.
+call Failure(0)
+# @scenario bcl-bindings.environment.failure1 | End of stream preserves message, category and cause.
+call Failure(1)
+# @scenario bcl-bindings.environment.failure2 | Truncated stream preserves message, category and cause.
+call Failure(2)
+# @scenario bcl-bindings.environment.failure3 | Missing file preserves message, category and cause.
+call Failure(3)
+# @scenario bcl-bindings.environment.failure4 | I/O failure preserves message, category and cause.
+call Failure(4)
+# @scenario bcl-bindings.environment.failure5 | Insufficient stack preserves message, category and cause.
+call Failure(5)
+# @scenario bcl-bindings.environment.failure6 | Unreachable code preserves message, category and cause.
+call Failure(6)
+module: ExecutionEnvironment
+# @scenario bcl-bindings.environment.file-null | A null file message stays null.
+call MissingMessage(null)
+# @scenario bcl-bindings.environment.file-empty | An explicitly empty file message stays empty.
+call MissingMessage("")
+module: ExecutionEnvironment
+# @scenario bcl-bindings.environment.platform | The platform stores the original spelling.
+call Platform("BRowser")
+# @scenario bcl-bindings.environment.empty-platform | Empty platform names throw with the core resource message.
+call Platform("")
+# @scenario bcl-bindings.environment.null-platform | Null platform names preserve argument identity.
+call Platform(null)
+module: TextWindows
+# @scenario bcl-bindings.text.char-case65 | Simple invariant case conversion at code unit 65.
+call CharCase(65)
+# @scenario bcl-bindings.text.char-case223 | Simple invariant case conversion at code unit 223.
+call CharCase(223)
+# @scenario bcl-bindings.text.char-case304 | Simple invariant case conversion at code unit 304.
+call CharCase(304)
+# @scenario bcl-bindings.text.char-case305 | Simple invariant case conversion at code unit 305.
+call CharCase(305)
+# @scenario bcl-bindings.text.char-case931 | Simple invariant case conversion at code unit 931.
+call CharCase(931)
+# @scenario bcl-bindings.text.char-case8065 | Simple invariant case conversion at code unit 8065.
+call CharCase(8065)
+# @scenario bcl-bindings.text.char-case55296 | Simple invariant case conversion at code unit 55296.
+call CharCase(55296)
+# @scenario bcl-bindings.text.slice-compare0 | Ordinal returns the difference of the first distinct code units.
+call SliceComparison("_abc", 1, "A", 0, 5, -1)
+# @scenario bcl-bindings.text.slice-compare1 | Matched prefixes compare by remaining length.
+call SliceComparison("abc", 0, "a", 0, 10, -1)
+# @scenario bcl-bindings.text.slice-compare2 | Both slices are empty at their upper boundaries.
+call SliceComparison("abc", 3, "", 0, 5, 4)
+# @scenario bcl-bindings.text.slice-compare3 | ASCII case folding preserves magnitude.
+call SliceComparison("a", 0, "Z", 0, 1, 5)
+# @scenario bcl-bindings.text.slice-compare4 | A full supplementary case pair compares equal.
+call SliceComparison("_𐐀", 1, "𐐨", 0, 2, 5)
+# @scenario bcl-bindings.text.slice-compare5 | A pair sorts after a single code unit.
+call SliceComparison("😃", 0, "X", 0, 2, 5)
+# @scenario bcl-bindings.text.slice-compare6 | A window can split a surrogate pair.
+call SliceComparison("😃", 0, "X", 0, 1, 5)
+# @scenario bcl-bindings.text.slice-compare7 | Null handling precedes bounds validation.
+call SliceComparison(null, -1, "X", 1, -3, 4)
+# @scenario bcl-bindings.text.slice-compare8 | Comparison mode validation precedes null handling.
+call SliceComparison(null, 0, null, 0, 0, 8)
+# @scenario bcl-bindings.text.slice-compare9 | Index validation precedes the zero length shortcut.
+call SliceComparison("a", 2, "b", 1, 0, -1)
+module: CompositeText
+# @scenario bcl-bindings.format.composite0 | Double braces around a padded integer.
+call Format(0, "{{{0, 6:D3}}}")
+# @scenario bcl-bindings.format.composite1 | Mixed types, decimal pattern and left padding.
+call Format(1, "{1:0.###} / {0,-6}!")
+# @scenario bcl-bindings.format.composite2 | Hexadecimal byte channels.
+call Format(2, "#{0:X2}{1:X2}{2:X2}")
+# @scenario bcl-bindings.format.composite3 | A sliced span preserves offset, Unicode and null alignment.
+call Format(3, "{0:F3}|{1}|{2,3}|{3,2}")
+# @scenario bcl-bindings.format.composite4 | Provider-free single argument.
+call Format(4, "{0} + {0}")
+# @scenario bcl-bindings.format.composite5 | Provider-free argument order.
+call Format(5, "{1:D2}-{0}")
+# @scenario bcl-bindings.format.composite6 | IFormattable dispatch runs once per occurrence.
+call Format(6, "{0:A} {0:B}")
+# @scenario bcl-bindings.format.composite7 | An invalid index throws.
+call Format(0, "{1}")
+# @scenario bcl-bindings.format.composite8 | A solitary closing brace is invalid.
+call Format(0, "{{}")
+# @scenario bcl-bindings.format.composite9 | Nested opening braces are invalid.
+call Format(0, "{0:Q{X}")
+# @scenario bcl-bindings.format.composite10 | Width requires digits after a minus sign.
+call Format(0, "{0,-}")
+# @scenario bcl-bindings.format.composite11 | Unclosed placeholders are invalid.
+call Format(0, "{0")
+# @scenario bcl-bindings.format.composite12 | The first index digit cannot be preceded by whitespace.
+call Format(0, "{ 0}")
+module: CompositeText
+# @scenario bcl-bindings.format.culture | Culture identity and IFormatProvider survive erasure to object.
+call Culture()
+module: CompositeText
+# @scenario bcl-bindings.format.join0 | Object arrays call ordinary ToString and preserve null fields.
+call Join(0)
+# @scenario bcl-bindings.format.join1 | Observe writes by an earlier ToString through an object span.
+call Join(1)
+# @scenario bcl-bindings.format.join2 | Mutating struct ToString uses a fresh copy for each element.
+call Join(2)
+# @scenario bcl-bindings.format.join3 | Nullable enum elements preserve names and the missing field.
+call Join(3)
+# @scenario bcl-bindings.format.join4 | UTF16 array elements include NUL and a non-ASCII character.
+call Join(4)
+# @scenario bcl-bindings.format.join5 | Single elements use their numeric text with a null separator.
+call Join(5)
+# @scenario bcl-bindings.format.join6 | Reject a null object array.
+call Join(6)
+# @scenario bcl-bindings.format.join7 | Reject a null generic source.
+call Join(7)
+# @scenario bcl-bindings.format.join8 | Boolean fields keep managed capitalization.
+call Join(8)
+# @scenario bcl-bindings.format.join9 | Unsigned values keep their element type.
+call Join(9)
+# @scenario bcl-bindings.format.join10 | A failed ToString disposes the iterator and stops traversal.
+call Join(10)
+module: ArrayStorage
+# @scenario bcl-bindings.arraystorage.bounds0 | Observe total length and zero-based bounds in both dimensions.
+call Bounds(0)
+# @scenario bcl-bindings.arraystorage.bounds1 | Check the upper bound of an empty row dimension.
+call Bounds(1)
+# @scenario bcl-bindings.arraystorage.bounds2 | An empty vector has an upper bound of minus one.
+call Bounds(2)
+# @scenario bcl-bindings.arraystorage.bounds3 | A nonempty vector has rank one.
+call Bounds(3)
+# @scenario bcl-bindings.arraystorage.bounds4 | Reject a negative dimension before reporting a lower bound.
+call Bounds(4)
+# @scenario bcl-bindings.arraystorage.bounds5 | The only vector dimension is zero.
+call Bounds(5)
+# @scenario bcl-bindings.arraystorage.bounds6 | An upper bound rejects a nonexistent dimension.
+call Bounds(6)
+# @scenario bcl-bindings.arraystorage.copy0 | Copy a vector at a nonzero index.
+call Copy(0)
+# @scenario bcl-bindings.arraystorage.copy1 | Clone each mutable value separately.
+call Copy(1)
+# @scenario bcl-bindings.arraystorage.copy2 | Clone a typed rectangular array and preserve dimensions.
+call Copy(2)
+# @scenario bcl-bindings.arraystorage.copy3 | Shallow copies share the referenced entries.
+call Copy(3)
+# @scenario bcl-bindings.arraystorage.copy4 | Reject a rectangular destination.
+call Copy(4)
+# @scenario bcl-bindings.arraystorage.copy5 | A rectangular source requires a matching rank.
+call Copy(5)
+# @scenario bcl-bindings.arraystorage.copy6 | A null destination fails.
+call Copy(6)
+# @scenario bcl-bindings.arraystorage.copy7 | Reject an insufficient destination.
+call Copy(7)
+# @scenario bcl-bindings.arraystorage.copy8 | Reject a negative destination index.
+call Copy(8)
+# @scenario bcl-bindings.arraystorage.bytes0 | Overlapping bytes copied towards the end.
+call Bytes(0)
+# @scenario bcl-bindings.arraystorage.bytes1 | Overlapping bytes copied towards the start.
+call Bytes(1)
+# @scenario bcl-bindings.arraystorage.bytes2 | Use byte offsets within UTF16 code units.
+call Bytes(2)
+# @scenario bcl-bindings.arraystorage.bytes3 | Unaligned writes preserve adjacent bytes of a long.
+call Bytes(3)
+# @scenario bcl-bindings.arraystorage.bytes4 | Copy overlapping booleans and expose canonical bytes.
+call Bytes(4)
+# @scenario bcl-bindings.arraystorage.bytes5 | Use the underlying width of an enum.
+call Bytes(5)
+# @scenario bcl-bindings.arraystorage.bytes6 | Preserve the single negative zero sign bit.
+call Bytes(6)
+# @scenario bcl-bindings.arraystorage.bytes7 | Copy across row boundaries of a short matrix.
+call Bytes(7)
+# @scenario bcl-bindings.arraystorage.bytes8 | Zero bytes may start at the end.
+call Bytes(8)
+# @scenario bcl-bindings.arraystorage.bytes9 | A nonempty source range cannot start at the end.
+call Bytes(9)
+# @scenario bcl-bindings.arraystorage.bytes10 | A large destination offset cannot wrap into range.
+call Bytes(10)
+# @scenario bcl-bindings.arraystorage.bytes11 | Reject reference arrays before checking negative offsets.
+call Bytes(11)
+# @scenario bcl-bindings.arraystorage.bytes12 | Reject nullable booleans even for zero bytes.
+call Bytes(12)
+# @scenario bcl-bindings.arraystorage.bytes13 | Reject a nonprimitive value array.
+call Bytes(13)
+# @scenario bcl-bindings.arraystorage.bytes14 | Reject a null source.
+call Bytes(14)
+# @scenario bcl-bindings.arraystorage.bytes15 | Null destination precedes the type and offset checks.
+call Bytes(15)
+# @scenario bcl-bindings.arraystorage.bytes16 | Check the source offset before the destination.
+call Bytes(16)
+# @scenario bcl-bindings.arraystorage.bytes17 | Check the destination offset before the count.
+call Bytes(17)
+# @scenario bcl-bindings.arraystorage.bytes18 | Reject a negative byte count.
+call Bytes(18)
+# @scenario bcl-bindings.arraystorage.bytes19 | Both one and a noncanonical nonzero byte are truthy.
+call Bytes(19)
+module: ArrayOrdering
+# @scenario bcl-bindings.arrayordering.sort0 | Descending comparison delegate.
+call Sort(0)
+# @scenario bcl-bindings.arrayordering.sort1 | Explicit interface implementation on a struct comparer.
+call Sort(1)
+# @scenario bcl-bindings.arrayordering.sort2 | Keep values in sync inside a subrange.
+call Sort(2)
+# @scenario bcl-bindings.arrayordering.sort3 | Preserve comparer instance state.
+call Sort(3)
+# @scenario bcl-bindings.arrayordering.sort4 | A null items array orders keys only.
+call Sort(4)
+# @scenario bcl-bindings.arrayordering.sort5 | Reject a range past the final element.
+call Sort(5)
+# @scenario bcl-bindings.arrayordering.sort6 | Reject a short items array.
+call Sort(6)
+# @scenario bcl-bindings.arrayordering.sort7 | Negative start index.
+call Sort(7)
+# @scenario bcl-bindings.arrayordering.sort8 | Negative count.
+call Sort(8)
+# @scenario bcl-bindings.arrayordering.sort9 | Reject a null comparison delegate.
+call Sort(9)
+# @scenario bcl-bindings.arrayordering.sort10 | Wrap user comparison exceptions.
+call Sort(10)
+# @scenario bcl-bindings.arrayordering.sort11 | The default CompareTo receiver is a live element observed via an existing ref.
+call Sort(11)
+# @scenario bcl-bindings.arrayordering.sort12 | List sorting uses the same explicit comparer slot.
+call Sort(12)
+# @scenario bcl-bindings.arrayordering.sort13 | Restore unsigned magnitude in default ordering.
+call Sort(13)
+# @scenario bcl-bindings.arrayordering.sort14 | NaNs precede non-NaNs in default ordering.
+call Sort(14)
+# @scenario bcl-bindings.arrayordering.sort15 | Respect the ordinal singleton.
+call Sort(15)
+# @scenario bcl-bindings.arrayordering.sort16 | Check a null array before a missing delegate.
+call Sort(16)
+# @scenario bcl-bindings.arrayordering.sort17 | Pass a boxed struct to the full array overload.
+call Sort(17)
+# @scenario bcl-bindings.arrayordering.span0 | Sort a middle slice.
+call Span(0)
+# @scenario bcl-bindings.arrayordering.span1 | Dispatch a value type comparer through its actual interface slot.
+call Span(1)
+# @scenario bcl-bindings.arrayordering.span2 | Sort descending with a comparison.
+call Span(2)
+# @scenario bcl-bindings.arrayordering.span3 | Offset value span from the key span.
+call Span(3)
+# @scenario bcl-bindings.arrayordering.span4 | Use an explicit comparer on a paired window.
+call Span(4)
+# @scenario bcl-bindings.arrayordering.span5 | Check unequal lengths before mutation.
+call Span(5)
+# @scenario bcl-bindings.arrayordering.span6 | Reject a null comparison even on an empty span.
+call Span(6)
+# @scenario bcl-bindings.arrayordering.span7 | An empty window requires no backing array.
+call Span(7)
+# @scenario bcl-bindings.arrayordering.span8 | Sort stack storage.
+call Span(8)
+# @scenario bcl-bindings.arrayordering.search0 | Find the middle duplicate.
+call Search(0)
+# @scenario bcl-bindings.arrayordering.search1 | Complement the absolute insertion index.
+call Search(1)
+# @scenario bcl-bindings.arrayordering.search2 | Use descending order in a subrange.
+call Search(2)
+# @scenario bcl-bindings.arrayordering.search3 | Search for a null reference in a slice.
+call Search(3)
+# @scenario bcl-bindings.arrayordering.search4 | Find a repeated value after the start.
+call Search(4)
+# @scenario bcl-bindings.arrayordering.search5 | Reject a count past the end.
+call Search(5)
+# @scenario bcl-bindings.arrayordering.search6 | An empty tail is a valid slice.
+call Search(6)
+# @scenario bcl-bindings.arrayordering.search7 | Reject a negative start.
+call Search(7)
+module: ArrayOrdering
+# @scenario bcl-bindings.order.partition0 | Verify every sorted key and associated index for 0 elements.
+call Partition(0)
+# @scenario bcl-bindings.order.partition1 | Verify every sorted key and associated index for 1 elements.
+call Partition(1)
+# @scenario bcl-bindings.order.partition2 | Verify every sorted key and associated index for 2 elements.
+call Partition(2)
+# @scenario bcl-bindings.order.partition3 | Verify every sorted key and associated index for 3 elements.
+call Partition(3)
+# @scenario bcl-bindings.order.partition4 | Verify every sorted key and associated index for 4 elements.
+call Partition(4)
+# @scenario bcl-bindings.order.partition16 | Verify every sorted key and associated index for 16 elements.
+call Partition(16)
+# @scenario bcl-bindings.order.partition17 | Verify every sorted key and associated index for 17 elements.
+call Partition(17)
+# @scenario bcl-bindings.order.partition32 | Verify every sorted key and associated index for 32 elements.
+call Partition(32)
+# @scenario bcl-bindings.order.partition257 | Verify every sorted key and associated index for 257 elements.
+call Partition(257)
+# @scenario bcl-bindings.order.partition2048 | Verify every sorted key and associated index for 2048 elements.
+call Partition(2048)
+module: ArrayOrdering
+# @scenario bcl-bindings.order.nanpairs | Move all NaNs together with their associated items.
+call Sort(18)
+# @scenario bcl-bindings.order.valueargs | A delegate can mutate both copies without changing stored values.
+call Sort(19)
+module: FrameworkMessages
+# @scenario bcl-bindings.frameworkmessages.read0 | High surrogate with its source index.
+call Read(0)
+# @scenario bcl-bindings.frameworkmessages.read1 | Low surrogate with its source index.
+call Read(1)
+# @scenario bcl-bindings.frameworkmessages.read2 | Invalid high surrogate argument.
+call Read(2)
+# @scenario bcl-bindings.frameworkmessages.read3 | Invalid low surrogate argument.
+call Read(3)
+# @scenario bcl-bindings.frameworkmessages.read4 | Out of range code point.
+call Read(4)
+# @scenario bcl-bindings.frameworkmessages.read5 | Double bounds with decimal digits.
+call Read(5)
+# @scenario bcl-bindings.frameworkmessages.read6 | Single bounds with negative maximum.
+call Read(6)
+# @scenario bcl-bindings.frameworkmessages.read7 | NaN has no sign.
+call Read(7)
+# @scenario bcl-bindings.frameworkmessages.read8 | Negative input and actual value.
+call Read(8)
+# @scenario bcl-bindings.frameworkmessages.read9 | Generic three-value limit message.
+call Read(9)
+# @scenario bcl-bindings.frameworkmessages.read10 | Zero is nonnegative.
+call Read(10)
+# @scenario bcl-bindings.frameworkmessages.read11 | A custom disposed message keeps the object name.
+call Read(11)
+# @scenario bcl-bindings.frameworkmessages.read12 | No object name and null custom message.
+call Read(12)
+# @scenario bcl-bindings.frameworkmessages.read13 | Format the actual value after mutation.
+call Read(13)
+# @scenario bcl-bindings.frameworkmessages.read14 | A missing actual value leaves the normal message.
+call Read(14)
+# @scenario bcl-bindings.frameworkmessages.read15 | An invalid rounding mode includes its value and type.
+call Read(15)
+# @scenario bcl-bindings.frameworkmessages.read16 | A supplementary scalar encodes into two UTF16 units.
+call Read(16)
+# @scenario bcl-bindings.frameworkmessages.group0 | The empty group has a default message.
+call Group(0)
+# @scenario bcl-bindings.frameworkmessages.group1 | Retain a snapshot and observe delayed inner messages.
+call Group(1)
+# @scenario bcl-bindings.frameworkmessages.group2 | An inner exception array cannot contain null.
+call Group(2)
+# @scenario bcl-bindings.frameworkmessages.group3 | A null array fails before construction.
+call Group(3)
+# @scenario bcl-bindings.frameworkmessages.group4 | Nested aggregates keep their inner message and identity.
+call Group(4)
+# @scenario bcl-bindings.frameworkmessages.group5 | Default group message preserves the nested exception and copies the input array.
+call Group(5)
+module: GenericNumbers
+# @scenario bcl-bindings.genericnumbers.equal0 | UInt16 equality.
+call Equal(0)
+# @scenario bcl-bindings.genericnumbers.equal1 | Unsigned equality with a set high bit.
+call Equal(1)
+# @scenario bcl-bindings.genericnumbers.equal2 | Closed integer signs.
+call Equal(2)
+# @scenario bcl-bindings.genericnumbers.equal3 | Floating point negative zero.
+call Equal(3)
+# @scenario bcl-bindings.genericnumbers.equal4 | Generic Single IEEE constants.
+call Equal(4)
+# @scenario bcl-bindings.genericnumbers.equal5 | Generic Double IEEE constants.
+call Equal(5)
+# @scenario bcl-bindings.genericnumbers.equal6 | Single linear interpolation.
+call Equal(6)
+# @scenario bcl-bindings.genericnumbers.equal7 | Double extrapolation.
+call Equal(7)
+# @scenario bcl-bindings.genericnumbers.equal8 | Infinite interpolation operands.
+call Equal(8)
+# @scenario bcl-bindings.genericnumbers.order | Linear interpolation reads each operand once from left to right.
+call Order()
+module: FrameworkMessages
+# @scenario bcl-bindings.frameworkmessages.numeric | Format the successful Single and Double bounds results.
+call Read(17)
+# @scenario bcl-bindings.frameworkmessages.bmp | A BMP scalar encodes into a single UTF16 code unit.
+call Read(18)
+module: TargetFeatures
+# @scenario bcl-bindings.targetfeatures.managedcode | The JIT-enabled CoreCLR and statically translated browser target report their own dynamic code capabilities.
+call ManagedCode()
+module: CompositeText
+# @scenario bcl-bindings.compositetext.delayed0 | A user implementation overrides an abstract framework formatter.
+call Delayed(0)
+# @scenario bcl-bindings.compositetext.delayed1 | A null formattable string is rejected.
+call Delayed(1)
+# @scenario bcl-bindings.compositetext.delayed2 | A formattable interpolation keeps braces and alignment.
+call Delayed(2)
+# @scenario bcl-bindings.compositetext.delayed3 | Format at read time after argument writes.
+call Delayed(3)
+# @scenario bcl-bindings.compositetext.delayed4 | Argument access retains the original array identity.
+call Delayed(4)
+# @scenario bcl-bindings.compositetext.delayed5 | Reject an out of range index.
+call Delayed(5)
+module: CompositeText
+# @scenario bcl-bindings.compositetext.nullargs | A null array is distinct from an array with null elements.
+call Delayed(6)
+# @scenario bcl-bindings.compositetext.nullformat | A null format takes precedence when the array is null.
+call Delayed(7)
+module: StreamOperations
+# @scenario bcl-bindings.streamoperations.memory0 | Observe the IO exception message.
+call Memory(0)
+# @scenario bcl-bindings.streamoperations.memory1 | Write through a base stream reference and seek.
+call Memory(1)
+# @scenario bcl-bindings.streamoperations.memory2 | Short reads, buffer offset and end of stream.
+call Memory(2)
+# @scenario bcl-bindings.streamoperations.memory3 | Slice writes affect the original array.
+call Memory(3)
+# @scenario bcl-bindings.streamoperations.memory4 | ReadExactly into a Span.
+call Memory(4)
+# @scenario bcl-bindings.streamoperations.memory5 | ReadExactly throws at end of stream.
+call Memory(5)
+# @scenario bcl-bindings.streamoperations.memory6 | Dispose invalidates access while preserving ToArray.
+call Memory(6)
+# @scenario bcl-bindings.streamoperations.memory7 | Length after disposal is rejected.
+call Memory(7)
+# @scenario bcl-bindings.streamoperations.memory8 | A non-expandable stream cannot grow.
+call Memory(8)
+module: StreamOperations
+# @scenario bcl-bindings.streamoperations.storage0 | SuppressFinalize still checks the target.
+call Storage(0)
+# @scenario bcl-bindings.streamoperations.storage1 | Negative vector length is rejected.
+call Storage(1)
+# @scenario bcl-bindings.streamoperations.storage2 | Reference storage is initialized to null.
+call Storage(2)
+# @scenario bcl-bindings.streamoperations.storage3 | Pinned storage supports a native typed vector.
+call Storage(3)
+module: StreamOperations
+# @scenario bcl-bindings.streamoperations.memory9 | Reject a position outside the stream range.
+call Memory(9)
+# @scenario bcl-bindings.streamoperations.memory10 | Capacity must cover the contents.
+call Memory(10)
+# @scenario bcl-bindings.streamoperations.memory11 | Reject seeks before the slice.
+call Memory(11)
+# @scenario bcl-bindings.streamoperations.memory12 | Require a valid seek origin.
+call Memory(12)
+# @scenario bcl-bindings.streamoperations.memory13 | A slice cannot exceed the input length.
+call Memory(13)
+# @scenario bcl-bindings.streamoperations.memory14 | Disallow writes to a read-only stream.
+call Memory(14)
+# @scenario bcl-bindings.streamoperations.memory15 | Writing beyond maximal stream length throws without allocating.
+call Memory(15)
+module: PinnedHandles
+# @scenario bcl-bindings.pinnedhandles.lifetime0 | Reject the address of an uninitialized handle.
+call Lifetime(0)
+# @scenario bcl-bindings.pinnedhandles.lifetime1 | Reject a null handle token.
+call Lifetime(1)
+# @scenario bcl-bindings.pinnedhandles.lifetime2 | Reject pinning arrays of references.
+call Lifetime(2)
+# @scenario bcl-bindings.pinnedhandles.lifetime3 | Reject out-of-range handle kinds.
+call Lifetime(3)
+# @scenario bcl-bindings.pinnedhandles.lifetime4 | Free invalidates the original struct before a second release.
+call Lifetime(4)
+# @scenario bcl-bindings.pinnedhandles.lifetime5 | A normal handle has no pinned address.
+call Lifetime(5)
+# @scenario bcl-bindings.pinnedhandles.lifetime6 | Round trip a handle token and replace its target.
+call Lifetime(6)
+# @scenario bcl-bindings.pinnedhandles.lifetime7 | A weak handle observes a live target and subsequent updates.
+call Lifetime(7)
+# @scenario bcl-bindings.pinnedhandles.lifetime8 | Track a live weak target until its slot is reset.
+call Lifetime(8)
+# @scenario bcl-bindings.pinnedhandles.lifetime9 | Distinguish pinned null from a pinned empty array.
+call Lifetime(9)
+# @scenario bcl-bindings.pinnedhandles.lifetime10 | Recheck reference elements when setting a pinned target.
+call Lifetime(10)
+# @scenario bcl-bindings.pinnedhandles.lifetime11 | A pin taken inside fixed survives the lexical region.
+call Lifetime(11)
+# @scenario bcl-bindings.pinnedhandles.lifetime12 | A fixed interior address outlives an explicitly released handle.
+call Lifetime(12)
+# @scenario bcl-bindings.pinnedhandles.lifetime13 | Two handles share an array across calls, struct copies and list storage.
+call Lifetime(13)
+# @scenario bcl-bindings.pinnedhandles.lifetime14 | Retargeting a pin detaches the original buffer.
+call Lifetime(14)
+# @scenario bcl-bindings.pinnedhandles.lifetime15 | Release the buffer when a pinned handle is cleared.
+call Lifetime(15)
+# @scenario bcl-bindings.pinnedhandles.lifetime16 | Reject assigning reference storage and release the original in finally.
+call Lifetime(16)
+# @scenario bcl-bindings.pinnedhandles.storage0 | Pinned strings retain UTF-16 units and a terminator.
+call Storage(0)
+# @scenario bcl-bindings.pinnedhandles.storage1 | Partial writes to pinned 64-bit elements preserve neighboring bits.
+call Storage(1)
+# @scenario bcl-bindings.pinnedhandles.storage2 | Pinned Boolean slots are visible through byte pointers.
+call Storage(2)
+module: ResourceUris
+# @scenario bcl-bindings.resourceuris.resolve0 | Canonicalize the host and default HTTPS port.
+call Resolve(0)
+# @scenario bcl-bindings.resourceuris.resolve1 | Join and escape a relative font path.
+call Resolve(1)
+# @scenario bcl-bindings.resourceuris.resolve2 | An absolute reference replaces the base.
+call Resolve(2)
+# @scenario bcl-bindings.resourceuris.resolve3 | A network reference inherits the parent scheme.
+call Resolve(3)
+# @scenario bcl-bindings.resourceuris.resolve4 | Require a base for a relative URI.
+call Resolve(4)
+# @scenario bcl-bindings.resourceuris.resolve5 | A null string is not an absolute URI.
+call Resolve(5)
+# @scenario bcl-bindings.resourceuris.resolve6 | A null base cannot resolve a path.
+call Resolve(6)
+# @scenario bcl-bindings.resourceuris.resolve7 | Escape Unicode in an absolute path.
+call Resolve(7)
+# @scenario bcl-bindings.resourceuris.resolve8 | Reject relative paths in absolute mode.
+call Resolve(8)
+# @scenario bcl-bindings.resourceuris.resolve9 | Accept a mailto scheme.
+call Resolve(9)
+# @scenario bcl-bindings.resourceuris.resolve10 | Clear the result for null input.
+call Resolve(10)
+# @scenario bcl-bindings.resourceuris.resolve11 | Reject an empty web host.
+call Resolve(11)
+# @scenario bcl-bindings.resourceuris.resolve12 | Identify the file scheme.
+call Resolve(12)
+# @scenario bcl-bindings.resourceuris.resolve13 | Keep opaque data and punctuation.
+call Resolve(13)
+# @scenario bcl-bindings.resourceuris.resolve14 | Collapse path segments after an IPv6 host.
+call Resolve(14)
+# @scenario bcl-bindings.resourceuris.resolve15 | Reject an oversized port.
+call Resolve(15)
+# @scenario bcl-bindings.resourceuris.resolve16 | An absolute filesystem path has a file scheme.
+call Resolve(16)
+# @scenario bcl-bindings.resourceuris.resolve17 | HTTP requires authority syntax.
+call Resolve(17)
+# @scenario bcl-bindings.resourceuris.resolve18 | Preserve a relative reference without inventing a host.
+call Resolve(18)
+# @scenario bcl-bindings.resourceuris.decode0 | Decode escaped delimiters without replacing plus signs.
+call Decode(0)
+# @scenario bcl-bindings.resourceuris.decode1 | Join the UTF-8 octets of a Unicode scalar.
+call Decode(1)
+# @scenario bcl-bindings.resourceuris.decode2 | Preserve malformed percent sequences.
+call Decode(2)
+# @scenario bcl-bindings.resourceuris.decode3 | Retain invalid bytes but decode their valid neighbors.
+call Decode(3)
+# @scenario bcl-bindings.resourceuris.decode4 | Unescape once.
+call Decode(4)
+# @scenario bcl-bindings.resourceuris.decode5 | Preserve UTF-8 encoded surrogates as escaped octets.
+call Decode(5)
+# @scenario bcl-bindings.resourceuris.decode6 | Decode embedded zero and lower-case digits.
+call Decode(6)
+# @scenario bcl-bindings.resourceuris.decode7 | Reject a null encoded string.
+call Decode(7)
+module: ResourceUris
+# @scenario bcl-bindings.resourceuris.schemes | Read every public static scheme and delimiter.
+call Schemes()
+# @scenario bcl-bindings.resourceuris.resolve19 | A relative URI has no scheme.
+call Resolve(19)
+# @scenario bcl-bindings.resourceuris.resolve20 | Keep the original spelling separately from host normalization.
+call Resolve(20)
+# @scenario bcl-bindings.resourceuris.resolve21 | Reject an absolute URL in relative mode.
+call Resolve(21)
+# @scenario bcl-bindings.resourceuris.resolve22 | Reject invalid UriKind values.
+call Resolve(22)
+module: HttpRequests
+# @scenario bcl-bindings.httprequests.validation0 | A new client has no base address.
+call Validation(0)
+# @scenario bcl-bindings.httprequests.validation1 | Reject relative base URIs.
+call Validation(1)
+# @scenario bcl-bindings.httprequests.validation2 | A relative request requires a base URI.
+call Validation(2)
+# @scenario bcl-bindings.httprequests.validation3 | A missing URI requires a configured base.
+call Validation(3)
+# @scenario bcl-bindings.httprequests.validation4 | Check a string request before returning its task.
+call Validation(4)
+# @scenario bcl-bindings.httprequests.validation5 | Cancel an empty batch and retain the next base address.
+call Validation(5)
+# @scenario bcl-bindings.httprequests.validation6 | A disposed client cannot cancel requests.
+call Validation(6)
+module: Base64Text
+# @scenario bcl-bindings.base64text.roundtrip0 | Empty byte sequence.
+call RoundTrip(0)
+# @scenario bcl-bindings.base64text.roundtrip1 | Whitespace only.
+call RoundTrip(1)
+# @scenario bcl-bindings.base64text.roundtrip2 | A single zero byte.
+call RoundTrip(2)
+# @scenario bcl-bindings.base64text.roundtrip3 | High bytes and one padding character.
+call RoundTrip(3)
+# @scenario bcl-bindings.base64text.roundtrip4 | Spaces between the data and padding.
+call RoundTrip(4)
+# @scenario bcl-bindings.base64text.roundtrip5 | Missing padding.
+call RoundTrip(5)
+# @scenario bcl-bindings.base64text.roundtrip6 | Form feed is not whitespace for Convert.
+call RoundTrip(6)
+# @scenario bcl-bindings.base64text.roundtrip7 | Character following a padding character.
+call RoundTrip(7)
+# @scenario bcl-bindings.base64text.roundtrip8 | Three padding characters.
+call RoundTrip(8)
+# @scenario bcl-bindings.base64text.roundtrip9 | Reject URL-safe alphabet.
+call RoundTrip(9)
+# @scenario bcl-bindings.base64text.roundtrip10 | Null text.
+call RoundTrip(10)
+# @scenario bcl-bindings.base64text.roundtrip11 | Reject two noncanonical trailing bits.
+call RoundTrip(11)
+# @scenario bcl-bindings.base64text.roundtrip12 | Null input array.
+call RoundTrip(12)
+# @scenario bcl-bindings.base64text.roundtrip13 | Only padding.
+call RoundTrip(13)
+# @scenario bcl-bindings.base64text.roundtrip14 | Reject four noncanonical trailing bits.
+call RoundTrip(14)
+# @scenario bcl-bindings.base64text.roundtrip15 | Canonical one-byte high value.
+call RoundTrip(15)
+# @scenario bcl-bindings.base64text.roundtrip16 | Canonical two-byte zero sequence.
+call RoundTrip(16)
+module: ReflectionData
+# @scenario bcl-bindings.reflectiondata.describe0 | Global type name.
+call Describe(0)
+# @scenario bcl-bindings.reflectiondata.describe1 | Nested constructed generics with an array argument.
+call Describe(1)
+# @scenario bcl-bindings.reflectiondata.describe2 | Qualified nested type and declaring argument.
+call Describe(2)
+# @scenario bcl-bindings.reflectiondata.describe3 | Namespace of a type nested in a global generic.
+call Describe(3)
+# @scenario bcl-bindings.reflectiondata.describe4 | Primitive type belongs to CoreLib.
+call Describe(4)
+# @scenario bcl-bindings.reflectiondata.describe5 | Type forwarder resolves to the implementation assembly.
+call Describe(5)
+# @scenario bcl-bindings.reflectiondata.describe6 | Array belongs to its element assembly.
+call Describe(6)
+# @scenario bcl-bindings.reflectiondata.describe7 | Open generic definition.
+call Describe(7)
+# @scenario bcl-bindings.reflectiondata.describe8 | Closed nested generic definition.
+call Describe(8)
+# @scenario bcl-bindings.reflectiondata.describe9 | A primitive is nongeneric.
+call Describe(9)
+# @scenario bcl-bindings.reflectiondata.describe10 | An array of generic values is nongeneric.
+call Describe(10)
+# @scenario bcl-bindings.reflectiondata.describe11 | A nongeneric type has no generic definition.
+call Describe(11)
+# @scenario bcl-bindings.reflectiondata.describe12 | GetType of a nested class which inherits its parent type parameters.
+call Describe(12)
+# @scenario bcl-bindings.reflectiondata.describe13 | Open generic struct is a value type.
+call Describe(13)
+# @scenario bcl-bindings.reflectiondata.describe14 | Type handle of the generic definition is interned.
+call Describe(14)
+# @scenario bcl-bindings.reflectiondata.describe15 | Namespace through rectangular and vector element types.
+call Describe(15)
+# @scenario bcl-bindings.reflectiondata.describe16 | The host has an entry assembly.
+call Describe(16)
+# @scenario bcl-bindings.reflectiondata.describe17 | Types defined together share an assembly.
+call Describe(17)
+# @scenario bcl-bindings.reflectiondata.describe18 | Null type receiver.
+call Describe(18)
+# @scenario bcl-bindings.reflectiondata.describe19 | Assembly.GetName returns independent snapshots.
+call Describe(19)
+# @scenario bcl-bindings.reflectiondata.describe20 | Name includes version, culture and public key token.
+call Describe(20)
+# @scenario bcl-bindings.reflectiondata.open0 | Resource names have declaration order and are returned by copy.
+call Open(0)
+# @scenario bcl-bindings.reflectiondata.open1 | Case-sensitive resource names.
+call Open(1)
+# @scenario bcl-bindings.reflectiondata.open2 | A zero length resource with a prototype key.
+call Open(2)
+# @scenario bcl-bindings.reflectiondata.open3 | Missing resource with a prototype key.
+call Open(3)
+# @scenario bcl-bindings.reflectiondata.open4 | Null resource name.
+call Open(4)
+# @scenario bcl-bindings.reflectiondata.open5 | Empty resource name.
+call Open(5)
+# @scenario bcl-bindings.reflectiondata.open6 | Resources are read-only.
+call Open(6)
+# @scenario bcl-bindings.reflectiondata.open7 | Separate stream cursors.
+call Open(7)
+# @scenario bcl-bindings.reflectiondata.open8 | Manifest bytes are unchanged.
+call Open(8)
+# @scenario bcl-bindings.reflectiondata.open9 | Stream capabilities.
+call Open(9)
+module: ReflectionData
+# @scenario bcl-bindings.reflectiondata.copy0 | Reject a zero-sized copy buffer before checking stream capabilities.
+call Copy(0)
+# @scenario bcl-bindings.reflectiondata.copy1 | The source must be readable.
+call Copy(1)
+module: StreamText
+# @scenario bcl-bindings.streamtext.wide0 | UTF-8 including a leading byte-order mark.
+call Wide(0)
+# @scenario bcl-bindings.streamtext.wide1 | UTF-16 LE replaces unpaired surrogates.
+call Wide(1)
+# @scenario bcl-bindings.streamtext.wide2 | UTF-16 BE code units.
+call Wide(2)
+# @scenario bcl-bindings.streamtext.wide3 | UTF-32 LE scalar values.
+call Wide(3)
+# @scenario bcl-bindings.streamtext.wide4 | UTF-32 BE scalar values.
+call Wide(4)
+# @scenario bcl-bindings.streamtext.wide5 | ASCII replaces unmappable code units.
+call Wide(5)
+# @scenario bcl-bindings.streamtext.wide6 | Strict UTF-16 fails on a lone surrogate.
+call Wide(6)
+# @scenario bcl-bindings.streamtext.wide7 | Strict UTF-32 fails on a lone surrogate.
+call Wide(7)
+# @scenario bcl-bindings.streamtext.chunks0 | UTF-8 byte-by-byte.
+call Chunks(0)
+# @scenario bcl-bindings.streamtext.chunks1 | UTF-16 LE across code unit boundaries.
+call Chunks(1)
+# @scenario bcl-bindings.streamtext.chunks2 | UTF-16 BE across code unit boundaries.
+call Chunks(2)
+# @scenario bcl-bindings.streamtext.chunks3 | UTF-32 LE with incomplete reads.
+call Chunks(3)
+# @scenario bcl-bindings.streamtext.chunks4 | UTF-32 BE with incomplete reads.
+call Chunks(4)
+# @scenario bcl-bindings.streamtext.chunks5 | ASCII decoder reset.
+call Chunks(5)
+# @scenario bcl-bindings.streamtext.chunks6 | Strict unmatched high surrogate.
+call Chunks(6)
+# @scenario bcl-bindings.streamtext.chunks7 | Strict invalid UTF-32 scalar.
+call Chunks(7)
+# @scenario bcl-bindings.streamtext.chunks8 | Strict UTF-32 retains partial bytes.
+call Chunks(8)
+# @scenario bcl-bindings.streamtext.chunks9 | Insufficient output window.
+call Chunks(9)
+# @scenario bcl-bindings.streamtext.read0 | A UTF-8 preamble is consumed once.
+call Read(0)
+# @scenario bcl-bindings.streamtext.read1 | Detect UTF-16 little endian.
+call Read(1)
+# @scenario bcl-bindings.streamtext.read2 | Detect UTF-16 big endian.
+call Read(2)
+# @scenario bcl-bindings.streamtext.read3 | Detect UTF-32 little endian.
+call Read(3)
+# @scenario bcl-bindings.streamtext.read4 | Detect UTF-32 big endian.
+call Read(4)
+# @scenario bcl-bindings.streamtext.read5 | Scalar split across the stream reader buffer.
+call Read(5)
+# @scenario bcl-bindings.streamtext.read6 | Flush an incomplete sequence.
+call Read(6)
+# @scenario bcl-bindings.streamtext.read7 | Unreadable source.
+call Read(7)
+# @scenario bcl-bindings.streamtext.read8 | Reader disposed before first read.
+call Read(8)
+# @scenario bcl-bindings.streamtext.read9 | Empty stream.
+call Read(9)
+# @scenario bcl-bindings.streamtext.read10 | Null stream.
+call Read(10)
+# @scenario bcl-bindings.streamtext.append0 | Null and empty input.
+call Append(0)
+# @scenario bcl-bindings.streamtext.append1 | Null with a nonzero start.
+call Append(1)
+# @scenario bcl-bindings.streamtext.append2 | Negative start.
+call Append(2)
+# @scenario bcl-bindings.streamtext.append3 | Empty slice.
+call Append(3)
+# @scenario bcl-bindings.streamtext.append4 | Isolated high surrogate.
+call Append(4)
+# @scenario bcl-bindings.streamtext.append5 | Supplementary character slice.
+call Append(5)
+# @scenario bcl-bindings.streamtext.append6 | Slice ends at the last element.
+call Append(6)
+# @scenario bcl-bindings.streamtext.append7 | Slice exceeds source length.
+call Append(7)
+module: ApplicationState
+# @scenario bcl-bindings.applicationstate.identity0 | Null reference has hash zero.
+call Identity(0)
+# @scenario bcl-bindings.applicationstate.identity1 | Identity hash ignores user overrides.
+call Identity(1)
+# @scenario bcl-bindings.applicationstate.identity2 | Reference conversion preserves array identity.
+call Identity(2)
+# @scenario bcl-bindings.applicationstate.identity3 | String identity is stable.
+call Identity(3)
+# @scenario bcl-bindings.applicationstate.options0 | Missing switch initializes the output.
+call Options(0)
+# @scenario bcl-bindings.applicationstate.options1 | Parse a trimmed case-insensitive boolean.
+call Options(1)
+# @scenario bcl-bindings.applicationstate.options2 | A false data value is found.
+call Options(2)
+# @scenario bcl-bindings.applicationstate.options3 | Boxed booleans are not switch strings.
+call Options(3)
+# @scenario bcl-bindings.applicationstate.options4 | Explicit false masks a true data value.
+call Options(4)
+# @scenario bcl-bindings.applicationstate.options5 | Replace an explicit switch.
+call Options(5)
+# @scenario bcl-bindings.applicationstate.options6 | Clear switch data.
+call Options(6)
+# @scenario bcl-bindings.applicationstate.options7 | Reject an empty switch name.
+call Options(7)
+# @scenario bcl-bindings.applicationstate.options8 | Reject a null switch name.
+call Options(8)
+# @scenario bcl-bindings.applicationstate.options9 | Reject empty names when writing switches.
+call Options(9)
+# @scenario bcl-bindings.applicationstate.options10 | Reject null data keys on write.
+call Options(10)
+# @scenario bcl-bindings.applicationstate.options11 | Reject null data keys on read.
+call Options(11)
+# @scenario bcl-bindings.applicationstate.options12 | Retain arbitrary data and prototype-like names.
+call Options(12)
+# @scenario bcl-bindings.applicationstate.options13 | A default application root ends in a separator.
+call Options(13)
+# @scenario bcl-bindings.applicationstate.options14 | Explicit application root takes precedence.
+call Options(14)
+# @scenario bcl-bindings.applicationstate.options15 | Switch data is case-sensitive.
+call Options(15)
+# @scenario bcl-bindings.applicationstate.paths0 | Validate null paths even before a later root.
+call Paths(0)
+# @scenario bcl-bindings.applicationstate.paths1 | Combine resets at the last root.
+call Paths(1)
+# @scenario bcl-bindings.applicationstate.paths2 | Combine reads the selected span only.
+call Paths(2)
+# @scenario bcl-bindings.applicationstate.paths3 | Join four relative components.
+call Paths(3)
+# @scenario bcl-bindings.applicationstate.paths4 | Join keeps both explicit separators.
+call Paths(4)
+# @scenario bcl-bindings.applicationstate.paths5 | Eliminate dot segments and redundant separators.
+call Paths(5)
+# @scenario bcl-bindings.applicationstate.paths6 | Parent traversal stops at root.
+call Paths(6)
+# @scenario bcl-bindings.applicationstate.paths7 | Treat dot-prefixed names as components.
+call Paths(7)
+# @scenario bcl-bindings.applicationstate.paths8 | Resolve a relative path against an explicit root.
+call Paths(8)
+# @scenario bcl-bindings.applicationstate.paths9 | Reject embedded zero.
+call Paths(9)
+# @scenario bcl-bindings.applicationstate.paths10 | Reject a relative base.
+call Paths(10)
+# @scenario bcl-bindings.applicationstate.paths11 | Resolve against the current directory.
+call Paths(11)
+# @scenario bcl-bindings.applicationstate.paths12 | Remove only the final extension.
+call Paths(12)
+# @scenario bcl-bindings.applicationstate.paths13 | Trailing slash has no file name.
+call Paths(13)
+# @scenario bcl-bindings.applicationstate.paths14 | Null name stays null.
+call Paths(14)
+# @scenario bcl-bindings.applicationstate.paths15 | A leading dot can introduce an extension.
+call Paths(15)
+# @scenario bcl-bindings.applicationstate.paths16 | Later absolute components replace earlier segments.
+call Paths(16)
+# @scenario bcl-bindings.applicationstate.paths17 | Drive notation is relative on POSIX.
+call Paths(17)
+# @scenario bcl-bindings.applicationstate.paths18 | Keep triple-dot names and a final slash.
+call Paths(18)
+# @scenario bcl-bindings.applicationstate.paths19 | Empty path list.
+call Paths(19)
+# @scenario bcl-bindings.applicationstate.limits0 | A surrogate pair needs two destination characters.
+call Limits(0)
+# @scenario bcl-bindings.applicationstate.limits1 | A pair fits the exact destination.
+call Limits(1)
+# @scenario bcl-bindings.applicationstate.limits2 | Reject a NaN interval.
+call Limits(2)
+# @scenario bcl-bindings.applicationstate.limits3 | Reject an infinite interval.
+call Limits(3)
+# @scenario bcl-bindings.applicationstate.limits4 | Reject an overflowing integral millisecond count.
+call Limits(4)
+# @scenario bcl-bindings.applicationstate.limits5 | Combine integral and fractional intervals.
+call Limits(5)
+# @scenario bcl-bindings.applicationstate.rounding0 | Unrounded input near a decimal midpoint.
+call Rounding(0)
+# @scenario bcl-bindings.applicationstate.rounding1 | Binary value immediately below a decimal midpoint.
+call Rounding(1)
+# @scenario bcl-bindings.applicationstate.rounding2 | Even midpoint.
+call Rounding(2)
+# @scenario bcl-bindings.applicationstate.rounding3 | Negative midpoint away from zero.
+call Rounding(3)
+# @scenario bcl-bindings.applicationstate.rounding4 | Round toward negative infinity.
+call Rounding(4)
+# @scenario bcl-bindings.applicationstate.rounding5 | Round toward positive infinity.
+call Rounding(5)
+# @scenario bcl-bindings.applicationstate.rounding6 | Round toward zero.
+call Rounding(6)
+# @scenario bcl-bindings.applicationstate.rounding7 | Preserve the sign of rounded zero.
+call Rounding(7)
+# @scenario bcl-bindings.applicationstate.rounding8 | Directed rounding of a positive subnormal.
+call Rounding(8)
+# @scenario bcl-bindings.applicationstate.rounding9 | Unbounded precision leaves subnormals unchanged.
+call Rounding(9)
+# @scenario bcl-bindings.applicationstate.rounding10 | Precision beyond the fast path.
+call Rounding(10)
+# @scenario bcl-bindings.applicationstate.rounding11 | Reject negative precision.
+call Rounding(11)
+# @scenario bcl-bindings.applicationstate.rounding12 | Validate rounding mode before short-circuiting.
+call Rounding(12)
+# @scenario bcl-bindings.applicationstate.rounding13 | Single even midpoint.
+call Rounding(13)
+# @scenario bcl-bindings.applicationstate.rounding14 | Single midpoint away from zero.
+call Rounding(14)
+# @scenario bcl-bindings.applicationstate.rounding15 | Single slow path.
+call Rounding(15)
+# @scenario bcl-bindings.applicationstate.rounding16 | Directed decimal rounding beyond twenty places.
+call Rounding(16)
+# @scenario bcl-bindings.applicationstate.rounding17 | Preserve negative zero.
+call Rounding(17)
+# @scenario bcl-bindings.applicationstate.rounding18 | Return infinity unchanged.
+call Rounding(18)
+module: ApplicationState
+# @scenario bcl-bindings.applicationstate.search0 | Last match in a text slice.
+call Search(0)
+# @scenario bcl-bindings.applicationstate.search1 | Missing character in a text slice.
+call Search(1)
+# @scenario bcl-bindings.applicationstate.search2 | First character match.
+call Search(2)
+# @scenario bcl-bindings.applicationstate.search3 | Find a subspan.
+call Search(3)
+# @scenario bcl-bindings.applicationstate.search4 | Compare different storage with equal contents.
+call Search(4)
+# @scenario bcl-bindings.applicationstate.search5 | First byte match.
+call Search(5)
+# @scenario bcl-bindings.applicationstate.search6 | Last byte match.
+call Search(6)
+# @scenario bcl-bindings.applicationstate.search7 | Common byte prefix.
+call Search(7)
+# @scenario bcl-bindings.applicationstate.search8 | Find one of three characters.
+call Search(8)
+# @scenario bcl-bindings.applicationstate.search9 | Skip matching characters.
+call Search(9)
+# @scenario bcl-bindings.applicationstate.search10 | Search an empty slice.
+call Search(10)
+# @scenario bcl-bindings.applicationstate.search11 | Common text prefix.
+call Search(11)
+module: ApplicationState
+# @scenario bcl-bindings.applicationstate.stack | Stack reserve is available on entry.
+call Stack()
+module: FileOperations
+# @scenario bcl-bindings.fileoperations.files0 | Differentiate file and directory names.
+call Files(0)
+# @scenario bcl-bindings.fileoperations.files1 | Read and write copy bytes.
+call Files(1)
+# @scenario bcl-bindings.fileoperations.files2 | Write a sliced byte span.
+call Files(2)
+# @scenario bcl-bindings.fileoperations.files3 | UTF8 without a preamble.
+call Files(3)
+# @scenario bcl-bindings.fileoperations.files4 | Recognize a UTF16 preamble.
+call Files(4)
+# @scenario bcl-bindings.fileoperations.files5 | Null text truncates the file.
+call Files(5)
+# @scenario bcl-bindings.fileoperations.files6 | Deleting a missing file is safe.
+call Files(6)
+# @scenario bcl-bindings.fileoperations.files7 | Opening an absent file fails.
+call Files(7)
+# @scenario bcl-bindings.fileoperations.files8 | Missing parent fails.
+call Files(8)
+# @scenario bcl-bindings.fileoperations.files9 | Reading a directory fails.
+call Files(9)
+# @scenario bcl-bindings.fileoperations.files10 | Reject removing a directory as a file.
+call Files(10)
+# @scenario bcl-bindings.fileoperations.files11 | Invalid names do not exist.
+call Files(11)
+# @scenario bcl-bindings.fileoperations.files12 | Reject null byte arrays.
+call Files(12)
+# @scenario bcl-bindings.fileoperations.files13 | Reject empty paths.
+call Files(13)
+# @scenario bcl-bindings.fileoperations.files14 | Access denial exception.
+call Files(14)
+# @scenario bcl-bindings.fileoperations.files15 | Missing directory exception.
+call Files(15)
+# @scenario bcl-bindings.fileoperations.directories0 | Create intermediate directories and report the full path.
+call Directories(0)
+# @scenario bcl-bindings.fileoperations.directories1 | Reject nonempty directories.
+call Directories(1)
+# @scenario bcl-bindings.fileoperations.directories2 | Remove all descendants.
+call Directories(2)
+# @scenario bcl-bindings.fileoperations.directories3 | Invalid directory names are absent.
+call Directories(3)
+# @scenario bcl-bindings.fileoperations.directories4 | A file blocks directory creation.
+call Directories(4)
+# @scenario bcl-bindings.fileoperations.directories5 | Find TTF files recursively with case-sensitive matching.
+call Directories(5)
+# @scenario bcl-bindings.fileoperations.directories6 | The default dotted wildcard includes extensionless files.
+call Directories(6)
+# @scenario bcl-bindings.fileoperations.directories7 | Match a single character.
+call Directories(7)
+# @scenario bcl-bindings.fileoperations.directories8 | Search a relative subdirectory.
+call Directories(8)
+# @scenario bcl-bindings.fileoperations.directories9 | Match a name with any extension.
+call Directories(9)
+# @scenario bcl-bindings.fileoperations.directories10 | Find extensionless files.
+call Directories(10)
+# @scenario bcl-bindings.fileoperations.directories11 | A question mark can match zero characters before a dot.
+call Directories(11)
+# @scenario bcl-bindings.fileoperations.directories12 | Return an empty enumeration on no match.
+call Directories(12)
+# @scenario bcl-bindings.fileoperations.directories13 | Reject null search patterns.
+call Directories(13)
+# @scenario bcl-bindings.fileoperations.directories14 | Limit traversal to immediate files.
+call Directories(14)
+# @scenario bcl-bindings.fileoperations.directories15 | Reject invalid traversal options.
+call Directories(15)
+# @scenario bcl-bindings.fileoperations.directories16 | Visit nested and top-level files.
+call Directories(16)
+# @scenario bcl-bindings.fileoperations.random0 | Read returns available bytes and respects slice offsets.
+call Random(0)
+# @scenario bcl-bindings.fileoperations.random1 | Read past end returns zero.
+call Random(1)
+# @scenario bcl-bindings.fileoperations.random2 | Writing beyond end zero-fills the gap.
+call Random(2)
+# @scenario bcl-bindings.fileoperations.random3 | Discard truncated bytes before re-extending.
+call Random(3)
+# @scenario bcl-bindings.fileoperations.random4 | Close and dispose are idempotent.
+call Random(4)
+# @scenario bcl-bindings.fileoperations.random5 | Released handles reject access.
+call Random(5)
+# @scenario bcl-bindings.fileoperations.random6 | Reject negative read offsets.
+call Random(6)
+# @scenario bcl-bindings.fileoperations.random7 | Reject negative lengths.
+call Random(7)
+# @scenario bcl-bindings.fileoperations.random8 | Reject null handles.
+call Random(8)
+# @scenario bcl-bindings.fileoperations.random9 | Old handles keep their data across name reuse.
+call Random(9)
+# @scenario bcl-bindings.fileoperations.random10 | Do not replace an existing file in CreateNew mode.
+call Random(10)
+# @scenario bcl-bindings.fileoperations.random11 | Validate incompatible mode and access.
+call Random(11)
+# @scenario bcl-bindings.fileoperations.random12 | Validate file mode.
+call Random(12)
+# @scenario bcl-bindings.fileoperations.random13 | Validate negative preallocation.
+call Random(13)
+# @scenario bcl-bindings.fileoperations.random14 | Validate preallocation mode.
+call Random(14)
+module: FileOperations
+# @scenario bcl-bindings.fileoperations.streams0 | Read through a Stream reference with an offset.
+call Streams(0)
+# @scenario bcl-bindings.fileoperations.streams1 | Reject writing to a read-only stream.
+call Streams(1)
+# @scenario bcl-bindings.fileoperations.streams2 | Append starts at the existing length.
+call Streams(2)
+# @scenario bcl-bindings.fileoperations.streams3 | Reject seeking before the append point.
+call Streams(3)
+# @scenario bcl-bindings.fileoperations.streams4 | Reject truncating old bytes in append mode.
+call Streams(4)
+# @scenario bcl-bindings.fileoperations.streams5 | Copy from a relative seek position.
+call Streams(5)
+# @scenario bcl-bindings.fileoperations.streams6 | Read a zero-filled extension after seeking.
+call Streams(6)
+# @scenario bcl-bindings.fileoperations.streams7 | Truncation updates the position.
+call Streams(7)
+# @scenario bcl-bindings.fileoperations.streams8 | Closed streams report no capabilities.
+call Streams(8)
+# @scenario bcl-bindings.fileoperations.streams9 | Closed streams reject length queries.
+call Streams(9)
+# @scenario bcl-bindings.fileoperations.streams10 | Reject seeking before the origin.
+call Streams(10)
+# @scenario bcl-bindings.fileoperations.streams11 | Reject a negative position.
+call Streams(11)
+# @scenario bcl-bindings.fileoperations.streams12 | Reject invalid buffer ranges.
+call Streams(12)
+# @scenario bcl-bindings.fileoperations.streams13 | A shared handle does not move the cursor.
+call Streams(13)
+# @scenario bcl-bindings.fileoperations.streams14 | Names resolve to absolute paths.
+call Streams(14)
+# @scenario bcl-bindings.fileoperations.streams15 | Concurrent cursors share bytes but not position.
+call Streams(15)
+# @scenario bcl-bindings.fileoperations.streams16 | Honor exclusive access.
+call Streams(16)
+# @scenario bcl-bindings.fileoperations.streams17 | Read exactly through a span and detect the end.
+call Streams(17)
+module: FileOperations
+# @scenario bcl-bindings.fileoperations.views0 | Two borrows share the aligned page address.
+call Views(0)
+# @scenario bcl-bindings.fileoperations.views1 | A private pointer cannot change the source file.
+call Views(1)
+# @scenario bcl-bindings.fileoperations.views2 | A shared pointer writes the file.
+call Views(2)
+# @scenario bcl-bindings.fileoperations.views3 | A shared accessor writes the borrowed window.
+call Views(3)
+# @scenario bcl-bindings.fileoperations.views4 | A private accessor only changes its window.
+call Views(4)
+# @scenario bcl-bindings.fileoperations.views5 | Report read permissions, view length and page extent.
+call Views(5)
+# @scenario bcl-bindings.fileoperations.views6 | Reject writes through read-only accessors.
+call Views(6)
+# @scenario bcl-bindings.fileoperations.views7 | Closing an owning mapping closes its file but keeps existing views.
+call Views(7)
+# @scenario bcl-bindings.fileoperations.views8 | Reject reads after closing a view.
+call Views(8)
+# @scenario bcl-bindings.fileoperations.views9 | Reject negative capacity.
+call Views(9)
+# @scenario bcl-bindings.fileoperations.views10 | Reject an empty file with implicit capacity.
+call Views(10)
+# @scenario bcl-bindings.fileoperations.views11 | Reject capacity below file size.
+call Views(11)
+# @scenario bcl-bindings.fileoperations.views12 | Reject write-only mapping creation.
+call Views(12)
+# @scenario bcl-bindings.fileoperations.views13 | Reject extending read-only storage.
+call Views(13)
+# @scenario bcl-bindings.fileoperations.views14 | Reject a writable view of a read-only mapping.
+call Views(14)
+# @scenario bcl-bindings.fileoperations.views15 | Reject empty map names.
+call Views(15)
+# @scenario bcl-bindings.fileoperations.views16 | Closed maps reject new views.
+call Views(16)
+# @scenario bcl-bindings.fileoperations.views17 | Reject negative offsets.
+call Views(17)
+# @scenario bcl-bindings.fileoperations.views18 | Reject offsets past capacity.
+call Views(18)
+# @scenario bcl-bindings.fileoperations.views19 | A larger writable mapping extends its file.
+call Views(19)
+# @scenario bcl-bindings.fileoperations.views20 | A zero view size selects the remaining mapping.
+call Views(20)
+# @scenario bcl-bindings.fileoperations.views21 | Reject negative view sizes.
+call Views(21)
+# @scenario bcl-bindings.fileoperations.views22 | Reject views spanning past the end.
+call Views(22)
+# @scenario bcl-bindings.fileoperations.views23 | Reject out-of-range byte reads.
+call Views(23)
+# @scenario bcl-bindings.fileoperations.views24 | Reject flushing a closed view.
+call Views(24)
+# @scenario bcl-bindings.fileoperations.views25 | Leave-open mappings preserve file ownership.
+call Views(25)
+# @scenario bcl-bindings.fileoperations.views26 | An outstanding address keeps the disposed view's storage alive.
+call Views(26)
+module: Scheduling
+# @scenario bcl-bindings.scheduling.timers0 | One shot flows the registration context and state.
+call Timers(0)
+# @scenario bcl-bindings.scheduling.timers1 | Change inside the callback schedules a fresh invocation under the captured context.
+call Timers(1)
+# @scenario bcl-bindings.scheduling.timers2 | A repeating timer stops itself after two ticks.
+call Timers(2)
+# @scenario bcl-bindings.scheduling.timers3 | Invalid due time fails.
+call Timers(3)
+# @scenario bcl-bindings.scheduling.timers4 | Period beyond the unsigned range fails.
+call Timers(4)
+# @scenario bcl-bindings.scheduling.timers5 | A null callback fails.
+call Timers(5)
+# @scenario bcl-bindings.scheduling.timers6 | Change after disposal reports failure.
+call Timers(6)
+# @scenario bcl-bindings.scheduling.timers7 | A long delay can be cancelled before the first chunk elapses.
+call Timers(7)
+# @scenario bcl-bindings.scheduling.timers8 | Change validates a negative period.
+call Timers(8)
+# @scenario bcl-bindings.scheduling.counters0 | Increment a wide value and spin for a negative count.
+call Counters(0)
+# @scenario bcl-bindings.scheduling.counters1 | Decrement a wide value and spin zero times.
+call Counters(1)
+# @scenario bcl-bindings.scheduling.counters2 | Add across the signed 32 bit range and spin once.
+call Counters(2)
+# @scenario bcl-bindings.scheduling.background0 | Set the current thread to foreground.
+call Background(0)
+# @scenario bcl-bindings.scheduling.background1 | Set the current thread to background.
+call Background(1)
+module: Scheduling
+# @scenario bcl-bindings.scheduling.events0 | Unsignaled probe.
+call Events(0)
+# @scenario bcl-bindings.scheduling.events1 | Auto event consumes the initial signal.
+call Events(1)
+# @scenario bcl-bindings.scheduling.events2 | Successive signals coalesce without a waiter.
+call Events(2)
+# @scenario bcl-bindings.scheduling.events3 | Manual event remains set until reset.
+call Events(3)
+# @scenario bcl-bindings.scheduling.events4 | Reset clears a pending auto signal.
+call Events(4)
+# @scenario bcl-bindings.scheduling.events5 | A closed event fails on wait.
+call Events(5)
+# @scenario bcl-bindings.scheduling.events6 | A closed event fails on set.
+call Events(6)
+# @scenario bcl-bindings.scheduling.events7 | Invalid integer timeout.
+call Events(7)
+# @scenario bcl-bindings.scheduling.events8 | Invalid duration.
+call Events(8)
+# @scenario bcl-bindings.scheduling.events9 | Manual general event.
+call Events(9)
+# @scenario bcl-bindings.scheduling.events10 | Automatic general event.
+call Events(10)
+# @scenario bcl-bindings.scheduling.events11 | Invalid reset mode.
+call Events(11)
+# @scenario bcl-bindings.scheduling.events12 | IDisposable releases an event.
+call Events(12)
+module: Scheduling
+# @scenario bcl-bindings.scheduling.run0 | Action runs once.
+call Run(0)
+# @scenario bcl-bindings.scheduling.run1 | Logical context flows on submission and is restored.
+call Run(1)
+# @scenario bcl-bindings.scheduling.run2 | Async action resumes after yield.
+call Run(2)
+# @scenario bcl-bindings.scheduling.run3 | Async result resumes after delay.
+call Run(3)
+# @scenario bcl-bindings.scheduling.run4 | Canceled action never starts.
+call Run(4)
+# @scenario bcl-bindings.scheduling.run5 | Canceled function never starts.
+call Run(5)
+# @scenario bcl-bindings.scheduling.run6 | Canceling after entry permits an ordinary result.
+call Run(6)
+# @scenario bcl-bindings.scheduling.run7 | Synchronous failure is faulted.
+call Run(7)
+# @scenario bcl-bindings.scheduling.run8 | Unrelated cancellation is faulted.
+call Run(8)
+# @scenario bcl-bindings.scheduling.run9 | Inner fault retains its state.
+call Run(9)
+# @scenario bcl-bindings.scheduling.run10 | A null inner task cancels the proxy.
+call Run(10)
+# @scenario bcl-bindings.scheduling.run11 | Inner cancellation reaches the proxy.
+call Run(11)
+# @scenario bcl-bindings.scheduling.run12 | Async action with token.
+call Run(12)
+# @scenario bcl-bindings.scheduling.run13 | Async result with token.
+call Run(13)
+# @scenario bcl-bindings.scheduling.run14 | Boolean result keeps its representation.
+call Run(14)
+# @scenario bcl-bindings.scheduling.run15 | Explicit nested task result preserves identity.
+call Run(15)
+# @scenario bcl-bindings.scheduling.run16 | Null action fails.
+call Run(16)
+# @scenario bcl-bindings.scheduling.run17 | Null async function fails.
+call Run(17)
+# @scenario bcl-bindings.scheduling.run18 | Matching token cancellation.
+call Run(18)
+# @scenario bcl-bindings.scheduling.run19 | Default scheduler drops the current dispatcher.
+call Run(19)
+module: Scheduling
+# @scenario bcl-bindings.scheduling.voidcallbacks0 | Synchronous async void completion.
+call VoidCallbacks(0)
+# @scenario bcl-bindings.scheduling.voidcallbacks1 | Immediate failure posted to the captured dispatcher.
+call VoidCallbacks(1)
+# @scenario bcl-bindings.scheduling.voidcallbacks2 | Yield posts the continuation and completes on the initial dispatcher.
+call VoidCallbacks(2)
+# @scenario bcl-bindings.scheduling.voidcallbacks3 | Failure after a yield is posted to the original dispatcher.
+call VoidCallbacks(3)
+# @scenario bcl-bindings.scheduling.voidcallbacks4 | Safe custom awaiter resumes the void state machine.
+call VoidCallbacks(4)
+# @scenario bcl-bindings.scheduling.voidcallbacks5 | Manual builder rejects a null state machine and balances completion.
+call VoidCallbacks(5)
+module: Scheduling
+# @scenario bcl-bindings.scheduling.parallelloops0 | Action visits each index once.
+call ParallelLoops(0)
+# @scenario bcl-bindings.scheduling.parallelloops1 | Descending bound makes an empty range.
+call ParallelLoops(1)
+# @scenario bcl-bindings.scheduling.parallelloops2 | Sum across balanced local partitions.
+call ParallelLoops(2)
+# @scenario bcl-bindings.scheduling.parallelloops3 | Break records the current iteration.
+call ParallelLoops(3)
+# @scenario bcl-bindings.scheduling.parallelloops4 | Stop requests early exit without a break index.
+call ParallelLoops(4)
+# @scenario bcl-bindings.scheduling.parallelloops5 | Stop after Break conflicts.
+call ParallelLoops(5)
+# @scenario bcl-bindings.scheduling.parallelloops6 | Break after Stop conflicts.
+call ParallelLoops(6)
+# @scenario bcl-bindings.scheduling.parallelloops7 | Action exceptions are aggregated.
+call ParallelLoops(7)
+# @scenario bcl-bindings.scheduling.parallelloops8 | The local finalizer runs on body failure.
+call ParallelLoops(8)
+# @scenario bcl-bindings.scheduling.parallelloops9 | Empty ranges skip local functions.
+call ParallelLoops(9)
+# @scenario bcl-bindings.scheduling.parallelloops10 | Null body fails before range checking.
+call ParallelLoops(10)
+# @scenario bcl-bindings.scheduling.parallelloops11 | Null initializer fails.
+call ParallelLoops(11)
+# @scenario bcl-bindings.scheduling.parallelloops12 | Null local body fails.
+call ParallelLoops(12)
+# @scenario bcl-bindings.scheduling.parallelloops13 | Null finalizer fails.
+call ParallelLoops(13)
+# @scenario bcl-bindings.scheduling.parallelloops14 | A failed local initializer has no finalizer.
+call ParallelLoops(14)
+# @scenario bcl-bindings.scheduling.parallelloops15 | Finalizer errors are aggregated.
+call ParallelLoops(15)
+# @scenario bcl-bindings.scheduling.parallelloops16 | Default result is incomplete.
+call ParallelLoops(16)
+module: Compression
+# @scenario bcl-bindings.compression.blocks0 | Stored block from CoreCLR.
+call Blocks(0)
+# @scenario bcl-bindings.compression.blocks1 | Fixed block with overlapping matches.
+call Blocks(1)
+# @scenario bcl-bindings.compression.blocks2 | Empty final fixed block.
+call Blocks(2)
+# @scenario bcl-bindings.compression.blocks3 | Reserved block type.
+call Blocks(3)
+# @scenario bcl-bindings.compression.blocks4 | Invalid stored block complement.
+call Blocks(4)
+# @scenario bcl-bindings.compression.blocks5 | Match before history.
+call Blocks(5)
+# @scenario bcl-bindings.compression.blocks6 | Default truncated input accepts the readable prefix.
+call Blocks(6)
+# @scenario bcl-bindings.compression.blocks7 | Empty compressed source.
+call Blocks(7)
+# @scenario bcl-bindings.compression.blocks8 | Compress, flush and continue.
+call Blocks(8)
+# @scenario bcl-bindings.compression.blocks9 | Stored compression round trip.
+call Blocks(9)
+# @scenario bcl-bindings.compression.blocks10 | Fixed compression round trip.
+call Blocks(10)
+# @scenario bcl-bindings.compression.blocks11 | Round trip across circular window boundaries.
+call Blocks(11)
+# @scenario bcl-bindings.compression.blocks12 | Compression capabilities and base stream identity.
+call Blocks(12)
+# @scenario bcl-bindings.compression.blocks13 | Null stream.
+call Blocks(13)
+# @scenario bcl-bindings.compression.blocks14 | Invalid mode.
+call Blocks(14)
+# @scenario bcl-bindings.compression.blocks15 | Invalid level.
+call Blocks(15)
+# @scenario bcl-bindings.compression.blocks16 | Read-only destination.
+call Blocks(16)
+# @scenario bcl-bindings.compression.blocks17 | Leave open and dispose reader.
+call Blocks(17)
+# @scenario bcl-bindings.compression.blocks18 | Dispose owns the stream.
+call Blocks(18)
+# @scenario bcl-bindings.compression.blocks19 | No decompressed length.
+call Blocks(19)
+# @scenario bcl-bindings.compression.blocks20 | Seeking is unsupported.
+call Blocks(20)
+# @scenario bcl-bindings.compression.blocks21 | Writing to decoder fails.
+call Blocks(21)
+# @scenario bcl-bindings.compression.blocks22 | Closed stream fails.
+call Blocks(22)
+# @scenario bcl-bindings.compression.blocks23 | CopyTo rewinds unused seekable bytes.
+call Blocks(23)
+# @scenario bcl-bindings.compression.blocks24 | Reading from encoder fails.
+call Blocks(24)
+# @scenario bcl-bindings.compression.blocks25 | Decoder flush.
+call Blocks(25)
+# @scenario bcl-bindings.compression.blocks26 | Invalid output slice.
+call Blocks(26)
+# @scenario bcl-bindings.compression.blocks27 | Empty dynamic tree.
+call Blocks(27)
+# @scenario bcl-bindings.compression.blocks28 | A complete set of zero code lengths lacks the end marker.
+call Blocks(28)
+# @scenario bcl-bindings.compression.blocks29 | An owning reader closes the underlying stream on dispose.
+call Blocks(29)
+module: MemoryWindows
+# @scenario bcl-bindings.memorywindows.alias0 | Read-only array slice borrows elements.
+call Alias(0)
+# @scenario bcl-bindings.memorywindows.alias1 | Writable memory updates backing array.
+call Alias(1)
+# @scenario bcl-bindings.memorywindows.alias2 | String slices count UTF-16 code units.
+call Alias(2)
+# @scenario bcl-bindings.memorywindows.alias3 | Default memory is empty.
+call Alias(3)
+# @scenario bcl-bindings.memorywindows.alias4 | Empty memory is empty.
+call Alias(4)
+# @scenario bcl-bindings.memorywindows.alias5 | Memory manager supplies the actual span and offset.
+call Alias(5)
+# @scenario bcl-bindings.memorywindows.alias6 | CreateSpan from a displaced array address.
+call Alias(6)
+# @scenario bcl-bindings.memorywindows.alias7 | CreateSpan from a single stack slot.
+call Alias(7)
+# @scenario bcl-bindings.memorywindows.alias8 | BitCast preserves a writable span.
+call Alias(8)
+# @scenario bcl-bindings.memorywindows.alias9 | BitCast preserves a read-only slice.
+call Alias(9)
+# @scenario bcl-bindings.memorywindows.alias10 | NullRef stays null.
+call Alias(10)
+# @scenario bcl-bindings.memorywindows.alias11 | Empty span retains its origin.
+call Alias(11)
+# @scenario bcl-bindings.memorywindows.alias12 | Nested string slice.
+call Alias(12)
+# @scenario bcl-bindings.memorywindows.alias13 | Reference element memory.
+call Alias(13)
+# @scenario bcl-bindings.memorywindows.alias14 | A shorter manager window fails bounds checks.
+call Alias(14)
+# @scenario bcl-bindings.memorywindows.native0 | Free accepts zero.
+call Native(0)
+# @scenario bcl-bindings.memorywindows.native1 | Allocate HGlobal with Int32.
+call Native(1)
+# @scenario bcl-bindings.memorywindows.native2 | Allocate HGlobal with native int.
+call Native(2)
+# @scenario bcl-bindings.memorywindows.native3 | Reallocate HGlobal preserves prefix.
+call Native(3)
+# @scenario bcl-bindings.memorywindows.native4 | Zero-byte allocation is releasable.
+call Native(4)
+# @scenario bcl-bindings.memorywindows.native5 | Single buffer persists across a call.
+call Native(5)
+# @scenario bcl-bindings.memorywindows.native6 | Shrinking an element allocation keeps its prefix.
+call Native(6)
+# @scenario bcl-bindings.memorywindows.native7 | Element allocation is zeroed.
+call Native(7)
+# @scenario bcl-bindings.memorywindows.native8 | Byte allocation is zeroed.
+call Native(8)
+# @scenario bcl-bindings.memorywindows.native9 | Realloc without an old block and growth.
+call Native(9)
+module: ArrayOrdering
+# @scenario bcl-bindings.arrayordering.flip0 | Reverse an interior range
+call Flip(0)
+# @scenario bcl-bindings.arrayordering.flip1 | Reverse an odd window
+call Flip(1)
+# @scenario bcl-bindings.arrayordering.flip2 | Reverse a whole array
+call Flip(2)
+# @scenario bcl-bindings.arrayordering.flip3 | Empty tail
+call Flip(3)
+# @scenario bcl-bindings.arrayordering.flip4 | Overlong range
+call Flip(4)
+# @scenario bcl-bindings.arrayordering.flip5 | Negative index
+call Flip(5)
+# @scenario bcl-bindings.arrayordering.flip6 | Negative length
+call Flip(6)
+# @scenario bcl-bindings.arrayordering.flip7 | Null array
+call Flip(7)
+# @scenario bcl-bindings.arrayordering.flip8 | Reverse value elements while retaining a reference
+call Flip(8)
+# @scenario bcl-bindings.arrayordering.flip9 | References keep identity
+call Flip(9)
+# @scenario bcl-bindings.arrayordering.flip10 | Empty default span
+call Flip(10)
+# @scenario bcl-bindings.arrayordering.flip11 | Writable char slice
+call Flip(11)
+# @scenario bcl-bindings.arrayordering.append0 | Append a subrange in order
+call Append(0)
+# @scenario bcl-bindings.arrayordering.append1 | Empty append keeps the enumerator valid
+call Append(1)
+# @scenario bcl-bindings.arrayordering.append2 | Append invalidates the enumerator
+call Append(2)
+# @scenario bcl-bindings.arrayordering.append3 | Read UTF-16 units from a string
+call Append(3)
+# @scenario bcl-bindings.arrayordering.append4 | Copy structs on insertion
+call Append(4)
+# @scenario bcl-bindings.arrayordering.append5 | Null list
+call Append(5)
+# @scenario bcl-bindings.arrayordering.append6 | Grow once to the requested capacity
+call Append(6)
+module: MemoryWindows
+# @scenario bcl-bindings.memorywindows.references0 | Primitive
+call References(0)
+# @scenario bcl-bindings.memorywindows.references1 | Reference
+call References(1)
+# @scenario bcl-bindings.memorywindows.references2 | Array
+call References(2)
+# @scenario bcl-bindings.memorywindows.references3 | Nested value fields
+call References(3)
+# @scenario bcl-bindings.memorywindows.references4 | Nested reference field
+call References(4)
+# @scenario bcl-bindings.memorywindows.references5 | Tuple with a string
+call References(5)
+# @scenario bcl-bindings.memorywindows.references6 | Enum
+call References(6)
+# @scenario bcl-bindings.memorywindows.references7 | Span has an interior managed pointer
+call References(7)
+# @scenario bcl-bindings.memorywindows.references8 | Nullable integer
+call References(8)
+# @scenario bcl-bindings.memorywindows.references9 | Memory has an object field
+call References(9)
+# @scenario bcl-bindings.memorywindows.references10 | Direct closed query
+call References(10)
+module: MemoryWindows
+# @scenario bcl-bindings.memorywindows.backward0 | One integer before
+call Backward(0)
+# @scenario bcl-bindings.memorywindows.backward1 | Negative signed native offset
+call Backward(1)
+# @scenario bcl-bindings.memorywindows.backward2 | Unsigned native offset
+call Backward(2)
+# @scenario bcl-bindings.memorywindows.backward3 | Signed byte offset
+call Backward(3)
+# @scenario bcl-bindings.memorywindows.backward4 | Unsigned byte offset write
+call Backward(4)
+# @scenario bcl-bindings.memorywindows.backward5 | Reference element write
+call Backward(5)
+# @scenario bcl-bindings.memorywindows.backward6 | Ignore a static reference field
+call Backward(6)
+# @scenario bcl-bindings.memorywindows.backward7 | Displace and undo
+call Backward(7)
+module: TextWindows
+# @scenario bcl-bindings.textwindows.graphemes0 | Empty text
+call Graphemes(0)
+# @scenario bcl-bindings.textwindows.graphemes1 | Combining ring
+call Graphemes(1)
+# @scenario bcl-bindings.textwindows.graphemes2 | Supplementary character
+call Graphemes(2)
+# @scenario bcl-bindings.textwindows.graphemes3 | Skin tone and ZWJ
+call Graphemes(3)
+# @scenario bcl-bindings.textwindows.graphemes4 | Regional indicators
+call Graphemes(4)
+# @scenario bcl-bindings.textwindows.graphemes5 | CRLF
+call Graphemes(5)
+# @scenario bcl-bindings.textwindows.graphemes6 | Unpaired surrogate
+call Graphemes(6)
+# @scenario bcl-bindings.textwindows.graphemes7 | Initial combining marks
+call Graphemes(7)
+# @scenario bcl-bindings.textwindows.graphemes8 | Hangul jamo
+call Graphemes(8)
+# @scenario bcl-bindings.textwindows.graphemes9 | Embedded zero
+call Graphemes(9)
+# @scenario bcl-bindings.textwindows.graphemes10 | Null argument
+call Graphemes(10)
+module: ApplicationState
+# @scenario bcl-bindings.applicationstate.hashing0 | Combine and incremental hash agree
+call Hashing(0)
+# @scenario bcl-bindings.applicationstate.hashing1 | Stable seed for multiple calls
+call Hashing(1)
+# @scenario bcl-bindings.applicationstate.hashing2 | HashCode.Equals is forbidden
+call Hashing(2)
+# @scenario bcl-bindings.applicationstate.hashing3 | HashCode.GetHashCode is forbidden
+call Hashing(3)
+# @scenario bcl-bindings.applicationstate.domain0 | Current domain identity
+call Domain(0)
+# @scenario bcl-bindings.applicationstate.domain1 | Description contains the entry assembly
+call Domain(1)
+module: GenericNumbers
+# @scenario bcl-bindings.genericnumbers.saturation0 | Byte to int
+call Saturation(0)
+# @scenario bcl-bindings.genericnumbers.saturation1 | Positive truncation
+call Saturation(1)
+# @scenario bcl-bindings.genericnumbers.saturation2 | Negative truncation
+call Saturation(2)
+# @scenario bcl-bindings.genericnumbers.saturation3 | NaN becomes zero
+call Saturation(3)
+# @scenario bcl-bindings.genericnumbers.saturation4 | Negative infinity
+call Saturation(4)
+# @scenario bcl-bindings.genericnumbers.saturation5 | Positive infinity
+call Saturation(5)
+# @scenario bcl-bindings.genericnumbers.saturation6 | Unsigned narrowing
+call Saturation(6)
+# @scenario bcl-bindings.genericnumbers.saturation7 | Negative to byte
+call Saturation(7)
+# @scenario bcl-bindings.genericnumbers.saturation8 | Double to short
+call Saturation(8)
+# @scenario bcl-bindings.genericnumbers.saturation9 | Long to int
+call Saturation(9)
+# @scenario bcl-bindings.genericnumbers.saturation10 | Identity
+call Saturation(10)
+# @scenario bcl-bindings.genericnumbers.saturation11 | Fraction to unsigned short
+call Saturation(11)
+# @scenario bcl-bindings.genericnumbers.saturation12 | Below signed byte minimum
+call Saturation(12)
+module: VectorCapabilities
+# @scenario bcl-bindings.vectorcapabilities.conversion0 | Positive 128 lane
+call Conversion(0)
+# @scenario bcl-bindings.vectorcapabilities.conversion1 | Negative 128 lane
+call Conversion(1)
+# @scenario bcl-bindings.vectorcapabilities.conversion2 | NaN 128 lane
+call Conversion(2)
+# @scenario bcl-bindings.vectorcapabilities.conversion3 | Overflow 128 lane
+call Conversion(3)
+# @scenario bcl-bindings.vectorcapabilities.conversion4 | Positive 256 lane
+call Conversion(4)
+# @scenario bcl-bindings.vectorcapabilities.conversion5 | Negative 256 lane
+call Conversion(5)
+# @scenario bcl-bindings.vectorcapabilities.conversion6 | NaN 256 lane
+call Conversion(6)
+# @scenario bcl-bindings.vectorcapabilities.conversion7 | Overflow 256 lane
+call Conversion(7)
+# @scenario bcl-bindings.vectorcapabilities.conversion8 | Select lane
+call Conversion(8)
+# @scenario bcl-bindings.vectorcapabilities.conversion9 | Out-of-range index clears lane
+call Conversion(9)
+# @scenario bcl-bindings.vectorcapabilities.conversion10 | Vector negative fraction
+call Conversion(10)
+# @scenario bcl-bindings.vectorcapabilities.conversion11 | Vector negative infinity
+call Conversion(11)
+module: GenericNumbers
+# @scenario bcl-bindings.genericnumbers.provider0 | Read-only invariant singleton
+call Provider(0)
+# @scenario bcl-bindings.genericnumbers.provider1 | Default provider
+call Provider(1)
+# @scenario bcl-bindings.genericnumbers.provider2 | Invariant provider
+call Provider(2)
+# @scenario bcl-bindings.genericnumbers.provider3 | Custom provider callback
+call Provider(3)
+# @scenario bcl-bindings.genericnumbers.provider4 | Unrelated format falls back
+call Provider(4)
+# @scenario bcl-bindings.genericnumbers.provider5 | Number format identity
+call Provider(5)
+# @scenario bcl-bindings.genericnumbers.provider6 | Vector2 with format
+call Provider(6)
+# @scenario bcl-bindings.genericnumbers.provider7 | Vector3 default format
+call Provider(7)
+# @scenario bcl-bindings.genericnumbers.provider8 | Vector4 invariant format
+call Provider(8)
+# @scenario bcl-bindings.genericnumbers.provider9 | Culture supplies the invariant number format
+call Provider(9)
+# @scenario bcl-bindings.genericnumbers.provider10 | Unrelated format requested through the interface
+call Provider(10)
+# @scenario bcl-bindings.genericnumbers.provider11 | Invariant numbers reject mutation
+call Provider(11)
+module: TextWindows
+# @scenario bcl-bindings.textwindows.spanhash0 | Empty span
+call SpanHash(0)
+# @scenario bcl-bindings.textwindows.spanhash1 | Embedded zero
+call SpanHash(1)
+# @scenario bcl-bindings.textwindows.spanhash2 | Supplementary characters
+call SpanHash(2)
+# @scenario bcl-bindings.textwindows.spanhash3 | Ordinal case folding
+call SpanHash(3)
+module: DerivedViews
+# @scenario bcl-bindings.derivedviews.list0 | Live source and derived fields
+call List(0)
+# @scenario bcl-bindings.derivedviews.list1 | Interface indexing
+call List(1)
+# @scenario bcl-bindings.derivedviews.list2 | Runtime identity
+call List(2)
+# @scenario bcl-bindings.derivedviews.list3 | Mutation rejected
+call List(3)
+# @scenario bcl-bindings.derivedviews.list4 | Null source rejected
+call List(4)
+# @scenario bcl-bindings.derivedviews.list5 | Enumeration
+call List(5)
+# @scenario bcl-bindings.derivedviews.list6 | Read only and live count
+call List(6)
+# @scenario bcl-bindings.derivedviews.map0 | Live source and derived fields
+call Map(0)
+# @scenario bcl-bindings.derivedviews.map1 | Interface indexing
+call Map(1)
+# @scenario bcl-bindings.derivedviews.map2 | Runtime identity
+call Map(2)
+# @scenario bcl-bindings.derivedviews.map3 | Mutation rejected
+call Map(3)
+# @scenario bcl-bindings.derivedviews.map4 | Null source rejected
+call Map(4)
+# @scenario bcl-bindings.derivedviews.map5 | TryGetValue and ContainsKey
+call Map(5)
+module: CommandDispatch
+# @scenario bcl-bindings.commanddispatch.test0 | Implicit event and execute
+call Test(0)
+# @scenario bcl-bindings.commanddispatch.test1 | Disabled implicit command
+call Test(1)
+# @scenario bcl-bindings.commanddispatch.test2 | Disabled explicit command
+call Test(2)
+# @scenario bcl-bindings.commanddispatch.test3 | Explicit event and execute
+call Test(3)
+# @scenario bcl-bindings.commanddispatch.test4 | Missing receiver
+call Test(4)
+module: ArrayStorage
+# @scenario bcl-bindings.arraystorage.field0 | Struct field read in array foreach
+call Field(0)
+# @scenario bcl-bindings.arraystorage.field1 | Writable reference and value copy
+call Field(1)
+# @scenario bcl-bindings.arraystorage.field2 | Struct element bounds
+call Field(2)
+module: PointerStorage
+# @scenario bcl-bindings.pointerstorage.access0 | Stackalloc span value copy
+call Access(0)
+# @scenario bcl-bindings.pointerstorage.access1 | Pointer to readonly span
+call Access(1)
+# @scenario bcl-bindings.pointerstorage.access2 | Pinned vector slice and copy
+call Access(2)
+# @scenario bcl-bindings.pointerstorage.access3 | Empty fixed array
+call Access(3)
+# @scenario bcl-bindings.pointerstorage.access4 | Pointer field compound assignment
+call Access(4)
+# @scenario bcl-bindings.pointerstorage.access5 | Array field mutation through an alias
+call Access(5)
+# @scenario bcl-bindings.pointerstorage.access6 | Whole struct write preserves field reference
+call Access(6)
+# @scenario bcl-bindings.pointerstorage.access7 | Partial byte storage write
+call Access(7)
+# @scenario bcl-bindings.pointerstorage.access8 | Nested pins share offsets
+call Access(8)
+# @scenario bcl-bindings.pointerstorage.access9 | Pointer-backed span field
+call Access(9)
+# @scenario bcl-bindings.pointerstorage.access10 | Field write through pointer
+call Access(10)
+# @scenario bcl-bindings.pointerstorage.access11 | Take address of field through pointer
+call Access(11)
+# @scenario bcl-bindings.pointerstorage.access12 | Alias of projected byte window
+call Access(12)
+# @scenario bcl-bindings.pointerstorage.access13 | Clear struct in native memory
+call Access(13)
+module: DefaultEnumerators
+# @scenario bcl-bindings.defaultenumerators.current0 | List default Current and Dispose.
+call Current(0)
+# @scenario bcl-bindings.defaultenumerators.current1 | Dictionary default Current and Dispose.
+call Current(1)
+# @scenario bcl-bindings.defaultenumerators.current2 | Dictionary key default Current and Dispose.
+call Current(2)
+# @scenario bcl-bindings.defaultenumerators.current3 | Dictionary value default Current and Dispose.
+call Current(3)
+# @scenario bcl-bindings.defaultenumerators.current4 | HashSet default Current and Dispose.
+call Current(4)
+# @scenario bcl-bindings.defaultenumerators.current5 | Stack default Current and Dispose.
+call Current(5)
+# @scenario bcl-bindings.defaultenumerators.current6 | Queue default Current and Dispose.
+call Current(6)
+# @scenario bcl-bindings.defaultenumerators.advance0 | List default MoveNext has no owning collection.
+call Advance(0)
+# @scenario bcl-bindings.defaultenumerators.advance1 | Dictionary default MoveNext has no owning collection.
+call Advance(1)
+# @scenario bcl-bindings.defaultenumerators.advance2 | Dictionary key default MoveNext has no owning collection.
+call Advance(2)
+# @scenario bcl-bindings.defaultenumerators.advance3 | Dictionary value default MoveNext has no owning collection.
+call Advance(3)
+# @scenario bcl-bindings.defaultenumerators.advance4 | HashSet default MoveNext has no owning collection.
+call Advance(4)
+# @scenario bcl-bindings.defaultenumerators.advance5 | Stack default MoveNext has no owning collection.
+call Advance(5)
+# @scenario bcl-bindings.defaultenumerators.advance6 | Queue default MoveNext has no owning collection.
+call Advance(6)
+# @scenario bcl-bindings.defaultenumerators.suspend0 | Default value-type enumerator survives await and finally.
+call Suspend(0)
+# @scenario bcl-bindings.defaultenumerators.suspend1 | Live cursor is cleared after asynchronous iteration.
+call Suspend(1)
+module: PointerStorage
+# @scenario bcl-bindings.pointerstorage.scalar0 | Pointer compound assignment writes the addressed local.
+call Scalar(0)
+# @scenario bcl-bindings.pointerstorage.scalar1 | Pointer compound assignment writes the addressed parameter.
+call Scalar(1)
+# @scenario bcl-bindings.pointerstorage.scalar2 | A direct write is visible through a live pointer.
+call Scalar(2)
+module: PointerStorage
+# @scenario bcl-bindings.pointerstorage.pin0 | A pinned ref parameter aliases a class field during a partial byte write.
+call Pin(0)
+# @scenario bcl-bindings.pointerstorage.pin1 | A pinned ref parameter aliases a scalar local during a partial byte write.
+call Pin(1)
+# @scenario bcl-bindings.pointerstorage.pin2 | A fixed field preserves adjacent bytes after a managed assignment.
+call Pin(2)
+# @scenario bcl-bindings.pointerstorage.pin3 | Two live pins of the same field have equal addresses.
+call Pin(3)
+# @scenario bcl-bindings.pointerstorage.buffer0 | Empty stack span evaluates its length once.
+call Buffer(0)
+# @scenario bcl-bindings.pointerstorage.buffer1 | A single struct window keeps both field writes.
+call Buffer(1)
+# @scenario bcl-bindings.pointerstorage.buffer2 | A dynamic stack span uses the verified struct stride.
+call Buffer(2)

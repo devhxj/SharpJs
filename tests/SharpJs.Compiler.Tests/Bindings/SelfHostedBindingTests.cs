@@ -245,9 +245,12 @@ public sealed class SelfHostedBindingTests
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
-        var files = BindingManifestGenerator.Generate(set, ["System.Decimal"], formatter, bindings, diagnostics);
+        // 128 位整数与 decimal 互转的运算符由整数类型声明，转换实现则共用十进制布局。
+        // 逐条核对声明方生成的骨架，不能假定托管实现模块就是所有运算符的所有者。
+        var files = BindingManifestGenerator.Generate(set,
+            [typeof(decimal).FullName!, typeof(Int128).FullName!, typeof(UInt128).FullName!], formatter, bindings, diagnostics);
         Assert.Empty(diagnostics);
-        var scaffold = Assert.Single(files, f => f.RelativePath == "module/DecimalModule.cs").Content;
+        var scaffolds = files.Where(f => f.RelativePath.EndsWith(".cs", StringComparison.Ordinal)).ToArray();
         var entries = bindings.Entries.Where(e => e.SelfHosted?.SourceName.Contains(".DecimalModule.", StringComparison.Ordinal) == true).ToArray();
         // 同一实现可承载多个 CLR 签名。逐条对照生产者声明，新增绑定时无需维护独立的总数。
         var signatures = typeof(SharpJs.BCL.DecimalModule)
@@ -270,7 +273,8 @@ public sealed class SelfHostedBindingTests
             var method = typeof(SharpJs.BCL.DecimalModule).Module.ResolveMethod(entry.SelfHosted!.Token)!;
             Assert.Equal(method.Name, entry.RuntimeExport);
             Assert.EndsWith("." + method.Name, entry.SelfHosted.SourceName);
-            Assert.Contains($"// [Import] {name} {entry.FullSignature}\n", scaffold);
+            var row = $"// [Import] {name} {entry.FullSignature}\n";
+            Assert.Single(scaffolds, f => f.Content.Contains(row, StringComparison.Ordinal));
         }
     }
 

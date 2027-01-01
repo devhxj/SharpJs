@@ -1,4 +1,3 @@
-using System.Numerics;
 using Fastenshtein;
 using ICSharpCode.Decompiler.Util;
 using SharpJs.Web;
@@ -13,17 +12,15 @@ namespace RealLibrary;
 [Chunk("real-library.js")]
 public static class RealLibraryModule
 {
-    public static BigInteger Run()
+    public static long Run()
     {
-        // Construct the original seed from exact halves before the first multiply.
-        const long seed = 1469598103934665603L;
-        var result = ((BigInteger)(uint)(seed >> 32) << 32) | unchecked((uint)seed);
+        long result = 1469598103934665603L;
         result = Mix(result, IntervalWorkload());
         result = Mix(result, LongIntervalWorkload());
         result = Mix(result, NewLineWorkload());
         result = Mix(result, NewLineMetadataWorkload());
-        result = Mix(result, BitSetWorkload(64, true));
-        result = Mix(result, BitSetWorkload(193, true));
+        result = Mix(result, PackedBits(64));
+        result = Mix(result, PackedBits(193));
         result = Mix(result, BitSetPredicateWorkload());
         result = Mix(result, LevenshteinWorkload());
         return result;
@@ -92,55 +89,28 @@ public static class RealLibraryModule
         return result;
     }
 
-    // Keep the package's unpartitioned 64-bit words observable for checking the
-    // ordinary number projection separately from the exact aggregate.
-    public static int PackedBits(int size) => BitSetWorkload(size, false);
-
-    private static int BitSetWorkload(int size, bool split)
+    /// <summary>Exercise the package's original ulong[] storage across word boundaries.</summary>
+    public static int PackedBits(int size)
     {
-        // The package stores ulong[]. Each lane uses at most 32 consecutive bits in
-        // each word, so binary64 can represent every intermediate union exactly.
-        var lanes = split ? 2 : 1;
-        var first = new BitSet[lanes];
-        var second = new BitSet[lanes];
-        for (int i = 0; i < lanes; i++)
-        {
-            first[i] = new BitSet(size);
-            second[i] = new BitSet(size);
-        }
-        for (int i = 0; i < size; i += 3) first[split ? (i >> 5) & 1 : 0].Set(i);
-        for (int i = 1; i < size; i += 2) second[split ? (i >> 5) & 1 : 0].Set(i);
-        bool overlap = false, subset = true, equal = true;
-        for (int i = 0; i < lanes; i++)
-        {
-            overlap |= first[i].Overlaps(second[i]);
-            first[i].UnionWith(second[i]);
-            subset &= second[i].IsSubsetOf(first[i]);
-            first[i].IntersectWith(second[i]);
-            equal &= second[i].SetEquals(first[i]);
-        }
-        int result = overlap ? 17 : 0;
-        result = result * 31 + (subset ? 1 : 0);
-        result = result * 31 + (equal ? 1 : 0);
+        var first = new BitSet(size);
+        var second = new BitSet(size);
+        for (int i = 0; i < size; i += 3) first.Set(i);
+        for (int i = 1; i < size; i += 2) second.Set(i);
+        int result = first.Overlaps(second) ? 17 : 0;
+        first.UnionWith(second);
+        result = result * 31 + (second.IsSubsetOf(first) ? 1 : 0);
+        first.IntersectWith(second);
+        result = result * 31 + (second.SetEquals(first) ? 1 : 0);
         for (int i = size - 1; i >= 0; --i)
         {
-            var lane = first[split ? (i >> 5) & 1 : 0];
-            result = result * 31 + (lane[i] ? i : 0);
-            lane.Clear(i);
+            result = result * 31 + (first[i] ? i : 0);
+            first.Clear(i);
         }
-        bool any = false;
-        for (int i = 0; i < lanes; i++) any |= first[i].Any();
-        return result * 31 + (any ? 1 : 0);
+        return result * 31 + (first.Any() ? 1 : 0);
     }
 
-    private static BigInteger SignedWord(BigInteger value)
-    {
-        var sign = BigInteger.One << 63;
-        return ((value + sign) & ((sign << 1) - BigInteger.One)) - sign;
-    }
-
-    private static BigInteger Mix(BigInteger accumulator, BigInteger value)
-        => SignedWord((accumulator * 1099511628211L) ^ value);
+    private static long Mix(long accumulator, long value)
+        => unchecked((accumulator * 1099511628211L) ^ value);
 
     private static int IntervalWorkload()
     {
@@ -175,7 +145,7 @@ public static class RealLibraryModule
         return result;
     }
 
-    private static BigInteger LongIntervalWorkload()
+    private static long LongIntervalWorkload()
     {
         var whole = new LongInterval(-10000000000L, 10000000000L);
         var left = LongInterval.Inclusive(-9000000000L, 1000000000L);
@@ -188,24 +158,24 @@ public static class RealLibraryModule
         var second = right.Intersect(left);
         var none = left.Intersect(disjoint);
 
-        BigInteger result = 17;
-        result = result * 31 + (whole.Contains(-10000000000L) ? 1 : 0);
-        result = result * 31 + (whole.Contains(9999999999L) ? 1 : 0);
-        result = result * 31 + (whole.Contains(10000000000L) ? 1 : 0);
-        result = result * 31 + (empty.IsEmpty ? 1 : 0);
-        result = result * 31 + (none.IsEmpty ? 1 : 0);
-        result = result * 31 + first.Start;
-        result = result * 31 + first.End;
-        result = result * 31 + second.Start;
-        result = result * 31 + second.End;
-        result = result * 31 + (first.Equals(second) ? 1 : 0);
-        result = result * 31 + (left.Equals(right) ? 1 : 0);
-        result = result * 31 + (left == right ? 1 : 0);
-        result = result * 31 + (left != right ? 1 : 0);
-        result = result * 31 + whole.InclusiveEnd;
-        result = result * 31 + (disjoint == disjointToo ? 1 : 0);
-        result = result * 31 + (left != disjoint ? 1 : 0);
-        return SignedWord(result);
+        long result = 17L;
+        result = unchecked(result * 31L + (whole.Contains(-10000000000L) ? 1L : 0L));
+        result = unchecked(result * 31L + (whole.Contains(9999999999L) ? 1L : 0L));
+        result = unchecked(result * 31L + (whole.Contains(10000000000L) ? 1L : 0L));
+        result = unchecked(result * 31L + (empty.IsEmpty ? 1L : 0L));
+        result = unchecked(result * 31L + (none.IsEmpty ? 1L : 0L));
+        result = unchecked(result * 31L + first.Start);
+        result = unchecked(result * 31L + first.End);
+        result = unchecked(result * 31L + second.Start);
+        result = unchecked(result * 31L + second.End);
+        result = unchecked(result * 31L + (first.Equals(second) ? 1L : 0L));
+        result = unchecked(result * 31L + (left.Equals(right) ? 1L : 0L));
+        result = unchecked(result * 31L + (left == right ? 1L : 0L));
+        result = unchecked(result * 31L + (left != right ? 1L : 0L));
+        result = unchecked(result * 31L + whole.InclusiveEnd);
+        result = unchecked(result * 31L + (disjoint == disjointToo ? 1L : 0L));
+        result = unchecked(result * 31L + (left != disjoint ? 1L : 0L));
+        return result;
     }
 
     private static int NewLineWorkload()

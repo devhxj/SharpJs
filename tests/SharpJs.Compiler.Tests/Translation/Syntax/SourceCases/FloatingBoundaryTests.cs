@@ -66,16 +66,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = -result;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleReciprocal() => Check(
@@ -139,16 +134,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = 1 / result;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleSquare() => Check(
@@ -182,46 +172,41 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value3;
+          let value2;
           switch (x) {
             case -4:
-              value3 = -NaN;
+              value2 = -NaN;
               break;
             case -3:
-              value3 = -Infinity;
+              value2 = -Infinity;
               break;
             case -2:
-              value3 = -5E-324;
+              value2 = -5E-324;
               break;
             case -1:
-              value3 = -0;
+              value2 = -0;
               break;
             case 0:
-              value3 = 0;
+              value2 = 0;
               break;
             case 1:
-              value3 = 5E-324;
+              value2 = 5E-324;
               break;
             case 2:
-              value3 = Infinity;
+              value2 = Infinity;
               break;
             case 3:
-              value3 = 1.7976931348623157E+308;
+              value2 = 1.7976931348623157E+308;
               break;
             default:
-              value3 = 1.5;
+              value2 = 1.5;
           }
-          const value = value3 * value3;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          const value = value2 * value2;
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleNegativeZero() => Check(
@@ -285,16 +270,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = result * -0;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleSum() => Check(
@@ -358,16 +338,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = result + 0;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleAbs() => Check(
@@ -431,16 +406,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.abs(result);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleMin() => Check(
@@ -474,7 +444,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         class Double {
           static IsNegative(d) {
-            return BitConverter.DoubleToInt64Bits(d) < 0 ? 1 : 0;
+            return BitConverter.DoubleToInt64Bits(d) < 0n ? 1 : 0;
           }
         }
 
@@ -522,16 +492,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.Min$2b8d95d2fa456cb4(result, 0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleMax() => Check(
@@ -565,7 +530,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         class Double {
           static IsNegative(d) {
-            return BitConverter.DoubleToInt64Bits(d) < 0 ? 1 : 0;
+            return BitConverter.DoubleToInt64Bits(d) < 0n ? 1 : 0;
           }
         }
 
@@ -613,16 +578,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.Max$7b170c519a44d1bf(result, 0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleRemainder() => Check(
@@ -686,16 +646,11 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = result % 1;
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.DoubleToInt64Bits(value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.DoubleToInt64Bits(value));
         }
 
         """u8,
-        StoredBits([-4, -3, -2, -1, 0, 1, 2, 3, 4]));
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
 
     [Fact]
     public Task DoubleNarrow() => Check(
@@ -760,8 +715,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           try {
-            const value = ConvertChecked(result, -2147483648, 2147483647, false, false);
-            return String(value);
+            return String(ConvertChecked(result, -2147483648, 2147483647));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -835,12 +789,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.fround(-result);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -908,12 +857,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.fround(1 / result);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -951,42 +895,37 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let value3;
+          let value2;
           switch (x) {
             case -4:
-              value3 = -NaN;
+              value2 = -NaN;
               break;
             case -3:
-              value3 = -Infinity;
+              value2 = -Infinity;
               break;
             case -2:
-              value3 = -1.401298464324817E-45;
+              value2 = -1.401298464324817E-45;
               break;
             case -1:
-              value3 = -0;
+              value2 = -0;
               break;
             case 0:
-              value3 = 0;
+              value2 = 0;
               break;
             case 1:
-              value3 = 1.401298464324817E-45;
+              value2 = 1.401298464324817E-45;
               break;
             case 2:
-              value3 = Infinity;
+              value2 = Infinity;
               break;
             case 3:
-              value3 = 3.4028234663852886E+38;
+              value2 = 3.4028234663852886E+38;
               break;
             default:
-              value3 = 1.5;
+              value2 = 1.5;
           }
-          const value = Math.fround(value3 * value3);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          const value = Math.fround(value2 * value2);
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1054,12 +993,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.fround(result * -0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1127,12 +1061,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.fround(result + 0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1212,12 +1141,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.Abs$89aff798772b798e(result);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1303,12 +1227,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.Min$462dabb934f20dc2(result, 0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1394,12 +1313,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.Max$8ba8e27c76be0c4b(result, 0);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1467,12 +1381,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           const value = Math.fround(result % 1);
-          if (Number.isNaN(value)) {
-            return "NaN";
-          } else {
-            const value2 = BitConverter.SingleToInt32Bits(value);
-            return String(value2);
-          }
+          return Number.isNaN(value) ? "NaN" : String(BitConverter.SingleToInt32Bits(value));
         }
 
         """u8,
@@ -1541,8 +1450,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               result = 1.5;
           }
           try {
-            const value = ConvertChecked(result, -2147483648, 2147483647, false, false);
-            return String(value);
+            return String(ConvertChecked(result, -2147483648, 2147483647));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";

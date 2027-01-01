@@ -2268,11 +2268,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array.copyWithin(2, 1, 4);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2297,11 +2297,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array.copyWithin(1, 2, 5);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2326,11 +2326,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
-          array.fill(x, 2, 4);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
+          array.fill(BigInt(x), 2, 4);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2356,13 +2356,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           for (let i = 0; i < 4; i++) {
             array[i + 1]++;
           }
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2388,11 +2388,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2415,9 +2415,9 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[1]++;
-          return array[1] | 0;
+          return Number(BigInt.asIntN(32, array[1]));
         }
 
         """u8,
@@ -2441,11 +2441,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[4 - (x & 1)] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2468,10 +2468,10 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           const value = array.slice(1, 5);
           array[1]++;
-          return (value[0] | 0) * 10 + (array[1] | 0) | 0;
+          return Number(BigInt.asIntN(32, value[0])) * 10 + Number(BigInt.asIntN(32, array[1])) | 0;
         }
 
         """u8,
@@ -2496,12 +2496,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           array[2]++;
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2527,13 +2527,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           for (let i = 3; i > 0; i--) {
             array[i + 1] = array[i];
           }
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2560,11 +2560,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigInt64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2589,11 +2589,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array.copyWithin(2, 1, 4);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2618,11 +2618,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array.copyWithin(1, 2, 5);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2647,11 +2647,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
-          array.fill(x, 2, 4);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
+          array.fill(BigInt(x), 2, 4);
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2677,13 +2677,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           for (let i = 0; i < 4; i++) {
             array[i + 1]++;
           }
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2709,11 +2709,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2736,9 +2736,9 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[1]++;
-          return array[1] | 0;
+          return Number(BigInt.asIntN(32, array[1]));
         }
 
         """u8,
@@ -2762,11 +2762,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[4 - (x & 1)] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2789,10 +2789,10 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           const value = array.slice(1, 5);
           array[1]++;
-          return (value[0] | 0) * 10 + (array[1] | 0) | 0;
+          return Number(BigInt.asIntN(32, value[0])) * 10 + Number(BigInt.asIntN(32, array[1])) | 0;
         }
 
         """u8,
@@ -2817,12 +2817,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           array[2]++;
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2848,13 +2848,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           for (let i = 3; i > 0; i--) {
             array[i + 1] = array[i];
           }
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }
@@ -2881,11 +2881,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const array = BigUint64Array.of(0n, BigInt(x), 2n, 3n, BigInt(x + 1 | 0));
           array[2] = array[1];
           let total = 0;
           for (const item of array) {
-            total = total * 31 + (item | 0) | 0;
+            total = total * 31 + Number(BigInt.asIntN(32, item)) | 0;
           }
           return total;
         }

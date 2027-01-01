@@ -739,7 +739,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x >>> 0 < (x & 2) + 1 >>> 0;
+          return x >>> 0 < (x & 2) + 1;
         }
 
         """u8,
@@ -758,7 +758,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x >>> 0 > (x & 2) + 1 >>> 0;
+          return x >>> 0 > (x & 2) + 1;
         }
 
         """u8,
@@ -777,7 +777,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x >>> 0 >= (x & 2) + 1 >>> 0;
+          return x >>> 0 >= (x & 2) + 1;
         }
 
         """u8,
@@ -796,7 +796,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x >>> 0 <= (x & 2) + 1 >>> 0;
+          return x >>> 0 <= (x & 2) + 1;
         }
 
         """u8,
@@ -891,7 +891,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return !(x < (x & 2) + 1);
+          return x >= (x & 2) + 1;
         }
 
         """u8,
@@ -910,7 +910,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return !(x > (x & 2) + 1);
+          return x <= (x & 2) + 1;
         }
 
         """u8,
@@ -967,7 +967,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return (x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1);
+          return x >>> 0 < (x & 2) + 1;
         }
 
         """u8,
@@ -986,7 +986,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return (x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1);
+          return x >>> 0 > (x & 2) + 1;
         }
 
         """u8,
@@ -1005,7 +1005,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return !((x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1));
+          return x >>> 0 >= (x & 2) + 1;
         }
 
         """u8,
@@ -1024,7 +1024,7 @@ public sealed class NumericComparisonTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return !((x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1));
+          return x >>> 0 <= (x & 2) + 1;
         }
 
         """u8,

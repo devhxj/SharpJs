@@ -176,7 +176,87 @@ checkDeclarations();
 checkRecycledVectors();
 checkStaticPublication();
 checkFieldAddresses();
-console.log("ABI 2 PASS capacity=64 reuse=64 startupFailures=65 objectMonitors=true declarations=true zeroInit=true statics=true fieldRefs=true");
+checkWideStorage();
+checkClonedValues();
+console.log("ABI 2 PASS capacity=64 reuse=64 startupFailures=65 objectMonitors=true declarations=true zeroInit=true statics=true fieldRefs=true wide=true");
+
+function checkClonedValues() {
+    const key = Symbol.for("SharpJs.Threading.Modules.v3");
+    const heap = createHeap(createArena(2048), new Int32Array(), { explicit: () => null, collect() {} });
+    class Words extends Array {}
+    const metadata = new WeakMap();
+    globalThis[key] = new Map([["words.js", {
+        Types: [["Words", Words.prototype, null, [], true]], Entries: [],
+        Read: value => metadata.get(value) ?? {}, Depth: () => 0, Boxed: () => false,
+        Define(value) { const facts = {}; metadata.set(value, facts); return facts; }
+    }]]);
+    try {
+        const words = Object.freeze(new Words(1, -2, 3, 0));
+        metadata.set(words, { TypeName: "Words" });
+        let reads = 0;
+        const graph = {
+            items: new Map([[words, new Set([words])]]), plain: [...words],
+            get read() { return ++reads; }
+        };
+        graph.self = graph;
+        const initial = heap.bytes;
+        const message = heap.outgoing(graph);
+        assert.equal(reads, 0, "layout discovery called a getter");
+        const result = heap.receive(structuredClone(message));
+        assert.equal(reads, 1);
+        assert.equal(result.self, result);
+        const [item] = result.items.keys();
+        assert(result.items.get(item).has(item) && item instanceof Words && Object.isFrozen(item));
+        assert.equal(metadata.get(item).TypeName, "Words");
+        assert.equal(Object.getPrototypeOf(result.plain), Array.prototype);
+        assert.equal(Object.isFrozen(result.plain), false);
+        assert.equal(heap.bytes, initial, "immutable result allocated shared storage");
+        assert.throws(() => heap.outgoing(Object.freeze(new Words(...words))), /immutable value layout/);
+    } finally {
+        delete globalThis[key];
+    }
+}
+
+function checkWideStorage() {
+    const key = Symbol.for("SharpJs.Threading.Modules.v3");
+    const region = createArena(2048);
+    const heap = () => createHeap(region, new Int32Array(), { explicit: () => null, collect() {} });
+    const a = heap(), b = heap();
+    class Counter {
+        word = 0x7ff90000ffffffffn;
+        other = (1n << 111n) + 3n;
+        sign = -1n;
+        name = "live";
+    }
+    globalThis[key] = new Map([["counter.js", {
+        Types: [["Counter", Counter.prototype, null, ["word", "sign"], false]], Entries: [],
+        Read: () => ({ TypeName: "Counter" }), Depth: () => 0, Boxed: () => false, Define: () => ({})
+    }]]);
+    try {
+        const left = new Counter();
+        const [address] = a.publish([left]);
+        const right = b.decode(address);
+        const make = (target, name) => ({ get: () => target[name] });
+        const at = (h, target, name) => h.address(h.fieldReference(target, name, make));
+        const sign = at(a, left, "sign"), peer = at(b, right, "sign");
+        assert.equal(right.word, 0x7ff90000ffffffffn);
+        assert.equal(peer.read(), -1n);
+        const initial = a.bytes;
+        for (let i = 0; i < 10000; ++i) (i % 2 ? sign : peer).add(1n);
+        assert.equal(left.sign, 9999n);
+        assert.equal(a.bytes, initial, "a raw integer update allocated a tagged literal");
+        assert.equal(peer.exchange(0x7ffa0000ffffffffn), 9999n);
+        assert.equal(a.collect(), 0);
+        const restored = heap().decode(address);
+        assert.equal(restored.word, left.word);
+        assert.equal(restored.sign, 0x7ffa0000ffffffffn);
+        assert.equal(restored.other, (1n << 111n) + 3n);
+        assert.equal(restored.name, "live");
+        assert.throws(() => a.publish([Object.freeze([1, 2, 3, 4])]), /writable data/);
+    } finally {
+        delete globalThis[key];
+    }
+}
 
 function checkFieldAddresses() {
     const heap = createHeap(createArena(2048), new Int32Array(), { explicit: () => null, collect() {} });
@@ -221,7 +301,7 @@ function checkStaticPublication() {
     const region = createArena(2048);
     const heap = () => createHeap(region, new Int32Array(), { collect() {} });
     const a = heap(), b = heap();
-    const slots = [["value", "value"]];
+    const slots = [["value", "value", false]];
     const key = JSON.stringify(["module.js", "T", slots]);
     const left = { value: 0 }, right = { value: 0 };
     a.bindStatics(key, left, slots, () => {
@@ -260,7 +340,7 @@ function checkRecycledVectors() {
 function checkDeclarations() {
     // Two independently loaded applications can use exactly the same CLR
     // types, method keys and delegate types. Only the ESM identities differ.
-    const key = Symbol.for("SharpJs.Threading.Modules.v2");
+    const key = Symbol.for("SharpJs.Threading.Modules.v3");
     const declarations = globalThis[key] = new Map();
     const region = createArena(4096);
     const heap = () => createHeap(region, new Int32Array(), { explicit: () => null });
@@ -270,7 +350,7 @@ function checkDeclarations() {
     const depth = () => 0;
     function register(href, type, fn) {
         declarations.set(href, {
-            Types: [["Counter", type.prototype, null]],
+            Types: [["Counter", type.prototype, null, [], false]],
             Entries: [["Counter.Add", "Callback", fn], ["Counter.Add", "Action", arg => arg + 100]],
             Read: read, Depth: depth, Boxed: () => false, Define: () => ({}),
             Invoke: (_, callback, state) => callback(state)

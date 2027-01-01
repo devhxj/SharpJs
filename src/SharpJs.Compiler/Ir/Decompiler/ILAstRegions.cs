@@ -83,10 +83,10 @@ internal sealed partial class ILAstTranslation
             nodes.Reverse();
             if (cyclic)
             {
-                if (nodes.Count == 3 && TryResumeLoop(container) is { } loop) return loop;
+                var blocks = nodes.Select(n => (IL.Block)n.UserData!).ToArray();
+                if (TryResumeLoop(container, blocks) is { } loop) return loop;
                 var state = dispatchDepth == 0 ? "$pc" : "$pc" + dispatchDepth;
                 var label = "$dispatch" + labelIndex++;
-                var blocks = nodes.Select(n => (IL.Block)n.UserData!).ToArray();
                 function.Fallback = "dispatcher: irreducible ILSpy block container";
                 function.FallbackOffset = first.StartILOffset;
                 for (int i = 0; i < blocks.Length; i++) targets.Add(blocks[i], new Resume(label, state, i));
@@ -130,7 +130,7 @@ internal sealed partial class ILAstTranslation
         // initializes the loop, the other restores a suspended awaiter.
         // Route both to a single lexical loop, with a boolean controlling
         // whether GetResult runs on its first iteration.
-        private Flow? TryResumeLoop(IL.BlockContainer container)
+        private Flow? TryResumeLoop(IL.BlockContainer container, IL.Block[]? region = null)
         {
             if (container.Kind is not (IL.ContainerKind.Switch or IL.ContainerKind.Normal) ||
                 container.Blocks.Count < 3 || container.EntryPoint.IncomingEdgeCount != 1 ||
@@ -165,6 +165,12 @@ internal sealed partial class ILAstTranslation
                         after.Descendants.OfType<IL.Branch>().Any(b => b.TargetContainer == container)) ||
                     after == null && test.Instructions.LastOrDefault() is not (IL.Leave or IL.Branch) ||
                     !IsSuspensionTest(container, test, resume, after)))
+                    continue;
+
+                // 普通区域中的短路分支可能在 GetResult 后单独合流。按可达块的职责验证覆盖，
+                // 不用固定块数判定循环。遇到另一个未解释的入口或环时，仍由原区域保留全部边。
+                if (region != null && region.Any(block => block != container.EntryPoint && block != test &&
+                        block != resume && block != join && block != after))
                     continue;
 
                 var ready = new ILVariable(VariableKind.Merge, StackType.Int32);

@@ -1,16 +1,23 @@
 using System.Threading;
 
-/// <summary>32 位计数越过符号位，64 位计数保持在 JS 安全整数区间。字段与切片共用原子读写契约。</summary>
+/// <summary>32 位计数越过符号位，64 位从 binary64 无法表示的奇数开始。字段与切片共用原子读写契约。</summary>
 [SharpJs.Web.Chunk("atomics.js")]
 public static class AtomicProbe
 {
-    private const long Start = 1L << 33;
+    private const long Start = (1L << 54) + 1;
     private const uint Middle = 1U << 31;
 
-    private sealed class Counters
+    private abstract class BaseCounters
     {
         internal long Signed = Start;
+    }
+
+    private sealed class Counters : BaseCounters
+    {
         internal ulong Unsigned = Start;
+        internal long Sentinel = 0x7ff9_0000_ffff_ffffL;
+        internal decimal Price = 12345678901234567890.1200m;
+        internal Int128 Extra = ((Int128)1 << 111) + Start;
         internal uint Narrow = Middle - 1;
         internal long[] Totals = [-Start, Start];
         internal ulong[] Counts = [1, Start];
@@ -43,6 +50,12 @@ public static class AtomicProbe
 
         internal void Publish()
         {
+            if (Sentinel != 0x7ff9_0000_ffff_ffffL || Extra != ((Int128)1 << 111) + Start) return;
+            if (Interlocked.CompareExchange(ref Sentinel, long.MaxValue, Sentinel) != 0x7ff9_0000_ffff_ffffL ||
+                Interlocked.Increment(ref Sentinel) != long.MinValue ||
+                Interlocked.Exchange(ref Sentinel, 0x7ffa_0000_ffff_ffffL) != long.MinValue) return;
+            if (Price != 12345678901234567890.1200m || decimal.GetBits(Price)[3] != (4 << 16)) return;
+            Price += 0.0001m;
             Volatile.Write(ref Small, (sbyte)-128);
             Volatile.Write(ref Octet, (byte)255);
             Volatile.Write(ref SignedShort, (short)-32768);
@@ -55,12 +68,24 @@ public static class AtomicProbe
             Volatile.Write(ref Ready, true);
         }
 
-        internal bool Published() => Volatile.Read(ref Ready) &&
+        internal bool Published() => Volatile.Read(ref Ready) && Sentinel == 0x7ffa_0000_ffff_ffffL &&
+            Price == 12345678901234567890.1201m &&
             Volatile.Read(ref Small) == -128 && Volatile.Read(ref Octet) == 255 &&
             Volatile.Read(ref SignedShort) == -32768 && Volatile.Read(ref UnsignedShort) == 65535 &&
             Volatile.Read(ref Offset) == -42 && Volatile.Read(ref Length) == 42 &&
             Singles[0] == 0.5f && 1.0f / Volatile.Read(ref Singles[1]) == float.NegativeInfinity &&
             Doubles[0] == 1.5 && Volatile.Read(ref Doubles[1]) == 3.1;
+    }
+
+    // JS 可以传入显式共享区的单元素视图。只有取址的元素共享，返回值仍为独立的 int。
+    public static int Increment(int[] cells) => Interlocked.Increment(ref cells[0]);
+
+    public static decimal Price(decimal value) => value + 0.0001m;
+
+    public static decimal?[][] Prices(decimal value)
+    {
+        decimal?[] row = [value, null, value + 0.0001m];
+        return [row, row];
     }
 
     // 安装线程宿主前也能按同一套数值约定更新局部地址。
@@ -72,6 +97,8 @@ public static class AtomicProbe
         if (Volatile.Read(ref n) != Start) return -2;
         uint small = uint.MaxValue;
         if (Interlocked.Increment(ref small) != 0 || Interlocked.Decrement(ref small) != uint.MaxValue) return -3;
+        int[] local = [int.MaxValue];
+        if (Increment(local) != int.MinValue || local[0] != int.MinValue) return -4;
         return Interlocked.Increment(ref n);
     }
 

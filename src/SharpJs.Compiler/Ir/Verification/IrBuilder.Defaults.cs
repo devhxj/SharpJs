@@ -11,6 +11,17 @@ public static partial class IrBuilder
     private static bool LowerInitObj(ref LowerContext ctx, IlInstruction insn)
     {
         var typeInfo = OperandType(ref ctx, insn);
+        // 原生 initobj 直接清零整个布局（包括填充），不构造 JS 实例或调用 ref.set。
+        if (ctx.Stack[^1].Type == StackType.NativeInt)
+        {
+            if (ctx.Session.Storage(typeInfo) is not { Size: var size })
+                return ctx.Error(DiagnosticIds.UnsupportedIL, $"无法按原生地址初始化 {typeInfo.Display}。");
+            var pointer = ctx.Pop();
+            var zero = LiteralArgument(ref ctx, 0);
+            var count = LiteralArgument(ref ctx, size);
+            ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryBlockInit, [pointer, zero, count]));
+            return true;
+        }
         var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, typeInfo);
         if (plan.Factory != null || plan.Operation != null || plan.Error != null ||
             NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) ||
@@ -74,7 +85,8 @@ public static partial class IrBuilder
         {
             object? zero = MarshallingTable.Storage(type, ctx.Formatter).Kind switch
             {
-                ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => 0L,
+                ValueKind.Int64 or ValueKind.UInt64 => 0L,
+                ValueKind.NativeInt or ValueKind.NativeUInt => 0,
                 ValueKind.Boolean => false,
                 ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => 0,
                 _ => null,

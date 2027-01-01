@@ -10,35 +10,51 @@ public static partial class JsEmitter
 {
     private sealed partial class EmissionSession
     {
-        /// <summary>仅在可达的线程调度请求时登记应用布局。BCL 布局带有执行环境私有状态，由各自的模块管理。</summary>
+        /// <summary>仅在线程调度可达时登记应用布局。自举类只登记显式允许跨环境共享的实例原型。</summary>
         private void PrepareWorkerModules(List<ModuleEmitPlan> plans, List<InternalTypePlan> types,
             Dictionary<string, ModuleEmitPlan> byPath)
         {
             requirements.WorkerModules.Clear();
+            // 普通 bigint 还承载 Int128 和 BigInteger。只有声明为固定 64 位的槽可按原始字操作，
+            // 不能从初始值或 JS 的 typeof 推断宽度。枚举在这里沿用已解析的底层存储。
+            bool Wide(Metadata.TypeInfo type) =>
+                MarshallingTable.Storage(type, formatter).Kind is ValueKind.Int64 or ValueKind.UInt64;
+            var layouts = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
+
+            IEnumerable<Expression> WideFields(InternalTypePlan item)
+            {
+                // 对象发布时只查最派生的原型，继承字段也需要声明。布局键已按声明类消歧。
+                for (InternalTypePlan? current = item; current != null;
+                    current = current.BaseKey is { } key ? layouts.GetValueOrDefault(key) : null)
+                    foreach (var field in current.InstanceFields)
+                        if (Wide(field.Type)) yield return Literal(field.JsName);
+            }
             foreach (var plan in plans.Where(p => p.IsEntry))
             {
                 var worker = plan.Imports.PrepareWorker();
                 var fields = plan.Fields.Where(f => Shared(f.Assembly, f.Handle)).ToArray();
-                if (fields.Length != 0) worker.ModuleFields(plan.Imports, fields);
+                if (fields.Length != 0) worker.ModuleFields(plan.Imports, fields, Wide);
                 if (plan.Initializers.Count != 0) plan.Imports.UseHelper(RuntimeOp.WorkerInitialize);
             }
             foreach (var item in types)
             {
-                if (bindings.IsProducer(item.Type.Assembly) || FrameworkAssembly.IsFramework(item.Type.Assembly) ||
-                    !catalog.TypeOwners.TryGetValue(item.Key, out var owner)) continue;
+                var image = item.Type.Assembly;
+                if (FrameworkAssembly.IsFramework(image) || !catalog.TypeOwners.TryGetValue(item.Key, out var owner)) continue;
+                bool producer = bindings.IsProducer(image);
+                if (producer && !bindings.ImplementsBuiltIn<IWorkerShared>(image, item.Type.Handle)) continue;
                 var imports = byPath[owner.Module].Imports;
                 var worker = imports.PrepareWorker();
                 var type = new Identifier(owner.Name);
                 if (item.RegistersInstances)
                     worker.Types.Add(WorkerPlan.Row(Literal(item.Tags[0]), Member(type, "prototype"),
-                        item.IsStruct ? Member(type, "$copy") : Null()));
+                        item.IsStruct ? Member(type, "$copy") : Null(), WorkerPlan.Row([.. WideFields(item)]),
+                        ExprBoolean(item.ArrayValue)));
                 // Roslyn 的闭包和委托缓存保存本地函数。它们的实例可以发布，缓存槽始终属于当前 JS 环境。
-                var image = item.Type.Assembly;
-                if (HasAttribute(image, image.Metadata.GetTypeDefinition(item.Type.Handle).GetCustomAttributes(),
+                if (producer || HasAttribute(image, image.Metadata.GetTypeDefinition(item.Type.Handle).GetCustomAttributes(),
                     typeof(CompilerGeneratedAttribute))) continue;
                 var slots = item.StaticFields.Where(f => Shared(image, f.Handle)).Select(f =>
                     WorkerPlan.Row(Literal(f.JsName), Literal(item.Initializer == Initialization.OnAccess
-                        ? InitializedStorage(f.JsName) : f.JsName))).ToArray();
+                        ? InitializedStorage(f.JsName) : f.JsName), ExprBoolean(Wide(f.Type)))).ToArray();
                 if (slots.Length != 0) worker.Storage(item.Key, type, slots);
                 if (item.Initializer == Initialization.None) continue;
                 item.SharedInitializer = true;
@@ -145,14 +161,15 @@ public static partial class JsEmitter
             statics.Add(Row(Literal(key), owner, Row(slots)));
 
         /// <summary>共享槽保存 CIL 值。只给公开投影字段登记双向转换，使普通访问与原子地址使用相同的字段契约。</summary>
-        public void ModuleFields(ModuleScope imports, FieldPlan[] plans)
+        public void ModuleFields(ModuleScope imports, FieldPlan[] plans, Func<Metadata.TypeInfo, bool> wide)
         {
             container = new Identifier(imports.ReserveDeclaration("$fields"));
             fields.UnionWith(plans.Select(plan => plan.JsName));
             Storage("", container, [.. plans.Select(plan => plan.Marshal.StoresBoundaryValue
-                ? Row(Literal(plan.JsName), Literal(plan.JsName), imports.ProjectionCallback(plan.Marshal, inbound: true),
+                ? Row(Literal(plan.JsName), Literal(plan.JsName), ExprBoolean(wide(plan.Type)),
+                    imports.ProjectionCallback(plan.Marshal, inbound: true),
                     imports.ProjectionCallback(plan.Marshal, inbound: false))
-                : Row(Literal(plan.JsName), Literal(plan.JsName)))]);
+                : Row(Literal(plan.JsName), Literal(plan.JsName), ExprBoolean(wide(plan.Type))))]);
         }
 
         // 私有存储只需要一个数据属性。ESM 的公开 let 还要在本地写入和宿主同步点更新。

@@ -11,7 +11,7 @@ namespace SharpJs.Compiler.Tests.Translation.Syntax;
 
 /// <summary>每个语法样本独立编译一次，对照整个入口模块和同一份 IL 在 CoreCLR 上的结果。</summary>
 /// <remarks>
-/// 样本提供 Probe 的成员，Run(int) 返回可用 JSON 无损表示的标量或 Task&lt;int&gt;。
+/// 样本提供 Probe 的成员。64 位整数通过十进制文本无损传输，再由 JS 恢复 bigint。
 /// 两端均按输入顺序调用，保留调用间的静态状态。不同样本使用独立的加载上下文和模块目录。
 /// </remarks>
 public abstract partial class SyntaxTest : TranslationTest
@@ -34,9 +34,9 @@ public abstract partial class SyntaxTest : TranslationTest
         params (string Source, string Path, string Script)[] modules) =>
         CompareProgram(WrapMembers(members), Encoding.UTF8.GetString(expectedJs), inputs, "Probe", modules);
 
-    /// <summary>精度边界用例同时断言 CLR 结果和按 binary64 存储后可观察的结果。</summary>
-    protected static Task Check(string members, ReadOnlySpan<byte> expectedJs, NumberInputs numbers) =>
-        CompareProgram(WrapMembers(members), Encoding.UTF8.GetString(expectedJs), numbers.Inputs, "Probe", [], numbers.Expected);
+    /// <summary>边界样本可独立校验 CLR 的结果。JS 的对照值始终取自同一 CIL 的真实执行。</summary>
+    protected static Task Check(string members, ReadOnlySpan<byte> expectedJs, CheckedInputs numbers) =>
+        CompareProgram(WrapMembers(members), Encoding.UTF8.GetString(expectedJs), numbers.Inputs, "Probe", [], numbers.Verify);
 
     /// <summary>命名空间及文件级声明需要传入完整编译单元和入口类型的元数据名。</summary>
     /// <remarks>JS 基线以 UTF-8 字面量存入数据段，避免数千个模块耗尽程序集的用户字符串堆。</remarks>
@@ -44,7 +44,7 @@ public abstract partial class SyntaxTest : TranslationTest
         CompareProgram(source, Encoding.UTF8.GetString(expectedJs), inputs, entryType, []);
 
     private static async Task CompareProgram(string source, string expectedJs, int[] inputs, string entryType,
-        (string Source, string Path, string Script)[] modules, Func<int, object?, object?>? numberResult = null)
+        (string Source, string Path, string Script)[] modules, Action<int, object?>? verify = null)
     {
         Assert.NotEmpty(inputs);
         var dir = Directory.CreateTempSubdirectory("sharpjs-syntax-");
@@ -68,11 +68,11 @@ public abstract partial class SyntaxTest : TranslationTest
                 async () =>
                 {
                     var expected = await RunManaged(path, entryType, inputs);
-                    if (numberResult != null)
+                    if (verify != null)
                         for (int i = 0; i < inputs.Length; i++)
                         {
                             Assert.Null(expected[i].Exception);
-                            expected[i] = expected[i] with { Value = numberResult(inputs[i], expected[i].Value) };
+                            verify(inputs[i], expected[i].Value);
                         }
                     await Execute(dir, result, $$"""
                         import { Run } from "./probe.js";
@@ -80,7 +80,7 @@ public abstract partial class SyntaxTest : TranslationTest
                         const inputs = {{JsonSerializer.Serialize(inputs)}};
                         const expected = {{JsonSerializer.Serialize(expected)}};
                         for (const [i, x] of inputs.entries()) {
-                            const { Value, Exception, Asynchronous } = expected[i];
+                            const { Value, Exception, Asynchronous, Wide } = expected[i];
                             const label = `Run(${x})`;
                             if (!Asynchronous && Exception !== null) {
                                 assert.throws(() => Run(x), { name: Exception }, label);
@@ -91,7 +91,7 @@ public abstract partial class SyntaxTest : TranslationTest
                             if (Exception !== null)
                                 await assert.rejects(result, { name: Exception }, label);
                             else
-                                assert.strictEqual(Asynchronous ? await result : result, Value, label);
+                                assert.strictEqual(Asynchronous ? await result : result, Wide ? BigInt(Value) : Value, label);
                         }
                         """);
                 });
@@ -99,7 +99,7 @@ public abstract partial class SyntaxTest : TranslationTest
         finally { dir.Delete(true); }
     }
 
-    private sealed record Outcome(object? Value, string? Exception, bool Asynchronous = false);
+    private sealed record Outcome(object? Value, string? Exception, bool Asynchronous = false, bool Wide = false);
 
     private static async Task<Outcome[]> RunManaged(string path, string entryType, int[] inputs)
     {
@@ -128,7 +128,9 @@ public abstract partial class SyntaxTest : TranslationTest
                     continue;
                 }
                 // await 数值也能成功，统一等待会掩盖同步方法返回 Promise 以及异步方法同步抛错。
-                if (value is not Task<int> task) results[i] = new(value, null);
+                if (value is long or ulong or Int128 or UInt128)
+                    results[i] = new(((IFormattable)value).ToString(null, System.Globalization.CultureInfo.InvariantCulture), null, Wide: true);
+                else if (value is not Task<int> task) results[i] = new(value, null);
                 else
                 {
                     try { results[i] = new(await task, null, true); }

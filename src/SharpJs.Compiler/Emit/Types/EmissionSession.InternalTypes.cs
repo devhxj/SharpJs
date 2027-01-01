@@ -22,8 +22,10 @@ public static partial class JsEmitter
             bool IsStruct, bool PreciseInitialization, List<string> Tags, ModuleScope Imports,
             List<BridgePlan> Bridges, List<InternalFieldPlan> InstanceFields, List<InternalFieldPlan> StaticFields)
         {
-            public string Name { get; } = TypePlan.InternalTypeJsName(Type.Assembly, Type.Handle);
+            // 首选名在模块归属确定后才可消歧。所有引用在此之前仅持有 Key。
+            public string Name { get; set; } = TypePlan.InternalTypeJsName(Type.Assembly, Type.Handle);
             public bool Exported { get; set; }
+            public bool ArrayValue { get; init; }
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
             public Initialization Initializer { get; private set; }
@@ -46,7 +48,7 @@ public static partial class JsEmitter
             /// <summary>合成成员没有对应的调用指令。类方法确定后，在依赖闭包收敛前登记它们的操作。</summary>
             public void PlanGeneratedMembers(ReachabilityResult graph)
             {
-                if (RegistersInstances)
+                if (RegistersInstances && !ArrayValue)
                 {
                     // 单一构造器的参数可能与合成的登记调用处于同一作用域。
                     // 在分配导入别名前登记这次使用，避免形参遮蔽运行时函数。
@@ -111,7 +113,10 @@ public static partial class JsEmitter
 
                 var preciseInitialization = TypeFacts.HasPreciseInitializer(metadata, def);
                 var item = new InternalTypePlan(type, typeKey, baseKey, hasLayout, isStruct, preciseInitialization,
-                    typeTags, moduleImports, PlanBridges(bridges[typeKey], moduleImports), instanceFields, staticFields);
+                    typeTags, moduleImports, PlanBridges(bridges[typeKey], moduleImports), instanceFields, staticFields)
+                {
+                    ArrayValue = bindings.ImplementsBuiltIn<IArrayValue>(asm, type.Handle)
+                };
                 result.Add(item);
                 if (baseKey != null) moduleImports.ReferencedTypes.Add(baseKey);
                 var typeInstKey = typeInst.Key;
@@ -214,11 +219,17 @@ public static partial class JsEmitter
                 if (item.RegistersInstances)
                 {
                     var body = constructorBody = new List<Statement>();
-                    if (item.BaseKey != null)
+                    if (item.ArrayValue)
+                    {
+                        // ArraySpeciesCreate 默认按结果长度调用派生构造器。固定布局的值只允许自身工厂构造。
+                        members.Add(new Acornima.Ast.PropertyDefinition(Member(Global("Symbol"), "species"), Global("Array"),
+                            computed: true, isStatic: true, NodeList.Empty<Decorator>()));
+                    }
+                    if (item.BaseKey != null || item.ArrayValue)
                         body.Add(new NonSpecialExpressionStatement(Invoke(new Super())));
                 }
                 // 原生构造器本身不能证明 this 不逃逸。只有全部使用点均在本地时才可省略登记。
-                if (constructorBody != null && !instances.LocalOnly(item.Key))
+                if (constructorBody != null && !item.ArrayValue && !instances.LocalOnly(item.Key))
                 {
                     var tags = new ArrayExpression(NodeList.From<Expression?>(
                         typeTags.Select(static t => (Expression?)Literal(t)).ToArray()));
@@ -302,7 +313,8 @@ public static partial class JsEmitter
                     members.Insert(0, MethodOf("constructor", constructorParameters, BodyOf(constructorBody),
                         isStatic: false, PropertyKind.Constructor));
                 AddBridges(members, item.Key, item.Bridges, moduleImports);
-                var declaration = ClassOf(jsClass, item.BaseKey == null ? null : moduleImports.TypeName(item.BaseKey), members);
+                var parent = item.ArrayValue ? nameof(Array) : item.BaseKey == null ? null : moduleImports.TypeName(item.BaseKey);
+                var declaration = ClassOf(jsClass, parent, members);
                 typeStatements.Add(item.Exported ? ExportDeclaration(declaration) : declaration);
                 if (item.RegisterDynamicType)
                 {

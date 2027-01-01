@@ -6,7 +6,7 @@ namespace SharpJs.BCL;
 internal static partial class StringModule
 {
     // Trim、IsNullOrWhiteSpace 和 Split 共用 CLR 的空白集合。
-    private static bool IsWhite(int code)
+    internal static bool IsWhite(int code)
         => code == ' ' || code == '\t' || code == '\n' || code == '\v' || code == '\f' || code == '\r' || code == 0xA0 ||
            code == 0x1680 || (code >= 0x2000 && code <= 0x200A) || code == 0x2028 || code == 0x2029 ||
            code == 0x202F || code == 0x205F || code == 0x3000 || code == 0x85;

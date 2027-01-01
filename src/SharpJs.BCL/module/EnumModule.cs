@@ -5,8 +5,39 @@ namespace SharpJs.BCL;
 
 /// <summary>枚举标记、装箱及名称表格式化。</summary>
 [SharpJs.Web.Chunk("bcl/EnumModule.js")]
-internal static class EnumModule
+internal static partial class EnumModule
 {
+    /// <summary>只匹配声明的常量，不把未命名的 Flags 组合当作成员。</summary>
+    [Jazor(Op.Import, "generic<1> bool System.Enum::IsDefined(T)",
+        Context = ImportContext.GenericEnum, DifferentialCase = "EnumParsing.Defined")]
+    public static bool Defined(object value, object map)
+    {
+        var bits = BigInt.AsUintN(JsRuntime.GetInt32(map, "width"), JsRuntime.ToBigInt(value));
+        var values = JsRuntime.EnumValues(map);
+        for (int i = 0; i < values.Length; i++)
+            if (bits == values[i]) return true;
+        return false;
+    }
+
+    /// <summary>比较相同枚举的两个箱。8/16 位基元返回差值，更宽的底层整数仅返回符号。</summary>
+    [Jazor(Op.Import, "instance int32 System.Enum::CompareTo(object)", DifferentialCase = "EnumParsing.Compare")]
+    public static int Compare(object? receiver, object? other)
+    {
+        var box = RuntimeModule.EnsureNotNull(receiver);
+        if (other == null) return 1;
+        var type = MetadataModule.Read(box);
+        if (!RuntimeModule.IsBoxOf(other, type.TypeName))
+            throw new ArgumentException("Object must be the same enum type.");
+        var map = type.EnumMap!;
+        int width = JsRuntime.GetInt32(map, "width");
+        bool unsigned = JsRuntime.GetBoolean(map, "unsigned");
+        var a = JsRuntime.ToBigInt(RuntimeModule.ReadBox(box));
+        var b = JsRuntime.ToBigInt(RuntimeModule.ReadBox(other));
+        a = unsigned ? BigInt.AsUintN(width, a) : BigInt.AsIntN(width, a);
+        b = unsigned ? BigInt.AsUintN(width, b) : BigInt.AsIntN(width, b);
+        return width < 32 ? (int)JsRuntime.ToNumber(a - b) : a < b ? -1 : a > b ? 1 : 0;
+    }
+
     /// <summary>两个箱必须来自同一个枚举定义。JS 的按位操作本身无法区分同值枚举。</summary>
     [Jazor(Op.Import, "instance bool System.Enum::HasFlag(System.Enum)", DifferentialCase = "language:enums/EnumFlags.cs")]
     public static bool EnumHasFlag(object? receiver, object? flag)

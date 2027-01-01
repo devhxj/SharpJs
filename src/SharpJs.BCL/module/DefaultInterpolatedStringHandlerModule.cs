@@ -42,6 +42,10 @@ internal static class DefaultInterpolatedStringHandlerModule
     }
 
     private static void AppendAligned(object? receiver, string text, int alignment)
+        => AppendLiteral(receiver, Align(text, alignment));
+
+    /// <summary>复合格式和插值的列宽均以 UTF-16 码元计数，正数右对齐，负数左对齐。</summary>
+    internal static string Align(string text, int alignment)
     {
         int width = alignment < 0 ? -alignment : alignment;
         int length = JsRuntime.StringLength(text);
@@ -50,7 +54,7 @@ internal static class DefaultInterpolatedStringHandlerModule
             string spaces = JsRuntime.Spaces(width - length);
             text = alignment < 0 ? JsRuntime.Concat2(text, spaces) : JsRuntime.Concat2(spaces, text);
         }
-        AppendLiteral(receiver, text);
+        return text;
     }
 
     /// <summary>无托管接口槽的装箱值与插值使用同一套格式规则。用户实现由虚分派优先调用。</summary>
@@ -72,7 +76,7 @@ internal static class DefaultInterpolatedStringHandlerModule
         if (layout.EnumMap is { } map) return EnumModule.Format(item, map, format);
         if (format is not null && JsRuntime.StringLength(format) > 0)
         {
-            if (NumericModule.IntegerWidth(tag) != 0) return NumericModule.FormatInteger(item, format, tag);
+            if (NumericModule.IntegerTextWidth(tag) != 0) return NumericModule.FormatInteger(item, format, tag);
             if (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single"))
                 return NumericModule.FormatNumber(item, format, tag);
         }

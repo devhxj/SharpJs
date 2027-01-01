@@ -10,13 +10,14 @@ var pool = SharedProbe.Pool();
 if (SharedProbe.RecursivePool() != 42) throw new InvalidOperationException("CoreCLR nested ThreadPool probe failed");
 if (shared != 3043 || pool != 357) throw new InvalidOperationException($"CoreCLR shared={shared}, pool={pool}");
 var statics = StaticProbe.Run();
+if (EventProbe.Run() != 29) throw new InvalidOperationException("CoreCLR event probe failed");
 if (statics != 1002) throw new InvalidOperationException($"CoreCLR static fields={statics}");
 if (!StaticProbe.UpdateMask() || StaticPeer.ExchangeMask() != 0x8000_0000u ||
     StaticPeer.ReadMask() != uint.MaxValue || StaticPeer.IncrementMask() != 0u)
     throw new InvalidOperationException("CoreCLR atomic exports failed");
 var local = AtomicProbe.Local();
 var wide = AtomicProbe.Run();
-if (local != 8_589_934_593L || wide != 8_589_936_591L)
+if (local != (1L << 54) + 2 || wide != (1L << 54) + 2000)
     throw new InvalidOperationException($"CoreCLR atomic local={local}, shared={wide}");
 var reference = $"{value},{shared},{pool},{statics},{local},{wide}";
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "reference.txt"), reference);

@@ -178,9 +178,8 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
         BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul or IrBinaryOp.And or IrBinaryOp.Or
             or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn or IrBinaryOp.Ceq
             or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn } => InstructionFlags.None,
-        BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I1 or IrConvKind.U1 or
-            IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 or IrConvKind.I8 or IrConvKind.U8 or
-            IrConvKind.R4 or IrConvKind.R8 or IrConvKind.RUn } => InstructionFlags.None,
+        // i4 到原生整数的扩展也不会抛出。转换本身只需排除受检指令，输入的异常仍由 Children 保留。
+        BoundConv { SourceType: StackType.Int32 } c when !NumericConversion.For(c.Kind).Overflow => InstructionFlags.None,
         BoundBinary or BoundConv => InstructionFlags.MayThrow,
         BoundSuspend => InstructionFlags.SideEffect | InstructionFlags.ControlFlow | InstructionFlags.MayThrow |
             InstructionFlags.MayReadLocals | InstructionFlags.MayWriteLocals,

@@ -18,7 +18,7 @@ internal static partial class JsTypeFamilies
         Share(typeof(WeakReference), typeof(WeakReference<>));
         Share(typeof(ValueTask), typeof(ValueTask<>));
         Share(typeof(ReadOnlySpan<>), typeof(Span<>));
-        Share(typeof(long), typeof(nint), typeof(nuint));
+        Share(typeof(int), typeof(nint), typeof(nuint));
         return types.AsReadOnly();
 
         void Share(Type original, params ReadOnlySpan<Type> equivalents)

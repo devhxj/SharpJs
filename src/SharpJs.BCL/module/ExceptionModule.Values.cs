@@ -5,11 +5,15 @@ namespace SharpJs.BCL;
 
 internal static partial class ExceptionModule
 {
-    // 这两个构造器的实参是附加数据。Message 在读取时才格式化，尤其是未匹配值的
+    // 这些构造器的实参是附加数据。Message 在读取时才格式化，尤其是未匹配值的
     // ToString() 可以观察到抛出异常之后的修改，甚至再次抛出异常。
     [Jazor(Op.Import, "instance void System.ObjectDisposedException::.ctor(string)",
         DifferentialCase = "ExceptionValues.Disposed")]
-    public static Error Disposed(string? name)
+    public static Error Disposed(string? name) => Disposed(name, null);
+
+    [Jazor(Op.Import, "instance void System.ObjectDisposedException::.ctor(string, string)",
+        DifferentialCase = "FrameworkMessages.Read")]
+    public static Error Disposed(string? name, string? message)
     {
         var types = new SharpJs.Web.Array<string>();
         types.Push("System.ObjectDisposedException");
@@ -17,7 +21,7 @@ internal static partial class ExceptionModule
         types.Push("System.SystemException");
         types.Push("System.Exception");
         types.Push("System.Object");
-        var error = CreateException(types, "Cannot access a disposed object.", null, null);
+        var error = CreateException(types, message ?? "Cannot access a disposed object.", null, null);
         JsRuntime.Set(error, "objectName", name ?? "");
         return error;
     }
@@ -25,6 +29,19 @@ internal static partial class ExceptionModule
     [Jazor(Op.Import, "instance string System.ObjectDisposedException::get_ObjectName()",
         DifferentialCase = "ExceptionValues.Disposed")]
     public static string ObjectName(Error error) => JsRuntime.ObjectText(JsRuntime.Get(error, "objectName"));
+
+    [Jazor(Op.Import, "instance void System.ArgumentOutOfRangeException::.ctor(string, object, string)",
+        DifferentialCase = "FrameworkMessages.Read")]
+    public static object OutOfRange(string? name, object? value, string? message)
+    {
+        var error = new ArgumentOutOfRangeException(name, message);
+        JsRuntime.Set(error, "actualValue", value);
+        return error;
+    }
+
+    [Jazor(Op.Import, "instance object System.ArgumentOutOfRangeException::get_ActualValue()",
+        DifferentialCase = "FrameworkMessages.Read")]
+    public static object? ActualValue(object? error) => JsRuntime.Get(RuntimeModule.EnsureNotNull(error), "actualValue") ?? null;
 
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.SwitchExpressionException::.ctor(object)",
         DifferentialCase = "ExceptionValues.Unmatched")]

@@ -75,6 +75,23 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     continue;
                 }
                 Fold(child);
+                if (child is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
+                        Kind: IrConvKind.I8 or IrConvKind.U8 } } && IntegerWidth.Constant(child) is { } bits)
+                {
+                    // CIL 常用 ldc.i4.m1 + conv.u8 表示 4294967295L，先按扩展方式解释再构造 i8 常量。
+                    parent.Children[i] = new Instruction(new BoundLoadConst(StackType.Int64, bits),
+                        StackType.Int64, [], child.Origin);
+                    function.Rewrites++;
+                    continue;
+                }
+                if (child is Instruction { Operation: BoundConv { SourceType: StackType.Int64 or StackType.NativeInt } conversion,
+                    Children: [var wide] } && IntegerWidth.Narrow(conversion, wide, child) is { } projected)
+                {
+                    child = parent.Children[i] = projected;
+                    function.Rewrites++;
+                    // 截去高位后，子表达式可能出现新的 0、1 或相邻常量。
+                    Fold(child);
+                }
                 if (child is Instruction { Operation: BoundUnary { Type: StackType.Int32,
                     Op: IrUnaryOp.Neg or IrUnaryOp.Not } unary, Children: [Instruction { Operation:
                         BoundLoadConst { Value: int operand } }] })
@@ -92,7 +109,7 @@ internal sealed class Int32Folding(StructuredMethodIr function) : LexicalFlowVis
                     parent.Children[i] = Signed(left, child);
                 else if (operation.Op == IrBinaryOp.Mul && right == 1)
                     parent.Children[i] = Signed(left, child);
-                else if (operation.Op == IrBinaryOp.Mul && right == 0 && SemanticHelper.IsPure(left.Flags))
+                else if (operation.Op is IrBinaryOp.Mul or IrBinaryOp.And && right == 0 && SemanticHelper.IsPure(left.Flags))
                     parent.Children[i] = Literal(0, child);
                 else if (operation.Op is IrBinaryOp.Add or IrBinaryOp.Sub &&
                     left is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add or IrBinaryOp.Sub } inner,

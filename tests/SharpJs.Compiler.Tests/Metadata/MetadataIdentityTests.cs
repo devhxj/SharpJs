@@ -11,6 +11,10 @@ public sealed class MetadataIdentityTests
 {
     [Theory]
     [InlineData("System.Private.CoreLib", true)]
+    [InlineData("System.Private.Uri", false)]
+    [InlineData("System.Private.Xml", false)]
+    [InlineData("System.Private.Xml.Linq", false)]
+    [InlineData("System.Private.DataContractSerialization", false)]
     [InlineData("System.Runtime", true)]
     [InlineData("mscorlib", true)]
     [InlineData("netstandard", true)]
@@ -22,7 +26,7 @@ public sealed class MetadataIdentityTests
     [InlineData("System.Runtime.Extensions", false)]
     [InlineData("System.Threading", false)]
     [InlineData("System.Core", false)]
-    public void OnlySignedReferencePackEntriesHaveFrameworkSemantics(string name, bool core)
+    public void OnlySignedFrameworkManifestEntriesHaveFrameworkSemantics(string name, bool core)
     {
         using var fixture = new MetadataFixture();
         TypeReferenceHandle reference = default;

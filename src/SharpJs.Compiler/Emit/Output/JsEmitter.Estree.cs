@@ -22,8 +22,8 @@ public static partial class JsEmitter
         sbyte or byte or short or ushort => Integer(Convert.ToInt32(value, CultureInfo.InvariantCulture)),
         int i => Integer(i),
         uint u => FloatingPoint(u),
-        long l => FloatingPoint(l),
-        ulong u => FloatingPoint(u),
+        long l => BigIntegerValue(l),
+        ulong u => BigIntegerValue(u),
         BigInteger n => BigIntegerValue(n),
         // ldc.r4 的常量已经舍入；先精确扩展再按 double 往返输出即可保留该值及负零。
         float f => FloatingPoint(f),
@@ -91,7 +91,7 @@ public static partial class JsEmitter
                 Invoke(Member(text, format.Alignment > 0 ? "padStart" : "padEnd"), Integer(Math.Abs(format.Alignment)));
         }
 
-        private static readonly Bindings.InlineTemplate WideBits = Bindings.InlineTemplate.Required(StringExpressions.IntegerBits, 1);
+        private static readonly Bindings.InlineTemplate NativeBits = Bindings.InlineTemplate.Required(StringExpressions.NativeBits, 1);
 
         // 非十进制输出按原存储位宽截取补码。十进制只对绝对值补零，符号和外层对齐都不计入精度。
         private Expression IntegerText(Ir.ILAst.ILInstruction value, Ir.ILAst.InterpolationFormat format, bool needsString)
@@ -101,7 +101,7 @@ public static partial class JsEmitter
             Expression number;
             if (width == 64)
             {
-                number = WideBits.Expand([Lower(value)]);
+                number = value.ResultType == StackType.Int64 ? Lower(value) : NativeBits.Expand([Lower(value)]);
                 if (unsigned || format.Radix != 10) number = BigIntMethod("asUintN", Integer(width), number);
             }
             else if (format.Radix != 10 && width < 32)

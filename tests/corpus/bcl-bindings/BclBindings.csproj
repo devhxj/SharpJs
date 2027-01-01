@@ -9,5 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/SharpJs.Web/SharpJs.Web.csproj" />
+    <EmbeddedResource Include="payload.txt" LogicalName="Tests.Payload.txt" />
+    <EmbeddedResource Include="empty.txt" LogicalName="__proto__" />
   </ItemGroup>
 </Project>

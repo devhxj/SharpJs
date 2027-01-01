@@ -3714,7 +3714,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const c = arg0.get().c;
             const n = EnsureNotNull(c).get_N();
             const value = (n ?? null) === null ? null : n - 1 | 0;
-            EnsureNotNull(c).set_N(value);
+            c.set_N(value);
             return value;
           }
           const value$ref = CreateReference(() => value, $v => {

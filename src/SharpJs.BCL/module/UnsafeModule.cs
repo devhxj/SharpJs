@@ -45,15 +45,18 @@ internal static partial class UnsafeModule
         return Bits.GetFloat32(0);
     }
 
-    /// <summary>读出 binary64 位模式并映射到 number，超过安全整数范围会舍入。</summary>
+    /// <summary>按 i8 位模式读出 binary64，保留完整尾数和符号位。</summary>
     [Jazor(Op.Import, "generic<2> int64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
         DifferentialCase = "MathOps.DoubleBits")]
     [Jazor(Op.Import, "generic<2> uint64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
         DifferentialCase = "MathOps.DoubleUnsignedBits")]
-    public static double DoubleBits(double value)
+    public static BigInt DoubleBits(double value) => Binary64Bits(value);
+
+    /// <summary>按相同端序读取整数与浮点数。</summary>
+    internal static BigInt Binary64Bits(double value)
     {
         Bits.SetFloat64(0, value);
-        return BigInt.ToNumber(Bits.GetBigInt64(0, false));
+        return Bits.GetBigInt64(0, false);
     }
 
     /// <summary>按 binary64 解释整数的低 64 位。</summary>
@@ -61,9 +64,9 @@ internal static partial class UnsafeModule
         DifferentialCase = "MathOps.DoubleFromBits")]
     [Jazor(Op.Import, "generic<2> float64 System.Runtime.CompilerServices.Unsafe::BitCast(uint64)",
         DifferentialCase = "MathOps.DoubleFromUnsignedBits")]
-    public static double DoubleFromBits(double value)
+    public static double DoubleFromBits(BigInt value)
     {
-        Bits.SetBigInt64(0, BigInt.From(value), false);
+        Bits.SetBigInt64(0, value, false);
         return Bits.GetFloat64(0);
     }
 }

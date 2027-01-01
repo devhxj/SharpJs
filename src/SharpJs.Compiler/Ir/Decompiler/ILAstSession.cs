@@ -45,6 +45,11 @@ internal sealed class ILAstSession : IDisposable
     internal int PipelineCount => pipelines.Count;
     internal ShapeProjection Shapes { get; }
     internal Emit.TypeMemberNames MemberNames { get; }
+
+    /// <summary>合成取址和原始 CIL 访问共用字段名分配及闭合存储布局。</summary>
+    internal BinaryStorage? Storage(TypeInfo type) => bindings == null ? null :
+        BinaryStorage.Describe(set, type.Owner ?? set.Main, new TypeNameFormatter(set), MemberNames, bindings, type);
+
     internal Emit.StructProjection Structs { get; }
     internal int ResolverOpenCount => resolver.OpenCount;
     internal int ResolverProbeCount => resolver.ProbeCount;
@@ -84,7 +89,7 @@ internal sealed class ILAstSession : IDisposable
     internal MethodInput BorrowInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst)
     {
         var input = BorrowInput(assembly, method);
-        if (inst.IsEmpty || !input.Sites.HasTypeTokens || input.Sites.Blocks.Count < 2) return input;
+        if (inst.IsEmpty || !input.Sites.RequiresClosedInput || input.Sites.Blocks.Count < 2) return input;
         var key = (assembly, method, inst);
         if (!closedInputs.TryGetValue(key, out var closed))
             closedInputs.Add(key, closed = ReadInput(assembly, method, inst));
@@ -108,7 +113,7 @@ internal sealed class ILAstSession : IDisposable
 
     private MethodInput ReadInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation? inst = null)
     {
-        var sites = new ILAstSites(set);
+        var sites = new ILAstSites(set, bindings);
         var tree = Read(assembly, method, sites: sites, instance: inst);
         // 读取失败时没有可靠的部分范围。原始解码仍可提供精确的坏令牌或截断位置。
         var body = new IlMethodBody(assembly, method, tree.CompletedStages.IsEmpty ? null : sites.Blocks);
@@ -157,7 +162,7 @@ internal sealed class ILAstSession : IDisposable
                 // Never alias type systems by simple name across image changes.
                 if (execution)
                     foreach (var existing in pipelines.Values)
-                        if ((pipeline = existing.ForReference(image, names)) != null) break;
+                        if ((pipeline = existing.ForReference(image, names, resolver)) != null) break;
                 pipeline ??= new ILAstPipeline(image, resolver, names, execution);
                 pipelines.Add(assembly, pipeline);
             }

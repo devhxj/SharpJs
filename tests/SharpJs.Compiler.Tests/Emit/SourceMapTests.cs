@@ -26,7 +26,7 @@ public sealed class SourceMapTests
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = Trace * 10 + 2", 26, 13)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield seed * 2 | 0", 60, 9)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "await 0", 61, 9)]
-    [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "async-cases.js", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 414, 13)]
+    [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "async-cases.js", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 437, 13)]
     [InlineData("greetings", "Greetings.dll", "features/greetings.js", "Greetings.cs", "Hello, ", 7, 49)]
     [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(12, check)", 680, 14)]
     [InlineData("ilspy-adoption", "ILSpyAdoption.dll", "ilspy-adoption.js", "ILSpyAdoption.cs", "DivideInt32(6, step)", 681, 14)]

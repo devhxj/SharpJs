@@ -163,6 +163,41 @@ public sealed class SessionReuseTests : TranslationTest
     }
 
     [Fact]
+    public void ReferencePipelineResolvesEnumsFromItsOwnDependencies()
+    {
+        using var fixture = new MetadataFixture();
+        var types = fixture.WriteAssembly("DomainTypes", _ => { });
+        var service = fixture.WriteAssembly("Service", _ => { });
+        var entry = fixture.WriteAssembly("Entry", _ => { });
+        EmitAssembly(types, "public enum Status : byte { Empty, Open, Closed }");
+        EmitAssembly(service, false, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(types)], """
+            public static class Service
+            {
+                public static int Read(int id) => (int)Lookup(id);
+                private static Status Lookup(int id) => id switch
+                {
+                    1 => Status.Open, 2 => Status.Closed, _ => Status.Empty
+                };
+            }
+            """);
+        EmitAssembly(entry, false, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(service)], """
+            [SharpJs.Web.Chunk("entry.js")]
+            public static class Entry { public static int Run(int id) => Service.Read(id); }
+            """);
+        using var set = AssemblySet.Open(entry, TestRuntime.SearchDirectories(entry));
+        using var session = new ILAstSession(set, execution: true);
+        Read(set, session, "Run");
+        var image = set.LoadFile(service);
+        var input = session.Read(image, Find(image, "Lookup"), cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Null(input.Failure);
+        Assert.Equal(ICSharpCode.Decompiler.TypeSystem.TypeKind.Enum, input.Function!.Method!.ReturnType.Kind);
+        Assert.DoesNotContain(input.Function.Descendants, node =>
+            node is ICSharpCode.Decompiler.IL.Conv { Kind: ICSharpCode.Decompiler.IL.ConversionKind.Invalid });
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+    }
+
+    [Fact]
     public void EachImageOwnsOnePipelineAndTypeSystem()
     {
         using var fixture = new MetadataFixture();

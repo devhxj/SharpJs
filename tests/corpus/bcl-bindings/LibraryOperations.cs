@@ -447,6 +447,22 @@ public static class LibraryNumbers
 [Chunk("vector-capabilities.js")]
 public static class VectorCapabilities
 {
+    public static int Conversion(int mode)
+    {
+        var values = Vector128.Create(1.5f, -2.75f, float.NaN, float.PositiveInfinity);
+        if (mode < 4) return Vector128.ConvertToInt32(values).GetElement(mode);
+        if (mode < 8) return Vector256.ConvertToInt32(Vector256.Create(Vector128.Create(-8f), values)).GetElement(mode);
+        if (mode < 10)
+        {
+            var packed = Vector128.Create((byte)15).WithElement(7, (byte)21);
+            var indices = Vector128.Create((byte)7).WithElement(2, (byte)16);
+            return Vector128.Shuffle(packed, indices).GetElement(mode - 7);
+        }
+        float[] data = new float[System.Numerics.Vector<float>.Count];
+        data[1] = mode == 10 ? -4.5f : float.NegativeInfinity;
+        return System.Numerics.Vector.ConvertToInt32(new System.Numerics.Vector<float>(data))[1];
+    }
+
     public static unsafe int Packed()
     {
         byte* data = stackalloc byte[34];

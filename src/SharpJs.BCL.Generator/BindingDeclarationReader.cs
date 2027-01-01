@@ -166,6 +166,7 @@ internal static partial class BindingDeclarationReader
         string key;
         string? target = null, declaredPath = null;
         RuntimeOp? operation = null;
+        bool metadataQuery = false;
         // 同一 extern 既可在 BCL 中直接调用，也可由 CIL 操作索引。模板无须额外的 JS 导出。
         if (op == Op.Inline && attr.Arguments is [_, int inlineCode, _])
         {
@@ -181,9 +182,24 @@ internal static partial class BindingDeclarationReader
         if (op == Op.Compile || attr.Arguments is [_, int, _])
         {
             if (op is not (Op.Import or Op.Compile) || attr.Arguments is not [_, int id, var signature] || !Enum.IsDefined((RuntimeOp)id) ||
-                !method.Attributes.HasFlag(MethodAttributes.Static) || !assembly.HasManagedBody(method))
+                !method.Attributes.HasFlag(MethodAttributes.Static))
                 throw new InvalidDataException($"Invalid {op} binding in {assemblyName} at {token:X8}.");
             operation = (RuntimeOp)id;
+            // 纯元数据查询在验证阶段已得到结果。它没有可供发射器调用的自举方法体。
+            metadataQuery = operation == RuntimeOp.ContainsManagedReferences;
+            if (metadataQuery)
+            {
+                var query = method.DecodeSignature(formatter, Instantiation.Empty);
+                if (op != Op.Compile || method.RelativeVirtualAddress != 0 || query.GenericParameterCount != 0 ||
+                    query.ParameterTypes.Length != 0 ||
+                    query.ReturnType != PrimitiveSignature.Decode(PrimitiveTypeCode.Boolean) ||
+                    signature is not string memberKey || !SignatureTemplate.TryParse(memberKey, true, out var declared) ||
+                    declared.IsInstance || declared.GenericArity != 1 || declared.Parameters.Length != 0 ||
+                    declared.ReturnType is not { Base: "bool", Suffix.Length: 0 })
+                    throw new InvalidDataException($"Invalid closed type query at {token:X8}.");
+            }
+            else if (!assembly.HasManagedBody(method))
+                throw new InvalidDataException($"Invalid {op} binding in {assemblyName} at {token:X8}.");
             if (signature == null)
             {
                 if (op != Op.Import || attr.Named.Count != 0)
@@ -250,7 +266,7 @@ internal static partial class BindingDeclarationReader
             optimizations.Exclusions.Add(new(key, scope, note));
             return;
         }
-        if (operation is { } idKey)
+        if (operation is { } idKey && !metadataQuery)
             result.RegisterOperation(idKey, module.Export(method, token));
         if (operation is { } runtime && defaultType != null)
         {

@@ -314,6 +314,11 @@ public sealed class BootstrapModuleTests : TranslationTest
                         SignatureTemplate.TryParse(row.Signature, true, out var direct) &&
                         !direct.IsInstance && direct.Parameters.Length == 1,
                     RuntimeOp.ObjectString => row.RawStack,
+                    RuntimeOp.ContainsManagedReferences =>
+                        SignatureTemplate.TryParse(row.Signature, true, out var query) &&
+                        !query.IsInstance && query.GenericArity == 1 && query.Parameters.Length == 0 &&
+                        query.ReturnType is { Base: "bool", Suffix.Length: 0 } && row.Implementation == null &&
+                        !bindings.Operations.ContainsKey(RuntimeOp.ContainsManagedReferences),
                     _ => false
                 }, row.Signature);
                 Assert.Null(entry.SelfHosted);
@@ -440,12 +445,12 @@ public sealed class BootstrapModuleTests : TranslationTest
         {
             await Execute(directory, result, """
                 import { Element, Format } from "./consumer.js";
-                const values = [{v: 123n, s: 2, $isRef: true, get() { throw new Error("unmarked object dereferenced"); }}];
+                const values = [Object.assign([123, 0, 0, 2 << 16], { $isRef: true, get() { throw new Error("unmarked object dereferenced"); } })];
                 const ref = Element(values, 0);
                 if (Object.hasOwn(ref, "$isRef") || ref.get() !== values[0]) throw new Error("bad element reference");
                 if (Format(values[0]) !== "1.23") throw new Error("bad decimal object");
-                ref.set({v: -7n, s: 3});
-                if (values[0].v !== -7n || Format(ref) !== "-0.007") throw new Error("bad write through reference");
+                ref.set([7, 0, 0, 0x80030000 | 0]);
+                if (values[0][0] !== 7 || Format(ref) !== "-0.007") throw new Error("bad write through reference");
                 """);
         }
         finally { directory.Delete(true); }

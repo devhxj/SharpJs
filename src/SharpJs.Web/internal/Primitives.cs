@@ -3,10 +3,11 @@ namespace SharpJs.Web;
 // Overloads used by the CIL runtime. Keep these separate from the synchronized projections.
 public abstract partial class BigInt
 {
-    [Snippet("BigInt.asIntN(64, __arg1)")]
+    // 宿主边界已按声明恢复 uint/ulong 的无符号值。long 和 ulong 都已经是 bigint。
+    [Snippet("__arg1")]
     public static extern implicit operator BigInt(long value);
 
-    [Snippet("BigInt.asUintN(64, __arg1)")]
+    [Snippet("__arg1")]
     public static extern implicit operator BigInt(ulong value);
 
     public static extern BigInt Int64Min
@@ -36,13 +37,13 @@ public abstract partial class BigInt
     [Snippet("BigInt(__arg1)")]
     public static extern BigInt From(int value);
 
-    [Snippet("BigInt(__arg1)")]
+    [Snippet("__arg1")]
     public static extern BigInt From(long value);
 
     [Snippet("BigInt(__arg1)")]
     public static extern BigInt From(uint value);
 
-    [Snippet("BigInt(__arg1)")]
+    [Snippet("__arg1")]
     public static extern BigInt From(ulong value);
 
     [Snippet("BigInt(__arg1)")]
@@ -63,10 +64,10 @@ public abstract partial class BigInt
     [Snippet("(__arg1 ** __arg2)")]
     public static extern BigInt Pow(BigInt left, BigInt right);
 
-    [Snippet("BigInt(__arg1) == BigInt(__arg2)")]
+    [Snippet("__arg1 === __arg2")]
     public static extern bool Equal(BigInt left, BigInt right);
 
-    [Snippet("BigInt(__arg1) != BigInt(__arg2)")]
+    [Snippet("__arg1 !== __arg2")]
     public static extern bool NotEqual(BigInt left, BigInt right);
 
     [Snippet("(__arg1 << BigInt(__arg2))")]
@@ -92,7 +93,7 @@ public readonly partial struct Number
 
     [Snippet("Number(__arg1)")]
     public static extern implicit operator Number(long value);
-    [Snippet("Number(BigInt.asUintN(64, __arg1))")]
+    [Snippet("Number(__arg1)")]
     public static extern implicit operator Number(ulong value);
 
     [Snippet("Number.isNaN(__arg1)")]

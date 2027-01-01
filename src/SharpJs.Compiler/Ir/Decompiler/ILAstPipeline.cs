@@ -132,11 +132,19 @@ internal sealed partial class ILAstPipeline
         settings.AsyncUsingAndForEachStatement = false;
     }
 
-    internal ILAstPipeline? ForReference(PEFile file, IDebugInfoProvider? names)
+    internal ILAstPipeline? ForReference(PEFile file, IDebugInfoProvider? names, IAssemblyResolver resolver)
     {
         foreach (var candidate in types.Modules)
             if (candidate is MetadataModule reference && ReferenceEquals(reference.MetadataFile, file))
+            {
+                // 模块 A 引用 B，不代表 A 的类型系统包含 B 对 C 的直接引用。
+                // 缺少 C 时 ILReader 会把 C 中的枚举读成 Unknown，甚至在 stloc 上生成
+                // 无效转换。只有依赖使用同一份映像才共享，否则以 B 自身为主模块读取。
+                foreach (var dependency in file.AssemblyReferences)
+                    if (resolver.Resolve(dependency) is { } image && !types.Modules.Any(module =>
+                        module is MetadataModule other && ReferenceEquals(other.MetadataFile, image))) return null;
                 return new ILAstPipeline(types, reference, names, execution: true);
+            }
         return null;
     }
 

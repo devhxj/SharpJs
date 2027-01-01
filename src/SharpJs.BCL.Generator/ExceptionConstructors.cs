@@ -9,7 +9,7 @@ namespace SharpJs.BCL.Generator;
 /// <summary>Read only explicitly mapped, public constructors in the running CoreLib.</summary>
 internal static class ExceptionConstructors
 {
-    internal sealed record Shape(string[] Types, string DefaultMessage, int Message, int Inner, int Parameter);
+    internal sealed record Shape(string[] Types, string? DefaultMessage, int Message, int Inner, int Parameter);
 
     public static IDictionary<string, Shape> Read(LoadedAssembly core, TypeNameFormatter formatter,
         IEnumerable<string> signatures)

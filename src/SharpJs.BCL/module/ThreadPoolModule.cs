@@ -7,6 +7,25 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/ThreadPoolModule.js")]
 internal static class ThreadPoolModule
 {
+    // 使用普通实例入口登记委托。工作项由共享引用传递，在目标环境按接口槽分派，包括显式实现。
+    private sealed class WorkItem(IThreadPoolWorkItem item) : IWorkerShared
+    {
+        internal void Queue(bool preferLocal) =>
+            WorkerModule.Dispatch(null, (WaitCallback)Run, null, false, preferLocal);
+
+        private void Run(object? state) => item.Execute();
+    }
+
+    [Jazor(Op.Import, "bool System.Threading.ThreadPool::UnsafeQueueUserWorkItem(System.Threading.IThreadPoolWorkItem, bool)",
+        DifferentialCase = "threading:EventProbe.cs")]
+    public static bool QueueItem(IThreadPoolWorkItem? callBack, bool preferLocal)
+    {
+        if (callBack == null) throw new ArgumentNullException("callBack");
+        if (callBack is Task) throw new ArgumentOutOfRangeException("callBack");
+        new WorkItem(callBack).Queue(preferLocal);
+        return true;
+    }
+
     [Jazor(Op.Import, "bool System.Threading.ThreadPool::QueueUserWorkItem(System.Threading.WaitCallback)", DifferentialCase = WorkerModule.Probe)]
     public static bool Queue(object? callBack) => QueueState(callBack, null);
 

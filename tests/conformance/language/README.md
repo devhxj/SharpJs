@@ -2,13 +2,14 @@
 
 [清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。
 
-当前共 401 个独立样本。宽整数使用 JS `number`，其中 6 个文件的 12 个具体输入在[数值预期](number-results.json)中分别记录 CoreCLR 结果、JS 结果和原因。两端各自逐值核对，其他输入仍须相等。
+清单共 412 个独立样本。每个输入直接对照 CoreCLR 与 JS 的结果，并核对重复编译的产物。`long`、`ulong`、`Int128`、`UInt128` 使用 `bigint`，见 [GOAL §4.3](../../../docs/GOAL.md#43-编组表边界默认值o3-已关闭)。
 
 后续回归样本按以下行为组织。
 
 | 样本 | 对照内容 |
 | --- | --- |
-| [宽整数](arithmetic/WideInteger.cs)、[精确整数](arithmetic/ExactInteger.cs) | 普通宽整数的 JS 数值表示，以及显式 `BigInteger` 的默认值、140 位移位、负移位计数、比较、除余、异常与文本 |
+| [宽整数](arithmetic/WideInteger.cs)、[位宽转换](arithmetic/WideConversions.cs)、[精确整数](arithmetic/ExactInteger.cs) | 定宽整数的转换、回绕和检查溢出，128 位整数与四字 `decimal` 的双向转换，以及显式 `BigInteger` 的默认值、140 位移位、负移位计数、比较、除余、异常与文本 |
+| [默认排序](collections/DefaultOrdering.cs)、[整数格式](audit/boundary/IntegerFormats.cs) | 不同整数宽度、可空十进制值的默认比较与自定义比较器，128 位整数的直接格式化与插值 |
 | [记录](objects-members/RecordObject.cs)、[装箱分派](objects-members/BoxedDispatch.cs)、[闭合泛型](objects-members/ClosedDispatch.cs) | 重写、委托身份、接收者判空、拆箱和写回时机 |
 | [结构体](objects-members/StructStorage.cs)、[内联数组](objects-members/InlineStorage.cs)、[复合默认值](objects-members/AggregateDefaults.cs) | 整值覆盖后已有的地址和 Span、矩形数组、工厂依赖与间接静态初始化 |
 | [元组](records-tuples/TupleStorage.cs) | 同一记录结构体按值、装箱或可空存储时的复制差异，以及第八项的嵌套存储 |

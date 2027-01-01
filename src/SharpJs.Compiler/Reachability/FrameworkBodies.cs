@@ -21,6 +21,28 @@ internal sealed class FrameworkBodies
     private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), MethodDispatch.Owner> layouts = [];
     internal IEnumerable<MethodDispatch.Owner> Layouts => layouts.Values;
     private readonly HashSet<(LoadedAssembly, FieldDefinitionHandle, string)> fields = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, string), bool> virtualSlots = [];
+
+    /// <summary>已登记的托管虚槽要求所有可达接收者都有实现。不能因此直接调用抽象声明。</summary>
+    internal bool HasDispatch(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst) =>
+        virtualSlots.GetValueOrDefault((assembly, method, inst.Key));
+
+    /// <summary>抽象基类及接口的槽由具体类型提供，不需要声明自身的方法体。</summary>
+    /// <remarks>仅在确认托管布局或纯托管接口后登记。某一闭合类型可以没有实际分配，
+    /// 例如仅由数组构造的 Memory 仍会检查抽象管理器。保留 callvirt 和判空，
+    /// 之后发现的每个具体接收者都必须通过 <see cref="RegisterDispatch"/>。</remarks>
+    internal void RegisterAbstractSlot(MethodDispatch.Method slot) =>
+        virtualSlots.TryAdd((slot.Owner.Assembly, slot.Handle, slot.Owner.Inst.Key), true);
+
+    /// <summary>分配类型和虚槽配对后记录验证结果。缺失任意实现都不能把整个槽当作可用。</summary>
+    internal void RegisterDispatch(MethodDispatch.Method slot, MethodDispatch.Method target)
+    {
+        var key = (slot.Owner.Assembly, slot.Handle, slot.Owner.Inst.Key);
+        var implemented = target.Definition.RelativeVirtualAddress != 0 &&
+            (!FrameworkAssembly.IsFramework(target.Owner.Assembly) ||
+             Contains(target.Owner.Assembly, target.Handle, target.Owner.Inst));
+        virtualSlots[key] = implemented && virtualSlots.GetValueOrDefault(key, true);
+    }
 
     internal bool HasOwner(LoadedAssembly assembly, TypeDefinitionHandle type, string key) =>
         owners.Contains((assembly, type, key));
@@ -91,7 +113,8 @@ internal sealed class FrameworkBodies
         TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter, out FieldDefinitionHandle[] instance)
         => DescribeLayout(set, bindings, assembly, handle, inst, formatter, new(), 0, out instance);
 
-    // 普通结构体可按字段嵌套复制。引用字段、宿主载体及显式重叠布局不能借用这一证明。
+    // 引用字段只保存对象身份。访问其目标成员时才验证目标布局，不能递归展开环形引用。
+    // 普通结构体按字段嵌套复制，宿主载体和显式重叠布局不能借用这一证明。
     // 闭合实参参与缓存键，允许 Wrapper<Wrapper<int>>，同时限制损坏元数据造成的无限递归。
     private static bool DescribeLayout(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter,
@@ -115,21 +138,38 @@ internal sealed class FrameworkBodies
             (type.Attributes & TypeAttributes.LayoutMask) == TypeAttributes.ExplicitLayout ||
             type.GetGenericParameters().Count != inst.TypeArgs.Length || TypeFacts.IsOpenGeneric(inst.TypeArgs) ||
             type.BaseType.IsNil || TypeShapeInfo.PrimitiveCode(owner) != default ||
-            bindings.IsRuntimeInterceptedType(owner.Display, framework: true, assembly.Name) ||
+            bindings.IsRuntimeInterceptedType(assembly, handle) ||
             TypeFacts.IsInlineArray(set, owner, formatter) || NullableTypeInfo.IsNullable(owner) ||
             FrameworkTypeInfo.IsValueTuple(owner)) return false;
         var parent = TokenResolver.TypeOf(assembly, type.BaseType, formatter, inst);
         if (!FrameworkTypeInfo.IsObject(set, assembly, parent) &&
             !FrameworkTypeInfo.IsCoreIdentity(set, assembly, parent, typeof(ValueType).FullName!))
-            return false;
+        {
+            // 基类字段留在其声明原型上。整条继承链都须可表示，不能在托管派生类中猜测宿主基类布局。
+            if (!TypeFacts.TryResolve(set, assembly, parent, out var baseImage, out var baseType) ||
+                !FrameworkAssembly.IsFramework(baseImage) || bindings.IsExceptionBase(parent) ||
+                !DescribeLayout(set, bindings, baseImage, baseType, new(parent.Args, []), formatter, verified, depth + 1, out _))
+                return false;
+        }
         instance = type.GetFields().Where(f => (reader.GetFieldDefinition(f).Attributes & FieldAttributes.Static) == 0).ToArray();
         foreach (var field in instance)
         {
             var member = reader.GetFieldDefinition(field).DecodeSignature(formatter, inst);
             if (HasDirectRepresentation(set, member, formatter)) continue;
-            if (!member.IsNamed || !TypeFacts.TryResolve(set, assembly, member, out var nested, out var definition) ||
-                !FrameworkAssembly.IsFramework(nested) || !TypeFacts.IsValueTypeDefinition(set, nested, definition, formatter) ||
-                !DescribeLayout(set, bindings, nested, definition, new(member.Args, []), formatter, verified, depth + 1, out _))
+            if (!member.IsNamed || !TypeFacts.TryResolve(set, assembly, member, out var nested, out var definition))
+                return false;
+            if (!FrameworkAssembly.IsFramework(nested) && WebProjection.IsHost(nested, definition)) return false;
+            if (!TypeFacts.IsValueTypeDefinition(set, nested, definition, formatter)) continue;
+            // 闭合泛型的实例字段也可以是调用方的结构体。其默认值和复制已由普通字段规划器
+            // 负责，不能将其登记成框架布局，否则会重复分配声明或漏掉业务字段的依赖。
+            if (!FrameworkAssembly.IsFramework(nested))
+            {
+                if (!TypeFacts.IsStructType(set, member, formatter) ||
+                    (nested.Metadata.GetTypeDefinition(definition).Attributes & TypeAttributes.LayoutMask) == TypeAttributes.ExplicitLayout)
+                    return false;
+                continue;
+            }
+            if (!DescribeLayout(set, bindings, nested, definition, new(member.Args, []), formatter, verified, depth + 1, out _))
                 return false;
         }
         verified.Add(key, (inst, instance));
@@ -144,18 +184,20 @@ internal sealed class FrameworkBodies
             formatter.EnumStorage(type) != null;
     }
 
-    /// <summary>静态字段允许保存已验证布局的值类型，发射器会为其生成同一闭合类型的字段对象。</summary>
+    /// <summary>静态字段可以保存布局可验证的闭合框架类型。值字段还需要提前登记默认值和复制规则。</summary>
     /// <remarks>
     /// 标量和枚举沿用直接表示。值类型字段需要先登记字段所属类型的布局，确保实例字段、复制和构造器都走同一套 IR。
-    /// 引用类型、数组和开放泛型仍需宿主或绑定适配，避免把 CLR 私有对象布局猜测成 JavaScript 对象。
+    /// 引用槽默认是 null，不会因此分配实例或保活任何虚实现。构造器、字段访问和虚分派各自验证。
     /// </remarks>
     private bool HasFieldRepresentation(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         TypeInfo type, TypeNameFormatter formatter)
     {
         if (HasDirectRepresentation(set, type, formatter)) return true;
         if (!type.IsNamed || type.Owner is null || !TypeFacts.TryResolve(set, assembly, type, out var fieldAssembly, out var definition) ||
-            !FrameworkAssembly.IsFramework(fieldAssembly) || !TypeFacts.IsValueTypeDefinition(set, fieldAssembly, definition, formatter))
+            !FrameworkAssembly.IsFramework(fieldAssembly))
             return false;
+        if (!TypeFacts.IsValueTypeDefinition(set, fieldAssembly, definition, formatter))
+            return TryDescribeLayout(set, bindings, fieldAssembly, definition, new(type.Args, []), formatter, out _);
         return RegisterLayout(set, bindings, fieldAssembly, definition, new(type.Args, []), formatter);
     }
 
@@ -174,37 +216,19 @@ internal sealed class FrameworkBodies
             TypeFacts.IsOpenGeneric(inst.TypeArgs) || TypeFacts.IsOpenGeneric(inst.MethodArgs))
             return "缺少闭合的框架类型或方法实参";
         var typeInst = new Instantiation(inst.TypeArgs, []);
-        // 非 sealed 类型可以 newobj 和读写普通字段，开放虚槽仍须通过派发闭包确认实现。
-        if ((method.Attributes & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual &&
-            (reader.GetTypeDefinition(owner).Attributes & TypeAttributes.Sealed) == 0)
-            return "框架虚槽需要已确认的接收者实现";
+        // 此处只验证方法体。call 可以直接执行非 sealed 基类实现，callvirt 的实际实现由分派闭包确认。
         if ((method.Attributes & MethodAttributes.Static) == 0 &&
             !RegisterLayout(set, bindings, assembly, owner, typeInst, formatter))
             return "接收者需要运行时或宿主布局，不能读取 CLR 私有字段";
-        // 已声明构造器的核心库异常有独立的 JS Error 表示，可以通过辅助方法的参数和返回值传播。
-        bool CanRepresent(TypeInfo type)
-        {
-            // 框架方法可像应用一样传递数值内存的指针。不能据此读取 CLR 对象头、方法表或含引用字段。
-            if (TypeShapeInfo.IsPointer(type) && type.Args is [var pointee])
-                return PrimitiveStorage.FromType(formatter.EnumStorage(pointee) ?? pointee).IsPrimitive;
-            if (TypeShapeInfo.IsByReference(type, out var element) || TypeShapeInfo.IsSZArray(type, out element))
-                return CanRepresent(element);
-            if (HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type)) return true;
-            if (!type.IsNamed || type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def))
-                return false;
-            // 方法的引用及局部仍使用调用方的已闭合表示。只有框架自身的托管布局需要额外登记。
-            if (!FrameworkAssembly.IsFramework(asm))
-                return TypeFacts.IsValueTypeDefinition(set, asm, def, formatter) && !TypeFacts.IsHostValue(set, type);
-            return BindingTable.IsRuntimeProjection(set, type) || RegisterLayout(set, bindings, asm, def, new(type.Args, []), formatter);
-        }
         var signature = method.DecodeSignature(formatter, inst);
-        if (!CanRepresent(signature.ReturnType) || !signature.ParameterTypes.All(CanRepresent))
+        if (!CanRepresent(set, bindings, signature.ReturnType, formatter) ||
+            !signature.ParameterTypes.All(t => CanRepresent(set, bindings, t, formatter)))
             return "框架方法的闭合签名缺少可用的值或引用表示";
         try
         {
             var input = session.BorrowInput(assembly, handle, inst);
             var members = session.Members(assembly, owner, inst, formatter);
-            if (!members.Locals(input.Body.LocalSignature).All(CanRepresent))
+            if (!members.Locals(input.Body.LocalSignature).All(t => CanRepresent(set, bindings, t, formatter)))
                 return "框架方法的局部量缺少可用的值或引用表示";
             return IntrinsicLimitation(assembly, method, input.Tree);
         }
@@ -213,6 +237,44 @@ internal sealed class FrameworkBodies
             // 标准 IL 读取路径负责报告 SJS0004 与方法位置。
             return null;
         }
+    }
+
+    /// <summary>验证无方法体的框架接口声明。接口只声明槽，接收者的布局和实现由分配闭包逐一验证。</summary>
+    internal bool CanDispatchInterface(AssemblySet set, BindingTable bindings, MethodDispatch.Method slot,
+        TypeNameFormatter formatter)
+    {
+        var (assembly, type, inst) = slot.Owner;
+        const MethodAttributes required = MethodAttributes.Abstract | MethodAttributes.Virtual;
+        if (assembly.IsReferenceImage || (slot.Definition.Attributes & (required | MethodAttributes.Static)) != required ||
+            (slot.Owner.Definition.Attributes & (TypeAttributes.Interface | TypeAttributes.Import)) != TypeAttributes.Interface ||
+            slot.Owner.Definition.GetGenericParameters().Count != inst.TypeArgs.Length ||
+            slot.Definition.GetGenericParameters().Count != inst.MethodArgs.Length ||
+            TypeFacts.IsOpenGeneric(inst.TypeArgs) || TypeFacts.IsOpenGeneric(inst.MethodArgs) ||
+            bindings.IsRuntimeInterceptedType(assembly, type)) return false;
+        var signature = slot.Definition.DecodeSignature(formatter, inst);
+        return signature.Header is { IsInstance: true, CallingConvention: SignatureCallingConvention.Default } &&
+            CanRepresent(set, bindings, signature.ReturnType, formatter) &&
+            signature.ParameterTypes.All(t => CanRepresent(set, bindings, t, formatter));
+    }
+
+    // 已声明构造器的核心库异常有独立的 JS Error 表示，可以通过辅助方法的参数和返回值传播。
+    private bool CanRepresent(AssemblySet set, BindingTable bindings, TypeInfo type, TypeNameFormatter formatter)
+    {
+        // 框架方法可像应用一样传递数值内存的指针。不能据此读取 CLR 对象头、方法表或含引用字段。
+        if (TypeShapeInfo.IsPointer(type) && type.Args is [var pointee])
+            return PrimitiveStorage.FromType(formatter.EnumStorage(pointee) ?? pointee).IsPrimitive;
+        // Nullable<T> 在签名和局部量中只传递 null 或 T。访问其 CLR 字段仍须通过独立的布局检查。
+        if (TypeShapeInfo.IsByReference(type, out var element) || TypeShapeInfo.IsSZArray(type, out element) ||
+            NullableTypeInfo.TryGetUnderlying(set, type, out element))
+            return CanRepresent(set, bindings, element, formatter);
+        if (HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type)) return true;
+        if (!type.IsNamed || type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def))
+            return false;
+        // 传递已闭合的对象引用只需要引用身份。构造、读写实例字段和进入实例方法
+        // 仍分别验证真正访问的布局，避免误把接口声明当成需要分配的对象。
+        if (!FrameworkAssembly.IsFramework(asm)) return !TypeFacts.IsHostValue(set, type);
+        if (!TypeFacts.IsValueTypeDefinition(set, asm, def, formatter)) return true;
+        return BindingTable.IsRuntimeProjection(set, type) || RegisterLayout(set, bindings, asm, def, new(type.Args, []), formatter);
     }
 
     /// <summary>只在已有的执行树上识别没有托管算法的 VM 占位体。普通递归和有软件后备的内建方法保留原树。</summary>
@@ -235,9 +297,11 @@ internal sealed class FrameworkBodies
             return false;
         }
 
-        // 部分 VM 原语只有 throw 占位。允许构造平台异常后，不能把它们误当成可执行的托管实现。
+        // 部分 VM 原语只有 throw 占位。例如 IsBitwiseEquatable<T> 以 InvalidOperationException
+        // 标记必须由 VM 替换的调用。普通业务或框架方法仍可有意抛出这两种异常。
         if (block.Instructions is [IL.Throw { Argument: IL.NewObj { Arguments.Count: 0 } error }] &&
-            error.Method.DeclaringType.FullName == typeof(PlatformNotSupportedException).FullName &&
+            (error.Method.DeclaringType.FullName == typeof(PlatformNotSupportedException).FullName ||
+                error.Method.DeclaringType.FullName == typeof(InvalidOperationException).FullName) &&
             ILSpyImageResolver.Matches(error.Method.ParentModule?.MetadataFile, assembly) &&
             FrameworkAssembly.IsCoreDefinition(assembly) && Marked(method.GetCustomAttributes()))
             return $"IL_{error.StartILOffset:X4} 是需要 VM 替换的异常占位体";

@@ -129,7 +129,7 @@ internal sealed partial class ILAstTranslation
             }
             if (op is BoundCopy && call is IL.NewObj && nodes.Length == 1)
                 return Expand(call, site, Arguments(nodes, prefix), prefix);
-            if (!IsCallTarget(op))
+            if (!IsCallTarget(call, op))
                 throw new Rejected(call, "invalid verified call target");
             if (site is [BoundCall { Target.Web: { Arguments.IsDefault: false } host } invocation])
                 return HostInvocation(call, invocation, host, nodes, prefix);
@@ -279,6 +279,10 @@ internal sealed partial class ILAstTranslation
             {
                 [BoundArrayElemRef address] => Apply(inst, inst.IsReadOnly ? address with { ExpectedElementType = null } : address,
                     [inst.Array, .. inst.Indices], prefix),
+                // ILSpy 可把 addressof(ldelem(...)) 折叠成 delayex.ldelema。
+                // 读取值元素的子字段仍用原始 ldelem，保留越界检查和值复制，不暴露源数组地址。
+                [BoundLoadElem load] when inst.DelayExceptions && inst.Parent is IL.LdFlda =>
+                    Apply(inst, load, [inst.Array, .. inst.Indices], prefix),
                 [BoundRuntimeCall { Operation: RuntimeOp.RectangularAddress } rect] => Apply(inst, rect, [inst.Array, .. inst.Indices], prefix),
                 _ => throw new Rejected(inst, "unknown element address")
             };
@@ -293,6 +297,7 @@ internal sealed partial class ILAstTranslation
             owner.Site(inst) switch
             {
                 [BoundMakeFieldRef address] => Apply(inst, address, [inst.Target], prefix),
+                [BoundRuntimeCall { NativeFieldOffset: not null } field] => Apply(inst, field, [inst.Target], prefix),
                 [.., BoundRuntimeCall { Operation: RuntimeOp.TupleAddress } address] site =>
                     Expand(inst, site, Arguments([inst.Target], prefix, address), prefix),
                 // ILSpy 把嵌套值字段的读取改写为 delayex.ldflda。原 ldfld 仍按值读取，
@@ -319,7 +324,7 @@ internal sealed partial class ILAstTranslation
                 field.Field.DeclaringType.IsReferenceType == true)
             {
                 owner.visited.Add(nameof(IL.LdFlda));
-                var op = owner.Types.LoadField(field.Field, owner.memberNames ??
+                var op = owner.Types.LoadField(field.Field, owner.session?.MemberNames ??
                     throw new Rejected(field, "missing field layout"));
                 return Operation(op, owner.Origin(load), Read(field.Target, prefix));
             }
@@ -365,6 +370,10 @@ internal sealed partial class ILAstTranslation
                     owner.visited.Add(nameof(IL.LdsFlda));
                     operands = [];
                     break;
+                case (BoundRuntimeCall { NativeFieldOffset: not null }, IL.LdFlda pointer):
+                    owner.visited.Add(nameof(IL.LdFlda));
+                    operands = [pointer.Target];
+                    break;
                 case (BoundRuntimeCall, IL.LdFlda member):
                     owner.visited.Add(nameof(IL.LdFlda));
                     return Expand(node, site, Arguments(value == null ? [member.Target] : [member.Target, value], prefix), prefix);
@@ -384,7 +393,7 @@ internal sealed partial class ILAstTranslation
                     operands = [element.Array, .. element.Indices];
                     break;
                 case (BoundLoadIndirect or BoundStoreIndirect or BoundRuntimeCall
-                    { Operation: RuntimeOp.MemoryLoad or RuntimeOp.MemoryStore }, _):
+                    { Operation: RuntimeOp.MemoryLoad or RuntimeOp.MemoryStore or RuntimeOp.MemoryStructLoad or RuntimeOp.MemoryStructStore }, _):
                     operands = [address];
                     break;
                 default: throw new Rejected(node, "unverified memory access");

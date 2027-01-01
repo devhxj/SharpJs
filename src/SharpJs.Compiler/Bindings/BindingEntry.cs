@@ -8,7 +8,7 @@ internal enum BindingScope { Explicit, Framework, CompilerGenerated }
 
 /// <summary>生成器从 CoreLib 提取的异常继承链、默认消息及各参数位置。-1 表示此重载缺少该参数。</summary>
 internal sealed record ExceptionConstructor(System.Collections.Immutable.ImmutableArray<string> Types,
-    string DefaultMessage, int MessageIndex, int InnerIndex, int ParameterIndex);
+    string? DefaultMessage, int MessageIndex, int InnerIndex, int ParameterIndex);
 
 /// <summary>查表命中也可能是显式拒绝，此时不能回退到框架方法体。</summary>
 public enum BindingStatus

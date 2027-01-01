@@ -44,6 +44,8 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public int? SourceOffset;
     /// <summary>由迭代协议保证的 i4 存储范围。普通 IEnumerable 的 Current 不能提供该证明。</summary>
     internal Int32Range? IterationRange;
+    /// <summary>原生 for-of 直接绑定视图元素。读入 CIL 栈时仍要执行被替代的 ldelem 转换。</summary>
+    internal string? IterationCoercion;
     // Recovered writes, including for initializers, steps and conditional stores.
     public List<StLoc>? Definitions;
     public bool IsSingleDefinition => StoreCount == 1 && AddressCount == 0;

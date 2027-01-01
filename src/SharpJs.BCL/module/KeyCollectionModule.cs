@@ -2,31 +2,46 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
+/// <summary>由集合构造或查询创建时确定的键比较规则，存放在弱表中，不占用业务属性名。</summary>
+internal sealed class KeyComparison : IShapeObject
+{
+    public object? Comparer { get; init; }
+    public object? Normalize { get; init; }
+    public string? Element { get; init; }
+    public string? EqualitySlot { get; init; }
+    public string? HashSlot { get; init; }
+    public bool NonNegativeHash { get; init; }
+}
+
 /// <summary>为字典与集合共用键索引、比较器策略和存储顺序。</summary>
 [SharpJs.Web.Chunk("bcl/KeyCollectionModule.js")]
 internal static partial class KeyCollectionModule
 {
+    private static KeyComparison? _defaults;
+
+    private static KeyComparison Policy(object? storage) =>
+        MetadataModule.Read(storage).KeyComparison ?? (_defaults ??= new KeyComparison());
+
     /// <summary>显式比较器保留原实例。未提供实例时与 EqualityComparer&lt;T&gt;.Default 共享闭合工厂。</summary>
     internal static object KeyComparer(object? storage, string types, string element) =>
-        JsRuntime.Get(RuntimeModule.EnsureNotNull(storage), "$keyComparer") ?? EqualityComparerT1Module.EqualityComparerDefault(types, element);
+        Policy(RuntimeModule.EnsureNotNull(storage)).Comparer ?? ComparerT1Module.DefaultComparer(types, element);
 
     /// <summary>字典、集合和查询共用的比较器策略。用户方法须保留原接收者和实际闭合的接口槽。</summary>
     /// <remarks>用户比较器可能是装箱的可变结构体。不能拆箱或复制它，也不能把比较器挂在键对象上。
     /// 默认比较器可能通过逆变传入，实际载荷取自工厂。序号比较器保留原键，仅对索引做大小写转换。</remarks>
-    internal static void AttachKeyComparer(object? storage, object? comparer, string? equals, string? hash)
+    internal static void AttachKeyComparer(object? storage, object? comparer, string? equals, string? hash,
+        bool nonNegativeHash = false)
     {
-        if (JsRuntime.IsNullish(comparer)) return;
-        JsRuntime.Set(storage, "$keyComparer", comparer);
-        if (JsRuntime.GetBoolean(comparer, "$ordinal"))
-            JsRuntime.Set(storage, JsRuntime.KeyNormalizer, JsRuntime.Get(comparer, JsRuntime.KeyNormalizer));
-        else if (JsRuntime.IsNotNullish(JsRuntime.Get(comparer, "$comparison")))
-            JsRuntime.Set(storage, "$comparison", JsRuntime.Get(comparer, "$comparison"));
-        else
+        if (JsRuntime.IsNullish(comparer) && !nonNegativeHash) return;
+        var layout = MetadataModule.Read(comparer);
+        var custom = JsRuntime.IsNotNullish(comparer) && !layout.OrdinalComparer && layout.DefaultComparisonType == null;
+        MetadataModule.Define(storage).KeyComparison = new KeyComparison
         {
+            Comparer = comparer, Normalize = layout.KeyNormalizer, Element = layout.DefaultComparisonType,
             // 只读 Count 或 Comparer 的程序不需要调用槽，编译器会裁剪这些方法。
-            JsRuntime.Set(storage, "$keyEquals", equals);
-            JsRuntime.Set(storage, "$keyHash", hash);
-        }
+            EqualitySlot = custom ? equals : null, HashSlot = custom ? hash : null,
+            NonNegativeHash = nonNegativeHash
+        };
     }
 
     /// <summary>字典和集合使用相同的槽位和游标。只有字典需要在每个有效键旁保存一个值。</summary>
@@ -178,20 +193,20 @@ internal static partial class KeyCollectionModule
         return set;
     }
 
-    private static bool SameKeyComparer(object set, object? source, string tag, string? defaults)
+    internal static bool SameKeyComparer(object set, object? source, string tag, string? defaults)
     {
-        var target = JsRuntime.Get(set, "$keyComparer");
-        var original = JsRuntime.Get(source, "$keyComparer");
+        var target = Policy(set).Comparer;
+        var original = Policy(source).Comparer;
         if (MetadataModule.Method(target, "$objectEquals") is { } equals)
         {
             // EqualityComparersAreEqual 调用目标实例的 Equals(object)，即使两者引用相同。
             // 默认实例只在回调确实能观察到它时创建。
-            original ??= EqualityComparerT1Module.EqualityComparerDefault(defaults!, tag);
+            original ??= ComparerT1Module.DefaultComparer(defaults!, tag);
             return JsRuntime.Truthy(JsRuntime.Apply1(equals, target, original));
         }
         if (JsRuntime.StrictEquals(target, original)) return true;
-        if (JsRuntime.IsNullish(target)) return JsRuntime.IsNotNullish(original) && JsRuntime.Equal(JsRuntime.GetText(original, "$comparison"), tag);
-        if (JsRuntime.IsNullish(original)) return JsRuntime.Equal(JsRuntime.GetText(target, "$comparison"), tag);
+        if (JsRuntime.IsNullish(target)) return MetadataModule.Read(original).DefaultComparisonType == tag;
+        if (JsRuntime.IsNullish(original)) return MetadataModule.Read(target).DefaultComparisonType == tag;
         return RuntimeModule.FieldEquals(target, original, "");
     }
 
@@ -245,14 +260,11 @@ internal static partial class KeyCollectionModule
     {
         JsRuntime.Set(storage, "$buckets", new Map<object?, int>());
         JsRuntime.Set(storage, "$keys", JsRuntime.NewArray());
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(KeyPolicy(storage), JsRuntime.KeyNormalizer)))
+        if (JsRuntime.IsNotNullish(Policy(storage).Normalize))
             JsRuntime.Set(storage, "$norms", JsRuntime.NewArray());
         JsRuntime.Set(storage, "$next", JsRuntime.NewArray());
         JsRuntime.SetInt32(storage, "$free", -1);
     }
-
-    // 集合持有自己的比较器。延迟查询的多个索引只共享比较器配置，桶和槽位各自独立。
-    private static object? KeyPolicy(object? storage) => JsRuntime.Get(storage, "$keyPolicy") ?? storage;
 
     /// <summary>查询返回已有下标或 -1。允许插入时，新下标按位取反返回，避免二次执行用户散列和相等方法。</summary>
     /// <remarks>所有可能抛错的比较均发生在修改存储之前。移除后调用方仍可用下标清除字典的值。</remarks>
@@ -265,22 +277,22 @@ internal static partial class KeyCollectionModule
             ResetKeyIndex(storage);
             buckets = JsRuntime.KeyBuckets(storage)!;
         }
-        var policy = KeyPolicy(storage);
-        var normalizer = JsRuntime.Get(policy, JsRuntime.KeyNormalizer);
+        var policy = Policy(storage);
+        var normalizer = policy.Normalize;
         var normalized = JsRuntime.IsNotNullish(normalizer) ? JsRuntime.Invoke1(normalizer, key) : key;
-        tag = JsRuntime.GetText(policy, "$comparison") ?? tag;
-        var hashSlot = JsRuntime.GetText(policy, "$keyHash");
+        tag = policy.Element ?? tag;
+        var hashSlot = policy.HashSlot;
         var custom = JsRuntime.IsNotNullish(hashSlot);
         // 默认基元使用 SameValueZero。显式比较器可以改变基元的相等关系，必须先取用户散列。
         // HashSet 的空键不调用 GetHashCode，仍允许 Equals 将它与其他零散列的键比较。
         var hash = normalized;
         if (custom)
             hash = JsRuntime.IsNullish(key) ? JsRuntime.ToI32Object(0) :
-                JsRuntime.InvokeMethod1(JsRuntime.Get(policy, "$keyComparer"), hashSlot, RuntimeModule.ValueArgument(key));
+                JsRuntime.InvokeMethod1(policy.Comparer, hashSlot!, RuntimeModule.ValueArgument(key));
         else if (MetadataModule.HasIdentity(normalized)) hash = JsRuntime.ToI32Object(HashCodeModule.ValueHash(RuntimeModule.ValueArgument(normalized), tag));
         // Lookup 将有符号散列映射到非负整数。HashSet 和 Dictionary 保留全部位。
         // 直接作为 Map 键的基元不经过此步骤，避免截断字符串和大整数。
-        if (JsRuntime.GetBoolean(policy, "$nonNegativeHash") && (custom || MetadataModule.HasIdentity(normalized)))
+        if (policy.NonNegativeHash && (custom || MetadataModule.HasIdentity(normalized)))
             hash = JsRuntime.ToI32Object(JsRuntime.IntegerValue(hash) & int.MaxValue);
         var head = buckets.Has(hash) ? buckets.Get(hash) : -1;
         var keys = JsRuntime.Get(storage, "$keys");
@@ -290,8 +302,8 @@ internal static partial class KeyCollectionModule
         for (int i = head; i >= 0; i = JsRuntime.IntegerValue(JsRuntime.GetIndex(next, i)))
         {
             var previousKey = JsRuntime.GetIndex(norms ?? keys, i);
-            if (custom ? JsRuntime.Truthy(JsRuntime.InvokeMethod2(JsRuntime.Get(policy, "$keyComparer"),
-                JsRuntime.GetText(policy, "$keyEquals"), RuntimeModule.ValueArgument(previousKey), RuntimeModule.ValueArgument(key))) :
+            if (custom ? JsRuntime.Truthy(JsRuntime.InvokeMethod2(policy.Comparer,
+                policy.EqualitySlot!, RuntimeModule.ValueArgument(previousKey), RuntimeModule.ValueArgument(key))) :
                 RuntimeModule.ValueEquals(previousKey, normalized, tag))
             {
                 if (remove)

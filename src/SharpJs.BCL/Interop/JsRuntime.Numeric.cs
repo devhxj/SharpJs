@@ -10,6 +10,15 @@ internal static partial class JsRuntime
     [Snippet("(__arg1) >>> 0")]
     public static extern uint ToUInt32(uint value);
 
+    [Snippet("Object.freeze(__arg1)")]
+    internal static extern void Freeze(object value);
+
+    [Snippet("__arg1[__arg2]")]
+    internal static extern int Word(object? value, int index);
+
+    [Snippet("typeof __arg1 === 'number' && (__arg1 | 0) === __arg1")]
+    internal static extern bool IsInt32(object? value);
+
     [Snippet("(__arg1) | 0")]
     public static extern object? ToI32Object(double value);
 

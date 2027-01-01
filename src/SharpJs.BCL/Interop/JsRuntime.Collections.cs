@@ -4,10 +4,6 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
-    // 这些属性同时出现在绑定的内联表达式和运行时的属性访问中。保留 JS 标识符形式，
-    // 以便绑定在编译期展开成原有的点访问，运行时也能用相同的键读取。
-    internal const string KeyNormalizer = "$norm";
-
     [Snippet("typeof __arg1?.next === \"function\"")]
     public static extern bool HasNext(object? source);
 

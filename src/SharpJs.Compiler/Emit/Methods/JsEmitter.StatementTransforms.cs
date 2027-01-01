@@ -40,7 +40,7 @@ public static partial class JsEmitter
                 a.Target != b.Target || a.Constant.Type != b.Constant.Type) return false;
             return (a.Constant.Value, b.Constant.Value) switch
             {
-                (long x, long y) => (double)x == (double)y,
+                (long x, long y) => x == y,
                 // JS 可通过 1 / x 观察到零的符号。不能用浮点 == 合并正负零。
                 (double x, double y) => BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y),
                 (float x, float y) => BitConverter.SingleToInt32Bits(x) == BitConverter.SingleToInt32Bits(y),

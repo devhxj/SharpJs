@@ -5,9 +5,15 @@ namespace SharpJs.BCL;
 
 internal static partial class NumericModule
 {
+    internal static bool IsBigIntegerSlot(string tag) =>
+        JsRuntime.Equal(tag, "System.Int64") || JsRuntime.Equal(tag, "System.UInt64");
+
     internal static bool IsUnsignedWide(string tag) => JsRuntime.Equal(tag, "System.UInt64") || JsRuntime.Equal(tag, "System.UIntPtr");
 
     internal static bool IsSignedWide(string tag) => JsRuntime.Equal(tag, "System.Int64") || JsRuntime.Equal(tag, "System.IntPtr");
+
+    /// <summary>SharpJs 采用 number 表示的两个 IEEE 浮点类型，按运行时标签区分整数。</summary>
+    internal static bool IsFloatingPoint(string tag) => JsRuntime.Equal(tag, "System.Single") || JsRuntime.Equal(tag, "System.Double");
 
     /// <summary>格式化和泛型数学在恢复窄整数位模式时共用 CLR 存储宽度。</summary>
     internal static int IntegerWidth(string tag)
@@ -22,12 +28,15 @@ internal static partial class NumericModule
     internal static bool IsUnsignedInteger(string tag) => IsUnsignedWide(tag) ||
         JsRuntime.Equal(tag, "System.UInt32") || JsRuntime.Equal(tag, "System.UInt16") || JsRuntime.Equal(tag, "System.Byte");
 
-    internal static object UnsignedWide(object? value) => JsRuntime.RawNumber(Unsigned(JsRuntime.ToNumber(value)));
+    [Snippet(StringExpressions.NativeBits)]
+    internal static extern BigInt NativeSignedBits(object? value);
+
+    internal static BigInt UnsignedWide(object? value) => BigInt.AsUintN(64, NativeSignedBits(value));
 
     [Jazor(Op.Import, RuntimeOp.GenericMathIdentity)]
     public static object? GenericMathIdentity(int kind, string tag)
     {
-        return JsRuntime.ToI32Object(kind);
+        return IsBigIntegerSlot(tag) ? BigInt.From(kind) : JsRuntime.ToI32Object(kind);
     }
 
     [Jazor(Op.Import, RuntimeOp.GenericMathUnary)]
@@ -35,13 +44,20 @@ internal static partial class NumericModule
     {
         if (op == (int)NumericUnary.IsZero) return JsRuntime.LiftBool(JsRuntime.IsZero(value));
         if (op == (int)NumericUnary.IsOne) return JsRuntime.LiftBool(JsRuntime.IsOne(value));
+        if (op == (int)NumericUnary.IsNaN) return JsRuntime.LiftBool(!JsRuntime.IsSelfEqual(value));
+        if (op == (int)NumericUnary.IsNegative)
+        {
+            if (IsFloatingPoint(tag))
+                return JsRuntime.LiftBool(UnsafeModule.DoubleSign(JsRuntime.ToNumber(value)));
+            return JsRuntime.LiftBool(!IsUnsignedInteger(tag) && JsRuntime.ToNumber(value) < 0);
+        }
         if (op == (int)NumericUnary.Plus) return value;
         if (op == (int)NumericUnary.Abs)
         {
             if (JsRuntime.Equal(tag, "System.UInt32") || IsUnsignedWide(tag)) return value;
-            if (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single")) return JsRuntime.AbsoluteNumber(value);
+            if (IsFloatingPoint(tag)) return JsRuntime.AbsoluteNumber(value);
             if (!JsRuntime.PrimitiveLess(value, JsRuntime.ToI32Object(0))) return value;
-            if (IsSignedWide(tag) && JsRuntime.ToNumber(value) == long.MinValue ||
+            if (IsSignedWide(tag) && JsRuntime.ToBigInt(value) == BigInt.Int64Min ||
                 JsRuntime.Equal(tag, "System.Int32") && JsRuntime.IntegerValue(value) == int.MinValue ||
                 JsRuntime.Equal(tag, "System.Int16") && JsRuntime.IntegerValue(value) == short.MinValue ||
                 JsRuntime.Equal(tag, "System.SByte") && JsRuntime.IntegerValue(value) == sbyte.MinValue)
@@ -50,6 +66,7 @@ internal static partial class NumericModule
         var one = GenericMathIdentity(1, tag);
         var result = op == (int)NumericUnary.Increment ? JsRuntime.AddNumbers(value, one) :
             op == (int)NumericUnary.Decrement ? JsRuntime.AddNumbers(value, JsRuntime.Negated(one)) : JsRuntime.Negated(value);
+        if (IsBigIntegerSlot(tag)) return BigInt.AsIntN(64, JsRuntime.ToBigInt(result));
         if (IsSignedWide(tag) || IsUnsignedWide(tag)) return result;
         if (JsRuntime.Equal(tag, "System.Single")) return JsRuntime.RoundSingle(result);
         if (JsRuntime.Equal(tag, "System.Double")) return result;

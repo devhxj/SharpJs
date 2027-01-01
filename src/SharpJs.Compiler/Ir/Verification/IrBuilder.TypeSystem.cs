@@ -6,6 +6,9 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir;
 
+/// <summary>反射绑定读取的共享元数据。最终树决定依赖，实际键由闭合元数据和 PE 的声明决定。</summary>
+internal sealed record ReflectionInput(Bindings.ImportPayload Table);
+
 /// <summary>ldtoken 的闭合类型身份。字段和方法句柄不携带类型分类。</summary>
 internal sealed record VerifiedTypeToken(string Tag, bool ValueType, bool Primitive)
 {

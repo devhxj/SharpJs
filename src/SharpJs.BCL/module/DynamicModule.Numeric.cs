@@ -14,27 +14,41 @@ internal static partial class DynamicModule
     private static object? ConvertNumber(object? item, string source, string target, bool check)
     {
         if (JsRuntime.Equal(source, "System.UInt32")) item = JsRuntime.UnsignedNumber(item);
-        // 缩窄只需要低位。负槽先加 2^64 再截断会让原来精确的低位被浮点舍入吞掉。
-        bool unsignedSlot = NumericModule.IsUnsignedWide(source);
-        if (unsignedSlot && (check && NumericModule.IntegerWidth(target) != 64 || IsFloating(target)))
-            item = NumericModule.UnsignedWide(item);
-        if (JsRuntime.Equal(target, "System.Single")) return JsRuntime.RoundSingle(item);
+        if (NumericModule.IsUnsignedWide(source)) item = NumericModule.UnsignedWide(item);
+        if (JsRuntime.Equal(target, "System.Single"))
+            return NumericModule.IsBigIntegerSlot(source)
+                ? JsRuntime.RawNumber(NumericModule.Int64ToSingle(JsRuntime.ToBigInt(item)))
+                : JsRuntime.RoundSingle(item);
         if (JsRuntime.Equal(target, "System.Double")) return JsRuntime.NumericValue(item);
 
         var character = JsRuntime.Equal(target, "System.Char");
         var width = character ? 16 : NumericModule.IntegerWidth(target);
         var unsigned = character || NumericModule.IsUnsignedInteger(target);
-        var n = JsRuntime.ToNumber(item);
+        if (width == 64)
+        {
+            var min = unsigned ? BigInt.Zero : BigInt.Int64Min;
+            var max = unsigned ? BigInt.UInt64Max : BigInt.Int64Max;
+            BigInt wide;
+            if (IsFloating(source))
+            {
+                var n = JsRuntime.ToNumber(item);
+                wide = check ? NumericModule.ConvertCheckedFloatWide(n, min, max) :
+                    unsigned ? NumericModule.FloatToUInt64(n) : NumericModule.FloatToInt64(n);
+            }
+            else
+            {
+                var raw = JsRuntime.ToBigInt(item);
+                wide = check ? NumericModule.ConvertCheckedWide(raw, min, max) : BigInt.AsIntN(64, raw);
+            }
+            return NumericModule.IsBigIntegerSlot(target) ? wide : JsRuntime.RawNumber(BigInt.ToNumber(wide));
+        }
+        var limit = System.Math.Pow(2, unsigned ? width : width - 1);
         if (check || IsFloating(source))
         {
-            var limit = System.Math.Pow(2, unsigned ? width : width - 1);
-            if (check && unsignedSlot && width == 64 && unsigned) return item;
-            if (check) return JsRuntime.RawNumber(NumericModule.ConvertChecked(n, unsigned || unsignedSlot && width == 64 ? 0 : -limit, limit - 1,
-                width == 64, width == 64 && IsFloating(source)));
-            if (width == 64) return JsRuntime.RawNumber(unsigned ? NumericModule.FloatToUInt64(n) : NumericModule.FloatToInt64(n));
-            return JsRuntime.ToI32Object(NumericModule.FloatToInt32(n, unsigned ? 0 : -limit, limit - 1));
+            var n = JsRuntime.ToNumber(item);
+            return JsRuntime.ToI32Object(check ? NumericModule.ConvertChecked(n, unsigned ? 0 : -limit, limit - 1) :
+                NumericModule.FloatToInt32(n, unsigned ? 0 : -limit, limit - 1));
         }
-        if (width == 64) return JsRuntime.RawNumber(n);
         var integer = JsRuntime.ToBigInt(item);
         var narrowed = unsigned ? BigInt.AsUintN(width, integer) : BigInt.AsIntN(width, integer);
         return JsRuntime.ToI32Object(BigInt.ToNumber(narrowed));

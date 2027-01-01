@@ -5,6 +5,46 @@ namespace SharpJs.BCL;
 
 internal static partial class StringModule
 {
+    /// <summary>按扩展字素簇返回 UTF-16 起点。分段使用宿主的 Unicode 数据，
+    /// 不将代理项、组合重音或连接符序列中的单个码点视作独立文本元素。</summary>
+    [Jazor(Op.Import, "int32[] System.Globalization.StringInfo::ParseCombiningCharacters(string)",
+        DifferentialCase = "TextWindows.Graphemes")]
+    public static int[] TextElementOffsets(string text)
+    {
+        if (text == null) throw new ArgumentNullException("str");
+        var segments = new Intl.Segmenter().Segment(text);
+        var iterator = JsRuntime.Iterator(segments);
+        var offsets = JsRuntime.NewArray();
+        while (true)
+        {
+            var step = JsRuntime.Next(iterator);
+            if (JsRuntime.GetBoolean(step, "done")) break;
+            JsRuntime.Push(offsets, JsRuntime.Get(JsRuntime.Get(step, "value"), "index"));
+        }
+        int count = JsRuntime.Length(offsets);
+        var result = new int[count];
+        for (int i = 0; i < count; i++) result[i] = JsRuntime.IntegerValue(JsRuntime.GetIndex(offsets, i));
+        return result;
+    }
+
+    // CoreLib 的调用方负责校验标量并拆成代理项。此处逐码元构造字符串，不能再次按码点编码。
+    [Jazor(Op.Inline, "string System.String::CreateFromChar(char)", "String.fromCharCode(__arg1)",
+        DifferentialCase = "FrameworkMessages.Read")]
+    public static extern string CreateFromChar(char value);
+
+    [Jazor(Op.Inline, "string System.String::CreateFromChar(char, char)", "String.fromCharCode(__arg1, __arg2)",
+        DifferentialCase = "FrameworkMessages.Read")]
+    public static extern string CreateFromChar(char first, char second);
+
+    /// <summary>返回首个 UTF-16 码元的只读引用。空字符串仍具有结束码元，不能当成 null 引用。</summary>
+    [Jazor(Op.Import, "instance char& System.String::GetPinnableReference()", DifferentialCase = "TextWindows.Pinnable")]
+    [Jazor(Op.Import, "instance char& System.String::GetRawStringData()", DifferentialCase = "MemoryWindows.Alias")]
+    public static object? Pinnable(string text)
+    {
+        if (text is null) throw new NullReferenceException();
+        return ArrayModule.ElementRef(text, 0, false, true);
+    }
+
     [Jazor(Op.Import, "instance char[] System.String::ToCharArray()", DifferentialCase = "TextWindows.Characters")]
     public static char[] ToCharArray(string text)
     {

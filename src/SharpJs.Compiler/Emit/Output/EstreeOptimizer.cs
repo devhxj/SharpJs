@@ -20,6 +20,8 @@ internal sealed class EstreeOptimizer : AstRewriter
         Node result = updated switch
         {
             ConditionalExpression choice => Simplify(choice),
+            CallExpression { Optional: false, Callee: Identifier { Name: "BigInt" } name, Arguments: [Expression value] } call
+                when Bindings.JsGlobal.IsReference(name) => JsEmitter.BigIntConstant(value) ?? call,
             // && 和 || 返回值。直接取出成员表达式会恢复引用身份，改变后续调用的 this。
             LogicalExpression { Left: BooleanLiteral left, Operator: Operator.LogicalAnd or Operator.LogicalOr } test
                 when left.Value != (test.Operator == Operator.LogicalAnd) => left,

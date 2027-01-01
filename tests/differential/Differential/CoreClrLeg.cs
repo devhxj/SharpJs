@@ -14,8 +14,10 @@ public static class Canonical
         if (value is null) return "null";
         var type = value.GetType();
         if (type.IsEnum) return "enum:" + type.FullName + ":" + Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
-        if (type == typeof(nint)) return "int64:" + FormatFloat((long)(nint)value);
-        if (type == typeof(nuint)) return "uint64:" + FormatFloat((ulong)(nuint)value);
+        if (type == typeof(nint)) return "nint:" + FormatFloat((long)(nint)value);
+        if (type == typeof(nuint)) return "nuint:" + FormatFloat((ulong)(nuint)value);
+        if (type == typeof(Int128)) return "int128:" + ((Int128)value).ToString(CultureInfo.InvariantCulture);
+        if (type == typeof(UInt128)) return "uint128:" + ((UInt128)value).ToString(CultureInfo.InvariantCulture);
         return Type.GetTypeCode(type) switch
         {
             TypeCode.Empty => "void",
@@ -27,12 +29,11 @@ public static class Canonical
             TypeCode.UInt16 => "uint16:" + FormatInteger(value),
             TypeCode.Int32 => "int32:" + FormatInteger(value),
             TypeCode.UInt32 => "uint32:" + FormatInteger(value),
-            // 按公开的 number 值逐项比较。中间运算的舍入仍会产生可见的差异。
-            TypeCode.Int64 => "int64:" + FormatFloat((long)value),
-            TypeCode.UInt64 => "uint64:" + FormatFloat((ulong)value),
+            TypeCode.Int64 => "int64:" + FormatInteger(value),
+            TypeCode.UInt64 => "uint64:" + FormatInteger(value),
             TypeCode.Single => "float32:" + FormatFloat((float)value),
             TypeCode.Double => "float64:" + FormatFloat((double)value),
-            TypeCode.Decimal => "decimal:" + ((decimal)value).ToString(CultureInfo.InvariantCulture),
+            TypeCode.Decimal => "decimal:" + string.Join(',', decimal.GetBits((decimal)value)),
             TypeCode.String => "string:" + Quote((string)value),
             _ => "unsupported:" + type.FullName,
         };
@@ -303,6 +304,9 @@ internal static class CoreClrLeg
             if (target == typeof(float)) return (float)value;
             return value;
         }
+
+        if (target == typeof(Int128)) return Int128.Parse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        if (target == typeof(UInt128)) return UInt128.Parse(literal, NumberStyles.Integer, CultureInfo.InvariantCulture);
 
         TypeCode code;
         if (target.IsEnum) code = Type.GetTypeCode(Enum.GetUnderlyingType(target));

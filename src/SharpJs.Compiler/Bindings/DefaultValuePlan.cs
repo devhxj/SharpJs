@@ -26,6 +26,18 @@ internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument>
                 return new([.. type.Args.Select(static item => new DefaultArgument(item))], Factory: factory);
             return new([], Factory: factory);
         }
+        // 已接管的值类型游标没有可实例化的 CLR 布局。通过实际 IEnumerator<T>
+        // 契约取 Current 类型，字典枚举器返回的可能是键、值或键值对。
+        if (BindingTable.IsCollectionCursor(type.DefinitionName) && type.Owner is { } source &&
+            TypeFacts.TryResolve(set, source, type, out var image, out var cursor) && FrameworkAssembly.IsFramework(image) &&
+            TypeFacts.IsValueTypeDefinition(set, image, cursor, formatter))
+        {
+            var elements = TypeFacts.AssignableTypes(set, image, cursor, formatter, type.Args, interfacesOnly: true)
+                .Where(t => t.Args.Length == 1 && FrameworkTypeInfo.IsCoreIdentity(set, image, t, typeof(IEnumerator<>).FullName!))
+                .Select(t => t.Args[0]).ToArray();
+            return elements is [var current] ? new([new(current)], Operation: RuntimeOp.CollectionDefault)
+                : new([], Error: $"无法确认集合枚举器的元素类型：{type.Display}。");
+        }
         if (FrameworkTypeInfo.IsValueTuple(type))
         {
             var arguments = ImmutableArray.CreateBuilder<DefaultArgument>(2 + type.Args.Length);

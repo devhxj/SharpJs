@@ -20,7 +20,7 @@ internal sealed class BaselineSnapshot(List<string> result) : LexicalFlowVisitor
             Instruction { Operation: BoundCall { Target: IrInternalStaticCallTarget target } call } =>
                 $"{target.Assembly.Name} {target.Handle.GetHashCode()} {target.Signature} {call.Arity} {call.CloneReturn}",
             Instruction { Operation: BoundCall { Target: IrBoundCallTarget target } call } =>
-                $"{target.Signature} {target.DefaultComparison} {target.Binding.SelfHosted?.Token} {call.Arity} {call.CloneReturn}",
+                $"{target.Signature} {target.DefaultComparison?.Display} {target.Binding.SelfHosted?.Token} {call.Arity} {call.CloneReturn}",
             Instruction instruction => instruction.Operation.ToString(),
             Transfer transfer => transfer.End.ToString(),
             LdLoc load => $"{load.Variable.Kind} {load.Variable.Index} {load.IsAddress}",

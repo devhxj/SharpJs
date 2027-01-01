@@ -1,6 +1,7 @@
 arithmetic/Control.cs
 arithmetic/ExactInteger.cs
 arithmetic/UInt.cs
+arithmetic/WideConversions.cs
 arithmetic/WideInteger.cs
 arrays/ArrayAs.cs
 arrays/ArrayAsIEnumerable.cs
@@ -202,6 +203,7 @@ collections/CollectionEquality.cs
 collections/CollisionKeys.cs
 collections/ComparerIdentity.cs
 collections/CustomComparers.cs
+collections/DefaultOrdering.cs
 collections/DelegateKeys.cs
 collections/DictEnum.cs
 collections/DictGet.cs

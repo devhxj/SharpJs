@@ -62,8 +62,11 @@ internal static class ContextModule
     public static LogicalContext Capture() => Execution ?? (_empty ??= new LogicalContext(null));
 
     /// <summary>一个工作项的逻辑作用域。复用 Worker 时不能把上个回调安装的调度器或 AsyncLocal 带给下个回调。</summary>
-    internal static object? RunWorker(Map<object, object?>? entries, object? callback, object? state) =>
-        Invoke(entries == null ? null : new LogicalContext(entries), null, callback!, state, null);
+    internal static object? RunWorker(Map<object, object?>? entries, object? callback, object? state)
+    {
+        ThreadModule.EnterWorker(entries);
+        return Invoke(entries == null ? null : new LogicalContext(entries), null, callback!, state, null);
+    }
 
     [Jazor(Op.Import, "instance System.Threading.ExecutionContext System.Threading.ExecutionContext::CreateCopy()", DifferentialCase = FlowCase)]
     public static LogicalContext Copy(LogicalContext captured) => captured;
@@ -143,7 +146,9 @@ internal static class ContextModule
         if (caller) return JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&InvokeHere), work);
         if (dispatch == CallbackDispatch.Default)
             return JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&InvokeDefault), work);
-        return JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&Dispatch), work);
+        var resume = JsRuntime.BindReceiver(JsRuntime.Function<ResumeContext>(&Dispatch), work);
+        if (work.Dispatcher != null) MetadataModule.Define(resume).PostsToContext = true;
+        return resume;
     }
 
     private static object? InvokeHere(ResumeContext work, object? state, object? argument) =>

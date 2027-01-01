@@ -22,6 +22,37 @@ public sealed class ProducerLinkTests : TranslationTest
         }
         """;
 
+    [Theory]
+    [InlineData("extern bool Query(int x);", "generic<1> bool Probe::Check()")]
+    [InlineData("extern int Query();", "generic<1> bool Probe::Check()")]
+    [InlineData("extern bool Query<T>();", "generic<1> bool Probe::Check()")]
+    [InlineData("bool Query() => true;", "generic<1> bool Probe::Check()")]
+    [InlineData("extern bool Query();", "generic<2> bool Probe::Check()")]
+    [InlineData("extern bool Query();", "generic<1> int32 Probe::Check()")]
+    [InlineData("extern bool Query();", "generic<1> bool Probe::Check(int32)")]
+    public void ClosedTypeQueriesMustBeBooleanAndHaveNoRuntimeArguments(string declaration, string signature)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(directory.FullName, "operations.dll");
+            ProducerFixture.Emit(path, $$"""
+                using SharpJs.Web;
+                using SharpJs.BCL.Contracts;
+                [Chunk("types.js")]
+                static class Ops
+                {
+                    [Jazor(Op.Compile, RuntimeOp.ContainsManagedReferences, "{{signature}}")]
+                    public static {{declaration}}
+                }
+                """);
+            using var set = AssemblySet.Open(path);
+            var failure = Assert.Throws<InvalidDataException>(() => ProducerFixture.Read(set, set.Main));
+            Assert.Contains("Invalid closed type query", failure.Message);
+        }
+        finally { directory.Delete(true); }
+    }
+
     [Fact]
     public void StableSignatureSurvivesReorderedTypeAndMethodRows()
     {

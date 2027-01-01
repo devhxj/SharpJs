@@ -51,7 +51,7 @@ internal static partial class EnumerableModule
     private static object QueryIndex(object? query)
     {
         var index = JsRuntime.NewObject();
-        JsRuntime.Set(index, "$keyPolicy", query);
+        if (MetadataModule.Read(query).KeyComparison is { } policy) MetadataModule.Define(index).KeyComparison = policy;
         return index;
     }
 
@@ -91,8 +91,7 @@ internal static partial class EnumerableModule
         JsRuntime.Set(query, "$selector", keySelector);
         JsRuntime.Set(query, "$elementSelector", elementSelector);
         JsRuntime.Set(query, "$keyType", tag);
-        JsRuntime.SetBoolean(query, "$nonNegativeHash", true);
-        KeyCollectionModule.AttachKeyComparer(query, comparer, equals, hash);
+        KeyCollectionModule.AttachKeyComparer(query, comparer, equals, hash, nonNegativeHash: true);
         return query;
     }
 

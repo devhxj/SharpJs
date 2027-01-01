@@ -149,10 +149,17 @@ internal static partial class MethodDispatch
 
     /// <summary>在已知接收类型上查找实例实现。缺少接口映射或可执行的默认体时返回 null。</summary>
     /// <remarks>每层先检查 MethodImpl，再匹配公开方法。只有类层次没有实现时才考虑默认接口体。</remarks>
-    internal static Method? Resolve(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Method declaration)
+    internal static Method? Resolve(AssemblySet set, TypeNameFormatter formatter, Owner receiver, Method declaration,
+        IEnumerable<Owner>? implementationChain = null)
     {
         if (!TypeFacts.IsInterfaceDefinition(declaration.Owner.Assembly, declaration.Owner.Type))
-            return FindVirtual(set, formatter, receiver, declaration);
+        {
+            // 开放定义相同仍可能是不同的类槽。FindVirtual 在未找到重写时返回声明本身，
+            // 只有接收者的基类链确实含有该闭合声明才能采用这个继承实现。
+            if (!declaration.Owner.Inst.TypeArgs.IsDefaultOrEmpty &&
+                !Implements(set, formatter, receiver, declaration.Owner)) return null;
+            return FindVirtual(set, formatter, receiver, declaration, implementationChain);
+        }
 
         // 精确的接口映射优先于变体。匹配变体后必须换回实现方的闭合签名，
         // 例如 IEqualityComparer<object> 的显式实现接收 object，而调用点可以传 string。
@@ -180,7 +187,7 @@ internal static partial class MethodDispatch
             {
                 var candidate = new Method(owner, method);
                 if ((candidate.Definition.Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Public)
-                    return FindVirtual(set, formatter, receiver, candidate);
+                    return FindVirtual(set, formatter, receiver, candidate, implementationChain);
             }
             context = owner.BaseDeclaration(formatter, context);
         }

@@ -244,7 +244,14 @@ public static partial class IrBuilder
         if (isF32 && ctx.Ops is [.., IrConv { Kind: IrConvKind.RUn } previous] && previous.Slot == src)
             ctx.Ops[^1] = previous with { RoundToSingle = true };
         if (targetType == StackType.NativeInt && sState.Type == StackType.ManagedRef)
-            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(targetType), targetType, RuntimeOp.MemoryPinnedReference, [src]));
+        {
+            var element = DereferenceReceiver(sState.ExactType);
+            // 局部、参数和字段的引用单元没有元素步长。即使是标量也要保留布局，
+            // 这样指针的部分写入才能与原位置的 getter/setter 同步。
+            var storage = element == null ? null : ctx.Session.Storage(element);
+            ctx.Ops.Add(new IrRuntimeCall(ctx.Push(targetType), targetType, RuntimeOp.MemoryPinnedReference, [src])
+                { Storage = storage });
+        }
         else ctx.Ops.Add(new IrConv(ctx.Push(targetType, isF32), targetType, kind, src, sState.Type));
         return true;
     }

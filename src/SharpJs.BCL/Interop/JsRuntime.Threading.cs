@@ -33,6 +33,9 @@ internal static partial class JsRuntime
     [Snippet("__arg1.add(__arg2)")]
     internal static extern int AtomicAdd(object address, int delta);
 
+    [Snippet("__arg1.add(__arg2)")]
+    internal static extern long AtomicAdd(object address, long delta);
+
     [Snippet("__arg1.exchange(__arg2)")]
     internal static extern object? AtomicExchange(object address, object? value);
 
@@ -46,7 +49,7 @@ internal static partial class JsRuntime
     internal static extern object WorkerVector(ThreadingRuntime host, object ctor);
 
     // ESM 只求值一次。声明表按 URL 生存，线程宿主卸载后不持有其共享内存和队列。
-    [Snippet("(globalThis[Symbol.for('SharpJs.Threading.Modules.v2')] ??= new Map()).set(__arg1, __arg2)")]
+    [Snippet("(globalThis[Symbol.for('SharpJs.Threading.Modules.v3')] ??= new Map()).set(__arg1, __arg2)")]
     internal static extern void RegisterWorkers(string url, WorkerDeclarations declarations);
 
     [Snippet("__arg1.register(__arg2, __arg3)")]

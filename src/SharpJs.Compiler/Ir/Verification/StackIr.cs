@@ -98,8 +98,8 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     /// <summary>开放声明可命中多个闭合调用，ILAst 上的精确排除只约束实际调用的实例。</summary>
     internal string Signature { get; init; } = Binding.FullSignature;
     internal SignatureScope DeclaringScope { get; init; }
-    /// <summary>闭合默认比较器的原语表示。只有直接读取工厂时才有此事实，不能从擦除后的字符串还原。</summary>
-    internal PrimitiveTypeCode DefaultComparison { get; init; }
+    /// <summary>直接读取默认比较器时的闭合元素类型。保留原始身份，避免把可空值或同名业务类型当作数值载体。</summary>
+    internal TypeInfo? DefaultComparison { get; init; }
     /// <summary>只读实例适配器已经按此类型读出值。格式化规则使用实际声明，不能从数值或字符串猜测位宽。</summary>
     internal PrimitiveTypeCode PrimitiveReceiver { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
@@ -286,6 +286,9 @@ internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, Run
     /// <summary>不能由单个 TypedArray 表示的连续元素的已验证布局。发射时与绑定共用描述符。</summary>
     internal BinaryStorage? Storage { get; init; }
 
+    /// <summary>原生字段访问相对接收指针的字节偏移。零偏移也是字段，普通间接访问为 null。</summary>
+    internal int? NativeFieldOffset { get; init; }
+
     /// <summary>复合存储的取址操作与普通取址共享闭合表示，其他调用留空。</summary>
     internal StackType? ValueStorage { get; init; }
 
@@ -390,7 +393,7 @@ public sealed record IrExceptionRegion(
 
 public sealed record IrLoadException(int Slot) : IrOp;
 
-public sealed record IrNewException(int Slot, ImmutableArray<string> Types, string DefaultMessage,
+public sealed record IrNewException(int Slot, ImmutableArray<string> Types, string? DefaultMessage,
     int? MessageSlot, int? InnerSlot, int? ParameterSlot) : IrOp;
 
 public sealed record IrThrow(int ExceptionSlot) : IrOp;

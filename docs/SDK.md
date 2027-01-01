@@ -38,11 +38,17 @@ console.log(Create("Ada")); // Hello, Ada
 
 使用 `[Chunk]` 时保留匹配的 Portable PDB 或嵌入式 PDB。命名空间 `Shop.Catalog` 的 `A.cs` 对应 `Shop/Catalog/A.js` 和 `Shop/Catalog/A.d.ts`。同名分部文件优先，缺少源文件位置时报 `SJS0001`。需要固定发布路径时，使用 `[Chunk("features/greetings.js")]`。源码映射开关只控制调试映射的生成。
 
-跨模块调用可直接写 C#。JS 调用方按生成的声明选择导出。仅参数名或返回值不同不会产生新的 JS 参数组。多个组共用一个名字时，首个参数是声明文件中的签名字符串，其余参数按顺序传入。无效签名或错误实参数量会抛出 `TypeError`。每个实现也有独立的具名导出。使用这些导出时，以各自声明的参数类型为准。例如十进制实现接收带尾数和小数位数的对象，即使它和 `double` 属于同一重载组。
+跨模块调用可直接写 C#。JS 调用方按生成的声明选择导出。仅参数名或返回值不同不会产生新的 JS 参数组。多个组共用一个名字时，首个参数是声明文件中的签名字符串，其余参数按顺序传入。无效签名或错误实参数量会抛出 `TypeError`。每个实现也有独立的具名导出。使用这些导出时，以各自声明的参数类型为准。例如 `decimal` 和 `double` 共用 `Number` 组，优先由 `double` 接收普通数值。调用十进制实现时，使用声明中接受四元组的独立导出。
 
 同一命名空间、同一源文档中的多个无参入口共享文件。不同类的同名方法各自保留自己的重载组。显式指定相同输出路径，或不同文档映射到同一输出路径，会触发 `SJS0003`。
 
-普通宽整数使用 `number`，超过安全整数范围时可能丢失低位。例如 `2 ** 53 + 1` 与 `2 ** 53` 相等。需要精确计数时，在 C# 中使用 `System.Numerics.BigInteger`，在 JavaScript 中传入 `bigint`。
+`int` 等 32 位及更窄的整数传 `number`。`long`、`ulong`、`Int128`、`UInt128`、`BigInteger` 和 `SharpJs.Web.BigInt` 传 `bigint`。例如应直接传 `9007199254740993n`，先构造 `number` 再转 `BigInt` 会丢失最低位。`long[]`、`ulong[]` 分别传 `BigInt64Array`、`BigUint64Array`。`nint` 和 `nuint` 仍传 `number`，只在安全整数范围内保证精度。
+
+`int[]` 接受 `Int32Array` 及其子类。要传单个 `int`，读取 `cells[0]` 即可。`const saved = cells[0]` 保存当时的数值，`const alias = cells` 共享同一块存储。直接在 JS 中写 `new Int32Array([41]) + 1` 会得到字符串 `"411"`。即使子类通过 `Symbol.toPrimitive` 返回首元素，求和也只得到普通的 `number`。在 TypeScript 中使用 `cells[0] + 1`。
+
+JS 在**写入**元素时截断为 32 位。例如初值为 `2147483647` 时，`++cells[0]` 表达式得到 `2147483648`，随即读回的 `cells[0]` 却是 `-2147483648`。SharpJs 对 [C# 前缀自增](../tests/SharpJs.Compiler.Tests/Interop/ScalarBoundaryTests.cs)保留回绕后的返回值和 `checked` 溢出检查。多个 Worker 更新同一计数器时，使用[线程宿主分配的共享槽和 `Interlocked`](../tests/conformance/threading/README.md#字段与原子访问)。普通 `++` 不保证原子性。
+
+`decimal` 传 [`decimal.GetBits` 的四个有符号 32 位字](GOAL.md#43-编组表边界默认值o3-已关闭)。例如 `[120, 0, 0, 2 << 16]` 表示 `1.20`。返回的 `Array` 子类实例已冻结，可直接传回其他十进制入口。`value.toString()` 保留尾随零，`value.equals(other)` 按数值比较。JS 的 `+` 不调用 C# 的重载运算符，需要精确十进制运算时调用导出的 C# 函数。
 
 ## 值对象
 
@@ -72,7 +78,7 @@ public class Options : IShapeObject
 
 ## 枚举
 
-枚举默认传数值。标记 `[String]` 后传文本，默认使用成员名。`[Wire("")]` 明确指定空字符串。作为值对象的默认值时，文本枚举需要能表示零值。
+底层为 `long` 或 `ulong` 的枚举默认传 `bigint`，其他枚举传 `number`。标记 `[String]` 后传文本，默认使用成员名。`[Wire("")]` 明确指定空字符串。作为值对象的默认值时，文本枚举需要能表示零值。
 
 ## 源码调试
 

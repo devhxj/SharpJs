@@ -14,7 +14,7 @@ JS 值对象由 `[Shape]` 或 `IShapeObject` 显式标识。两种写法共用�
 
 无参 `[Chunk]` 按程序集、命名空间和 Portable PDB 源文档组织文件。同一文件的入口共用名称分配，重载族和初始化器按声明类型隔离。已绑定的 CIL 调用直达实现。外部入口按映射后的 JS 参数序列分组，存在多个组时才生成签名分派。
 
-普通整数含 `long`、`ulong`、原生整数和 128 位整数，内部和对外均使用 `number`。显式 `BigInteger` 和 `SharpJs.Web.BigInt` 使用 `bigint`。`decimal` 在重载选择中归入 `Number`，实际参数、返回值和声明继续使用十进制载体。
+`int`、`uint`、较窄整数和原生整数使用 `number`。`long`、`ulong`、`Int128`、`UInt128`、`BigInteger` 和 `SharpJs.Web.BigInt` 使用 `bigint`，包括字段、调用和导出。只在 ILAst 能证明高位不影响结果或异常时消去扩展，不能按名称、掩码用途或调用位置切换表示。`decimal` 是冻结的 `Array` 子类，四个有符号 32 位字与 `decimal.GetBits` 顺序一致。它在重载选择中属于 `Number` 组，编组与声明独立遵守四字契约。
 
 **Solve problems through architecture. Avoid hardcoding wherever possible.** Apply this principle to new features, bug fixes, and refactoring across the repository.
 

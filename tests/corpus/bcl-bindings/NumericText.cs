@@ -55,6 +55,8 @@ public static class NumericText
 
     public static bool Native(int left, long right) => new IntPtr(left).Equals(new IntPtr(right));
 
+    public static bool UnsignedNative(uint left, uint right) => ((nuint)left).Equals((nuint)right);
+
     public static int Quotient(int left, int right)
     {
         var (q, r) = int.DivRem(left, right);
@@ -78,6 +80,15 @@ public static class NumericText
         bool a = int.TryParse(text, (NumberStyles)style, culture, out int i);
         bool b = long.TryParse(text, (NumberStyles)style, culture, out long l);
         return (a ? "i" : "_") + i + (b ? "l" : "_") + l;
+    }
+
+    public static string Wide(string text, int style)
+    {
+        var culture = CultureInfo.InvariantCulture;
+        bool a = long.TryParse(text, out long l);
+        bool b = ulong.TryParse(text, out ulong u);
+        bool c = ulong.TryParse(text, (NumberStyles)style, culture, out ulong x);
+        return (a ? "l" : "_") + l + (b ? "u" : "_") + u + (c ? "x" : "_") + x;
     }
 
     public static string Unsigned(string text, int style)

@@ -213,7 +213,7 @@ public sealed class AssignmentTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x << 1 >>> 2 | 0;
+          return x << 1 >>> 2;
         }
 
         """u8,

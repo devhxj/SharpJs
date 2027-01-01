@@ -1,4 +1,4 @@
-const declarations = Symbol.for("SharpJs.Threading.Modules.v2");
+const declarations = Symbol.for("SharpJs.Threading.Modules.v3");
 const emptyModules = new Map();
 const catalogs = new WeakMap();
 
@@ -13,7 +13,8 @@ export function catalog() {
     const source = modules();
     let index = catalogs.get(source);
     if (!index) {
-        index = { owners: new Map(), prototypes: new WeakMap(), methods: new Map(), readers: new Map(), depths: new Set() };
+        index = { owners: new Map(), prototypes: new WeakMap(), methods: new Map(), readers: new Map(),
+            depths: new Set(), hasImmutable: false };
         catalogs.set(source, index);
     }
     if (index.owners.size === source.size) return index;
@@ -26,7 +27,9 @@ export function catalog() {
         index.depths.add(api.Depth);
         for (const row of api.Types) {
             owner.types.set(row[0], row);
-            index.prototypes.set(row[1], { href, api, type: row[0] });
+            const [type, prototype, , fields, immutable] = row;
+            index.prototypes.set(prototype, { href, api, type, wide: new Set(fields), immutable });
+            if (immutable) index.hasImmutable = true;
         }
         for (const [key, type, fn] of api.Entries) {
             let methods = index.methods.get(key);
@@ -62,9 +65,10 @@ export function createStatics(heap, thread, canBlock, blocking) {
         registered.set(declarations, state);
         try {
             for (const [type, owner, fields, defaults] of declarations.Statics) {
-                // Only storage names identify the layout. Projection callbacks
-                // belong to the current realm and never enter a directory key.
-                const key = JSON.stringify([url, type, fields.map(([name, storage]) => [name, storage])]);
+                // The collector needs to distinguish untagged i8 from a
+                // reference even if the declaring module only ran on a Worker.
+                // Projection callbacks always stay local to this realm.
+                const key = JSON.stringify([url, type, fields.map(([name, storage, wide]) => [name, storage, wide])]);
                 for (const binding of heap.bindStatics(key, owner, fields, defaults)) {
                     bindings.push(binding);
                     if (binding.refresh) exported.push(binding.refresh);

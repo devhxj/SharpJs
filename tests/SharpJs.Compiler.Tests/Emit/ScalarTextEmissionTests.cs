@@ -109,7 +109,7 @@ public sealed class ScalarTextEmissionTests : TranslationTest
                 assert.equal(n.Direct(-2147483648), "-2147483648");
                 assert.equal(n.Generic(-3), "-3");
                 assert.equal(n.Unsigned(-1), "4294967295");
-                assert.equal(n.Wide(-1), "18446744073709551615");
+                assert.equal(n.Wide(18446744073709551615n), "18446744073709551615");
                 assert.equal(a.Update(6), "7/7");
                 assert.throws(() => s.Element([4, 7], 1), x => x.name === "System.InvalidCastException");
                 assert.equal(s.Element(Int32Array.of(4, 7), 1), "7");
@@ -120,8 +120,8 @@ public sealed class ScalarTextEmissionTests : TranslationTest
                 assert.equal(e.First, "A");
                 assert.equal(e.Direct(3), "3");
                 assert.equal(e.Generic(), "B");
-                // 2^63 + 1 的最低位在 number 槽中已丢失。
-                assert.equal(e.Boxed(), "B");
+                // 最高位和最低位必须同时参与有名标志的组合。
+                assert.equal(e.Boxed(), "A, B");
                 assert.equal(e.Plain(), "1");
                 assert.equal(e.Other(), "Monday");
                 """);

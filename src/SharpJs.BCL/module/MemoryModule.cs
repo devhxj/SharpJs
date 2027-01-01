@@ -8,54 +8,103 @@ internal sealed class MemoryRegion : IShapeObject
 {
     public int Start { get; set; }
     public object Bytes { get; set; } = null!;
+    public object Source { get; set; } = null!;
     public bool Pinned { get; set; }
+    public bool Owned { get; set; }
+    public bool InFrame { get; set; }
+    public int Holders { get; set; }
     public object Window { get; set; } = null!;
 }
 
 /// <summary>维护字节区间、托管引用与 CIL 指针操作之间的对应关系。</summary>
 [SharpJs.Web.Chunk("bcl/MemoryModule.js")]
-internal static class MemoryModule
+internal static partial class MemoryModule
 {
-    private static Array<MemoryRegion>? _segments;
+    // 帧标记只依赖登记顺序。句柄可在任意调用中释放，不能让它改变活动帧的下标。
+    private static Array<MemoryRegion>? _frames;
+    private static Array<MemoryRegion>? _regions;
+    private static Array<MemoryRegion> Regions => _regions ??= new Array<MemoryRegion>();
 
     [Jazor(Op.Import, RuntimeOp.MemoryMark)]
-    public static int MemoryMark() => JsRuntime.Length(_segments ??= new Array<MemoryRegion>());
+    public static int MemoryMark() => JsRuntime.Length(_frames ??= new Array<MemoryRegion>());
 
     /// <summary>函数退出回收整帧，fixed 退出只回收本次固定的缓存，保留块内分配的 stackalloc。</summary>
     [Jazor(Op.Import, RuntimeOp.MemoryRelease)]
     public static void MemoryRelease(int mark, bool pinsOnly = false)
     {
-        if (pinsOnly)
+        var end = MemoryMark();
+        for (int i = mark; i < end; i++)
         {
-            var end = MemoryMark();
-            for (int i = mark; i < end; i++)
+            var region = _frames![i];
+            if (pinsOnly && !region.Pinned)
             {
-                var region = _segments![i];
-                if (!region.Pinned) _segments[mark++] = region;
+                _frames[mark++] = region;
+                continue;
             }
+            region.InFrame = false;
+            ReleaseUnused(region);
         }
-        JsRuntime.SetLength(_segments, mark);
+        JsRuntime.SetLength(_frames, mark);
     }
 
-    private static int RegisterBytes(object bytes, bool pinned = false)
+    private static void ReleaseUnused(MemoryRegion region)
     {
-        int count = MemoryMark();
-        var previous = count == 0 ? null : _segments![count - 1];
-        var start = previous == null ? 8 : checked((previous.Start + JsRuntime.Length(previous.Bytes) + 7) & -8);
-        _segments![count] = new MemoryRegion
-        {
-            Start = start, Bytes = bytes, Pinned = pinned,
-            Window = JsRuntime.DataWindow(bytes, 0, JsRuntime.Length(bytes))
-        };
-        return start;
+        if (region.InFrame || region.Holders != 0) return;
+        var regions = Regions;
+        for (int i = JsRuntime.Length(regions) - 1; i >= 0; i--)
+            if (regions[i] == region)
+            {
+                JsRuntime.SpliceRemove(regions, i, 1);
+                return;
+            }
     }
+
+    /// <summary>按基址排列活动区间，优先复用已释放的空洞。空数组也有独立非零基址。</summary>
+    private static MemoryRegion AllocateRegion(object bytes, object source, bool pinned)
+    {
+        var regions = Regions;
+        int length = JsRuntime.Length(bytes);
+        int size = length == 0 ? 8 : checked(length + 7) & -8;
+        int start = 8;
+        int index = 0;
+        for (; index < JsRuntime.Length(regions); index++)
+        {
+            var other = regions[index];
+            if (other.Start - start >= size) break;
+            int previous = JsRuntime.Length(other.Bytes);
+            start = checked(other.Start + (previous == 0 ? 8 : (checked(previous + 7) & -8)));
+        }
+        if (size > int.MaxValue - start) throw new OverflowException();
+        var region = new MemoryRegion
+        {
+            Start = start, Bytes = bytes, Source = source, Pinned = pinned,
+            Window = JsRuntime.DataWindow(bytes, 0, length)
+        };
+        JsRuntime.SpliceInsert(regions, index, region);
+        return region;
+    }
+
+    private static int RegisterFrame(MemoryRegion region)
+    {
+        // 重复 fixed 由最外层持有。只有句柄持有时也必须登记，块内可能先 Free。
+        if (!region.InFrame)
+        {
+            int count = MemoryMark();
+            _frames![count] = region;
+            region.InFrame = true;
+        }
+        return region.Start;
+    }
+
+    private static int RegisterBytes(object bytes) => RegisterFrame(AllocateRegion(bytes, JsRuntime.BufferOf(bytes), false));
 
     internal static MemoryRegion BufferAt(int address, int count)
     {
         if (address == 0) throw new NullReferenceException();
-        for (int i = MemoryMark() - 1; i >= 0; i--)
+        var regions = Regions;
+        for (int i = JsRuntime.Length(regions) - 1; i >= 0; i--)
         {
-            var region = _segments![i];
+            var region = regions[i];
             if (address >= region.Start && count >= 0 && address - region.Start <= JsRuntime.Length(region.Bytes) - count)
                 return region;
         }
@@ -112,8 +161,8 @@ internal static class MemoryModule
         var region = BufferAt(address, length);
         int offset = address - region.Start;
         // 原始内存按整数位读写，不能将它当作 double 数组解释。
-        if (offset % size == 0 && !JsRuntime.Equal(format, "BigInt64") &&
-            JsRuntime.IsNullish(ArrayModule.NumberElements(region.Bytes)))
+        if (offset % size == 0 && !JsRuntime.Equal(format, BinaryLayout.NativeFormat) &&
+            !ArrayModule.RequiresTransfer(region.Bytes))
             return SpanModule.MakeSpan(JsRuntime.View(constructor, region.Bytes, offset, count), 0, count, false);
         return WindowSpan(region, offset, count, size, format);
     }
@@ -142,21 +191,37 @@ internal static class MemoryModule
         return SpanModule.MakeSpan(view, 0, count, false);
     }
 
+    /// <summary>在原始引用上建立窗口。非零偏移可能经过 Unsafe.Add，重解释的引用应继续使用其地址布局。</summary>
     [Jazor(Op.Import, RuntimeOp.MemorySpanFromReference)]
-    public static object? SpanFromReference(object? reference, int count, int elementSize, string elementTag)
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T&, int32)", DifferentialCase = "MemoryWindows.Alias")]
+    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T&, int32)", DifferentialCase = "MemoryWindows.Alias")]
+    public static object? SpanFromReference(object? reference, int count)
     {
-        if (count == 0) return SpanModule.CreateEmptySpan();
+        if (count < 0) throw new ArgumentOutOfRangeException("length");
+        if (JsRuntime.IsNullish(reference)) return SpanModule.MakeSpan(null, 0, count, false);
         var layout = MetadataModule.Read(reference);
+        if (layout.Alias is { } alias)
+        {
+            // 字符串保留码元索引与只读约束。其他别名复用二进制视图或逐元素存储。
+            if (alias.Array is { } text && RuntimeModule.IsString(text) && alias.Output.Format == "Uint16" &&
+                alias.Offset % 2 == 0)
+                return SpanModule.MakeSpan(text, alias.Offset / 2, count, true);
+            return UnsafeModule.Project(alias, count);
+        }
         if (layout.NativeAddress is { } pointer)
         {
-            if (count < 0) throw new ArgumentOutOfRangeException("length");
             var address = JsRuntime.IntegerValue(pointer);
             var region = BufferAt(address, checked(count * layout.ByteStride));
             return WindowSpan(region, address - region.Start, count, layout.ByteStride, layout.MemoryFormat!);
         }
         var array = JsRuntime.Get(reference, "$arr");
-        if (JsRuntime.IsNullish(array)) throw new NotSupportedException("Expected a contiguous managed reference.");
-        return SpanModule.SpanFromSlice(array, JsRuntime.GetInt32(reference, "$index"), count);
+        if (JsRuntime.IsNullish(array))
+        {
+            if (count == 1) return SpanModule.Single(reference);
+            if (count == 0) return SpanModule.CreateEmptySpan();
+            throw new NotSupportedException("Expected a contiguous managed reference.");
+        }
+        return SpanModule.MakeSpan(array, JsRuntime.GetInt32(reference, "$index"), count, RuntimeModule.IsString(array));
     }
 
     [Jazor(Op.Import, RuntimeOp.MemoryRvaPointer)]
@@ -193,27 +258,104 @@ internal static class MemoryModule
     }
 
     [Jazor(Op.Import, RuntimeOp.MemoryPinnedReference)]
-    public static object? PinnedReference(object? value)
+    public static object? PinnedReference(object? value, BinaryLayout? element = null)
     {
         if (JsRuntime.IsNullish(value)) return JsRuntime.RawNumber(0);
         if (JsRuntime.Equal(JsRuntime.TypeOf(value), "number")) return value;
         if (MetadataModule.Read(value).NativeAddress is { } pointer) return pointer;
-        var cell = GetPinnableReference(value);
+        // &local、&parameter 和 &field 也是可写的连续单值地址。保留引用本身作为身份，
+        // 在每次访问时才经其 getter/setter 取值，不能把结构体当成 Span 读取长度。
+        if (element != null && RuntimeModule.IsReference(value) && JsRuntime.IsNullish(JsRuntime.Get(value, "$arr")) &&
+            MetadataModule.Read(value).Alias == null)
+            return JsRuntime.RawNumber(RegisterFrame(FindOrPin(value!, element)));
+        var cell = MetadataModule.Read(value).Alias == null ? GetPinnableReference(value) : value;
         if (JsRuntime.IsNullish(cell)) return JsRuntime.RawNumber(0);
+        if (MetadataModule.Read(cell).Alias is { } position) return PinAlias(position, 0);
         var array = JsRuntime.Get(cell, "$arr");
         int index = JsRuntime.GetInt32(cell, "$index");
-        if (!JsRuntime.IsBufferView(array)) throw new NotSupportedException("Expected a pinnable array.");
-        // fixed 可以嵌套，也可以直接固定同一缓冲区的子视图。再次固定时沿用
-        // 现有区间，内层退出不应使外层指针失效，也不能改变指针相减的结果。
-        var offset = JsRuntime.ByteOffset(array) + index * ArrayModule.ViewStride(array);
-        for (int i = MemoryMark() - 1; i >= 0; i--)
+        if (MetadataModule.Read(array).Alias is { } view) return PinAlias(view, index * view.Output.Size);
+        var offset = JsRuntime.IsBufferView(array) ? JsRuntime.ByteOffset(array) + index * ArrayModule.ViewStride(array)
+            : RuntimeModule.IsString(array) ? index * 2 : index * (element?.Size ?? 1);
+        return JsRuntime.RawNumber(RegisterFrame(FindOrPin(array!, element)) + offset);
+    }
+
+    private static object PinAlias(ReinterpretedAddress position, int offset)
+    {
+        if (position.NativeBase > 0) return JsRuntime.RawNumber(position.NativeBase + position.Offset + offset);
+        var array = position.Array ?? throw new NotSupportedException("Expected a contiguous array.");
+        return JsRuntime.RawNumber(RegisterFrame(FindOrPin(array, position.Input)) + position.Offset + offset);
+    }
+
+    /// <summary>句柄和 fixed 按相同的存储身份查找，子视图只对返回地址增加自己的偏移。</summary>
+    private static unsafe MemoryRegion FindOrPin(object array, BinaryLayout? element = null)
+    {
+        var view = JsRuntime.IsBufferView(array);
+        var source = view ? UnsafeModule.Identity(array) : array;
+        var regions = Regions;
+        for (int i = JsRuntime.Length(regions) - 1; i >= 0; i--)
         {
-            var region = _segments![i];
-            if (JsRuntime.SameBuffer(region.Bytes, array) ||
-                ArrayModule.NumberElements(region.Bytes) is { } numbers && JsRuntime.SameBuffer(numbers, array))
-                return JsRuntime.RawNumber(region.Start + offset);
+            var region = regions[i];
+            if (JsRuntime.StrictEquals(region.Source, source)) return region;
         }
-        return JsRuntime.RawNumber(RegisterBytes(ArrayModule.ByteStorage(array), true) + offset);
+        object bytes;
+        if (view) bytes = ArrayModule.ByteStorage(array);
+        else if (RuntimeModule.IsString(array))
+        {
+            // 直接复制 UTF-16 码元并保留结尾的零，不能经 UTF-8 转码替换孤立代理项。
+            int length = JsRuntime.Length(array);
+            bytes = JsRuntime.AllocateBytes(checked((length + 1) * 2));
+            var window = JsRuntime.BufferWindow(bytes);
+            for (int i = 0; i < length; i++)
+                JsRuntime.DataWrite(window, 2 * i, "Uint16", JsRuntime.RawNumber(JsRuntime.CharCodeAt(array, i)));
+        }
+        else if (ArrayModule.IsBooleanArray(array))
+        {
+            bytes = JsRuntime.AllocateBytes(JsRuntime.Length(array));
+            MetadataModule.Define(JsRuntime.BufferOf(bytes)).BooleanElements = array;
+        }
+        else if (element != null && (JsRuntime.IsArray(array) || RuntimeModule.IsReference(array)))
+        {
+            bool single = RuntimeModule.IsReference(array);
+            bytes = JsRuntime.AllocateBytes(single ? element.Size : checked(JsRuntime.Length(array) * element.Size));
+            var storage = new ReinterpretedAddress
+            {
+                Array = single ? null : array, Source = array, Window = JsRuntime.BufferWindow(bytes), Input = element, Output = element
+            };
+            var layout = MetadataModule.Define(JsRuntime.BufferOf(bytes));
+            layout.ByteStride = element.Size;
+            layout.TransferElement = JsRuntime.BindReceiver(JsRuntime.Function<ReinterpretedAddress>(&TransferElement), storage);
+        }
+        else throw new NotSupportedException("Expected a pinnable array.");
+        return AllocateRegion(bytes, source, true);
+    }
+
+    /// <summary>固定期间只在地址访问时投影一项。直接访问缓存，避免再次触发同一同步协议。</summary>
+    private static object? TransferElement(ReinterpretedAddress storage, object? slot, object? writeBack)
+    {
+        int index = JsRuntime.IntegerValue(slot);
+        int offset = index * storage.Input.Size;
+        var item = storage.Array == null ? RuntimeModule.Deref(storage.Source) : JsRuntime.GetIndex(storage.Array, index);
+        if (JsRuntime.Truthy(writeBack))
+        {
+            var value = UnsafeModule.ReadStorage(storage.Window!, offset, storage.Input, item, raw: true);
+            if (storage.Array == null) JsRuntime.InvokeMethod1(storage.Source, "set", value);
+            else JsRuntime.SetIndex(storage.Array, index, value);
+        }
+        else UnsafeModule.WriteStorage(storage.Window!, offset, storage.Input, item, raw: true);
+        return null;
+    }
+
+    internal static MemoryRegion Retain(object target)
+    {
+        var region = FindOrPin(target);
+        region.Holders++;
+        return region;
+    }
+
+    internal static void Release(MemoryRegion region)
+    {
+        region.Holders--;
+        ReleaseUnused(region);
     }
 
     [Jazor(Op.Import, RuntimeOp.MemoryGetPinnableReference)]

@@ -35,11 +35,11 @@ internal static class StringComparerModule
         var value = ignoreCase ? _ordinalIgnoreCase : _ordinal;
         if (JsRuntime.IsNotNullish(value)) return value!;
         var comparer = JsRuntime.NewObject();
-        MetadataModule.TagResult(comparer, types);
-        JsRuntime.SetBoolean(comparer, "$ordinal", true);
+        var layout = MetadataModule.TagResult(comparer, types);
+        layout.OrdinalComparer = true;
         if (ignoreCase)
         {
-            JsRuntime.Set(comparer, JsRuntime.KeyNormalizer, JsRuntime.Function(&NormalizeKey));
+            layout.KeyNormalizer = JsRuntime.Function(&NormalizeKey);
             _ordinalIgnoreCase = comparer;
         }
         else _ordinal = comparer;
@@ -52,14 +52,13 @@ internal static class StringComparerModule
 
     /// <summary>StringComparer 的空引用排序和 Equals 一致。Compare 返回首个差异，保留非单位的差值。</summary>
     [Jazor(Op.Import, "instance int32 System.StringComparer::Compare(string, string)", DifferentialCase = Case)]
-    [Jazor(Op.Import, "instance int32 System.Collections.Generic.IComparer<string>::Compare(string, string)", DifferentialCase = Case)]
     public static int Compare(object? comparer, string? left, string? right)
     {
         RuntimeModule.EnsureNotNull(comparer);
         if (JsRuntime.StrictEquals(left, right)) return 0;
         if (JsRuntime.IsNullish(left)) return -1;
         if (JsRuntime.IsNullish(right)) return 1;
-        bool ignoreCase = JsRuntime.IsNotNullish(JsRuntime.Get(comparer, JsRuntime.KeyNormalizer));
+        bool ignoreCase = JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer);
         var a = ignoreCase ? StringModule.OrdinalUpper(left!) : left!;
         var b = ignoreCase ? StringModule.OrdinalUpper(right!) : right!;
         int lengthA = JsRuntime.StringLength(a), lengthB = JsRuntime.StringLength(b);
@@ -101,7 +100,7 @@ internal static class StringComparerModule
     internal static bool OrdinalEquals(object? comparer, object? left, object? right)
     {
         RuntimeModule.EnsureNotNull(comparer);
-        return JsRuntime.IsNotNullish(JsRuntime.Get(comparer, JsRuntime.KeyNormalizer))
+        return JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer)
             ? JsRuntime.StrictEquals(NormalizeKey(left), NormalizeKey(right)) : JsRuntime.StrictEquals(left, right);
     }
 
@@ -109,7 +108,7 @@ internal static class StringComparerModule
     {
         RuntimeModule.EnsureNotNull(comparer);
         if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("obj");
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(comparer, JsRuntime.KeyNormalizer))) value = NormalizeKey(value);
+        if (JsRuntime.IsNotNullish(MetadataModule.Read(comparer).KeyNormalizer)) value = NormalizeKey(value);
         return HashCodeModule.TextHash(JsRuntime.ObjectText(value));
     }
 }

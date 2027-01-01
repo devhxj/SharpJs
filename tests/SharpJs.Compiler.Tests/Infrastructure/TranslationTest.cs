@@ -141,8 +141,7 @@ public abstract class TranslationTest
 
     /// <summary>用同一份 Release 映像对照 CoreCLR 与 SharpJs。每个公开入口接收一个 int，返回 int 或 Task&lt;int&gt;。</summary>
     /// <remarks>先检查生成模块的结构，再按声明顺序调用全部入口，保留调用间共享状态。</remarks>
-    protected static async Task CompareExports(string source, int[] inputs, Action<Module> inspect,
-        IReadOnlyDictionary<string, Func<int, (int Clr, int Number)>>? numberCases = null)
+    protected static async Task CompareExports(string source, int[] inputs, Action<Module> inspect)
     {
         var dir = Directory.CreateTempSubdirectory("sharpjs-exports-");
         try
@@ -167,15 +166,6 @@ public abstract class TranslationTest
                 }
                 else expected.Add(method.Name, inputs.Select(method.CreateDelegate<Func<int, int>>()).ToArray());
             }
-            // 仅为会跨过 binary64 有效位数的运算分别提供两个独立的期望值。两端都要精确命中。
-            if (numberCases != null)
-                foreach (var (name, compute) in numberCases)
-                {
-                    var cases = inputs.Select(compute).ToArray();
-                    Assert.Equal(cases.Select(c => c.Clr), expected[name]);
-                    Assert.Contains(cases, c => c.Clr != c.Number);
-                    expected[name] = cases.Select(c => c.Number).ToArray();
-                }
             using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));

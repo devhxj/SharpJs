@@ -96,7 +96,7 @@ public sealed class ConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x, 0, 255, false, false);
+            return ConvertChecked(x, 0, 255);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -1;
@@ -172,7 +172,7 @@ public sealed class ConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return ConvertChecked(x * 2.5, -2147483648, 2147483647, false, false);
+            return ConvertChecked(x * 2.5, -2147483648, 2147483647);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return 17;

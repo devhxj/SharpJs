@@ -26,16 +26,18 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     {
         foreach (var (method, body) in finalized) instances.Observe(method, body.Tree);
     }
+
     internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; set; }
     private readonly ILAstSession session = new(set, execution: true, bindings: bindings);
     internal HashSet<IrMethod> NativeIterators { get; } = new(ReferenceEqualityComparer.Instance);
     public void Dispose() => session.Dispose();
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), HashSet<IrModuleCallTarget>> called = [];
     private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> pointers = [];
+    internal void ObservePointer(LoadedAssembly image, MethodDefinitionHandle method) => pointers.Add((image, method));
     internal void ObserveCall(IrModuleCallTarget call, bool addressTaken)
     {
         var key = (call.Assembly, call.Handle);
-        if (addressTaken) { pointers.Add(key); return; }
+        if (addressTaken) { ObservePointer(call.Assembly, call.Handle); return; }
         if (!called.TryGetValue(key, out var sites)) called.Add(key, sites = new(ReferenceEqualityComparer.Instance));
         sites.Add(call);
     }
@@ -283,7 +285,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
             trace.Decisions.Add($"{profile} {failure.Stage}: {failure.Reason}");
             return null;
         }
-        var visitor = new ILAstTranslation(result, bound, Bindings, plan, session.MemberNames, managedAsync);
+        var visitor = new ILAstTranslation(result, bound, Bindings, plan, session, managedAsync);
         try
         {
             return visitor.Translate();

@@ -256,7 +256,8 @@ internal sealed partial class ILAstTranslation
                 (BoundLoadIndirect, BoundStoreIndirect, _) => [inst.Target],
                 (BoundRuntimeCall { Operation: RuntimeOp.MemoryLoad } read,
                     BoundRuntimeCall { Operation: RuntimeOp.MemoryStore } writeMemory, _)
-                    when read.ElementTag == writeMemory.ElementTag => [inst.Target],
+                    when read.ElementTag == writeMemory.ElementTag && read.NativeFieldOffset == writeMemory.NativeFieldOffset =>
+                    [read.NativeFieldOffset != null && inst.Target is IL.LdFlda location ? location.Target : inst.Target],
                 (BoundLoadElem, BoundStoreElem, IL.LdElema element) => [element.Array, .. element.Indices],
                 (BoundCall, BoundCall, IL.CallInstruction getter) => [.. getter.Arguments],
                 _ => throw new Rejected(inst, "compound assignment to unsupported storage")

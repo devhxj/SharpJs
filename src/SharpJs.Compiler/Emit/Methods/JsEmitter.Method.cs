@@ -110,7 +110,8 @@ public static partial class JsEmitter
                 // 结构体 .ctor 可直接把局部存储当作 this，需先分配实例。其他表示在 ILSpy 证明
                 // 首次读取前必有写入时，不执行无用的默认值工厂（例如 ValueTask<T>）。
                 var initial = local.StructInitTypeKey is { } type ? NewExpressionOf(imports.TypeName(type))
-                    : variable.UsesInitialValue == false ? null : imports.Initializer(local.Type, local.Marshal);
+                    : variable.UsesInitialValue == false ? null
+                    : imports.Initializer(local.Type, local.Marshal);
                 output.Add(Declare(variable, initial));
             }
             foreach (var variable in function.Merges.Concat(function.Temporaries.AsEnumerable().Reverse()))

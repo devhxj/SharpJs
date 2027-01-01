@@ -38,6 +38,27 @@ internal static partial class ArrayModule
         return JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.GetIndex(shape, dimension)));
     }
 
+    /// <summary>向量和矩形数组都按零下界分配。空维度的上界为 -1，无效维度仍须抛出异常。</summary>
+    [Jazor(Op.Import, "instance int32 System.Array::GetLowerBound(int32)", DifferentialCase = "ArrayStorage.Bounds")]
+    public static int LowerBound(object? array, int dimension)
+    {
+        _ = ArrayDimension(array, dimension);
+        return 0;
+    }
+
+    [Jazor(Op.Import, "instance int32 System.Array::GetUpperBound(int32)", DifferentialCase = "ArrayStorage.Bounds")]
+    public static int UpperBound(object? array, int dimension) => ArrayDimension(array, dimension) - 1;
+
+    [Jazor(Op.Import, "instance int32 System.Array::get_Rank()", DifferentialCase = "ArrayStorage.Bounds")]
+    public static int Rank(object? array)
+    {
+        var dimensions = MetadataModule.Read(RuntimeModule.EnsureNotNull(array)).Dimensions;
+        return dimensions == null ? 1 : JsRuntime.Length(dimensions);
+    }
+
+    [Jazor(Op.Import, "instance int32 System.Array::get_Length()", DifferentialCase = "ArrayStorage.Bounds")]
+    public static int Length(object? array) => JsRuntime.Length(RuntimeModule.EnsureNotNull(array));
+
     private static int RectangularIndex(object? array, object indices)
     {
         int index = 0;

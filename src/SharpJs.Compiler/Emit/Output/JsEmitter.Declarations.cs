@@ -52,11 +52,11 @@ public static partial class JsEmitter
                 var parameter = ir.Parameters[i];
                 sb.Append(parameter.Name).Append(": ").Append(types.Describe(parameter.Type, parameter.Marshal, annotations[i + 1], generic.Names));
             }
-            var result = types.Describe(ir.ReturnType, ir.ReturnMarshal, annotations[0], generic.Names);
+            var result = types.Describe(ir.ReturnType, ir.ReturnMarshal, annotations[0], generic.Names, output: true);
             if (iterators.Contains(ir))
             {
                 var wrapper = types.GlobalType(MarshallingTable.IteratorInterface(SuspensionShape.Classify(ir.ReturnType)));
-                var item = ir.ReturnType.Args is [var element] ? types.Describe(element, ir.ReturnMarshal.IteratorElement, annotations[0]?.Element(0), generic.Names) : "unknown";
+                var item = ir.ReturnType.Args is [var element] ? types.Describe(element, ir.ReturnMarshal.IteratorElement, annotations[0]?.Element(0), generic.Names, output: true) : "unknown";
                 result = $"{wrapper}<{item}>";
             }
             sb.Append("): ").Append(result).Append(";\n");

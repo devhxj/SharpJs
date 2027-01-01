@@ -132,7 +132,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = x << 24 >> 24;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return value ^ value >> 31;
         }
 
         """u8,
@@ -152,7 +152,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = x << 24 >> 24;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return value ^ value >> 31;
         }
 
         """u8,
@@ -323,8 +323,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 255) >>> 0;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x & 255;
         }
 
         """u8,
@@ -343,8 +342,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 255) >>> 0;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x & 255;
         }
 
         """u8,
@@ -516,7 +514,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = x << 16 >> 16;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return value ^ value >> 31;
         }
 
         """u8,
@@ -536,7 +534,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = x << 16 >> 16;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return value ^ value >> 31;
         }
 
         """u8,
@@ -707,8 +705,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 65535) >>> 0;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x & 65535;
         }
 
         """u8,
@@ -727,8 +724,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 65535) >>> 0;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x & 65535;
         }
 
         """u8,
@@ -899,8 +895,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 65535) >>> 0;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x & 65535;
         }
 
         """u8,
@@ -919,8 +914,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = (x & 65535) >>> 0;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x & 65535;
         }
 
         """u8,
@@ -1072,7 +1066,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x >>> 1 | 0;
+          return x >>> 1;
         }
 
         """u8,
@@ -1091,8 +1085,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x ^ x >> 31;
         }
 
         """u8,
@@ -1111,8 +1104,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x ^ x >> 31;
         }
 
         """u8,
@@ -1283,8 +1275,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x >>> 0;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x;
         }
 
         """u8,
@@ -1303,8 +1294,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x >>> 0;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x;
         }
 
         """u8,
@@ -1456,7 +1446,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x | 0;
+          return x;
         }
 
         """u8,
@@ -1475,7 +1465,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x | 0;
+          return x;
         }
 
         """u8,
@@ -1494,8 +1484,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return x ^ x >> 31;
         }
 
         """u8,
@@ -1647,7 +1636,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x | 0;
+          return x;
         }
 
         """u8,
@@ -1666,7 +1655,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return x | 0;
+          return x;
         }
 
         """u8,
@@ -1685,8 +1674,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x;
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return x ^ x >> 31;
         }
 
         """u8,
@@ -1703,9 +1691,11 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
+        import { Int64ToSingle } from "./bcl/NumericModule.js";
+
         export function Run(x) {
           x |= 0;
-          return Math.min(Math.max(Math.fround(x < 0 ? x + 1.8446744073709552E+19 : x), -2147483648), 2147483647) | 0;
+          return Math.min(Math.max(Int64ToSingle(BigInt.asUintN(64, BigInt(x))), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1724,7 +1714,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Math.min(Math.max(x < 0 ? x + 1.8446744073709552E+19 : x, -2147483648), 2147483647) | 0;
+          return Math.min(Math.max(Number(BigInt.asUintN(64, BigInt(x))), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1879,7 +1869,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = FloatToInt64(Math.fround(Math.fround(x) / 2));
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return Number(BigInt.asIntN(32, value ^ value >> 32n));
         }
 
         """u8,
@@ -1901,7 +1891,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = FloatToUInt64(Math.fround(Math.fround(x) / 2));
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return Number(BigInt.asIntN(32, value ^ BigInt.asUintN(64, value) >> 32n));
         }
 
         """u8,
@@ -2075,7 +2065,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = FloatToInt64(x / 2);
-          return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
+          return Number(BigInt.asIntN(32, value ^ value >> 32n));
         }
 
         """u8,
@@ -2097,7 +2087,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = FloatToUInt64(x / 2);
-          return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
+          return Number(BigInt.asIntN(32, value ^ BigInt.asUintN(64, value) >> 32n));
         }
 
         """u8,
@@ -2145,7 +2135,7 @@ public sealed class ScalarConversionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
+          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0));
           try {
             return _87bb8767b60b19b0(value);
           } catch ($caught) {
@@ -2182,10 +2172,10 @@ public sealed class ScalarConversionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
+          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0));
           try {
             const value2 = _64bfd71b3ca51c19(value);
-            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
+            return Number(BigInt.asIntN(32, value2 ^ value2 >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -31;
@@ -2220,7 +2210,7 @@ public sealed class ScalarConversionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
+          const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0));
           try {
             return Math.min(Math.max(_da4461a69ca58341(value), -2147483648), 2147483647) | 0;
           } catch ($caught) {

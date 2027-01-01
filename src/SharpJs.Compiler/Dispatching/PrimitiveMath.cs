@@ -11,7 +11,7 @@ namespace SharpJs.Compiler.Dispatching;
 internal readonly record struct PrimitiveMath(PrimitiveMath.Kind Form, IrBinaryOp Binary = default,
     bool Checked = false, int Selector = 0)
 {
-    internal enum Kind { Identity, Conversion, Binary, Shift, Unary, Predicate, Comparison }
+    internal enum Kind { Identity, Conversion, Binary, Shift, Unary, Predicate, Comparison, NaN, NegativeZero, Lerp }
 
     private static readonly Dictionary<(string Owner, string Name), PrimitiveMath> Contracts = CreateContracts();
 
@@ -40,6 +40,12 @@ internal readonly record struct PrimitiveMath(PrimitiveMath.Kind Form, IrBinaryO
         Add(number, nameof(INumberBase<int>.CreateChecked), new(Kind.Conversion, Checked: true));
         Add(number, nameof(INumberBase<int>.CreateTruncating), new(Kind.Conversion));
         Add(number, nameof(INumberBase<int>.IsZero), new(Kind.Predicate, Selector: (int)NumericUnary.IsZero));
+        Add(number, nameof(INumberBase<int>.IsNegative), new(Kind.Predicate, Selector: (int)NumericUnary.IsNegative));
+        Add(number, nameof(INumberBase<int>.IsNaN), new(Kind.Predicate, Selector: (int)NumericUnary.IsNaN));
+        var ieee = typeof(IFloatingPointIeee754<>);
+        Add(ieee, "get_NaN", new(Kind.NaN));
+        Add(ieee, "get_NegativeZero", new(Kind.NegativeZero));
+        Add(ieee, nameof(IFloatingPointIeee754<float>.Lerp), new(Kind.Lerp));
         Unary(number, nameof(INumberBase<int>.Abs), NumericUnary.Abs);
         Unary(typeof(IUnaryPlusOperators<,>), "op_UnaryPlus", NumericUnary.Plus);
         Unary(typeof(IUnaryNegationOperators<,>), "op_UnaryNegation", NumericUnary.Negate, "op_CheckedUnaryNegation");
@@ -75,13 +81,16 @@ internal readonly record struct PrimitiveMath(PrimitiveMath.Kind Form, IrBinaryO
             owner.Args is not [var self, ..] || !Contracts.TryGetValue((owner.DefinitionName, name), out var op)) return null;
         var code = Code(constraint);
         if (!PrimitiveSignature.IsValue(code) || code == PrimitiveTypeCode.Boolean || Code(self) != code) return null;
+        if (op.Form is Kind.NaN or Kind.NegativeZero or Kind.Lerp &&
+            code is not (PrimitiveTypeCode.Single or PrimitiveTypeCode.Double)) return null;
         bool test = op.Form is Kind.Predicate or Kind.Comparison;
         if (Code(signature.ReturnType) != (test ? PrimitiveTypeCode.Boolean : code) ||
             signature.GenericParameterCount != (op.Form == Kind.Conversion ? 1 : 0)) return null;
         var args = signature.ParameterTypes;
         bool valid = op.Form switch
         {
-            Kind.Identity => args.IsEmpty,
+            Kind.Identity or Kind.NaN or Kind.NegativeZero => args.IsEmpty,
+            Kind.Lerp => args is [var a, var b, var fraction] && Code(a) == code && Code(b) == code && Code(fraction) == code,
             Kind.Conversion => args is [var source] && PrimitiveSignature.IsValue(Code(source)) && Code(source) != PrimitiveTypeCode.Boolean,
             Kind.Unary or Kind.Predicate => args is [var value] && Code(value) == code,
             Kind.Shift => args is [var value, var shift] && Code(value) == code && Code(shift) == PrimitiveTypeCode.Int32,

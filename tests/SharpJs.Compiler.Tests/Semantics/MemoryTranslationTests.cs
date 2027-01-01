@@ -184,12 +184,12 @@ public sealed class MemoryTranslationTests : TranslationTest
                 assert.equal(p.Pins(0x1234), 0x34);
                 assert.equal(p.Pin(1024), 65536);
                 assert.equal(p.Nested(5), 26);
-                assert.equal(p.Wide(-99), -99);
-                assert.equal(p.Wide(Number.MAX_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
-                assert.equal(p.Wide(-(2 ** 63)), -(2 ** 63));
+                assert.equal(p.Wide(-99n), -99n);
+                assert.equal(p.Wide(9007199254740993n), 9007199254740993n);
+                assert.equal(p.Wide(-(1n << 63n)), -(1n << 63n));
                 assert.equal(p.Floating(1.25), 1.75);
-                assert.equal(p.PinWide(0x1234), 0x1223 + 4);
-                assert.equal(p.PinWide(-7), -256 + 0x23 + 4);
+                assert.equal(p.PinWide(0x1234n), 0x1223n + 4n);
+                assert.equal(p.PinWide(-7n), -256n + 0x23n + 4n);
                 assert.equal(p.PinDouble(-1.75), -0.5);
                 """);
         }

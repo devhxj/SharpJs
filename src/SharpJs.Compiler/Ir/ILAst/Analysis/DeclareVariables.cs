@@ -18,6 +18,7 @@
 
 // Adapted from ILSpy DeclareVariables.FindInsertionPoints and FindCommonParent.
 // Work on lexical scopes in the structured method, before building target syntax.
+using System.Collections.Immutable;
 using static SharpJs.Compiler.Ir.MethodStructurer;
 
 namespace SharpJs.Compiler.Ir.ILAst;
@@ -33,7 +34,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     private readonly HashSet<ILVariable> defined = [];
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
     private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
-    private HashSet<ILVariable>? checkedReceivers;
+    private ImmutableHashSet<ILVariable> checkedReceivers = [];
 
     internal void Run(Flow body)
     {
@@ -68,12 +69,12 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     // 不能穿过可能绕过它的控制流边，也不能带到 catch、finally 或下一次迭代中。
     protected override void Visit(Flow? flow, Scope scope)
     {
-        checkedReceivers?.Clear();
+        checkedReceivers = [];
         base.Visit(flow, scope);
-        checkedReceivers?.Clear();
+        checkedReceivers = [];
     }
 
-    protected override void LoopJoin() => checkedReceivers?.Clear();
+    protected override void LoopJoin() => checkedReceivers = [];
 
     private void Use(ILVariable variable, Scope scope, StLoc? initializer = null)
     {
@@ -86,9 +87,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     protected override void WithFact(Transfer test, bool positive, Action visit)
     {
-        checkedReceivers?.Clear();
+        // 进入条件表达式前已成功解引用的稳定变量在两支内仍然非空。
+        // 分支中新获得的证明只在该分支有效，不能传到兄弟分支或汇合点。
+        var incoming = checkedReceivers;
         VisitGuarded(test, positive, visit);
-        checkedReceivers?.Clear();
+        checkedReceivers = incoming;
     }
 
     private void VisitGuarded(Transfer test, bool positive, Action visit)
@@ -133,11 +136,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     {
         if (instruction is ExpressionFactoryValue lambda)
         {
-            checkedReceivers?.Clear();
+            checkedReceivers = [];
             var body = Child(scope);
             (lambdas ??= []).Add(body, lambda);
             Read(lambda.Body, body);
-            checkedReceivers?.Clear();
+            checkedReceivers = [];
             return;
         }
         if (instruction is ContainerValue container)
@@ -149,7 +152,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         {
             Use(load.Variable, scope);
             load.NonNull = facts.TryGetValue(load.Variable, out var tag) ||
-                checkedReceivers?.Contains(load.Variable) == true;
+                checkedReceivers.Contains(load.Variable);
             load.TestedType = tag;
             return;
         }
@@ -164,12 +167,12 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         if (instruction is OptionalAccess or NullableRegion or NullCoalescingValue or NullCoalescingStore or
             Instruction { Operation: BoundCall { Target: IrInlineCallTarget } })
         {
+            var incoming = checkedReceivers;
             foreach (var child in instruction.Children)
             {
-                checkedReceivers?.Clear();
                 Read(child, scope);
+                checkedReceivers = incoming;
             }
-            checkedReceivers?.Clear();
             return;
         }
         if (instruction is Instruction { Operation: BoundMakeRef address } && function.LocalStorage(address) is { } slot)
@@ -183,7 +186,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
                 BoundCall { DispatchSlot: null, Target: IrHostCallTarget { RequiresNullCheck: true } or
                     IrInstanceCallTarget { RequiresNullCheck: true, ReceiverIsByRef: false, ReceiverIsValueType: false } },
                 Children: [LdLoc { IsAddress: false, Variable: { StableObject: true } receiver }, ..] })
-            (checkedReceivers ??= []).Add(receiver);
+            checkedReceivers = checkedReceivers.Add(receiver);
     }
 
     protected override void Store(StLoc store, Scope scope)

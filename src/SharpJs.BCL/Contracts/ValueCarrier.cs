@@ -32,7 +32,4 @@ internal static class CarrierKeys
 {
     internal const string Key = "$key";
     internal const string Value = "$value";
-    internal const string Coefficient = "v";
-    internal const string Scale = "s";
-    internal const string NegativeZero = "negativeZero";
 }

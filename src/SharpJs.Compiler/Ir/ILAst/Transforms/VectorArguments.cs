@@ -132,7 +132,7 @@ internal sealed class VectorArguments(AssemblySet set)
         {
             var cells = addresses.GetValueOrDefault(input);
             // 返回 ref 只把元素位置交给调用方。元素地址自己检查范围，可以保留该检查并省掉
-            // 向量的身份登记。宽整数的内存解释仍要依赖登记的字节格式。
+            // 向量的身份登记。原生整数的内存解释仍要依赖登记的字节格式。
             int positions = elementAddresses.GetValueOrDefault(input);
             if (input.LoadCount != uses.GetValueOrDefault(input) + positions ||
                 positions > (cells?.Count ?? 0) && layout.Storage.RequiresByteConversion) return false;

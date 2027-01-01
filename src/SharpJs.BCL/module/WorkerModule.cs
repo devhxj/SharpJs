@@ -4,7 +4,8 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>每个 ESM 在自己的执行环境登记本地函数和原型。跨 Worker 传递的仅有声明身份和共享存储地址。</summary>
-/// <remarks>布局、装箱、锁深度和执行上下文分别由原有的自举模块持有，宿主不通过对象属性猜测身份。</remarks>
+/// <remarks>Types 行为 [类型键, 原型, 复制函数, 固定 64 位字段名, 冻结字数组标志]。
+/// 布局、装箱、锁深度和执行上下文分别由原有的自举模块持有，宿主不通过对象属性猜测身份。</remarks>
 internal sealed class WorkerDeclarations : IShapeObject
 {
     public object Types { get; init; } = null!;
@@ -50,7 +51,7 @@ internal static class WorkerModule
     }
 
     /// <summary>在首次 .cctor 前保存零值。每个宿主从模板复制值类型，避免共享字段指向旧堆。</summary>
-    /// <remarks>编译器为每个类型发出 [类型键, 存储对象, 字段表]。字段表以 [名称, 存储名] 开头，
+    /// <remarks>编译器为每个类型发出 [类型键, 存储对象, 字段表]。字段表以 [名称, 存储名, 固定 64 位标志] 开头，
     /// 导出值表示不同的字段另附入站和出站转换。登记时追加默认值工厂，只在首次创建共享存储时调用。
     /// 读取底层槽，不触发延迟初始化。共享槽保留供原子操作使用的 CIL 值。</remarks>
     private static unsafe void CaptureDefaults(object statics)
@@ -99,13 +100,19 @@ internal static class WorkerModule
 
     /// <summary>只有提交成功才消耗 Thread 的启动资格。回调注册处捕获执行上下文，UnsafeQueue 跳过捕获。</summary>
     [Jazor(Op.Import, RuntimeOp.DispatchWorker)]
-    public static object Dispatch(object? prepared, object? callback, object? state, bool flow, bool preferLocal)
+    public static object Dispatch(object? prepared, object? callback, object? state, bool flow, bool preferLocal,
+        ThreadProperties? properties = null)
     {
         if (callback == null) throw new ArgumentNullException("callBack");
         var host = ThreadingRuntime.Current ?? throw new NotSupportedException("Install SharpJs.Threading.Wasm before dispatching work.");
         var entry = DelegateModule.WorkerEntry(callback) ??
             throw new NotSupportedException("A Worker requires one registered managed method.");
         var context = flow ? ContextModule.Capture().Entries : null;
+        if (properties != null)
+        {
+            context = JsRuntime.CopyIndex(context);
+            JsRuntime.SetIdentity(context, ThreadModule.PropertiesKey, properties);
+        }
         var result = JsRuntime.DispatchWorker(host, prepared, entry, MetadataModule.Read(callback).TypeName, state, context, preferLocal);
         var error = JsRuntime.GetText(result, "error");
         if (error != null) throw new NotSupportedException(error);

@@ -1,4 +1,5 @@
 using System.Reflection.Metadata;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -25,21 +26,26 @@ public static partial class IrBuilder
                 !NullableTypeInfo.TryGetUnderlying(ctx.Set, first, out var a) ||
                 !NullableTypeInfo.TryGetUnderlying(ctx.Set, second, out var b) ||
                 !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, a, b) ||
-                !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, a, args[0]) ||
-                !(TypeFacts.IsPrimitiveValueType(a) ||
-                    FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, typeof(decimal).FullName!) ||
-                    method == "Equals" && TypeFacts.IsValueType(ctx.Set, a, ctx.Formatter)))
+                !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, a, args[0]))
+                return ctx.CallError(instruction, key, DiagnosticIds.UnmappedApi, "未映射的 Nullable 比较");
+            // 受信的 bigint 载体直接保存有序值，包含 Int128 和 UInt128。与使用有符号 i8
+            // 栈槽的 ulong 不同，这些载体无需重新解释符号位。四字 decimal 仍需十进制比较。
+            var compare = method == "Compare";
+            var storage = ctx.Formatter.EnumStorage(a) ?? a;
+            var primitive = TypeFacts.IsPrimitiveValueType(storage);
+            var carrier = primitive ? null : BindingTable.Carrier(ctx.Set, a);
+            if (!primitive && carrier is not (ValueCarrier.BigInt or ValueCarrier.Decimal) &&
+                (compare || !TypeFacts.IsValueType(ctx.Set, a, ctx.Formatter)))
                 return ctx.CallError(instruction, key, DiagnosticIds.UnmappedApi, "未映射的 Nullable 比较");
             var right = ctx.Pop();
             var left = ctx.Pop();
-            var tag = TypeFacts.RuntimeTypeTag(a);
-            var compare = method == "Compare";
-            if (TypeShapeInfo.PrimitiveCode(a) is PrimitiveTypeCode.UInt32 or PrimitiveTypeCode.UInt64 or
-                    PrimitiveTypeCode.UIntPtr ||
-                FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, typeof(decimal).FullName!) ||
-                !compare && !TypeFacts.IsPrimitiveValueType(a))
+            // 窄整数（含 char 和枚举）的 CompareTo 返回精确差值。相等比较无需保留这个差值。
+            var layout = PrimitiveStorage.FromType(storage);
+            if (compare && (layout.NeedsSignedRead || layout.IsNarrowInteger ||
+                TypeShapeInfo.PrimitiveCode(storage) == PrimitiveTypeCode.UIntPtr) ||
+                !primitive && carrier != ValueCarrier.BigInt)
                 AddRuntime(ref ctx, compare ? RuntimeOp.NullableCompareTyped : RuntimeOp.NullableEqualsTyped,
-                    [left, right, LiteralArgument(ref ctx, tag)], StackType.Int32, sig.ReturnType);
+                    [left, right, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(storage))], StackType.Int32, sig.ReturnType);
             else
                 AddRuntime(ref ctx, compare ? RuntimeOp.NullableCompare : RuntimeOp.NullableEquals,
                     [left, right], StackType.Int32, sig.ReturnType);

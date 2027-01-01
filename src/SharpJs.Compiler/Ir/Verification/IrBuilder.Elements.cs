@@ -22,10 +22,9 @@ public static partial class IrBuilder
         var storage = PrimitiveStorage.FromType(element);
         var st = StorageStack(ctx.Formatter, element, clone);
         var slot = ctx.Push(st, storage.IsFloat32, clone, exactType: type);
-        if (pointer.Type == StackType.NativeInt && storage.IsPrimitive)
-            ctx.Ops.Add(new IrRuntimeCall(slot, st, RuntimeOp.MemoryLoad, [refSlot])
-                { ElementTag = TypeFacts.RuntimeTypeTag(element) });
-        else ctx.Ops.Add(new IrLoadIndirect(slot, st, refSlot, clone));
+        if (pointer.Type == StackType.NativeInt)
+            return NativeAccess(ref ctx, element, slot, st, [refSlot]);
+        ctx.Ops.Add(new IrLoadIndirect(slot, st, refSlot, clone));
         return true;
     }
 
@@ -36,12 +35,44 @@ public static partial class IrBuilder
         var type = insn.HasToken ? OperandType(ref ctx, insn) : null;
         var clone = type != null && TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
         var element = type == null ? MemoryAccess.ElementType(insn.OpCode, reference.ExactType) : ctx.Formatter.EnumStorage(type) ?? type;
-        var storage = PrimitiveStorage.FromType(element);
-        if (reference.Type == StackType.NativeInt && storage.IsPrimitive)
-            ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryStore, [refSlot, valSlot])
-                { ElementTag = TypeFacts.RuntimeTypeTag(element) });
-        else ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, clone, MarshallingTable.For(element)));
+        if (reference.Type == StackType.NativeInt)
+            return NativeAccess(ref ctx, element, null, null, [refSlot, valSlot]);
+        ctx.Ops.Add(new IrStoreIndirect(refSlot, valSlot, clone, MarshallingTable.For(element)));
         return true;
+    }
+
+    /// <summary>原生地址是字节偏移。多字段值按与 Unsafe 和 Span 相同的布局读写，不能将偏移当成托管引用。</summary>
+    private static bool NativeAccess(ref LowerContext ctx, TypeInfo element, int? slot, StackType? result, ImmutableArray<int> args,
+        int? fieldOffset = null)
+    {
+        if (PrimitiveStorage.FromType(element).IsPrimitive)
+            ctx.Ops.Add(new IrRuntimeCall(slot, result, result switch
+                {
+                    null => RuntimeOp.MemoryStore, StackType.ManagedRef => RuntimeOp.MemoryReference, _ => RuntimeOp.MemoryLoad
+                }, args) { ElementTag = TypeFacts.RuntimeTypeTag(element), NativeFieldOffset = fieldOffset });
+        else if (ctx.Session.Storage(element) is { } layout)
+            ctx.Ops.Add(new IrRuntimeCall(slot, result, result switch
+                {
+                    null => RuntimeOp.MemoryStructStore, StackType.ManagedRef => RuntimeOp.MemoryStructReference, _ => RuntimeOp.MemoryStructLoad
+                }, args) { Storage = layout, NativeFieldOffset = fieldOffset });
+        else return ctx.Error(DiagnosticIds.UnsupportedIL, $"无法按原生地址读写 {element.Display} 的存储布局。");
+        return true;
+    }
+
+    private static bool NativeFieldAccess(ref LowerContext ctx, ILOpCode op, TypeInfo type, int offset)
+    {
+        var element = ctx.Formatter.EnumStorage(type) ?? type;
+        if (op == ILOpCode.Stfld)
+        {
+            var value = ctx.Pop();
+            var pointer = ctx.Pop();
+            return NativeAccess(ref ctx, element, null, null, [pointer, value], offset);
+        }
+        var receiver = ctx.Pop();
+        var clone = TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
+        var result = op == ILOpCode.Ldflda ? StackType.ManagedRef : StorageStack(ctx.Formatter, element, clone);
+        var slot = ctx.Push(result, PrimitiveStorage.FromType(element).IsFloat32, clone, exactType: type);
+        return NativeAccess(ref ctx, element, slot, result, [receiver], offset);
     }
 
     private static bool LowerArrayLoad(ref LowerContext ctx, IlInstruction insn) =>

@@ -106,7 +106,7 @@ public sealed class ExportOverloadTests : TranslationTest
                     import { Read } from "./probe.js";
                     assert.equal(api.{{integer.Implementation}}(7), 17);
                     assert.equal(api.{{real.Implementation}}(7.25), 7.75);
-                    assert.equal(api.lookup(7), 9);
+                    assert.equal(api.lookup(7n), 9n);
                     assert.equal(api.Check(), true);
                     assert.equal(Read(5), 20.5);
                     {{calls}}
@@ -154,8 +154,8 @@ public sealed class ExportOverloadTests : TranslationTest
                 assert.equal(api.{{methods["uint32 NumberOf(uint32)"].Name}}(0), 4294967295);
                 assert.equal(api.{{methods["float32 NumberOf(float32)"].Name}}(1), 1.25);
                 assert.equal(api.{{methods["float64 NumberOf(float64)"].Name}}(1), 1.5);
-                assert.equal(api.{{methods["int64 Wide(int64)"].Name}}(0), -1);
-                assert.equal(api.{{methods["uint64 Wide(uint64)"].Name}}(0), 2 ** 64);
+                assert.equal(api.{{methods["int64 Wide(int64)"].Name}}(0n), -1n);
+                assert.equal(api.{{methods["uint64 Wide(uint64)"].Name}}(0n), 2n ** 64n - 1n);
                 assert.equal(api.{{methods["char Text(char)"].Name}}("A"), "B");
                 assert.equal(api.{{methods["string Text(string)"].Name}}("abc"), "abcabc");
                 """);
@@ -166,14 +166,14 @@ public sealed class ExportOverloadTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task DecimalSharesNumberWithoutChangingTheBoundImplementation(bool includeText)
+    public async Task DecimalSharesNumberAndKeepsItsFourWordBoundary(bool includeArray)
     {
         var result = Compile($$"""
             [SharpJs.Web.Chunk("catalog.js")] public static class Catalog
             {
                 public static decimal Find(decimal value) => value;
                 public static double Find(double value) => value + .25;
-                {{(includeText ? "public static string Find(string value) => value + \"!\";" : "")}}
+                {{(includeArray ? "public static int Find(int[] value) => value[0];" : "")}}
             }
             [SharpJs.Web.Chunk("probe.js")] public static class Probe
             {
@@ -185,6 +185,7 @@ public sealed class ExportOverloadTests : TranslationTest
                 }
                 public static decimal Zero() => Catalog.Find(new decimal(0, 0, 0, true, 2));
                 public static double Approximate() => Catalog.Find(1.25);
+                {{(includeArray ? "public static int First() => Catalog.Find(new int[] { 123 });" : "")}}
             }
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -195,23 +196,32 @@ public sealed class ExportOverloadTests : TranslationTest
         Assert.Matches(@"^Find\$[0-9a-f]{16}$", money.Name);
         Assert.Null(money.SignatureHash);
         var dts = Assert.Single(result.Files, f => f.RelativePath == "catalog.d.ts").Content;
+        const string tuple = "readonly [lo: number, mid: number, hi: number, flags: number]";
+        Assert.Contains($"export function {money.Implementation}(value: {tuple}): {tuple} & {{ equals(other: readonly number[]): boolean }};", dts);
         Assert.Contains($"export function {real.Implementation}(value: number): number;", dts);
-        Assert.Contains($"export function {money.Name}(value: {{ readonly v: bigint; readonly s: number;", dts);
         var route = Functions(Parse(result, "catalog.js"))["Find"];
-        string call;
-        if (includeText)
+        string calls;
+        if (includeArray)
         {
+            var array = methods["int32 Find(int32[])"];
+            Assert.Contains($"export function {array.Implementation}(value: Int32Array): number;", dts);
             Assert.NotNull(real.SignatureHash);
+            Assert.NotNull(array.SignatureHash);
             Assert.Equal(2, Assert.Single(Nodes(route).OfType<SwitchStatement>()).Cases.Count);
-            Assert.Empty(Calls(route, money.Name));
-            call = $"api.Find(\"{real.SignatureHash}\", 1.25)";
+            Assert.Empty(Calls(route, money.Implementation));
+            calls = $$"""
+                assert.equal(api.Find("{{real.SignatureHash}}", 1.25), 1.5);
+                assert.equal(api.Find("{{array.SignatureHash}}", Int32Array.of(123)), 123);
+                assert.equal(client.First(), 123);
+                assert.equal(api.{{array.Implementation}}(Int32Array.of(321)), 321);
+                """;
         }
         else
         {
-            Assert.Null(real.SignatureHash);
+            Assert.All(methods.Values, e => Assert.Null(e.SignatureHash));
             Assert.Equal("Find", real.Implementation);
             Assert.Empty(Nodes(route).OfType<SwitchStatement>());
-            call = "api.Find(1.25)";
+            calls = "assert.equal(api.Find(1.25), 1.5);";
         }
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -220,11 +230,12 @@ public sealed class ExportOverloadTests : TranslationTest
                 import assert from "node:assert/strict";
                 import * as api from "./catalog.js";
                 import * as client from "./probe.js";
-                assert.equal({{call}}, 1.5);
                 assert.equal(client.Approximate(), 1.5);
-                assert.equal(api.{{money.Name}}(client.Large()).toString(), "9007199254740993.00");
-                assert.equal(api.{{money.Name}}(client.Small()).toString(), "0.0000000000000000000000000001");
-                assert.equal(api.{{money.Name}}(client.Zero()).negativeZero, true);
+                assert.equal(api.{{money.Implementation}}([123, 0, 0, 0]).toString(), "123");
+                assert.equal(api.{{money.Implementation}}(client.Large()).toString(), "9007199254740993.00");
+                assert.equal(api.{{money.Implementation}}(client.Small()).toString(), "0.0000000000000000000000000001");
+                assert.equal(api.{{money.Implementation}}(client.Zero())[3], -2147352576);
+                {{calls}}
                 """);
         }
         finally { directory.Delete(true); }

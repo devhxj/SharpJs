@@ -158,8 +158,19 @@ internal static partial class ArrayModule
         }
         var value = JsRuntime.GetIndex(array, index);
         if (!JsRuntime.IsBufferView(array)) return value;
-        if (JsRuntime.IsViewOf(array, JsRuntime.Uint32View())) return JsRuntime.ToI32Object(JsRuntime.ToNumber(value));
+        var width = UnsignedStackWidth(array);
+        if (width == 32) return JsRuntime.ToI32Object(JsRuntime.ToNumber(value));
+        if (width == 64) return BigInt.AsIntN(64, JsRuntime.ToBigInt(value));
         return value;
+    }
+
+    /// <summary>只有填满 i4 或 i8 的无符号视图要恢复有符号栈槽，较窄类型保留零扩展。</summary>
+    /// <remarks>索引和迭代共用原生视图品牌。跨 realm 的视图及带自有 constructor 的实例仍然可用。</remarks>
+    internal static int UnsignedStackWidth(object? view)
+    {
+        var brand = JsRuntime.TypedArrayName(view);
+        if (JsRuntime.Equal(brand, nameof(Uint32Array))) return 32;
+        return JsRuntime.Equal(brand, nameof(BigUint64Array)) ? 64 : 0;
     }
 
     internal static int ViewStride(object? view) =>

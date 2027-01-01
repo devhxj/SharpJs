@@ -50,7 +50,7 @@ internal static partial class RuntimeModule
         if (JsRuntime.IsNullish(b) && JsRuntime.IsNullish(equals)) return false;
         // CIL 栈上的 bool 可为 0/1，写入字段或经过 JS 边界后则是 boolean。
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(a) == JsRuntime.Truthy(b);
-        if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalModule.CompareDecimal(a, b) == 0;
+        if (JsRuntime.Equal(tag, DecimalLayout.TypeName)) return DecimalModule.CompareDecimal(a, b) == 0;
         if (IsBox(a) && JsRuntime.IsNullish(MetadataModule.Read(a).Copy))
         {
             var type = MetadataModule.Read(a).TypeName;
@@ -94,7 +94,7 @@ internal static partial class RuntimeModule
     {
         var item = Deref(value);
         if (JsRuntime.IsNullish(item)) return "";
-        if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalModule.DecimalToString(item);
+        if (JsRuntime.Equal(tag, DecimalLayout.TypeName)) return DecimalModule.DecimalToString(item);
         if (MetadataModule.Method(item, "$objectString") is { } format)
             return JsRuntime.ObjectText(JsRuntime.Apply0(format, item));
         if (IsBox(item) && JsRuntime.IsNullish(MetadataModule.Read(item).Copy))

@@ -421,7 +421,7 @@ public sealed class M1CompilerTests
         await Execute(result, set, """
             import { NarrowFirst, WideFirst } from "./widths.mjs";
             for (const sum of [NarrowFirst, WideFirst]) {
-                if (sum(true) !== 4294967297 || sum(false) !== 1) throw new Error("numeric merge");
+                if (sum(true) !== 4294967297n || sum(false) !== 1n) throw new Error("numeric merge");
             }
             """);
 

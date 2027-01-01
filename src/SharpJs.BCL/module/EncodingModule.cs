@@ -8,41 +8,86 @@ namespace SharpJs.BCL;
 /// 且它的 ASCII 标签解释为 Windows-1252，两种行为均不能直接套用。</remarks>
 [Jazor(Op.Allowed, "System.Text.Encoding")]
 [Chunk("bcl/EncodingModule.js")]
-internal static class EncodingModule
+[Jazor(Op.Allowed, "System.Text.Decoder")]
+internal static partial class EncodingModule
 {
-    private static object? _utf8, _ascii;
+    // 代码页同时决定前导字节、缓冲区上界和分块解码方式。
+    internal enum Page { Ascii = 20127, Utf8 = 65001, Utf16LE = 1200, Utf16BE = 1201, Utf32LE = 12000, Utf32BE = 12001 }
+    internal sealed class Codec : IShapeObject
+    {
+        public Page CodePage { get; set; }
+        public bool Preamble { get; set; }
+        public bool Strict { get; set; }
+    }
+
+    private static Codec? _utf8, _ascii, _unicode, _bigEndian, _utf32;
 
     [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_UTF8()", DifferentialCase = "TextCodecs.UTF8")]
-    public static object UTF8() => _utf8 ??= Create(false, true, false);
+    public static Codec UTF8() => _utf8 ??= Create(Page.Utf8, true, false);
 
     [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_ASCII()", DifferentialCase = "TextCodecs.Ascii")]
-    public static object ASCII() => _ascii ??= Create(true, false, false);
+    public static Codec ASCII() => _ascii ??= Create(Page.Ascii, false, false);
+
+    [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_Unicode()", DifferentialCase = "StreamText.Wide")]
+    public static Codec Unicode() => _unicode ??= Create(Page.Utf16LE, true, false);
+
+    [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_BigEndianUnicode()", DifferentialCase = "StreamText.Wide")]
+    public static Codec BigEndianUnicode() => _bigEndian ??= Create(Page.Utf16BE, true, false);
+
+    [Jazor(Op.Import, "System.Text.Encoding System.Text.Encoding::get_UTF32()", DifferentialCase = "StreamText.Wide")]
+    public static Codec UTF32() => _utf32 ??= Create(Page.Utf32LE, true, false);
 
     [Jazor(Op.Import, "instance void System.Text.UTF8Encoding::.ctor(bool, bool)", DifferentialCase = "TextCodecs.Custom")]
-    public static object CreateUtf8(bool preamble, bool strict) => Create(false, preamble, strict);
+    public static Codec CreateUtf8(bool preamble, bool strict) => Create(Page.Utf8, preamble, strict);
 
-    private static object Create(bool ascii, bool preamble, bool strict)
+    [Jazor(Op.Import, "instance void System.Text.UnicodeEncoding::.ctor(bool, bool, bool)", DifferentialCase = "StreamText.Wide")]
+    public static Codec CreateUnicode(bool bigEndian, bool preamble, bool strict) =>
+        Create(bigEndian ? Page.Utf16BE : Page.Utf16LE, preamble, strict);
+
+    [Jazor(Op.Import, "instance void System.Text.UTF32Encoding::.ctor(bool, bool)", DifferentialCase = "StreamText.Wide")]
+    public static Codec CreateUtf32(bool bigEndian, bool preamble) => CreateUtf32Strict(bigEndian, preamble, false);
+
+    [Jazor(Op.Import, "instance void System.Text.UTF32Encoding::.ctor(bool, bool, bool)", DifferentialCase = "StreamText.Wide")]
+    public static Codec CreateUtf32Strict(bool bigEndian, bool preamble, bool strict) =>
+        Create(bigEndian ? Page.Utf32BE : Page.Utf32LE, preamble, strict);
+
+    private static Codec Create(Page page, bool preamble, bool strict)
     {
-        var encoding = JsRuntime.NewObject();
-        JsRuntime.SetBoolean(encoding, "ascii", ascii);
-        JsRuntime.SetBoolean(encoding, "preamble", preamble);
-        JsRuntime.SetBoolean(encoding, "strict", strict);
-        MetadataModule.TagResult(encoding, ascii
-            ? "System.Text.ASCIIEncoding|System.Text.Encoding|System.Object"
-            : "System.Text.UTF8Encoding|System.Text.Encoding|System.Object");
+        var encoding = new Codec { CodePage = page, Preamble = preamble, Strict = strict };
+        var type = page switch
+        {
+            Page.Ascii => "System.Text.ASCIIEncoding",
+            Page.Utf8 => "System.Text.UTF8Encoding",
+            Page.Utf16LE or Page.Utf16BE => "System.Text.UnicodeEncoding",
+            _ => "System.Text.UTF32Encoding"
+        };
+        MetadataModule.TagResult(encoding, type + "|System.Text.Encoding|System.Object");
         return encoding;
     }
 
+    [Jazor(Op.Import, "instance int32 System.Text.Encoding::get_CodePage()", DifferentialCase = "StreamText.Wide")]
+    public static int CodePage(Codec encoding) => (int)encoding.CodePage;
+
     [Jazor(Op.Import, "instance uint8[] System.Text.Encoding::GetPreamble()", DifferentialCase = "TextCodecs.Custom")]
-    public static object Preamble(object? encoding)
-        => JsRuntime.GetBoolean(RuntimeModule.EnsureNotNull(encoding), "preamble") ? JsRuntime.EncodeUtf8("\uFEFF") : JsRuntime.AllocateBytes(0);
+    public static byte[] Preamble(Codec encoding) => !encoding.Preamble ? System.Array.Empty<byte>() : encoding.CodePage switch
+    {
+        Page.Utf8 => [0xef, 0xbb, 0xbf],
+        Page.Utf16LE => [0xff, 0xfe],
+        Page.Utf16BE => [0xfe, 0xff],
+        Page.Utf32LE => [0xff, 0xfe, 0, 0],
+        Page.Utf32BE => [0, 0, 0xfe, 0xff],
+        _ => System.Array.Empty<byte>()
+    };
+
+    [Jazor(Op.Import, "instance System.ReadOnlySpan<uint8> System.Text.Encoding::get_Preamble()", DifferentialCase = "StreamText.Wide")]
+    public static object? PreambleSpan(Codec encoding) => SpanModule.SpanFromArray(Preamble(encoding));
 
     [Jazor(Op.Import, "instance uint8[] System.Text.Encoding::GetBytes(string)", DifferentialCase = "TextCodecs.UTF8")]
-    public static object GetBytes(object? encoding, string text)
+    public static object GetBytes(Codec encoding, string text)
     {
         RuntimeModule.EnsureNotNull(encoding);
         if (text == null) throw new ArgumentNullException("s");
-        if (JsRuntime.GetBoolean(encoding, "ascii"))
+        if (encoding.CodePage == Page.Ascii)
         {
             var result = JsRuntime.AllocateBytes(JsRuntime.Length(text));
             for (int i = 0; i < JsRuntime.Length(text); i++)
@@ -52,8 +97,8 @@ internal static class EncodingModule
             }
             return result;
         }
-        if (JsRuntime.GetBoolean(encoding, "strict")) CheckSurrogates(text);
-        return JsRuntime.EncodeUtf8(text);
+        if (encoding.Strict) CheckSurrogates(text);
+        return encoding.CodePage == Page.Utf8 ? JsRuntime.EncodeUtf8(text) : EncodeWide(encoding.CodePage, text);
     }
 
     // ES2022 不要求 String.isWellFormed。必须在 TextEncoder 把孤立代理项替换成 U+FFFD 前检查。
@@ -69,11 +114,11 @@ internal static class EncodingModule
     }
 
     [Jazor(Op.Import, "instance int32 System.Text.Encoding::GetByteCount(string)", DifferentialCase = "TextCodecs.UTF8")]
-    public static int ByteCount(object? encoding, string text) => JsRuntime.Length(GetBytes(encoding, text));
+    public static int ByteCount(Codec encoding, string text) => JsRuntime.Length(GetBytes(encoding, text));
 
     [Jazor(Op.Import, "instance int32 System.Text.Encoding::GetBytes(string, int32, int32, uint8[], int32)",
         DifferentialCase = "TextWindows.Encode")]
-    public static int EncodeRange(object? encoding, string text, int start, int count, object bytes, int offset)
+    public static int EncodeRange(Codec encoding, string text, int start, int count, object bytes, int offset)
     {
         RuntimeModule.EnsureNotNull(encoding);
         if (text == null) throw new ArgumentNullException("s");
@@ -86,9 +131,12 @@ internal static class EncodingModule
     }
 
     [Jazor(Op.Import, "instance int32 System.Text.Encoding::GetMaxByteCount(int32)", DifferentialCase = "TextCodecs.Windows")]
-    public static int MaxByteCount(object? encoding, int length)
+    public static int MaxByteCount(Codec encoding, int length)
     {
-        int maximum = JsRuntime.GetBoolean(RuntimeModule.EnsureNotNull(encoding), "ascii") ? 1 : 3;
+        int maximum = encoding.CodePage switch
+        {
+            Page.Ascii => 1, Page.Utf8 => 3, Page.Utf16LE or Page.Utf16BE => 2, _ => 4
+        };
         // 编码器可保留一个尚未配对的高代理项。溢出按参数范围异常报告。
         if (length < 0 || length >= int.MaxValue / maximum) throw new ArgumentOutOfRangeException("charCount");
         return (length + 1) * maximum;
@@ -96,7 +144,7 @@ internal static class EncodingModule
 
     [Jazor(Op.Import, "instance int32 System.Text.Encoding::GetBytes(System.ReadOnlySpan<char>, System.Span<uint8>)",
         DifferentialCase = "TextCodecs.Windows")]
-    public static int EncodeSpan(object? encoding, object? source, object? target)
+    public static int EncodeSpan(Codec encoding, object? source, object? target)
     {
         var bytes = GetBytes(encoding, SpanModule.SpanToString(source));
         int count = JsRuntime.Length(bytes);
@@ -107,14 +155,14 @@ internal static class EncodingModule
 
     [Jazor(Op.Import, "instance string System.Text.Encoding::GetString(System.ReadOnlySpan<uint8>)",
         DifferentialCase = "TextCodecs.Windows")]
-    public static string DecodeSpan(object? encoding, object? source)
+    public static string DecodeSpan(Codec encoding, object? source)
     {
         var span = RuntimeModule.Deref(source);
         int count = SpanModule.GetSpanLength(span);
         if (count == 0) return GetString(encoding, JsRuntime.AllocateBytes(0));
         var array = JsRuntime.Get(span, "$arr");
         int start = JsRuntime.GetInt32(span, "$start");
-        if (JsRuntime.IsBufferView(array) && JsRuntime.IsNullish(ArrayModule.NumberElements(array)))
+        if (JsRuntime.IsBufferView(array) && !ArrayModule.RequiresTransfer(array))
             return GetString(encoding, JsRuntime.View(JsRuntime.Uint8View(), array, start, count));
         var bytes = JsRuntime.AllocateBytes(count);
         SpanModule.CopySpanTo(span, SpanModule.SpanFromArray(bytes));
@@ -122,7 +170,7 @@ internal static class EncodingModule
     }
 
     [Jazor(Op.Import, "instance string System.Text.Encoding::GetString(uint8*, int32)", DifferentialCase = "TextCodecs.Pointer")]
-    public static string DecodePointer(object? encoding, object? source, int length)
+    public static string DecodePointer(Codec encoding, object? source, int length)
     {
         if (JsRuntime.IntegerValue(source) == 0) throw new ArgumentNullException("bytes");
         if (length < 0) throw new ArgumentOutOfRangeException("byteCount");
@@ -130,7 +178,7 @@ internal static class EncodingModule
     }
 
     [Jazor(Op.Import, "instance int32 System.Text.Encoding::GetChars(uint8*, int32, char*, int32)", DifferentialCase = "TextCodecs.Pointer")]
-    public static int DecodeInto(object? encoding, object? source, int length, object? destination, int capacity)
+    public static int DecodeInto(Codec encoding, object? source, int length, object? destination, int capacity)
     {
         if (JsRuntime.IntegerValue(source) == 0) throw new ArgumentNullException("bytes");
         if (JsRuntime.IntegerValue(destination) == 0) throw new ArgumentNullException("chars");
@@ -148,11 +196,11 @@ internal static class EncodingModule
     }
 
     [Jazor(Op.Import, "instance string System.Text.Encoding::GetString(uint8[])", DifferentialCase = "TextCodecs.UTF8")]
-    public static string GetString(object? encoding, object? bytes)
+    public static string GetString(Codec encoding, object? bytes)
     {
         RuntimeModule.EnsureNotNull(encoding);
         if (JsRuntime.IsNullish(bytes)) throw new ArgumentNullException("bytes");
-        if (JsRuntime.GetBoolean(encoding, "ascii"))
+        if (encoding.CodePage == Page.Ascii)
         {
             var result = "";
             for (int i = 0; i < JsRuntime.Length(bytes); i++)
@@ -162,16 +210,11 @@ internal static class EncodingModule
             }
             return result;
         }
-        bool strict = JsRuntime.GetBoolean(encoding, "strict");
-        try { return Decode(bytes, strict); }
-        catch when (strict) { throw new System.Text.DecoderFallbackException(); }
+        return DecodeChunk(CreateDecoder(encoding), bytes!, true);
     }
 
-    [Snippet("new TextDecoder('utf-8', { ignoreBOM: true, fatal: !!__arg2 }).decode(__arg1)")]
-    private static extern string Decode(object? bytes, bool strict);
-
     [Jazor(Op.Import, "instance string System.Text.Encoding::GetString(uint8[], int32, int32)", DifferentialCase = "TextCodecs.Slice")]
-    public static string GetRange(object? encoding, object? bytes, int index, int count)
+    public static string GetRange(Codec encoding, object? bytes, int index, int count)
     {
         RuntimeModule.EnsureNotNull(encoding);
         if (JsRuntime.IsNullish(bytes)) throw new ArgumentNullException("bytes");

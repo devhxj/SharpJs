@@ -12,25 +12,23 @@ internal readonly partial record struct PrimitiveStorage(int Width, string LoadC
     internal bool IsPrimitive => Width != 0;
     internal string? TypedArray => ViewElement == null ? null : ViewElement + "Array";
 
-    // DataView 与 TypedArray 的元素名共用同一份布局。按地址读取时直接恢复栈上的
-    // 有符号位模式。64 位整数向量使用 number，原始字节仍使用整数的二进制布局。
-    internal string MemoryFormat => LoadCoercion switch
-    {
-        "i4" => "Int32",
-        "i64" => "BigInt64",
-        _ => ViewElement ?? (IsPrimitive ? "Uint8" : throw new InvalidOperationException("No primitive memory layout."))
-    };
     internal bool IsFloat32 => LoadCoercion == "f32";
+    internal bool IsInt64 => LoadCoercion == "i64";
     internal bool IsUInt32 => ViewElement == "Uint32";
+    internal bool IsUInt64 => ViewElement == "BigUint64";
+    /// <summary>只有填满整个栈槽的无符号视图才会将负的 i4 / i8 位模式读作正数。</summary>
+    internal bool NeedsSignedRead => IsUInt32 || IsUInt64;
     internal bool TruncatesInt32 => ViewElement != null && Width <= sizeof(int) && !IsFloat32;
+    /// <summary>窄整数和字符相减不会超出 Int32。布尔存储虽占一个字节，但不参与整数差值运算。</summary>
+    internal bool IsNarrowInteger => TruncatesInt32 && Width < sizeof(int);
     internal int BitWidth => Width * 8;
 
     /// <summary>读取已知视图时，只有视图与 CIL 要求的表示不同才再次收窄。</summary>
     internal string ReadCoercion(string requested) =>
-        requested == LoadCoercion && !IsUInt32 ? "" : requested;
+        requested == LoadCoercion && !NeedsSignedRead ? "" : requested;
 
-    /// <summary>宽整数向量存 number，只有取原始字节时才按整数位解释。</summary>
-    internal bool RequiresByteConversion => ViewElement != null && ViewElement != MemoryFormat && Width == 8;
+    /// <summary>原生整数向量存 number，只有取原始字节时才按整数位解释。</summary>
+    internal bool RequiresByteConversion => LoadCoercion == "native";
 
     internal static PrimitiveStorage FromCode(PrimitiveTypeCode code) => code switch
     {
@@ -41,8 +39,9 @@ internal readonly partial record struct PrimitiveStorage(int Width, string LoadC
         PrimitiveTypeCode.UInt16 or PrimitiveTypeCode.Char => new(2, "u2", "Uint16"),
         PrimitiveTypeCode.Int32 => new(4, "i4", "Int32"),
         PrimitiveTypeCode.UInt32 => new(4, "i4", "Uint32"),
-        PrimitiveTypeCode.Int64 or PrimitiveTypeCode.IntPtr or PrimitiveTypeCode.UInt64 or PrimitiveTypeCode.UIntPtr =>
-            new(8, "i64", "Float64"),
+        PrimitiveTypeCode.Int64 => new(8, "i64", "BigInt64"),
+        PrimitiveTypeCode.UInt64 => new(8, "i64", "BigUint64"),
+        PrimitiveTypeCode.IntPtr or PrimitiveTypeCode.UIntPtr => new(8, "native", "Float64"),
         PrimitiveTypeCode.Single => new(4, "f32", "Float32"),
         PrimitiveTypeCode.Double => new(8, "f64", "Float64"),
         _ => new(0, "ref", null)

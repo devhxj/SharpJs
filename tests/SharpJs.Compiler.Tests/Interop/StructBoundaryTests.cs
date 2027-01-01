@@ -244,15 +244,15 @@ public sealed class StructBoundaryTests : TranslationTest
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("yield ", js);
         Assert.Contains(".$toObject(", js);
-        Assert.Contains("All(): Promise<Array<{ value: string; U: number }>>", dts);
-        Assert.Contains("More(): AsyncIterable<{ value: string; U: number }>", dts);
+        Assert.Contains("All(): Promise<Array<{ value: string; U: bigint }>>", dts);
+        Assert.Contains("More(): AsyncIterable<{ value: string; U: bigint }>", dts);
         var dir = Directory.CreateTempSubdirectory();
         try
         {
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import * as p from "./probe.js";
-                const v = value => ({value, U: 2 ** 64});
+                const v = value => ({value, U: 18446744073709551615n});
                 assert.deepEqual(await p.Basic(), v("A"));
                 assert.deepEqual(await p.Async(), v("D"));
                 assert.equal(await p.Same(), true);
@@ -443,11 +443,11 @@ public sealed class StructBoundaryTests : TranslationTest
         var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("Change(b: { X: number }): number;", dts);
-        Assert.Contains("{ Box: { X: number }; Initial: string; Mask: number; Label: string }", dts);
+        Assert.Contains("{ Box: { X: number }; Initial: string; Mask: bigint; Label: string }", dts);
         Assert.Contains("Optional(value: { X: number } | null): { X: number } | null;", dts);
         Assert.Contains("readonly Count: number", dts);
         Assert.Contains("String.fromCharCode", js);
-        Assert.Contains("1.8446744073709552E+19", js);
+        Assert.Contains("BigInt.asUintN(64, $source.Mask)", js);
         var dir = Directory.CreateTempSubdirectory();
         try
         {
@@ -462,13 +462,18 @@ public sealed class StructBoundaryTests : TranslationTest
                 assert.notEqual(p.Echo(item), item);
                 assert.equal(p.Optional(null), null);
                 assert.deepEqual(p.Optional(item), item);
-                const entry = Object.freeze({Box:item, Initial:"A", Mask:2 ** 64, Label:"ok"});
-                assert.deepEqual(p.Mutate(entry), {Box:{X:6},Initial:"B",Mask:0,Label:"ok"});
+                const entry = Object.freeze({Box:item, Initial:"A", Mask:18446744073709551615n, Label:"ok"});
+                assert.deepEqual(p.Mutate(entry), {Box:{X:6},Initial:"B",Mask:0n,Label:"ok"});
                 assert.deepEqual(p.Keep(entry), entry);
                 assert.notEqual(p.Keep(entry).Box, item);
-                assert.deepEqual(p.Cash({Money:1,Count:4294967295}), {Money:1,Count:4294967295});
+                assert.equal(entry.Mask, 18446744073709551615n);
+                const cash = p.Cash({Money:[100,0,0,131072], Count:4294967295});
+                assert.equal(cash.Count, 4294967295);
+                assert.deepEqual([...cash.Money], [100,0,0,131072]);
+                assert.equal(cash.Money.toString(), "1.00");
+                assert.ok(Object.isFrozen(cash.Money));
                 let hits = [];
-                assert.deepEqual(p.Mutate(new Proxy({...entry},{get(o,k){ hits.push(k); return o[k] }})), {Box:{X:6}, Initial:"B", Mask:0, Label:"ok"});
+                assert.deepEqual(p.Mutate(new Proxy({...entry},{get(o,k){ hits.push(k); return o[k] }})), {Box:{X:6}, Initial:"B", Mask:0n, Label:"ok"});
                 assert.deepEqual(hits, ["Box","Initial","Mask","Label"]);
                 """);
         }

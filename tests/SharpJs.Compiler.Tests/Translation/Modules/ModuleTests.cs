@@ -84,9 +84,11 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { AddDecimal } from "./bcl/DecimalModule.js";
+            import { AddDecimal, DecimalInput } from "./bcl/DecimalModule.js";
 
             export function Add(a, b) {
+              a = DecimalInput(a);
+              b = DecimalInput(b);
               return AddDecimal(a, b);
             }
 

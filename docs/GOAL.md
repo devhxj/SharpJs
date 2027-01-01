@@ -89,42 +89,51 @@ C# 调用直达已选定的实现。JS 入口按映射后的参数类型序列�
 
 判断两端的值域是否重合，要看输入、影响结果的中间值和输出。当前版本不为抹平基础类型固有的值域、精度或舍入差异增加辅助方法、包装或特殊分派。更严格的模拟留待未来评估。求值顺序、副作用次数和异常传播仍按 §6 验证。
 
-普通宽整数在内部和边界均使用 `number`，安全整数范围为 `-(2^53 - 1)` 至 `2^53 - 1`。范围外相邻值可能相等，普通加减乘也不保证按 CLR 位宽回绕。需要精确大整数时从输入起使用 `BigInteger` 或 `SharpJs.Web.BigInt`，事后转换无法恢复已经舍入的低位。
+`int` 标量使用 `number`，在需要截断的运算和存储点恢复 32 位语义。`int[]` 使用 `Int32Array`，元素赋值由视图截断。单元素视图是有身份的可变对象，赋值会共享同一个槽，无法提供标量的值语义。
+
+`long`、`ulong`、`Int128` 和 `UInt128` 在运算、存储、委托和 JS 边界使用 `bigint`。CIL 的 i8 栈槽保留有符号位模式，无符号比较、除余、逻辑右移和 `ulong` 导出按无符号解释。受检运算在截断前判断值域。`nint`、`nuint` 使用 `number`，原始内存按 64 位整数布局读写。原生整数的精确范围限于 `-(2^53 - 1)` 至 `2^53 - 1`。
+
+[位宽分析](../src/SharpJs.Compiler/Ir/ILAst/Analysis/IntegerWidth.cs)在高位不影响结果和异常时消去不必要的扩展。例如 `(int)((long)x + (1L << 53))` 只需要低 32 位。[局部变量投影](../src/SharpJs.Compiler/Ir/ILAst/Transforms/IntegerLocals.cs)要求所有读点均可还原，保持初值只在原位置求值一次。取址、可观察高位或受检转换保留原宽度。见[算术用例](../tests/SharpJs.Compiler.Tests/Translation/Expressions/ArithmeticTests.cs)和[掩码用例](../tests/SharpJs.Compiler.Tests/Translation/Expressions/WideBitStorageTests.cs)。
 
 | C# 类型 | 内部表示 | 边界形态 |
 | --- | --- | --- |
 | `bool` | `boolean` | `boolean` |
 | `byte`/`sbyte`/`short`/`ushort`/`int`/`uint` | `number`（i32 语义） | `number` |
-| `long`/`ulong`/`nint`/`nuint`/`Int128`/`UInt128` | `number` | `number` |
+| `long`/`ulong` | `bigint`，按 i8 位模式存储 | `bigint`，`ulong` 零扩展 |
+| `Int128`/`UInt128` | `bigint`，按各自的 128 位值域计算 | `bigint` |
+| `nint`/`nuint` | `number` | `number` |
 | `System.Numerics.BigInteger` / `SharpJs.Web.BigInt` | `bigint` | `bigint` |
 | `float` | `number` + `Math.fround` | `number` |
 | `double` | `number` | `number` |
 | `char` | `number`（UTF-16 code unit） | `string`（长度 1，边界 wrapper 转换） |
 | `string` | JS `string` | `string` |
-| 普通枚举 | CIL 按底层整数类型运算 | `number`，包括 64 位枚举。数值导出和显式 `ToString()` 分别验证 |
+| 普通枚举 | CIL 按底层整数类型运算 | 64 位底层类型用 `bigint`，其他用 `number` |
 | 带 `[String]` 的枚举 | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `Wire` 取值，缺省用成员名，保留显式空串 |
 | `Task` / `Task<T>` | `Promise` 传递完成通知，托管状态与结果保存在私有记录中 | `Promise`。嵌套任务的托管身份见 §6.6 |
 | `ValueTask` / `ValueTask<T>` | 同步结果和任务使用任务表示。自定义 `IValueTaskSource` 保留源、令牌和闭合接口槽，等待时才注册回调 | `Promise`。JS 入口将一次性结果保存一次，托管直调与委托保留源的消费规则 |
 | `delegate` | function / 绑定闭包 | function |
-| 基元数组 | `TypedArray`，64 位及原生整数使用 `Float64Array`，`bool[]` 使用 `Array<boolean>` | 与内部存储一致 |
+| 基元数组 | `long[]` 和 `ulong[]` 分别用 `BigInt64Array` 和 `BigUint64Array`，原生整数用 `Float64Array`，`bool[]` 用 `Array<boolean>`，其余使用对应的 `TypedArray` | 与内部存储一致 |
 | 引用数组 | JS `Array` + 协变/边界检查 | `Array` |
 | `struct` | 按 §6.2 保持值复制语义 | 普通结构体为 plain object，专用投影按各自契约处理 |
-| `decimal` | `BigInt` 96 位尾数和缩放因子，见 [DecimalModule](../src/SharpJs.BCL/module/DecimalModule.cs) | 只读尾数、缩放、可选的负零标记及 `toString()` |
-| `Guid`、`DateTime` | 分别用字符串和 `bigint` 刻度存储，读取 `DateTime.Ticks` 时按 `long` 转为 `number` | `string`、`bigint` |
+| `decimal` | [冻结的 Array 子类](../src/SharpJs.BCL/module/DecimalModule.Representation.cs)，运算时用 `bigint` 还原系数 | 入站为只读四元组，返回值提供 `toString()` 与 `equals()` |
+| `Guid`、`DateTime` | 分别用字符串和 `bigint` 刻度存储，`DateTime.Ticks` 保留全部位 | `string`、`bigint` |
 | `List<T>` | 数组缓冲区 | `ReadonlyArray<T>`，元素按实际存储表示 |
 | `Stack<T>`、`Queue<T>`、`HashSet<T>` | 带独立身份的集合 | `Iterable<T>`，元素按实际存储表示 |
 | `Dictionary<K,V>` | 带键比较规则的集合 | 键值对的可迭代序列 |
 | `null` / `void` | `null`（`void` 无值） | `null` / `undefined` |
 
-例如，给 `int x` 传入 `1`，计算 `(x + offset) - offset`。输入和最终结果都很小，差异发生在加法。
+以 `x = 1` 计算 `(x + offset) - offset`，返回类型与 `offset` 相同。[导出测试](../tests/SharpJs.Compiler.Tests/Translation/Modules/JsTypeMappingTests.cs)还覆盖显式转换回 `int` 的情况，这时 JS 返回 `number`，编译器可消去不影响低 32 位的扩展。
 
-| C# 中的 `offset` | CoreCLR 结果 | JS 结果 | JS 加法的中间值 |
+| C# 中的 `offset` | CoreCLR 结果 | JS 结果 | 按原位宽计算的中间值 |
 | --- | --- | --- | --- |
-| `1L << 52` | `1` | `1` | `2^52 + 1`，可精确表示 |
-| `1L << 53` | `1` | `0` | `2^53 + 1` 舍入为 `2^53` |
-| `BigInteger.One << 53` | `1` | `1n` | `bigint` 精确保留 `2^53 + 1` |
+| `1L << 53` | `1` | `1n` | `9007199254740993n` |
+| `BigInteger.One << 53` | `1` | `1n` | `9007199254740993n` |
 
-对应的[回归测试](../tests/SharpJs.Compiler.Tests/Translation/Modules/JsTypeMappingTests.cs)也检查普通宽整数的这两段算术没有引入导入或辅助调用。更多实例见[具体输入和两端预期](../tests/conformance/language/number-results.json)。
+[128 位整数转换](../src/SharpJs.BCL/module/Int128Module.Conversions.cs)直接读取 `bigint`。未检查的窄化先截取低位，再转换为目标类型。受检窄化先验证完整整数是否可表示。与 `decimal` 互转时直接使用十进制系数，转为整数时向零截断。见[转换用例](../tests/conformance/language/arithmetic/WideConversions.cs)。
+
+原生整数另有边界。例如在 64 位平台上，`unchecked(nint.MaxValue + 1)` 在 CLR 上回绕为最小值，JS 的 `number` 加法仍得到正数。该差异仅在[对应输入](../tests/corpus/numerics-and-objects/case.txt)单独验收。
+
+`decimal` 的四个元素依次是 `decimal.GetBits` 的 `lo`、`mid`、`hi`、`flags`，均为有符号 32 位整数。前三个字按无符号方式拼出 96 位系数。`flags` 的最高位表示符号，第 16 至 23 位为 0 至 28 的标度，其他位必须为零。`[120, 0, 0, 131072]` 表示 `1.20`。普通输入数组经校验和复制后成为冻结实例，`decimal.GetBits` 返回独立的 `Int32Array`。托管相等按数值比较，标度与负零可通过四个字观察。见[边界用例](../tests/SharpJs.Compiler.Tests/Interop/DecimalBoundaryTests.cs)。
 
 ### 4.4 `.d.ts` 生成规则
 
@@ -181,7 +190,7 @@ ILSpy 还原求值栈与控制流。SharpJs 从可达块读取依赖，按原始
 
 - `callvirt` 先计算接收者和显式参数，再按指令判空。接口优先匹配精确的闭合实现。受约束调用与方法取址共用目标解析结果。
 - 创建委托时只计算一次接收者。委托相等性取决于类型、调用列表、具体方法与捕获目标。多播调用按顺序传递同一组参数。
-- 集合按闭合键类型或显式比较器判断相等并计算散列。延迟查询在需要时才读上游，提前结束时也要清理。见[语言样本](../tests/conformance/language/)。
+- 集合按闭合键类型或显式比较器判断相等并计算散列。[默认排序](../tests/conformance/language/collections/DefaultOrdering.cs)先处理空值，再按底层存储解释枚举和无符号整数，按十进制数值比较 `decimal`。窄整数和字符的 `CompareTo` 保留差值。显式比较器仍调用用户实现。延迟查询在需要时才读上游，提前结束时也要清理。见[语言样本](../tests/conformance/language/)。
 
 ### 6.5 异常（M3）
 
@@ -202,7 +211,7 @@ ILSpy 还原求值栈与控制流。SharpJs 从可达块读取依赖，按原始
 
 - **共享存储**由宿主管理。首次发布时检查对象图，为支持的托管字段、数组元素和引用分配共享地址，保留别名和循环引用。各环境使用本地原型和方法访问同一存储。编译器登记闭合类型和回调，私有方法、实例方法和捕获闭包无须额外导出。应用静态字段按模块和闭合类型共享，初始化只执行一次，失败会保留。`[ThreadStatic]`、编译器生成的委托缓存和框架内部状态留在本地。
 - **同步原语**由 Rust `no_std` 模块和共享内存提供。ABI 2 管理线程句柄、递归锁、等待队列、原子整数槽和取消唤醒。JS 宿主负责创建、回收 Worker 以及共享字段的原子操作。`ThreadingRuntime.Current` 提供显式数据区和锁令牌。
-- **原子访问**使用字段、数组元素或切片的实际存储位置。`uint` 保持 32 位槽的位模式，在公开 JS 边界转成无符号数。`long` 和 `ulong` 仍按 `number` 表示，原子加法通过比较交换重试，只在两端能精确表示的整数范围内保证结果一致。`Volatile` 直接读写原位置，浮点位模式无需经过 `number` 表示的长整数。
+- **原子访问**使用字段、数组元素或切片的实际存储位置。`uint` 保持 32 位槽的位模式，公开 JS 边界读出无符号数。`long` 和 `ulong` 的共享字段使用独立的 64 位整数槽，数组切片按实际偏移访问同一缓冲区。`Volatile` 直接读写原位置，保留浮点位模式。
 - **线程池**在宿主队列中复用 Worker。普通 `QueueUserWorkItem` 捕获执行上下文，`UnsafeQueueUserWorkItem` 跳过捕获。所有工作线程都阻塞且仍有排队工作时，宿主可在容量内增加临时 Worker。普通 `Task` 和续体仍由 Promise 调度。
 
 共享堆有容量限制。工作结束后，宿主可调用 `await runtime.collect()` 回收不可达对象和 Worker 临时数值数组占用的连续空闲区。存活的共享对象可以持有数值数组。宿主拿到的视图还可以派生切片，运行时保留这部分存储直到卸载。再次分配的数值数组从零值开始。任意 JS 函数、宿主资源和未登记的运行时对象无法直接作为共享数据发布。部署方法、使用边界和跨引擎实测见[线程回归](../tests/conformance/threading/README.md)。
@@ -318,7 +327,7 @@ dotnet scripts/csharp/sync-bcl.cs --check ../Jazor/src/Jazor.CLR/module
 
 ### 10.1 行为差分
 
-**二方差分**。在 CoreCLR 和 SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）上运行同一 C# 语料，逐条比对返回值和输出。默认要求两端完全一致。对 §4.3 已知的宽整数精度差异，场景须注明具体输入、两端独立预期和原因，分别严格核对，禁止全局容差。见[差分步骤](../tests/differential/README.md)和[语言用例清单](../tests/conformance/language/number-results.json)。当前以中性资源和固定数字格式为基线。CoreCLR 参考执行期间将 `CurrentCulture` 和 `CurrentUICulture` 设为 `InvariantCulture`，结束后恢复。[差分运行器](../tests/differential/README.md)按类型比较未捕获异常。需要核对消息时，由场景捕获指定异常并返回 `Message`，再逐字比较。布尔观察值在格式化前必须通过 JS 类型检查。格式化错误独立报告，不能冒充被测方法的异常。
+**二方差分**。在 CoreCLR 和 SharpJs（进程内 `LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM）上运行同一 C# 语料，逐条比对返回值和输出。默认要求两端完全一致。对 §4.3 已知的原生整数值域差异，场景须注明具体输入、两端独立预期和原因，分别严格核对，禁止全局容差。见[差分步骤](../tests/differential/README.md)和[语言用例清单](../tests/conformance/language/cases.txt)。当前以中性资源和固定数字格式为基线。CoreCLR 参考执行期间将 `CurrentCulture` 和 `CurrentUICulture` 设为 `InvariantCulture`，结束后恢复。[差分运行器](../tests/differential/README.md)按类型比较未捕获异常。需要核对消息时，由场景捕获指定异常并返回 `Message`，再逐字比较。布尔观察值在格式化前必须通过 JS 类型检查。格式化错误独立报告，不能冒充被测方法的异常。
 
 宿主投影按公开契约验证实际 JS 参数、返回值与声明。例如带 `[String]` 的枚举应检查宿主收到的文本、大小写和空串。只比较 CoreCLR 默认序列化得到的数字会漏掉错误。分别统计编译受阻、编译器异常、运行失败、行为差异和已验证通过。仅生成文件不足以证明可执行。
 

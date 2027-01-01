@@ -35,7 +35,7 @@ internal static partial class BindingDeclarationReader
         if (hasFactory && (context is not (ImportContext.None or ImportContext.Sequence) || variable != null || output != null) ||
             context is not (ImportContext.None or ImportContext.Sequence or ImportContext.ResultDefault) && variable != null ||
             context == ImportContext.ResultDefault && hasComparer ||
-            output != null && (context != ImportContext.None || hasComparer) ||
+            output != null && (context is not (ImportContext.None or ImportContext.GenericEnum) || hasComparer) ||
             hasComparer && arguments.Comparison == ComparisonUse.Hash || extra && defaultType != null)
             throw new InvalidDataException($"{context}, factory, output and comparison options require separate Import methods for {key}.");
         if (op != Op.Import || standaloneFactory) return default;
@@ -90,7 +90,7 @@ internal static partial class BindingDeclarationReader
                 throw new InvalidDataException($"IFormattedValue must occupy the first input of {key}.");
             return new(ImportPayload.FormatValue);
         }
-        if (context is not (ImportContext.Sequence or ImportContext.ValueTaskSource or ImportContext.TaskContinuation) && parameters is [.., var projection] &&
+        if (context is not (ImportContext.Sequence or ImportContext.ValueTaskSource or ImportContext.TaskContinuation or ImportContext.TaskResult) && parameters is [.., var projection] &&
             projection.DefinitionName == typeof(BoundaryProjection).FullName)
         {
             if (extra || target.Parameters.Length == 0 || parameters.Length != count + 1 ||
@@ -122,6 +122,34 @@ internal static partial class BindingDeclarationReader
         }
         switch (context)
         {
+            case ImportContext.Metadata:
+                if (parameters.Length == count + 1 && !missingValue && !constructor)
+                {
+                    var metadata = parameters[count];
+                    if (Marker(metadata, typeof(AssemblyIdentity)) && receiver == 0 &&
+                        target.Parameters.Length == 0 && target.ReturnType.DefinitionName == typeof(Assembly).FullName)
+                        return new(ImportPayload.EntryAssembly);
+                    if (Marker(metadata, typeof(ReflectionTypes)) && receiver == 1 &&
+                        (target.DeclaringType.DefinitionName == typeof(Type).FullName ||
+                         target.DeclaringType.DefinitionName == typeof(MemberInfo).FullName))
+                        return new(ImportPayload.ReflectionTypes);
+                    if (Marker(metadata, typeof(ManifestResources)) && receiver == 1 &&
+                        target.DeclaringType.DefinitionName == typeof(Assembly).FullName &&
+                        target.Parameters is [] or [{ Base: "string", Suffix.Length: 0 }])
+                        return new(ImportPayload.ManifestResources);
+                }
+                throw new InvalidDataException($"Metadata requires one trailing assembly identity, type table or resource manifest for {key}.");
+            case ImportContext.ResultType:
+                // 直接使用调用点解析的声明。与 FactoryType 不同，这里不另选实现，也无需加载特性指定的程序集。
+                if (result.Suffix.Length != 0 || result.Args.Length > 1 || target.TypeVariables.Contains(result.Base) ||
+                    PrimitiveSignature.Code(result.Base) != default || expectsVoid || returnsVoid || !Strings(1 + result.Args.Length))
+                    throw new InvalidDataException($"ResultType requires a named result and trailing type tags for {key}.");
+                return new(ImportPayload.ResultType);
+            case ImportContext.TaskResult:
+                if (missingValue || constructor || result.Base != typeof(Task).FullName || result.Args.Length != 1 ||
+                    parameters.Length != count + 1 || !Marker(parameters[count], typeof(BoundaryProjection)))
+                    throw new InvalidDataException($"TaskResult requires a Task<T> result and a trailing projection for {key}.");
+                return new(ImportPayload.TaskResult);
             case ImportContext.TaskContinuation:
                 // 只有声明的首个委托接收者可获得完成事实。带 state 的第二个参数即使也是 Task 也没有此保证。
                 if (receiver != 1 || missingValue || target.DeclaringType.Base != typeof(Task).FullName ||
@@ -194,6 +222,7 @@ internal static partial class BindingDeclarationReader
                 arguments = arguments with { Payload = ImportPayload.ResultDefault };
                 label = nameof(ImportContext.ResultDefault);
                 break;
+            case ImportContext.SequenceConstructor:
             case ImportContext.Sequence:
                 // 异步序列工厂分配的是任务内的向量，开放的外层 Task 不接受元素布局。
                 bool asyncVector = result is { Suffix.Length: 0, Args: [var payload] } &&
@@ -202,6 +231,15 @@ internal static partial class BindingDeclarationReader
                 if (!vector && (result.Args.Length == 0 || result.Suffix.Length != 0) || expectsVoid || returnsVoid ||
                     !Take(PrimitiveTypeCode.String) || !Take(PrimitiveTypeCode.Object))
                     throw new InvalidDataException($"Sequence requires a generic sequence and trailing (string, object) for {key}.");
+                if (context == ImportContext.SequenceConstructor)
+                {
+                    if (!constructor || vector || target.ReturnType.Base != "void" || target.ReturnType.Suffix.Length != 0 ||
+                        !Take(PrimitiveTypeCode.Object))
+                        throw new InvalidDataException($"SequenceConstructor requires an instance constructor and trailing (string, object, object) for {key}.");
+                    arguments = arguments with { Payload = ImportPayload.SequenceConstructor };
+                    label = nameof(ImportContext.SequenceConstructor);
+                    break;
+                }
                 if (vector)
                 {
                     if (variable != null || parameters.Length != count + (asyncVector ? 1 : 0) ||
@@ -224,14 +262,30 @@ internal static partial class BindingDeclarationReader
             outDefault = index;
             label = nameof(JazorAttribute.OutDefault);
         }
+        // 闭合枚举类型由元数据决定。非枚举实参遇到空字符串引用时仍需要先写 default(T)，
+        // 因此声明表放在可选的输出默认值之后，保持与调用方的入栈顺序一致。
+        if (context == ImportContext.GenericEnum)
+        {
+            if (target.GenericArity != 1 || missingValue || !Take(PrimitiveTypeCode.Object))
+                throw new InvalidDataException($"GenericEnum requires one method type argument and a trailing object for {key}.");
+            arguments = arguments with { Payload = ImportPayload.GenericEnum };
+            label = nameof(ImportContext.GenericEnum);
+        }
         if (variable != null)
         {
-            comparison = hasComparer ? FindComparer(target, variable) : FindComparison(target, variable);
+            comparison = hasComparer && !arguments.RequiresOrdering ? FindComparer(target, variable) : FindComparison(target, variable);
             if (hasComparer && comparison == null)
                 throw new InvalidDataException($"Comparer requires one IEqualityComparer<{variable}> input for {key}.");
             if (arguments.RequiresComparison && (missingValue || !target.TypeVariables.Contains(variable) ||
                 comparison == null || !Take(PrimitiveTypeCode.String)))
                 throw new InvalidDataException($"ComparisonType requires an input type variable and trailing string for {key}.");
+            if (arguments.RequiresOrdering)
+            {
+                // 排序需要元素自己的 CompareTo 槽。显式比较器可能由受约束的 TComparer 传入，
+                // 因此仍从序列提取 T，调用时以已闭合的 IComparer<T> 声明解析 Compare。
+                if (!Take(PrimitiveTypeCode.String) || hasComparer && !HasOrderingComparer(target, variable))
+                    throw new InvalidDataException($"Ordering requires a CompareTo slot and an IComparer<{variable}> or comparer type variable when using Slots for {key}.");
+            }
             if (hasComparer && (missingValue || !Strings(arguments.ComparerArgumentCount)))
                 throw new InvalidDataException($"Comparer requires {arguments.ComparerArgumentCount} trailing string argument(s) for {key}.");
             label = nameof(JazorAttribute.ComparisonType);
@@ -285,6 +339,14 @@ internal static partial class BindingDeclarationReader
         return position;
     }
 
+    private static bool HasOrderingComparer(SignatureTemplate target, string variable)
+    {
+        if (target.Parameters is not [.., { Suffix.Length: 0 } last]) return false;
+        if (last.Args.Length == 0) return last.Base != variable && target.TypeVariables.Contains(last.Base);
+        return last.Base == Naming.StripArity(typeof(IComparer<>).FullName!) &&
+            last.Args is [{ Args.Length: 0, Suffix.Length: 0 } key] && key.Base == variable;
+    }
+
     /// <summary>唯一一个以引用传递该变量的形参。多个同型输出不能由变量名区分。</summary>
     private static int? FindOutput(SignatureTemplate target, string variable)
     {
@@ -304,14 +366,19 @@ internal static partial class BindingDeclarationReader
     private static ComparisonArgument? FindComparison(SignatureTemplate target, string variable)
     {
         for (int i = 0; i < target.Parameters.Length; i++)
-            if (Matches(target.Parameters[i])) return new(i, -1);
+            if (Matches(target.Parameters[i])) return new(i, ComparisonArgument.Direct);
         for (int i = 0; i < target.Parameters.Length; i++)
         {
             var input = target.Parameters[i];
+            // 解码器将向量元素也保存在 Args[0]，和 Span<T> 的元素取值路径相同。
+            if (input is { Suffix: "[]", Args.Length: 0 } && input.Base == variable) return new(i, 0);
             if (input.Suffix.Length != 0) continue;
             for (int j = 0; j < input.Args.Length; j++)
                 if (Matches(input.Args[j])) return new(i, j);
         }
+        if (target.IsInstance)
+            for (int i = 0; i < target.DeclaringType.Args.Length; i++)
+                if (Matches(target.DeclaringType.Args[i])) return new(-1, i);
         return null;
 
         bool Matches(SignatureTemplate.TypeNode type) => type is { Args.Length: 0, Suffix.Length: 0 } && type.Base == variable;

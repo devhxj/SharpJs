@@ -21,13 +21,15 @@ async function rejects(action, match) {
     throw new Error("Expected rejection matching " + match);
 }
 
-export async function check(options, [expected, reference, sum, staticReference, localReference, wideReference]) {
+export async function check(options, referenceText) {
+    const [expected, reference, sum, staticReference, localReference, wideReference] =
+        referenceText.split(",").map((value, i) => i < 4 ? Number(value) : BigInt(value));
     // Context flow and ordinary asynchronous work must run without a threading host.
     const dispatcher = await import("./bin/Release/js/probe.js");
     assert(await dispatcher.Run(7) === 1007, "browser dispatcher without Workers");
     const atomicUrl = new URL("./bin/Release/js/atomics.js", import.meta.url);
     const local = (await import(atomicUrl)).Local();
-    assert(local === localReference && local === 8589934593, "local atomics " + local);
+    assert(local === localReference && local === (1n << 54n) + 2n, "local atomics " + local);
     const peerUrl = new URL("./bin/Release/js/static-peer.js", import.meta.url);
     const peer = await import(peerUrl);
     assert(peer.Read() === 1 && peer.BumpValue() === 1, "local module did not initialize");
@@ -41,6 +43,17 @@ export async function check(options, [expected, reference, sum, staticReference,
     const direct = runtime.address({ $arr: runtime.words, $index: 17 });
     const slice = runtime.address({ $arr: runtime.words.subarray(16, 20), $index: 1 });
     assert(direct === slice && slice.add(42) === 42 && direct.read() === 42, "sliced atomic address");
+    // A subclass can expose a single word. Its element aliases the original
+    // address, while the result of Interlocked.Increment is an independent number.
+    class Counter extends Int32Array {}
+    const cell = new Counter(runtime.words.buffer, runtime.words.byteOffset + 17 * Counter.BYTES_PER_ELEMENT, 1);
+    assert(runtime.address({ $arr: cell, $index: 0 }) === direct, "subclass changed the atomic address");
+    const atomic = await runtime.load(atomicUrl);
+    direct.exchange(2147483647);
+    const saved = atomic.Increment(cell);
+    assert(saved === -2147483648 && direct.read() === saved, "signed atomic result on a one-word view");
+    assert(await runtime.start(entries.ticket, 17).done === saved + 1 && cell[0] === saved + 1,
+        "Worker update did not reach the original word");
     await rejects(() => runtime.address({ $arr: runtime.words.subarray(16, 20), $index: 4 }), /RangeError/);
     assert(runtime.exchange(0, 4) === 0 && runtime.compareExchange(0, 42, 4) === 4, "successful CAS");
     assert(runtime.compareExchange(0, 3, 4) === 42 && runtime.exchange(0, 0) === 42, "failed CAS");
@@ -145,10 +158,23 @@ export async function check(options, [expected, reference, sum, staticReference,
     const shared = await runtime.runMain(app, "Share");
     assert(shared === reference && shared === 3043, "managed graph " + shared);
     const wide = await runtime.runMain(atomicUrl, "Run");
-    assert(wide === wideReference && wide === 8589936591, "shared atomics " + wide);
+    assert(wide === wideReference && wide === (1n << 54n) + 2000n, "shared atomics " + wide);
+    const decimal = await runtime.runMain(atomicUrl, "Price", [1200, 0, 0, 4 << 16]);
+    assert(Array.isArray(decimal) && Object.isFrozen(decimal) && decimal.toString() === "0.1201" &&
+        decimal.equals([1201, 0, 0, 4 << 16]), "Worker returned a plain array instead of the decimal carrier");
+    const next = await runtime.runMain(atomicUrl, "Price", decimal);
+    assert(Object.getPrototypeOf(next) === Object.getPrototypeOf(decimal) && next.toString() === "0.1202" &&
+        decimal.toString() === "0.1201", "immutable decimal round trip");
+    const prices = await runtime.runMain(atomicUrl, "Prices", decimal);
+    assert(prices[0] === prices[1] && prices[0][1] === null && Object.isFrozen(prices[0][0]) &&
+        prices[0][0].equals(decimal) && Object.getPrototypeOf(prices[0][2]) === Object.getPrototypeOf(next) &&
+        prices[0][2].equals(next) && Object.isFrozen(prices[0][2]), "nested decimal layout or array alias lost");
     const total = await runtime.runMain(app, "Pool");
     assert(total === sum && total === 357, "managed pool " + total);
     assert(runtime.pool.created === 2 && runtime.pool.completed === 101, "Worker pool did not reuse its threads");
+    const pooledPrices = await runtime.queue(atomic.Prices, decimal).done;
+    assert(pooledPrices[0] === pooledPrices[1] && pooledPrices[0][2].equals(next) &&
+        Object.isFrozen(pooledPrices[0][2]), "pool clone lost immutable layout");
     const waitingMain = runtime.runMain(app, "MainWait");
     await until(() => runtime.read(30) === 1 && runtime.enter(9, 0));
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -162,7 +188,7 @@ export async function check(options, [expected, reference, sum, staticReference,
     assert(statics === 1002 && statics === staticReference && peer.Read() === statics && peer.Total === statics,
         `managed statics ${statics} method ${peer.Read()} field ${peer.Total}`);
     assert(await runtime.runMain(new URL("./bin/Release/js/statics.js", import.meta.url), "UpdateMask") &&
-        peer.Mask === 0x80000000 && peer.ReadMask() === peer.Mask && peer.Wide === 8589934593,
+        peer.Mask === 0x80000000 && peer.ReadMask() === peer.Mask && peer.Wide === 0x7ff90000ffffffffn,
         "cross-module unsigned CAS or volatile export " + peer.Mask);
     assert(peer.ExchangeMask() === 0x80000000 && peer.Mask === 0xffffffff && peer.ReadMask() === peer.Mask,
         "shared uint exchange " + peer.Mask);
@@ -170,12 +196,14 @@ export async function check(options, [expected, reference, sum, staticReference,
     assert(await runtime.collect() > 0 && runtime.pool.threads === 0, "did not collect retired realms");
     assert(await runtime.runMain(new URL("./bin/Release/js/static-peer.js", import.meta.url), "Read") === statics,
         "collection lost the static directory");
+    assert(await runtime.runMain(peerUrl, "ReadWide") === 0x7ff90000ffffffffn,
+        "collection mistook 64-bit integer storage for a managed reference");
     assert(probe.MainGuards() === 0, "managed main thread guards");
     await Promise.all(runtime.pending.map(handle => handle.done));
     assert(runtime.pending.length === 0, "live handles after join");
     await runtime.uninstall();
     assert(probe.JoinedAfterUninstall(), "completed thread depended on active runtime");
-    assert(peer.Read() === 1 && peer.Total === 1 && peer.Mask === 0xffffffff && peer.Wide === 8589934592,
+    assert(peer.Read() === 1 && peer.Total === 1 && peer.Mask === 0xffffffff && peer.Wide === 0xffffffffffffffffn,
         "local static storage not restored on uninstall");
     await checkReload(options, peer, peerUrl);
     await checkPool(options, app);
@@ -289,6 +317,18 @@ async function checkVectors(runtime, entries) {
         assert(b.compareExchange(7, 3) === 3 && a.read() === 42 && backing[2] === 7 &&
             backing[0] === 77 && backing[3] === 99, type.name + " slice or retained address");
         assert(!at(view, 2) && !at(view, -1) && !at(view, 0.5), "invalid vector index bound an address");
+    }
+    for (const type of [BigInt64Array, BigUint64Array]) {
+        const Vector = runtime.vector(type);
+        const backing = new Vector([77n, -1n, 0x7fffffffffffffffn, 99n]);
+        const view = backing.subarray(1, 3);
+        const a = at(view, 0);
+        const b = at(view, 1);
+        assert(a.read() === -1n && a.compareExchange(42n, 0n) === -1n && a.add(1n) === 0n,
+            type.name + " signed comparison or unsigned wrap");
+        assert(b.add(1n) === -0x8000000000000000n && b.exchange(-1n) === -0x8000000000000000n &&
+            b.compareExchange(0x20000000000001n, -1n) === -1n && backing[2] === 0x20000000000001n &&
+            backing[0] === 77n && backing[3] === 99n, type.name + " address offset or raw bits");
     }
     for (const type of [Float32Array, Float64Array]) {
         const Vector = runtime.vector(type);

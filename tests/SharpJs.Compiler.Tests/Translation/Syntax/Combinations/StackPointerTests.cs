@@ -176,7 +176,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -187,7 +186,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 1, 2, 1, "Int8");
             MemoryStore(value + 2, 3, 1, "Int8");
             MemoryStore(value + 3, x + 1 << 24 >> 24, 1, "Int8");
-            return Math.imul(DivideInt64(value + 4 - value, 1) | 0, x) + 1 | 0;
+            return Math.imul(value + 4 - value | 0, x) + 1 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -490,7 +489,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -501,7 +499,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 1, 2, 1, "Int8");
             MemoryStore(value + 2, 3, 1, "Int8");
             MemoryStore(value + 3, x + 1 & 255, 1, "Int8");
-            return Math.imul(DivideInt64(value + 4 - value, 1) | 0, x) + 1 | 0;
+            return Math.imul(value + 4 - value | 0, x) + 1 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -804,7 +802,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -815,7 +812,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 2, 2, 2, "Int16");
             MemoryStore(value + 2 * 2, 3, 2, "Int16");
             MemoryStore(value + 3 * 2, x + 1 << 16 >> 16, 2, "Int16");
-            return Math.imul(DivideInt64(value + 4 * 2 - value, 2) | 0, x) + 2 | 0;
+            return Math.imul((value + 4 * 2 - value) / 2 | 0, x) + 2 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -1118,7 +1115,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1129,7 +1125,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 2, 2, 2, "Int16");
             MemoryStore(value + 2 * 2, 3, 2, "Int16");
             MemoryStore(value + 3 * 2, x + 1 & 65535, 2, "Int16");
-            return Math.imul(DivideInt64(value + 4 * 2 - value, 2) | 0, x) + 2 | 0;
+            return Math.imul((value + 4 * 2 - value) / 2 | 0, x) + 2 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -1432,7 +1428,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1443,7 +1438,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 2, 2, 2, "Int16");
             MemoryStore(value + 2 * 2, 3, 2, "Int16");
             MemoryStore(value + 3 * 2, x + 1 & 65535, 2, "Int16");
-            return Math.imul(DivideInt64(value + 4 * 2 - value, 2) | 0, x) + 2 | 0;
+            return Math.imul((value + 4 * 2 - value) / 2 | 0, x) + 2 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -1746,7 +1741,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -1757,7 +1751,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 4, 2, 4, "Int32");
             MemoryStore(value + 2 * 4, 3, 4, "Int32");
             MemoryStore(value + 3 * 4, x + 1 | 0, 4, "Int32");
-            return Math.imul(DivideInt64(value + 4 * 4 - value, 4) | 0, x) + 4 | 0;
+            return Math.imul((value + 4 * 4 - value) / 4 | 0, x) + 4 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2060,7 +2054,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -2071,7 +2064,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 4, 2, 4, "Int32");
             MemoryStore(value + 2 * 4, 3, 4, "Int32");
             MemoryStore(value + 3 * 4, x + 1 | 0, 4, "Int32");
-            return Math.imul(DivideInt64(value + 4 * 4 - value, 4) | 0, x) + 4 | 0;
+            return Math.imul((value + 4 * 4 - value) / 4 | 0, x) + 4 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2226,12 +2219,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2265,12 +2258,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2304,12 +2297,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2342,12 +2335,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + (1 + (x & 1)) * 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2374,18 +2367,17 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            return Math.imul(DivideInt64(value + 4 * 8 - value, 8) | 0, x) + 8 | 0;
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
+            return Math.imul((value + 4 * 8 - value) / 8 | 0, x) + 8 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2419,14 +2411,14 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             for (let i = 3; i > 0; i--) {
               MemoryStore(value + i * 8, MemoryLoad(value + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
             }
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2461,14 +2453,14 @@ public sealed class StackPointerTests : SyntaxTest
           try {
             let reference;
             const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value2, BigInt(x), 8, "BigInt64");
+            MemoryStore(value2 + 8, 2n, 8, "BigInt64");
+            MemoryStore(value2 + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value2 + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             reference = MemoryReference(value2, 8, "BigInt64");
             const value = reference.get();
-            reference.set(value + 1);
-            return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+            reference.set(BigInt.asIntN(64, value + 1n));
+            return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2502,12 +2494,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value, MemoryLoad(value + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2540,12 +2532,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2579,12 +2571,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2618,12 +2610,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2656,12 +2648,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value + (1 + (x & 1)) * 8, MemoryLoad(value, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2688,18 +2680,17 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            return Math.imul(DivideInt64(value + 4 * 8 - value, 8) | 0, x) + 8 | 0;
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
+            return Math.imul((value + 4 * 8 - value) / 8 | 0, x) + 8 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2733,14 +2724,14 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             for (let i = 3; i > 0; i--) {
               MemoryStore(value + i * 8, MemoryLoad(value + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
             }
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2775,14 +2766,14 @@ public sealed class StackPointerTests : SyntaxTest
           try {
             let reference;
             const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value2, BigInt(x), 8, "BigInt64");
+            MemoryStore(value2 + 8, 2n, 8, "BigInt64");
+            MemoryStore(value2 + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value2 + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             reference = MemoryReference(value2, 8, "BigInt64");
             const value = reference.get();
-            reference.set(value + 1);
-            return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+            reference.set(BigInt.asIntN(64, value + 1n));
+            return Number(BigInt.asIntN(32, MemoryLoad(value2, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value2 + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2816,12 +2807,12 @@ public sealed class StackPointerTests : SyntaxTest
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(32);
-            MemoryStore(value, x, 8, "BigInt64");
-            MemoryStore(value + 8, 2, 8, "BigInt64");
-            MemoryStore(value + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value + 3 * 8, x + 1 | 0, 8, "BigInt64");
+            MemoryStore(value, BigInt(x), 8, "BigInt64");
+            MemoryStore(value + 8, 2n, 8, "BigInt64");
+            MemoryStore(value + 2 * 8, 3n, 8, "BigInt64");
+            MemoryStore(value + 3 * 8, BigInt(x + 1 | 0), 8, "BigInt64");
             MemoryStore(value, MemoryLoad(value + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
-            return (MemoryLoad(value, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value + 2 * 8, 8, "BigInt64") | 0) | 0;
+            return Number(BigInt.asIntN(32, MemoryLoad(value, 8, "BigInt64"))) * 11 + Number(BigInt.asIntN(32, MemoryLoad(value + 8, 8, "BigInt64"))) * 3 + Number(BigInt.asIntN(32, MemoryLoad(value + 2 * 8, 8, "BigInt64"))) | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -3002,7 +2993,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -3013,7 +3003,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 4, 2, 4, "Float32");
             MemoryStore(value + 2 * 4, 3, 4, "Float32");
             MemoryStore(value + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            return Math.imul(DivideInt64(value + 4 * 4 - value, 4) | 0, x) + 4 | 0;
+            return Math.imul((value + 4 * 4 - value) / 4 | 0, x) + 4 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -3316,7 +3306,6 @@ public sealed class StackPointerTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore } from "./bcl/MemoryModule.js";
-        import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
           x |= 0;
@@ -3327,7 +3316,7 @@ public sealed class StackPointerTests : SyntaxTest
             MemoryStore(value + 8, 2, 8, "Float64");
             MemoryStore(value + 2 * 8, 3, 8, "Float64");
             MemoryStore(value + 3 * 8, x + 1 | 0, 8, "Float64");
-            return Math.imul(DivideInt64(value + 4 * 8 - value, 8) | 0, x) + 8 | 0;
+            return Math.imul((value + 4 * 8 - value) / 8 | 0, x) + 8 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }

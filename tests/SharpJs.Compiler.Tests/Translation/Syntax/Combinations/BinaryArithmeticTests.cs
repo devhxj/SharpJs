@@ -1555,11 +1555,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          return DivideInt64(x, (x & 2) + 1) | 0;
+          return x / ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1576,11 +1574,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          return RemainderInt64(x, (x & 2) + 1) | 0;
+          return x % ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1675,7 +1671,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x)) >> BigInt(x & 63)));
+          return Number(BigInt.asIntN(32, BigInt(x) >> BigInt(x & 63)));
         }
 
         """u8,
@@ -1768,15 +1764,13 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { DivideUInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          return DivideUInt64(x, (x & 2) + 1) | 0;
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) / BigInt((x & 2) + 1)));
         }
 
         """u8,
-        StoredQuotient([int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]));
+        UnsignedQuotient([int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]));
 
     [Fact]
     public Task ULongRemainder() => Check(
@@ -1789,11 +1783,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { RemainderUInt64 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
           x |= 0;
-          return RemainderUInt64(x, (x & 2) + 1) | 0;
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) % BigInt((x & 2) + 1)));
         }
 
         """u8,

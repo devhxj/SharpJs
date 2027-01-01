@@ -2,6 +2,7 @@ using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Ir.ILAst;
+using System.Numerics;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -10,7 +11,14 @@ public static partial class JsEmitter
     private static Expression RenderBinary(ModuleScope imports, BoundBinary b, Expression l, Expression r)
     {
         if (b.RequiredHelper is { } helper)
-            return imports.RuntimeCall(helper, l, r);
+            return b.Type == StackType.NativeInt
+                ? NumberCall(imports.RuntimeCall(helper, ToBigInt(l), ToBigInt(r)))
+                : imports.RuntimeCall(helper, l, r);
+
+        if (b.Type == StackType.Int64) return WideBinary(b.Op, l, r);
+        // 指针和数组长度仍为 number。只有按位解释原生整数时需要临时恢复完整位宽。
+        if (IsNativeBitOperation(b))
+            return NumberCall(NativeBits(b.Op, l, r));
 
         return b.Type switch
         {
@@ -25,7 +33,7 @@ public static partial class JsEmitter
                 IrBinaryOp.ShrUn => Int32Value(Binary(Operator.UnsignedRightShift, l, r)),
                 _ => throw UnsupportedBinary(b),
             },
-            StackType.Int64 or StackType.NativeInt => b.Op switch
+            StackType.NativeInt => b.Op switch
             {
                 IrBinaryOp.Add => Binary(Operator.Addition, l, r),
                 IrBinaryOp.Sub => Binary(Operator.Subtraction, l, r),
@@ -48,13 +56,22 @@ public static partial class JsEmitter
             new($"Unsupported {operation.Op} on {operation.Type}.");
     }
 
+    private static bool IsNativeBitOperation(BoundBinary binary) => binary.Type == StackType.NativeInt &&
+        binary.Op is IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn;
+
+    private static Expression NativeBits(IrBinaryOp op, Expression left, Expression right) =>
+        WideBinary(op, ToBigInt(left), op is IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn ? right : ToBigInt(right));
+
     private static Expression RenderUnary(BoundUnary u, Expression s)
     {
         return (u.Type, u.Op) switch
         {
             (StackType.Int32, IrUnaryOp.Neg) => Int32Value(Unary(Operator.UnaryNegation, s)),
             (StackType.Int32, IrUnaryOp.Not) => Unary(Operator.BitwiseNot, s),
-            (StackType.Int64 or StackType.NativeInt, IrUnaryOp.Neg) => Unary(Operator.UnaryNegation, s),
+            (StackType.Int64, IrUnaryOp.Neg) => SignedWide(Unary(Operator.UnaryNegation, LowBits(s, 64))),
+            (StackType.Int64, IrUnaryOp.Not) => Unary(Operator.BitwiseNot, s),
+            (StackType.NativeInt, IrUnaryOp.Neg) => Unary(Operator.UnaryNegation, s),
+            (StackType.NativeInt, IrUnaryOp.Not) => NumberCall(Unary(Operator.BitwiseNot, ToBigInt(s))),
             (StackType.Float64, IrUnaryOp.Neg) => Float32Result(u.IsFloat32, Unary(Operator.UnaryNegation, s)),
             _ => throw new InvalidOperationException($"Unsupported {u.Op} on {u.Type}."),
         };
@@ -62,38 +79,64 @@ public static partial class JsEmitter
 
     private static Expression RenderConv(ModuleScope imports, BoundConv cv, Expression s)
     {
-        var fromWide = cv.SourceType is StackType.Int64 or StackType.NativeInt;
-        var fromFloat = cv.SourceType == StackType.Float64;
-        var numExpr = cv.Kind is IrConvKind.I1 or IrConvKind.I2 or IrConvKind.U1 or IrConvKind.U2 ? s : Int32Value(s);
         var conversion = NumericConversion.For(cv.Kind);
+        bool fromBig = cv.SourceType == StackType.Int64;
+        bool fromFloat = cv.SourceType == StackType.Float64;
+        if (conversion.UnsignedSource)
+            s = cv.SourceType switch
+            {
+                StackType.Int64 => UnsignedWide(s),
+                StackType.NativeInt => UnsignedNative(s),
+                _ => Uint32Value(s)
+            };
         if (conversion.Overflow)
         {
-            bool wide = conversion.Stack is StackType.Int64 or StackType.NativeInt;
-            // 等宽整数转换只检查符号位。无符号源的负槽已超出有符号上界，先加 2^64
-            // 会使 0x8000000000000000 和有符号最大值舍入到同一个数，误放行该转换。
-            if (conversion.UnsignedSource && !(fromWide && wide)) s = UnsignedSource(s, fromWide);
-            var minimum = fromWide && wide && conversion.UnsignedSource
-                ? conversion.Minimum.IsZero ? long.MinValue : 0
-                : (double)conversion.Minimum;
-            return imports.RuntimeCall(RuntimeOp.ConvOvf, s, FloatingPoint(minimum),
-                FloatingPoint((double)conversion.Maximum), ExprBoolean(wide), ExprBoolean(wide && fromFloat));
+            // 检查前保留全部有效位。窄化时先验证目标值域，再恢复栈上有符号位模式。
+            if (cv.RequiredHelper == RuntimeOp.ConvOvf)
+                return imports.RuntimeCall(RuntimeOp.ConvOvf, s,
+                    FloatingPoint((double)conversion.Minimum), FloatingPoint((double)conversion.Maximum));
+            var result = imports.RuntimeCall(cv.RequiredHelper!.Value, fromBig || fromFloat ? s : ToBigInt(s),
+                BigIntegerValue(conversion.Minimum), BigIntegerValue(conversion.Maximum));
+            return conversion.Stack switch
+            {
+                StackType.Int64 => result,
+                StackType.NativeInt => NumberCall(result),
+                _ => Int32Value(NumberCall(result))
+            };
         }
-        if (fromFloat && conversion.Stack == StackType.Int32)
+        if (conversion.Stack == StackType.Float64)
+        {
+            if (fromBig && cv.RoundToSingle) return imports.RuntimeCall(RuntimeOp.ConvI8Float32, s);
+            return Float32Result(cv.RoundToSingle, fromBig ? NumberCall(s) : s);
+        }
+        if (conversion.Stack is StackType.Int64 or StackType.NativeInt)
+        {
+            if (fromFloat)
+            {
+                var result = imports.RuntimeCall(cv.RequiredHelper!.Value, s);
+                return conversion.Stack == StackType.NativeInt ? NumberCall(result) : result;
+            }
+            // conv.u8 对 i4 零扩展。对 i8 只改变解释，不能把高位为 1 的值改为正数存储。
+            if (cv.SourceType == StackType.Int32 && cv.Kind is IrConvKind.U8 or IrConvKind.U)
+                s = Uint32Value(s);
+            if (conversion.Stack == StackType.NativeInt) return fromBig ? NumberCall(s) : s;
+            return fromBig ? s : ToBigInt(s);
+        }
+        if (fromFloat)
             return imports.RuntimeCall(RuntimeOp.ConvFloatI4, s,
                 FloatingPoint((double)conversion.Minimum), FloatingPoint((double)conversion.Maximum));
+        if (fromBig)
+        {
+            int width = cv.Kind is IrConvKind.I1 or IrConvKind.U1 ? 8 : cv.Kind is IrConvKind.I2 or IrConvKind.U2 ? 16 : 32;
+            return NumberCall(TruncateBigInt(width, s, cv.Kind is IrConvKind.U1 or IrConvKind.U2));
+        }
         return cv.Kind switch
         {
-            IrConvKind.I1 => Binary(Operator.RightShift, Binary(Operator.LeftShift, numExpr, Integer(24)), Integer(24)),
-            IrConvKind.U1 => Binary(Operator.BitwiseAnd, numExpr, Integer(255)),
-            IrConvKind.I2 => Binary(Operator.RightShift, Binary(Operator.LeftShift, numExpr, Integer(16)), Integer(16)),
-            IrConvKind.U2 => Binary(Operator.BitwiseAnd, numExpr, Integer(65535)),
-            IrConvKind.I4 or IrConvKind.U4 => numExpr,
-            IrConvKind.I8 or IrConvKind.I => fromFloat ? imports.RuntimeCall(RuntimeOp.ConvFloatI8, s) : s,
-            IrConvKind.U8 or IrConvKind.U => fromFloat ? imports.RuntimeCall(RuntimeOp.ConvFloatU8, s)
-                : fromWide ? s : Uint32Value(s),
-            _ when cv.RoundToSingle => MathMethod("fround", conversion.UnsignedSource ? UnsignedSource(s, fromWide) : s),
-            IrConvKind.R8 => s,
-            IrConvKind.RUn => UnsignedSource(s, fromWide),
+            IrConvKind.I1 => Binary(Operator.RightShift, Binary(Operator.LeftShift, s, Integer(24)), Integer(24)),
+            IrConvKind.U1 => Binary(Operator.BitwiseAnd, s, Integer(255)),
+            IrConvKind.I2 => Binary(Operator.RightShift, Binary(Operator.LeftShift, s, Integer(16)), Integer(16)),
+            IrConvKind.U2 => Binary(Operator.BitwiseAnd, s, Integer(65535)),
+            IrConvKind.I4 or IrConvKind.U4 => Int32Value(s),
             _ => throw new InvalidOperationException($"Unsupported conversion {cv.Kind}."),
         };
     }
@@ -101,6 +144,7 @@ public static partial class JsEmitter
     private static Expression Int32Value(Expression value) =>
         value is BinaryExpression { Operator: Operator.BitwiseOr or Operator.BitwiseAnd or Operator.BitwiseXor
                 or Operator.LeftShift or Operator.RightShift } or UnaryExpression { Operator: Operator.BitwiseNot }
+            || value is BinaryExpression { Operator: Operator.UnsignedRightShift, Right: NumericLiteral { Value: >= 1 and <= 31 } }
             || value is NumericLiteral { Value: >= 0 and <= int.MaxValue } number && number.Value == Math.Truncate(number.Value)
             ? value : Binary(Operator.BitwiseOr, value, Integer(0));
 
@@ -110,6 +154,17 @@ public static partial class JsEmitter
 
     private sealed partial class StructuredExpressionLowerer
     {
+        /// <summary>下标和 for-of 绑定的 Uint32Array 元素已经是无符号数。低字写回和无符号除余
+        /// 可以直接消费这个读值。范围检查、符号比较和其他视图仍走普通加载。</summary>
+        private Expression? UnsignedWord(ILInstruction value) => value switch
+        {
+            LdLoc { IsAddress: false, Variable.IterationCoercion: "i4" } item => Variable(item.Variable),
+            Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true },
+                Children: [var array, var index] } =>
+                new MemberExpression(Lower(array), Lower(index), computed: true, optional: false),
+            _ => null
+        };
+
         /// <summary>除数已排除零及有符号 MinValue / -1 时，直接生成算术表达式。</summary>
         /// <remarks>余数也可能触发溢出。结果截断同时消除负零，除法不需要再调用 Math.trunc。
         /// 两个操作数各读取一次，进入除法前必须保留它们自己的 i4 回绕。</remarks>
@@ -122,17 +177,39 @@ public static partial class JsEmitter
             {
                 if (!unsigned) return Signed(value);
                 if (Int32Range.Of(value) is { Min: >= 0 }) return Lower(value);
-                if (value is Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true } })
-                {
-                    // 仅 Uint32Array 需要先收成 i4 再解释为无符号数。直接取底层无符号值即可。
-                    return new MemberExpression(Lower(value.Children[0]), Lower(value.Children[1]), computed: true, optional: false);
-                }
-                return Uint32Value(Lower(value));
+                return UnsignedWord(value) ?? Uint32Value(Lower(value));
             }
             var result = Binary(op, Operand(left), Operand(right));
             // 非负 i4 求余不可能产生 -0 或超出有符号范围。其他路径仍须恢复 i4 位模式。
             return integerStore || op == Operator.Remainder && Int32Range.Of(left) is { Min: >= 0 }
                 ? result : Int32Value(result);
+        }
+
+        /// <summary>正除数排除了零除和 MinValue / -1。其余情况保留能抛托管异常的运行时调用。</summary>
+        private Expression? TryDivideWide(BoundBinary binary, ILInstruction left, ILInstruction right, bool narrow = false)
+        {
+            var divisor = IntegerWidth.Constant(right);
+            bool divide = binary.Op is IrBinaryOp.Div or IrBinaryOp.DivUn;
+            bool unsigned = binary.Op is IrBinaryOp.DivUn or IrBinaryOp.RemUn;
+            var op = divide ? Operator.Division : Operator.Remainder;
+            if (divide && divisor == 1) return Lower(left);
+            if (binary.Type == StackType.NativeInt)
+            {
+                // 指针差以字节计数。除以二的幂不会产生跨越整数边界的浮点舍入。
+                // 后继 i4 截断已经去掉小数及负零，其他消费者须先恢复整数。
+                if (unsigned || divisor is not { } width || !long.IsPow2(width)) return null;
+                var result = Binary(op, Lower(left), FloatingPoint(width));
+                if (narrow) return result;
+                return Logical(Operator.LogicalOr, divide ? MathMethod("trunc", result) : result, Integer(0));
+            }
+            var positive = right is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
+                Kind: IrConvKind.I8 or IrConvKind.U8 }, Children: [var input] } ? Int32Range.Of(input) : null;
+            if (divisor is not > 0 && positive is not { Min: > 0 }) return null;
+            var dividend = Lower(left);
+            var quotient = Binary(op, unsigned ? UnsignedWide(dividend) : dividend, Lower(right));
+            // 正除数的余数和除数至少为 2 的商都在有符号 i8 范围内。
+            return unsigned && divide && divisor is not >= 2 && positive is not { Min: >= 2 }
+                ? SignedWide(quotient) : quotient;
         }
 
         // C# 生成的掩码可叠在显式掩码上。逐层保留会改变低五位（i8 为六位）的操作。
@@ -198,9 +275,8 @@ public static partial class JsEmitter
             else if (value is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.ShrUn } shift })
                 result = new(Binary(Operator.UnsignedRightShift, LowInt32Bits(value.Children[0]),
                     LowInt32Bits(ShiftCount(shift, value.Children[1]))), uint.MaxValue);
-            else if (value is Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true } })
-                result = new(new MemberExpression(Lower(value.Children[0]), Lower(value.Children[1]), computed: true, optional: false),
-                    uint.MaxValue);
+            else if (UnsignedWord(value) is { } word)
+                result = new(word, uint.MaxValue);
             else if (value is ComparisonValue or Instruction { Operation: BoundBinary { ComparisonKind: not null } })
                 return new(LowerBoolean(value), 1);
             else
@@ -214,123 +290,85 @@ public static partial class JsEmitter
             return result;
         }
 
-        private static bool IsWideBitOperation(ILInstruction value) => value is Instruction
+        private Expression WideShiftCount(BoundBinary binary, ILInstruction operand)
         {
-            Operation: BoundUnary { Type: StackType.Int64 or StackType.NativeInt, Op: IrUnaryOp.Not }
-                or BoundBinary { Type: StackType.Int64 or StackType.NativeInt,
-                    Op: IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn }
-        };
-
-        /// <summary>按消费方实际读取的位数发射位运算。按位逻辑的每个输出位只依赖输入的同一位。</summary>
-        /// <remarks>收窄或非负 i4 掩码允许直接使用 JS 位运算。右移可以引入高位，左移量也可能
-        /// 超出 JS 的五位计数范围。无法证明可用 32 位时，整段宽位运算只在出口转回 number。</remarks>
-        private Expression WideBitResult(ILInstruction value, int width, bool bitwiseConsumer = false)
-        {
-            var operation = ((Instruction)value).Operation;
-            if (width == 32 && operation is BoundUnary)
-                return Unary(Operator.BitwiseNot, LowWord(value.Children[0]));
-            if (operation is BoundBinary binary)
-            {
-                var left = value.Children[0];
-                var right = value.Children[1];
-                if (binary.Op is IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor &&
-                    (width == 32 || binary.Op == IrBinaryOp.And && (IsMask(left) || IsMask(right))))
-                    return Binary(BitOperator(binary.Op), LowWord(left), LowWord(right));
-
-                if (binary.Op is IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn)
-                {
-                    int? count = WideConstant(ShiftCount(binary, right)) is { } n ? (int)(n & 63) : null;
-                    if (width == 32 && binary.Op == IrBinaryOp.Shl && count is < 32)
-                        return Binary(Operator.LeftShift, LowWord(left), Integer(count.Value));
-                    if (binary.Op == IrBinaryOp.Shr && count is > 0 && left is Instruction
-                        { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I8 or IrConvKind.I or
-                            IrConvKind.U8 or IrConvKind.U } extension, Children: [var source] })
-                    {
-                        // 符号扩展后再右移至多留下符号位。零扩展时移满 32 位仍要执行原操作数。
-                        var operand = LowInt32Bits(source);
-                        if (extension.Kind is IrConvKind.I or IrConvKind.I8)
-                            return Binary(Operator.RightShift, operand, Integer(Math.Min(count.Value, 31)));
-                        return count >= 32 ? Binary(Operator.BitwiseAnd, operand, Integer(0))
-                            : Binary(Operator.UnsignedRightShift, operand, Integer(count.Value));
-                    }
-                    // 逻辑右移恰好留下 32 位时，直接返回需要恢复符号位，外层按位运算则会自行截断。
-                    // 动态计数可能为零，按移位后仍有 64 位处理。
-                    var remaining = 64 - count.GetValueOrDefault();
-                    if (binary.Op == IrBinaryOp.Shr && remaining <= width ||
-                        binary.Op == IrBinaryOp.ShrUn && (remaining < width || bitwiseConsumer && remaining == width))
-                        return NumberCall(TranslateWideBits(value));
-                }
-            }
-            return NumberCall(BigIntMethod("asIntN", Integer(width), TranslateWideBits(value)));
-
-            static bool IsMask(ILInstruction operand) => WideConstant(operand) is >= 0 and <= int.MaxValue;
-        }
-
-        // 仅供接下来必定读取低 32 位的 JS 运算使用。保留直接 CIL 常量的低位，
-        // 经过算术、调用或存储的 number 则按其已发生的舍入读取。
-        private Expression LowWord(ILInstruction value)
-        {
-            if (WideConstant(value) is { } n) return Integer(unchecked((int)n));
-            if (IsWideBitOperation(value)) return WideBitResult(value, 32, bitwiseConsumer: true);
-            return value is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
-                Kind: IrConvKind.I8 or IrConvKind.U8 or IrConvKind.I or IrConvKind.U }, Children: [var source] }
-                ? LowInt32Bits(source) : Lower(value);
-        }
-
-        private static long? WideConstant(ILInstruction value) => value switch
-        {
-            Instruction { Operation: BoundLoadConst { Value: long n } } => n,
-            Instruction { Operation: BoundLoadConst { Value: int n } } => n,
-            Instruction { Operation: BoundConv { Kind: IrConvKind.I8 or IrConvKind.I or IrConvKind.U8 or IrConvKind.U } c,
-                Children: [Instruction { Operation: BoundLoadConst { Value: int n } }] } =>
-                c.Kind is IrConvKind.U8 or IrConvKind.U ? (uint)n : n,
-            _ => null
-        };
-
-        private static Operator BitOperator(IrBinaryOp op) => op switch
-        {
-            IrBinaryOp.And => Operator.BitwiseAnd,
-            IrBinaryOp.Or => Operator.BitwiseOr,
-            IrBinaryOp.Xor => Operator.BitwiseXor,
-            _ => throw new InvalidOperationException($"Unexpected bitwise operation {op}.")
-        };
-
-        /// <summary>需要高位时，连续位运算内部使用 BigInt。</summary>
-        /// <remarks>右移会观察高位，必须在移位前解释 64 位符号。其余操作只影响输出宽度内的位。
-        /// 不跨过局部存储、调用和算术操作，避免改变求值次序和已发生的舍入。</remarks>
-        private Expression TranslateWideBits(ILInstruction value)
-        {
-            if (WideConstant(value) is { } bits)
-                return BigIntegerValue(bits);
-            if (!IsWideBitOperation(value)) return Invoke(Global("BigInt"), Lower(value));
-            var left = TranslateWideBits(value.Children[0]);
-            if (((Instruction)value).Operation is not BoundBinary binary)
-                return Unary(Operator.BitwiseNot, left);
-            var right = value.Children[1];
-            if (binary.Op is IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn)
-            {
-                if (binary.Op != IrBinaryOp.Shl)
-                    left = BigIntMethod(binary.Op == IrBinaryOp.ShrUn ? "asUintN" : "asIntN", Integer(64), left);
-                right = ShiftCount(binary, right);
-                var amount = WideConstant(right) is { } n
-                    ? BigIntegerValue(n & 63)
-                    : Invoke(Global("BigInt"), Binary(Operator.BitwiseAnd, LowInt32Bits(right), Integer(63)));
-                return Binary(binary.Op == IrBinaryOp.Shl ? Operator.LeftShift : Operator.RightShift, left, amount);
-            }
-            return Binary(BitOperator(binary.Op), left, TranslateWideBits(right));
+            var count = ShiftCount(binary, operand);
+            return count is Instruction { Operation: BoundLoadConst { Value: int n } }
+                ? BigIntegerValue(n & 63)
+                : ToBigInt(Binary(Operator.BitwiseAnd, LowInt32Bits(count), Integer(63)));
         }
     }
+
+    /// <summary>i8 的内部载体是有符号 64 位 bigint。算术回绕只发生在会溢出的边界。</summary>
+    private static Expression WideBinary(IrBinaryOp op, Expression left, Expression right) => op switch
+    {
+        // 低 64 位只依赖操作数的低 64 位。合并连续算术时不跨过右移、除法和检查转换。
+        IrBinaryOp.Add => SignedWide(Binary(Operator.Addition, LowBits(left, 64), LowBits(right, 64))),
+        IrBinaryOp.Sub => SignedWide(Binary(Operator.Subtraction, LowBits(left, 64), LowBits(right, 64))),
+        IrBinaryOp.Mul => SignedWide(Binary(Operator.Multiplication, LowBits(left, 64), LowBits(right, 64))),
+        IrBinaryOp.Shl => SignedWide(Binary(Operator.LeftShift, LowBits(left, 64), right)),
+        IrBinaryOp.Shr => Binary(Operator.RightShift, left, right),
+        // 右移至少一位后最高位已清零。动态移位可能为 0，此时需要重新解释符号位。
+        IrBinaryOp.ShrUn => right is BigIntLiteral count && count.Value > 0
+            ? Binary(Operator.RightShift, UnsignedWide(left), right)
+            : SignedWide(Binary(Operator.RightShift, UnsignedWide(left), right)),
+        IrBinaryOp.And => Binary(Operator.BitwiseAnd, left, right),
+        IrBinaryOp.Or => Binary(Operator.BitwiseOr, left, right),
+        IrBinaryOp.Xor => Binary(Operator.BitwiseXor, left, right),
+        _ => throw new InvalidOperationException($"Unsupported i8 operation {op}.")
+    };
+
+    private static Expression ToBigInt(Expression value) => BigIntConstant(value) ?? Invoke(Global("BigInt"), value);
+
+    /// <summary>仅折叠精确的整数转换。非整数必须让 JS 在原位置抛出 RangeError。</summary>
+    internal static Expression? BigIntConstant(Expression value) => value switch
+    {
+        NumericLiteral number when double.IsInteger(number.Value) => BigIntegerValue(new BigInteger(number.Value)),
+        UnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral number }
+            when double.IsInteger(number.Value) =>
+            BigIntegerValue(new BigInteger(-number.Value)),
+        _ => null
+    };
+
+    // 只有本阶段生成的截断才保证输入已经是 bigint。模板里的同名调用还可能负责
+    // ToBigInt 转换，例如先把字符串 "3" 转成 3n 再加 1n，不能改成字符串拼接。
+    // 标记挂在被调用的成员上，调用节点仍可承载 Source Map 位置。
+    private static readonly object IntegerTruncation = new();
+
+    private static Expression LowBits(Expression value, int width) =>
+        value is CallExpression { Callee.UserData: var marker, Arguments: [NumericLiteral bits, Expression operand] }
+            && marker == IntegerTruncation && bits.Value >= width ? operand : value;
+
+    private static Expression TruncateBigInt(int width, Expression value, bool unsigned)
+    {
+        value = LowBits(value, width);
+        BigInteger? constant = value switch
+        {
+            BigIntLiteral literal => literal.Value,
+            UnaryExpression { Operator: Operator.UnaryNegation, Argument: BigIntLiteral literal } => -literal.Value,
+            _ => null
+        };
+        if (constant is not { } number)
+        {
+            var call = BigIntMethod(unsigned ? "asUintN" : "asIntN", Integer(width), value);
+            call.Callee.UserData = IntegerTruncation;
+            return call;
+        }
+        var modulus = BigInteger.One << width;
+        var bits = number & (modulus - 1);
+        return BigIntegerValue(!unsigned && bits >= (modulus >> 1) ? bits - modulus : bits);
+    }
+
+    private static Expression SignedWide(Expression value) => TruncateBigInt(64, value, unsigned: false);
+    private static Expression UnsignedWide(Expression value) => TruncateBigInt(64, value, unsigned: true);
 
     private static Expression Float32Result(bool singlePrecision, Expression value) =>
         singlePrecision ? MathMethod("fround", value) : value;
 
-    // CIL 的 i8 槽也承载负常量形式的无符号高位。按需解释符号，避免重复求值。
-    private static Expression UnsignedSource(Expression value, bool wide) => wide ? UnsignedWide(value) : Uint32Value(value);
-
-    private static Expression UnsignedWide(Expression value) => value is NumericLiteral ? value : ConvertOnce(value, v =>
+    private static Expression UnsignedNative(Expression value) => value is NumericLiteral ? value : ConvertOnce(value, v =>
         Conditional(Binary(Operator.LessThan, v, Integer(0)), Binary(Operator.Addition, v, FloatingPoint(18446744073709551616d)), v));
 
-    private static Expression SignedWide(Expression value) =>
+    private static Expression SignedNative(Expression value) =>
         value is NumericLiteral { Value: < 9223372036854775808d } ? value : ConvertOnce(value, v =>
             Conditional(Binary(Operator.GreaterThanOrEqual, v, FloatingPoint(9223372036854775808d)),
                 MathMethod("min", Integer(-1), Binary(Operator.Subtraction, v, FloatingPoint(18446744073709551616d))), v));

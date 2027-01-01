@@ -14,7 +14,7 @@
 - 基于 ILSpy 集合回溯语义的 Repeat / Optional / Choice 序列匹配；
 - 状态区间传播（switch 分支交集、剩余集合与反向分支）。
 
-位集合的位字和区间端点需要保留低位。移植代码使用 `BigInteger`，在 64 位边界显式掩码并处理回绕。八组负载保留原有输入与预期，输出一条可逐字节比较的紧凑结果。普通 `long` 的精度边界另见[宽整数用例](../language/arithmetic/WideInteger.cs)。
+位集合直接使用 `ulong[]`，区间端点和校验值使用定宽整数。八组负载保留原有输入与预期，输出一条可逐字节比较的紧凑结果。数值边界另见[宽整数用例](../language/arithmetic/WideInteger.cs)。
 
 ## 比较工具
 

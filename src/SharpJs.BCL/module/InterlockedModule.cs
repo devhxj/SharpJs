@@ -86,38 +86,27 @@ internal static class InterlockedModule
         return result;
     }
 
-    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Increment(int64&)", DifferentialCase = Probe)]
+    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Increment(int64&)", DifferentialCase = "Scheduling.Counters")]
     [Jazor(Op.Import, "uint64 System.Threading.Interlocked::Increment(uint64&)", DifferentialCase = Probe)]
-    public static double IncrementWide(object? cell) => AddWide(cell, 1);
+    public static long IncrementWide(object? cell) => AddWide(cell, 1);
 
-    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Decrement(int64&)", DifferentialCase = Probe)]
+    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Decrement(int64&)", DifferentialCase = "Scheduling.Counters")]
     [Jazor(Op.Import, "uint64 System.Threading.Interlocked::Decrement(uint64&)", DifferentialCase = Probe)]
-    public static double DecrementWide(object? cell) => AddWide(cell, -1);
+    public static long DecrementWide(object? cell) => AddWide(cell, -1);
 
-    /// <summary>长整数以 number 存储。字段和 Float64Array 都通过原地址的位级比较交换更新。</summary>
-    /// <remarks>32 位加法会截断高位。竞争失败时直接用交换返回的当前值重试，避免重复解析地址。</remarks>
-    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Add(int64&, int64)", DifferentialCase = Probe)]
+    /// <summary>共享长整数按位执行原子加法，本地长整数按 CIL 的 i8 语义回绕。</summary>
+    [Jazor(Op.Import, "int64 System.Threading.Interlocked::Add(int64&, int64)", DifferentialCase = "Scheduling.Counters")]
     [Jazor(Op.Import, "uint64 System.Threading.Interlocked::Add(uint64&, uint64)", DifferentialCase = Probe)]
-    public static double AddWide(object? cell, double delta)
+    public static long AddWide(object? cell, long delta)
     {
         if (JsRuntime.SharedAddress(ThreadingRuntime.Current, cell) is { } address)
-        {
-            var expected = JsRuntime.AtomicRead<double>(address);
-            while (true)
-            {
-                var next = expected + delta;
-                var previous = JsRuntime.AtomicCompareExchange(address, next, expected);
-                if (JsRuntime.SameValue(previous, expected)) return next;
-                expected = previous;
-            }
-        }
-        var result = JsRuntime.GetRef<double>(cell) + delta;
+            return JsRuntime.AtomicAdd(address, delta);
+        long result = JsRuntime.GetRef<long>(cell) + delta;
         JsRuntime.SetRef(cell, result);
         return result;
     }
 
-    // 保留原始地址。核心库通过 Unsafe.As 和私有布局模拟 volatile 访问，会丢失
-    // TypedArray 的原子读写位置。double 的位模式转成 number 表示的 long 还会丢失低位。
+    // 必须保留原始地址，Unsafe.As 对私有布局的重解释会丢失 TypedArray 的原子读写位置。
     [Jazor(Op.Import, "int64 System.Threading.Interlocked::Read(int64&)", DifferentialCase = Probe)]
     [Jazor(Op.Import, "uint64 System.Threading.Interlocked::Read(uint64&)", DifferentialCase = Probe)]
     [Jazor(Op.Import, "bool System.Threading.Volatile::Read(bool&)", DifferentialCase = Probe)]

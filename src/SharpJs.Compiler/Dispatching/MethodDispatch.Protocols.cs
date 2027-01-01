@@ -142,6 +142,14 @@ internal static partial class MethodDispatch
             if (contract == typeof(INotifyCompletion) || contract == typeof(ICriticalNotifyCompletion))
                 return sig.ReturnType == TypeInfo.Void && sig.ParameterTypes is [var action] &&
                     FrameworkTypeInfo.IsCoreIdentity(set, method.Owner.Assembly, action, typeof(Action).FullName!);
+            if (argument != null && contract == typeof(IComparer<>))
+                return TypeShapeInfo.IsPrimitive(sig.ReturnType, PrimitiveTypeCode.Int32) &&
+                    sig.ParameterTypes is [var left, var right] &&
+                    FrameworkTypeInfo.SameType(set, receiver.Assembly, left, argument) &&
+                    FrameworkTypeInfo.SameType(set, receiver.Assembly, right, argument);
+            if (argument != null && contract == typeof(IComparable<>))
+                return TypeShapeInfo.IsPrimitive(sig.ReturnType, PrimitiveTypeCode.Int32) &&
+                    sig.ParameterTypes is [var value] && FrameworkTypeInfo.SameType(set, receiver.Assembly, value, argument);
             return argument == null ? sig.ParameterTypes.IsEmpty && sig.ReturnType == TypeInfo.Void
                 : sig.ParameterTypes is [var other] && TypeShapeInfo.IsPrimitive(sig.ReturnType, PrimitiveTypeCode.Boolean)
                     && FrameworkTypeInfo.SameType(set, receiver.Assembly, other, argument);

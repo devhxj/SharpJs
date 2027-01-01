@@ -99,12 +99,41 @@ internal static partial class UnsafeModule
     public static object? AddByteOffset(object? source, int bytes, BinaryLayout element)
         => bytes == 0 ? source : Reference(At(Locate(source, element), bytes, element));
 
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::SubtractByteOffset(T&, native int)",
+        Context = ImportContext.BinaryStorage, DifferentialCase = "MemoryWindows.Backward")]
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::SubtractByteOffset(T&, native uint)",
+        Context = ImportContext.BinaryStorage, DifferentialCase = "MemoryWindows.Backward")]
+    public static object? SubtractByteOffset(object? source, int bytes, BinaryLayout element) =>
+        AddByteOffset(source, -bytes, element);
+
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Subtract(T&, int32)",
+        DifferentialCase = "MemoryWindows.Backward")]
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Subtract(T&, native int)",
+        DifferentialCase = "MemoryWindows.Backward")]
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Subtract(T&, native uint)",
+        DifferentialCase = "MemoryWindows.Backward")]
+    public static object? Subtract(object? source, int index) => Add(source, -index);
+
+    /// <summary>移动的是同一种 T 的元素位置。数组可以包含引用，不要求元素能按字节序列化。</summary>
+    /// <remarks>已重解释的窗口由目标布局决定步长。取数组末尾的下一个位置是合法的，
+    /// 不能在取址时读取元素或要求索引仍在当前窗口内。</remarks>
     [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Add(T&, int32)",
-        Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.Offsets")]
+        DifferentialCase = "BinaryExamples.Offsets")]
     [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Add(T&, native int)",
-        Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.Offsets")]
+        DifferentialCase = "BinaryExamples.Offsets")]
     [Jazor(Op.Import, "generic<1> T& System.Runtime.CompilerServices.Unsafe::Add(T&, native uint)",
-        Context = ImportContext.BinaryStorage, DifferentialCase = "BinaryExamples.Offsets")]
-    public static object? Add(object? source, int index, BinaryLayout element)
-        => AddByteOffset(source, checked(index * element.Size), element);
+        DifferentialCase = "BinaryExamples.Offsets")]
+    public static object? Add(object? source, int index)
+    {
+        if (index == 0) return source;
+        var layout = MetadataModule.Read(RuntimeModule.EnsureNotNull(source));
+        if (AliasOf(layout) is { } alias)
+            return Reference(At(alias, checked(index * alias.Output.Size), alias.Output));
+        if (layout.NativeAddress is { } pointer)
+            return MemoryModule.MemoryReference(JsRuntime.RawNumber(JsRuntime.IntegerValue(pointer) +
+                checked(index * layout.ByteStride)), layout.ByteStride, layout.MemoryFormat!);
+        var array = JsRuntime.Get(source, "$arr");
+        if (JsRuntime.IsNullish(array)) throw new NotSupportedException("Expected a contiguous managed reference.");
+        return ArrayModule.ElementRef(array, JsRuntime.GetInt32(source, "$index") + index, false, RuntimeModule.IsString(array));
+    }
 }

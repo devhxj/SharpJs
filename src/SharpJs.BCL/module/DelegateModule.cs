@@ -38,6 +38,16 @@ internal static class DelegateModule
         return ArrayModule.CopyVector(entries, 0, JsRuntime.Length(entries), type, factory, true);
     }
 
+    /// <summary>供 Delegate.EnumerateInvocationList 的托管枚举器按顺序读取原委托，越界返回 null。</summary>
+    /// <remarks>合并和移除会构建新列表。枚举时始终读取创建枚举器时的列表，保留重复项以及每个委托的引用身份。</remarks>
+    [Jazor(Op.Import, "instance System.Delegate System.Delegate::TryGetAt(int32)",
+        DifferentialCase = "Delegates.EnumerateInvocations")]
+    public static object? InvocationAt(object? function, int index)
+    {
+        var entries = Binding(RuntimeModule.EnsureNotNull(function))!.Invocations;
+        return (uint)index < (uint)entries.Length ? entries[index] : null;
+    }
+
     /// <summary>按方法指针和委托 Invoke 的原始签名捕获目标。实例方法的首参是接收者。</summary>
     /// <remarks>
     /// 静态扩展方法可绑定 null。JS 剩余参数又会改变函数的 length，因此只有两端的 CIL 参数数目

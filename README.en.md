@@ -142,9 +142,9 @@ SharpJs starts at the entry points and compiles reachable methods in your applic
 | [Paths](docs/SDK.md#模块布局和调用) | Using `[Chunk]` without a path requires a matching Portable PDB. A file named `A.cs` in the `Shop.Catalog` namespace produces `Shop/Catalog/A.js`. |
 | [Overloads](tests/SharpJs.Compiler.Tests/Translation/Modules/ExportOverloadTests.cs) | Use the export names in the declaration file. If overloads map to distinct JS parameter type sequences, pass the declared signature string as the first argument to the shared entry point. C# calls target the selected implementation directly. |
 | [Objects](docs/SDK.md#值对象) | Mark JS value objects with `[Shape]` or implement `IShapeObject`. Use `[Wire]` for keys and `[Spread]` to spread properties. Ordinary records keep managed semantics. |
-| [Enums](docs/SDK.md#枚举) | Enums use numbers by default. Use `[String]` for text at the JavaScript boundary. |
-| [Integers](tests/conformance/language/arithmetic/ExactInteger.cs) | Ordinary integers, including `long`, `ulong`, native integers and 128-bit integers, use `number` internally and in exports. Values outside the safe integer range can lose precision. Arithmetic does not guarantee fixed-width wraparound. For exact integers, use `System.Numerics.BigInteger` or `SharpJs.Web.BigInt`. Both map to JS `bigint`. |
-| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | Overload resolution groups `decimal` and `double` together as `Number`. Actual `decimal` arguments and return values retain their significand and scale. |
+| [Enums](docs/SDK.md#枚举) | Enums backed by `long` or `ulong` use `bigint`. Other enums use `number`. Use `[String]` for text at the JS boundary. |
+| [Integers](tests/conformance/language/arithmetic/WideInteger.cs) | Integers up to 32 bits use `number`. `long`, `ulong`, `Int128`, `UInt128` and `BigInteger` use `bigint`. `nint` and `nuint` remain limited to the safe integer range of `number`. |
+| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | Pass four 32-bit words in `decimal.GetBits` order. The result is a frozen `Array` subclass that preserves scale and negative zero. Overload resolution groups `decimal` and `double` together as `Number`. |
 
 ## Contributing
 

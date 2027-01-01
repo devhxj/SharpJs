@@ -83,20 +83,24 @@ internal static partial class ModuleGraph
 
     /// <summary>规划类的归属和校验最终模块初始化共用同一个强连通分量算法。类型键和文件路径采用各自的比较器。</summary>
     internal static Dictionary<string, List<string>> Components(IEnumerable<string> keys, IEnumerable<ModuleDependency> edges,
-        StringComparer comparer)
+        StringComparer comparer) => Components(keys, edges.Select(e => (e.FromModule, e.ToModule)), comparer);
+
+    /// <summary>在文件分配前也可按独立声明的身份构图，避免把类型键和模块路径合并到同一命名空间。</summary>
+    internal static Dictionary<T, List<T>> Components<T>(IEnumerable<T> keys, IEnumerable<(T From, T To)> edges,
+        IEqualityComparer<T>? comparer = null) where T : notnull
     {
-        var forward = keys.ToDictionary(key => key, _ => new List<string>(), comparer);
-        var reverse = forward.Keys.ToDictionary(key => key, _ => new List<string>(), comparer);
-        foreach (var edge in edges)
+        var forward = keys.ToDictionary(key => key, _ => new List<T>(), comparer);
+        var reverse = forward.Keys.ToDictionary(key => key, _ => new List<T>(), comparer);
+        foreach (var (from, to) in edges)
         {
-            forward[edge.FromModule].Add(edge.ToModule);
-            reverse[edge.ToModule].Add(edge.FromModule);
+            forward[from].Add(to);
+            reverse[to].Add(from);
         }
 
         // Iterative Kosaraju. A long acyclic chain must not consume the CLR call stack.
-        var finished = new Stack<string>();
-        var visited = new HashSet<string>(comparer);
-        var work = new Stack<(string Path, bool Exit)>();
+        var finished = new Stack<T>();
+        var visited = new HashSet<T>(comparer);
+        var work = new Stack<(T Path, bool Exit)>();
         foreach (var root in forward.Keys)
         {
             work.Push((root, false));
@@ -109,12 +113,12 @@ internal static partial class ModuleGraph
             }
         }
 
-        var component = new Dictionary<string, List<string>>(comparer);
-        var pending = new Stack<string>();
+        var component = new Dictionary<T, List<T>>(comparer);
+        var pending = new Stack<T>();
         while (finished.TryPop(out var root))
         {
             if (component.ContainsKey(root)) continue;
-            var group = new List<string>();
+            var group = new List<T>();
             pending.Push(root);
             while (pending.TryPop(out var path))
             {

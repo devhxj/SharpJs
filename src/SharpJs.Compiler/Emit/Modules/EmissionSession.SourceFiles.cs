@@ -155,25 +155,42 @@ public static partial class JsEmitter
             if (bases.Length == 0) return;
 
             var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
-            var groups = ModuleGraph.Components(owners.Keys, types.SelectMany(t => t.Imports.ReferencedTypes
-                .Where(owners.ContainsKey).Select(k => new ModuleDependency(t.Key, k))), StringComparer.Ordinal);
-            var isolated = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var key in bases)
+            // 文件环既可能只是其他同文档声明造成的，也可能穿过入口或自举模块再回到派生类。
+            // 每个闭合类型在合并前都有独立的导入作用域，可以用来区分这两种情况。
+            var scopes = types.Select(t => t.Imports).Concat(declared.Values.Select(m => m.Imports)).ToArray();
+            IEnumerable<(ModuleScope, ModuleScope)> References(ModuleScope source)
             {
-                if (isolated.Contains(key)) continue;
-                var members = groups[key].Select(k => byKey[k]).ToArray();
-                var taken = new HashSet<string>(StringComparer.Ordinal);
-                // 不为了合并文件而让同名类型共享一个声明，或让实参遮住类绑定。
-                if (members.Any(t => !taken.Add(t.Name) || members.Any(m => m.Imports.CapturesType(t.Key, t.Name))))
-                    members = [byKey[key]];
+                foreach (var path in source.ModuleDependencies)
+                    if (declared.TryGetValue(path, out var module)) yield return (source, module.Imports);
+                foreach (var name in source.ReferencedTypes)
+                    if (byKey.TryGetValue(name, out var type)) yield return (source, type.Imports);
+            }
+            var groups = ModuleGraph.Components(scopes, scopes.SelectMany(References));
+            // 只沿同一分量内的继承边合组。普通方法间的环可能覆盖整个应用，不能把它们全部合并。
+            // 文件名分配按声明身份排序，此处基类未必在前。先沿已验证的继承链找到同分量中最高的基类。
+            string Root(InternalTypePlan type)
+            {
+                var group = groups[type.Imports];
+                while (type.BaseKey is { } parent && byKey.TryGetValue(parent, out var ancestor) &&
+                    ReferenceEquals(group, groups[ancestor.Imports])) type = ancestor;
+                return type.Key;
+            }
+            var families = types.ToLookup(Root, StringComparer.Ordinal);
+            foreach (var key in bases.Select(k => Root(byKey[k])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+            {
+                var members = families[key].OrderBy(t => t.Key, StringComparer.Ordinal).ToArray();
                 var current = owners[key];
                 var target = !declared.ContainsKey(current.ModulePath) &&
-                    types.All(t => !ReferenceEquals(owners[t.Key], current) || groups[key].Contains(t.Key))
+                    types.All(t => !ReferenceEquals(owners[t.Key], current) || members.Contains(t))
                     ? current : createFile(TypeFile(byKey[key]));
-                foreach (var member in members)
+                // 多个闭合派生类可能具有同一个首选名。按稳定类型身份分配，不能因冲突
+                // 拆回相互依赖的文件，否则任一入口都可能在基类声明之前求值 extends。
+                var scope = new JsNameScope();
+                foreach (var (member, name) in scope.DeclareNumbered(members, t => t.Name,
+                             unavailable: (t, n) => members.Any(m => m.Imports.CapturesType(t.Key, n))))
                 {
+                    member.Name = name;
                     owners[member.Key] = target;
-                    isolated.Add(member.Key);
                 }
             }
         }

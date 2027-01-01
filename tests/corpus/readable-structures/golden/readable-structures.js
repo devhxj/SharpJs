@@ -749,7 +749,7 @@ export function SharedReferenceAliases(initial, added, replacement) {
 }
 export function ShiftWide(value, count) {
   count |= 0;
-  return Number(BigInt.asIntN(64, BigInt(value) << BigInt(count & 63)));
+  return BigInt.asIntN(64, value << BigInt(count & 63));
 }
 export function Shifted(value) {
   value |= 0;
@@ -916,12 +916,12 @@ export function SumUnsigned(left, right) {
   return total;
 }
 export function SumWide(left, right) {
-  left = left >= 9.223372036854776E+18 ? Math.min(-1, left - 1.8446744073709552E+19) : left;
-  right = right >= 9.223372036854776E+18 ? Math.min(-1, right - 1.8446744073709552E+19) : right;
-  let total = 0;
-  const array = Float64Array.of(left, right);
+  left = BigInt.asIntN(64, left);
+  right = BigInt.asIntN(64, right);
+  let total = 0n;
+  const array = BigUint64Array.of(left, right);
   for (const item of array) {
-    total += item;
+    total = BigInt.asIntN(64, total + item);
   }
   return total;
 }
@@ -1046,19 +1046,19 @@ export function WideSelection(key) {
   calls = 0;
   const value = Record(1);
   switch (key) {
-    case -9.223372036854776E+18:
+    case -9223372036854775808n:
       result = Record(2);
       break;
-    case -9007199254740992:
+    case -9007199254740993n:
       result = Record(3);
       break;
-    case 0:
+    case 0n:
       result = Record(4);
       break;
-    case 9007199254740992:
+    case 9007199254740993n:
       result = Record(5);
       break;
-    case 9.223372036854776E+18:
+    case 9223372036854775807n:
       result = Record(6);
       break;
     default:

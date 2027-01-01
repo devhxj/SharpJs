@@ -7,7 +7,8 @@ public static class StaticPeer
 
     public static int Total = 1;
     public static uint Mask = uint.MaxValue;
-    public static ulong Wide = 1UL << 33;
+    public static ulong Wide = ulong.MaxValue;
+    public static ulong ReadWide() => Volatile.Read(ref Wide);
     public static int Read() => Total;
     public static int Bump() => ++Total;
     public static int BumpValue() => Interlocked.Increment(ref _counter.Value);

@@ -142,9 +142,9 @@ SharpJs 从入口方法出发，编译可达的应用代码、引用库和 .NET 
 | [路径](docs/SDK.md#模块布局和调用) | 无参 `[Chunk]` 需要匹配的 Portable PDB。命名空间 `Shop.Catalog` 下的 `A.cs` 生成 `Shop/Catalog/A.js`。 |
 | [重载](tests/SharpJs.Compiler.Tests/Translation/Modules/ExportOverloadTests.cs) | 导出名以声明文件为准。若重载映射到多组 JS 参数类型，调用公共入口时需将声明中的签名字符串作为首个参数。C# 调用直达已选定的实现。 |
 | [对象](docs/SDK.md#值对象) | 用 `[Shape]` 或 `IShapeObject` 显式声明 JS 值对象。`[Wire]` 指定键名，`[Spread]` 展开属性。普通 `record` 保留托管语义。 |
-| [枚举](docs/SDK.md#枚举) | 默认使用数值。`[String]` 让枚举在 JavaScript 边界使用文本。 |
-| [整数](tests/conformance/language/arithmetic/ExactInteger.cs) | 普通整数（含 `long`、`ulong`、原生整数和 128 位整数）在内部和导出时均使用 `number`。超出安全整数范围可能丢失精度，算术运算也不保证定宽回绕。需要精确大整数时，可用 `System.Numerics.BigInteger` 或 `SharpJs.Web.BigInt`，两者均映射为 `bigint`。 |
-| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | `decimal` 与 `double` 在重载选择时同属 `Number` 组。`decimal` 的实际参数和返回值保留尾数与小数位数。 |
+| [枚举](docs/SDK.md#枚举) | 底层为 `long` 或 `ulong` 的枚举使用 `bigint`，其余使用 `number`。`[String]` 让枚举在 JS 边界使用文本。 |
+| [整数](tests/conformance/language/arithmetic/WideInteger.cs) | `int` 等 32 位及更窄的整数使用 `number`，`long`、`ulong`、`Int128`、`UInt128` 和 `BigInteger` 使用 `bigint`。`nint`、`nuint` 仍受 `number` 的安全整数范围限制。 |
+| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | 传入 `decimal.GetBits` 顺序的四个 32 位字。返回值是冻结的 `Array` 子类，保留标度和负零。重载选择时与 `double` 同属 `Number` 组。 |
 
 ## 参与开发
 

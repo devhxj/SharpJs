@@ -7,8 +7,16 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/SRModule.js")]
 internal static partial class SRModule
 {
-    /// <summary>保留调用方的溢出检查、异常构造和 throw，仅替换依赖 CLR 资源管理器的读取。</summary>
-    [Jazor(Op.Import, "string System.SR::get_Overflow_NegateTwosCompNum()",
-        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "MathOps.AbsMessage")]
-    public static string NegationOverflow() => FrameworkResources.Overflow_NegateTwosCompNum;
+    private const string MessageCase = "FrameworkMessages.Read";
+
+    // 自举只提供中性资源，不提供 ResourceManager 的进程状态。参数仍按闭合装箱类型格式化。
+    [Jazor(Op.Import, "string System.SR::Format(string, object)", TargetAssembly = "System.Private.CoreLib", DifferentialCase = MessageCase)]
+    public static string Format(string format, object? first) => StringModule.FormatOne(format, first);
+
+    [Jazor(Op.Import, "string System.SR::Format(string, object, object)", TargetAssembly = "System.Private.CoreLib", DifferentialCase = MessageCase)]
+    public static string Format(string format, object? first, object? second) => StringModule.FormatTwo(format, first, second);
+
+    [Jazor(Op.Import, "string System.SR::Format(string, object, object, object)", TargetAssembly = "System.Private.CoreLib", DifferentialCase = MessageCase)]
+    public static string Format(string format, object? first, object? second, object? third) =>
+        StringModule.FormatThree(null, format, first, second, third);
 }

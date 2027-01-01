@@ -81,17 +81,7 @@ internal static class TensorPrimitivesModule
 
     private static void CheckOverlap(object input, int count, object destination, int capacity, int width)
     {
-        var source = JsRuntime.Get(input, "$arr");
-        var target = JsRuntime.Get(destination, "$arr");
-        double distance = (double)JsRuntime.GetInt32(destination, "$start") - JsRuntime.GetInt32(input, "$start");
-        if (!JsRuntime.StrictEquals(source, target))
-        {
-            if (!JsRuntime.IsBufferView(source) || !JsRuntime.IsBufferView(target) || !JsRuntime.SameBuffer(source, target)) return;
-            // byteOffset 可以超过有符号 i32。用字节差计算相对位置，保留非对齐的 DataView 起点。
-            distance += (JsRuntime.ToNumber(JsRuntime.Get(target, "byteOffset")) -
-                JsRuntime.ToNumber(JsRuntime.Get(source, "byteOffset"))) / width;
-        }
-        if (distance != 0 && distance < count && distance > -capacity)
+        if (SpanModule.Overlaps(input, count, destination, capacity, width, allowSameStart: true))
             throw new ArgumentException("The destination span may only overlap with an input span if the two spans start at the same memory location.", nameof(destination));
     }
 }

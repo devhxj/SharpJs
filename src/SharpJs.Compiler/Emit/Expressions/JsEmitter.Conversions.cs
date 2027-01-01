@@ -14,19 +14,21 @@ public static partial class JsEmitter
         ValueKind.Boolean => ExprBoolean(false),
         ValueKind.Char when spec.StoresBoundaryValue => Literal("\0"),
         ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => Integer(0),
-        ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => Integer(0),
+        ValueKind.Int64 or ValueKind.UInt64 => BigIntegerValue(0),
+        ValueKind.NativeInt or ValueKind.NativeUInt => Integer(0),
         _ => Null(),
     };
 
     /// <summary>输入写入 CIL 槽时的实际转换。同一转换也确定普通字段的引用工厂身份。</summary>
-    private enum InputConversion { Identity, Int32, SignedWide, Float32, Boolean }
+    private enum InputConversion { Identity, Int32, SignedWide, SignedNative, Float32, Boolean }
 
     // Char 只在导出入口解包，字段 setter 收到的是 UTF-16 码元。
     // UInt32 和 Int32 写入同一种有符号槽，不能按外部签名重复生成工厂。
     private static InputConversion NumericInput(ValueKind kind) => kind switch
     {
         ValueKind.Int32 or ValueKind.UInt32 => InputConversion.Int32,
-        ValueKind.UInt64 or ValueKind.NativeUInt => InputConversion.SignedWide,
+        ValueKind.UInt64 => InputConversion.SignedWide,
+        ValueKind.NativeUInt => InputConversion.SignedNative,
         ValueKind.Float32 => InputConversion.Float32,
         _ => InputConversion.Identity,
     };
@@ -41,6 +43,7 @@ public static partial class JsEmitter
     {
         InputConversion.Int32 => Int32Value(value),
         InputConversion.SignedWide => SignedWide(value),
+        InputConversion.SignedNative => SignedNative(value),
         InputConversion.Float32 => MathMethod("fround", value),
         InputConversion.Boolean => BooleanValue(value),
         InputConversion.Identity => null,
@@ -97,6 +100,7 @@ public static partial class JsEmitter
                 Binary(Operator.StrictEquality, Unary(Operator.TypeOf, input), Literal("string")),
                 Invoke(Member(input, "charCodeAt"), Integer(0)),
                 input)),
+            ValueKind.Decimal => RuntimeCall(RuntimeOp.DecimalInput, value),
             _ => CoerceNumericInput(value, spec.Kind),
         };
 
@@ -119,7 +123,8 @@ public static partial class JsEmitter
             ValueKind.Boolean => BooleanValue(value),
             ValueKind.Char => Invoke(Member(Global("String"), "fromCharCode"), value),
             ValueKind.UInt32 => Binary(Operator.UnsignedRightShift, value, Integer(0)),
-            ValueKind.UInt64 or ValueKind.NativeUInt => UnsignedWide(value),
+            ValueKind.UInt64 => UnsignedWide(value),
+            ValueKind.NativeUInt => UnsignedNative(value),
             ValueKind.Float32 => MathMethod("fround", value),
             _ => value,
         };

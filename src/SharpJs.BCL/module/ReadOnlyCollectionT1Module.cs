@@ -29,14 +29,18 @@ internal static class ReadOnlyCollectionT1Module
 
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyCollection<T>::.ctor(System.Collections.Generic.IList<T>)",
         Note = "Live read-only view over a T[] or List<T> carrier.",
-        Context = ImportContext.Sequence, DifferentialCase = "Interfaces.CollectionOverReadOnlyCollection")]
-    public static object? Create(object? list, string types, object? box)
+        Context = ImportContext.SequenceConstructor, DifferentialCase = "Interfaces.CollectionOverReadOnlyCollection")]
+    public static object? Create(object? list, string types, object? box, object? instance)
     {
         if (list is null) throw new ArgumentNullException("list");
         if (!CollectionModule.IsListCarrier(list) && !CollectionModule.IsArrayCarrier(list))
             throw new NotSupportedException("ReadOnlyCollection<T> requires a T[] or List<T> carrier.");
-        return CollectionModule.CreateCollectionView(list, types, box);
+        return CollectionModule.CreateCollectionView(list, types, box, instance);
     }
+
+    [Jazor(Op.Import, "instance System.Collections.Generic.IList<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::get_Items()",
+        DifferentialCase = "DerivedViews.List")]
+    public static object? Items(object self) => CollectionModule.ViewSource(self);
 
     [Jazor(Op.Import, "instance int32 System.Collections.ObjectModel.ReadOnlyCollection<T>::get_Count()",
         DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]

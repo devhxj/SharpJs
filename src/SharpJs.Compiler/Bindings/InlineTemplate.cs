@@ -171,6 +171,11 @@ internal sealed class InlineTemplate(Expression root)
                 case NonUpdateUnaryExpression { Operator: not Operator.Delete } unary: expression = unary.Argument; break;
                 case MemberExpression member: expression = member.Object; break;
                 case ChainExpression chain: expression = chain.Expression; break;
+                // 标为全局的单参数标量转换只读一次实参。局部同名函数和任意对象方法仍需快照。
+                case CallExpression conversion when JsGlobal.ConvertsToPrimitive(conversion) &&
+                    conversion.Arguments.Count == 1 && conversion.Arguments[0] is Expression argument:
+                    expression = argument;
+                    break;
                 // 与算术降低使用的 Math 内建函数相同。只穿过全局纯运算的首实参，不把普通属性访问提前。
                 case CallExpression { Optional: false,
                     Callee: MemberExpression { Object: Identifier { Name: "Math" } math, Computed: false, Optional: false,

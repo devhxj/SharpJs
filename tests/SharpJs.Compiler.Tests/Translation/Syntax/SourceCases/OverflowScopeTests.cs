@@ -225,7 +225,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           try {
-            return AddCheckedInt32(x & 255, ConvertChecked(x, 0, 255, false, false));
+            return AddCheckedInt32(x & 255, ConvertChecked(x, 0, 255));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;

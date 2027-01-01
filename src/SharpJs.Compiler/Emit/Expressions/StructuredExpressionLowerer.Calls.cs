@@ -136,6 +136,13 @@ public static partial class JsEmitter
                 return DispatchWithFallback(call, slot, instruction, InvokeCarrier);
 
             var children = instruction.Children;
+            // 原语数组和字符串的元素引用自带步长。单值引用即使同样是 i4，也需要描述符
+            // 才能把原位置映射到可按字节寻址的区域。两种 fixed 入口共用这项判断。
+            if (operation == RuntimeOp.MemoryPinnedReference && call.Storage?.Format != null &&
+                children is [Instruction { Operation: BoundArrayElemRef } or
+                    Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.MemoryGetPinnableReference },
+                        Children: [{ ResultType: StackType.Object }] }])
+                return imports.RuntimeCall(operation, Arguments(instruction, 0));
             if (call.Storage is { } layout)
                 return imports.RuntimeCall(operation, [.. Arguments(instruction, 0), imports.StorageDescriptor(layout)]);
             if (call.ElementTag is { } tag)

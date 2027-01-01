@@ -57,20 +57,69 @@ public sealed class StackWindowTests
     }
 
     [Fact]
-    public void WideStorageRequiresExactExtensionBeforeDroppingTheIntegerByteConversion()
+    public void WideWindowsKeepEveryBitAndAcceptEitherSignOfTheSameStoreWidth()
     {
-        var full = new Buffer(typeof(long), 2);
-        full.Write(0, Convert(IrConvKind.I8, Number(-7)));
-        full.Write(8, Convert(IrConvKind.U8, Number(-1)));
+        var wide = Constant(9007199254740993L, StackType.Int64);
+        var input = new LdLoc(new(VariableKind.Parameter, StackType.Int64));
+        var full = new Buffer(typeof(ulong), 2);
+        full.Write(0, wide, typeof(long));
+        full.Write(8, input);
         var array = full.Apply();
-        Assert.Equal([IrConvKind.I8, IrConvKind.U8], array.Children.Select(
+        Assert.Equal("BigUint64Array", Assert.IsType<BoundNewArray>(array.Operation).Layout.TypedArrayCtor);
+        Assert.Same(wide, array.Children[0]);
+        Assert.Same(input, array.Children[1]);
+
+        var wrong = new Buffer(typeof(long), 1);
+        wrong.Write(0, Constant(1d, StackType.Float64), typeof(double));
+        wrong.AssertUnchanged();
+    }
+
+    [Fact]
+    public void NativeWindowsOnlyElideByteConversionForExactWordExtensions()
+    {
+        var full = new Buffer(typeof(nint), 2);
+        full.Write(0, Native(IrConvKind.I, Number(-7)));
+        full.Write(8, Native(IrConvKind.U, Number(-1)));
+        var array = full.Apply();
+        Assert.Equal("Float64Array", Assert.IsType<BoundNewArray>(array.Operation).Layout.TypedArrayCtor);
+        Assert.Equal([IrConvKind.I, IrConvKind.U], array.Children.Select(
             child => Assert.IsType<BoundConv>(Assert.IsType<Instruction>(child).Operation).Kind));
 
-        var wide = Constant(9007199254740993L, StackType.Int64);
-        Reject(b => b.Write(0, wide), typeof(long));
-        Reject(b => b.Write(0, Convert(IrConvKind.I8, wide)), typeof(long));
-        Reject(b => b.Write(0, Convert(IrConvKind.I4, Number(9))), typeof(long));
-        Reject(b => b.Write(0, new LdLoc(new(VariableKind.Parameter, StackType.Int64))), typeof(long));
+        // 单个存储已填满整个窗口。拒绝时能确定是值的来源不满足要求。
+        foreach (var item in new ILInstruction[]
+        {
+            new LdLoc(new(VariableKind.Parameter, StackType.NativeInt)),
+            Constant(1d, StackType.NativeInt),
+            Native(IrConvKind.I, Constant(9007199254740993L, StackType.Int64)),
+            Native(IrConvKind.OvfI, Number(1))
+        })
+        {
+            var buffer = new Buffer(typeof(nint), 1);
+            buffer.Write(0, item);
+            buffer.AssertUnchanged();
+        }
+    }
+
+    [Theory]
+    [InlineData(9007199254740992L, true)]
+    [InlineData(-9007199254740992L, true)]
+    [InlineData(9007199254740993L, false)]
+    [InlineData(-9007199254740993L, false)]
+    public void StaticBytesRequireExactNativeStorageButAlwaysFitInt64(long value, bool exact)
+    {
+        byte[] bytes = new byte[sizeof(long)];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt64LittleEndian(bytes, value);
+        var raw = System.Text.Encoding.Latin1.GetString(bytes);
+        var wide = new Buffer(typeof(long), 1);
+        wide.Copy(Runtime(RuntimeOp.MemoryRvaPointer, StackType.NativeInt, raw));
+        Assert.Equal(new BoundLoadConst(StackType.Int64, value), Element(wide));
+        var native = new Buffer(typeof(nint), 1);
+        native.Copy(Runtime(RuntimeOp.MemoryRvaPointer, StackType.NativeInt, raw));
+        if (exact) Assert.Equal(new BoundLoadConst(StackType.NativeInt, (double)value), Element(native));
+        else native.AssertUnchanged();
+
+        static BoundLoadConst Element(Buffer buffer) =>
+            Assert.IsType<BoundLoadConst>(Assert.IsType<Instruction>(Assert.Single(buffer.Apply().Children)).Operation);
     }
 
     [Fact]
@@ -137,8 +186,8 @@ public sealed class StackWindowTests
 
     private static Instruction Number(int value) => Constant(value, StackType.Int32);
     private static Instruction Constant(object? value, StackType type) => new(new BoundLoadConst(type, value), type, [], null);
-    private static Instruction Convert(IrConvKind kind, ILInstruction input) =>
-        new(new BoundConv(StackType.Int64, kind, input.ResultType!.Value), StackType.Int64, [input], null);
+    private static Instruction Native(IrConvKind kind, ILInstruction input) =>
+        new(new BoundConv(StackType.NativeInt, kind, input.ResultType!.Value), StackType.NativeInt, [input], null);
     private static Instruction Binary(IrBinaryOp op, ILInstruction a, ILInstruction b, StackType type = StackType.Int32) =>
         new(new BoundBinary(type, op, false), type, [a, b], null);
     private static Instruction Runtime(RuntimeOp op, StackType? type, string? tag, params ILInstruction[] args) =>

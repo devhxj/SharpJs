@@ -208,7 +208,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(64, 1n << BigInt(x & 63)) >> 32n);
+          return Number(BigInt.asIntN(32, BigInt.asIntN(64, 1n << BigInt(x & 63)) >> 32n));
         }
 
         """u8,
@@ -222,7 +222,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(64, BigInt(x * 1000000001)) >> 32n);
+          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x) * 1000000001n) >> 32n));
         }
 
         """u8,
@@ -236,7 +236,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asUintN(64, BigInt(x)) >> 61n);
+          return x >> 31 >>> 29;
         }
 
         """u8,
@@ -280,7 +280,7 @@ public sealed class NumericOperatorTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          return _87bb8767b60b19b0(_73803c605efacb8d(_d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0)), DecimalConstant("3", 0)));
+          return _87bb8767b60b19b0(_73803c605efacb8d(_d8444f4532723413(_01c3eef23f897238(x), DecimalConstant(2, 0, 0, 0)), DecimalConstant(3, 0, 0, 0)));
         }
 
         """u8,

@@ -16,6 +16,7 @@ public static partial class JsEmitter
     private sealed class EmissionRequirements
     {
         public HashSet<SelfHostedBinding> Requested { get; } = [];
+        internal ReflectionModule Reflection { get; set; } = null!;
         public Dictionary<string, StructProjection.Layout> Structures { get; } = new(StringComparer.Ordinal);
         public HashSet<TypeInfo> InboundVectors { get; } = [];
         public IReadOnlyDictionary<string, TypeInfo> TypeTests { get; set; } = new Dictionary<string, TypeInfo>();
@@ -75,6 +76,8 @@ public static partial class JsEmitter
         public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required) => _imports.CollectRequiredExports(required);
         public void Evaluate(string path) => _imports.Evaluate(path);
         public string ModuleMember(string? path, string name) => _imports.ModuleMember(path, name);
+        public string ReflectionMember(ReflectionInput input) =>
+            ModuleMember(requirements.Reflection.Path, requirements.Reflection.Name(input));
         public string ImportedName(string source, string name) => _imports.ImportedName(source, name);
         public string TypeName(string symbol) => catalog.TypeOwners.TryGetValue(symbol, out var target)
             ? ModuleMember(target.Module, target.Name) : symbol;

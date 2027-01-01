@@ -73,7 +73,9 @@ public static partial class JsEmitter
                 if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
                 plansByPath = modulePlans.ToDictionary(p => p.ModulePath, ModuleOutputPath.Comparer);
                 if (requirements.Workers) PrepareWorkerModules(modulePlans, types, plansByPath);
+                requirements.Reflection = new(generatedPaths);
                 FinalizeMethods(modulePlans, types, plansByPath);
+                if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
                 // Include 仅在已知方法、类型或类型测试集合严格增长时返回 true。
             } while (graph.Include(requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));
 
@@ -95,6 +97,15 @@ public static partial class JsEmitter
                 documents.Add(BuildModule(plan, requiredExports, RequestGlobalModule));
             }
             if (globalModule != null) documents.Add(GlobalModule(globalModule));
+            if (requirements.Reflection.Requested)
+            {
+                try { documents.Add(requirements.Reflection.Emit(set, formatter, reachability)); }
+                catch (BadImageFormatException error)
+                {
+                    diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, error.Message));
+                    return [];
+                }
+            }
 
             // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
@@ -128,7 +139,7 @@ public static partial class JsEmitter
             {
                 if (!catalog.TypeOwners.TryGetValue(type.Key, out var owner) ||
                     !plansByPath.TryGetValue(owner.Module, out var plan)) continue;
-                foreach (var (method, _, _) in type.Methods) plan.Imports.FinalizeMethod(method, false);
+                foreach (var (method, _, _) in type.Methods) Translate(plan, method, false);
             }
             foreach (var plan in modulePlans)
             {
@@ -137,9 +148,20 @@ public static partial class JsEmitter
             }
             foreach (var plan in modulePlans)
             {
-                foreach (var initializer in plan.Initializers) plan.Imports.FinalizeMethod(initializer, false);
+                foreach (var initializer in plan.Initializers) Translate(plan, initializer, false);
                 foreach (var (method, isExport) in plan.Methods)
-                    plan.Imports.FinalizeMethod(method, isExport && plan.IsEntry);
+                    Translate(plan, method, isExport && plan.IsEntry);
+            }
+
+            // 每个方法有独立的绑定和目标树。保留本轮所有独立的失败，不让首个
+            // 不支持的表达式遮住其他方法。含错误的依赖计划不能用于闭包扩张或文件发射。
+            void Translate(ModuleEmitPlan plan, IrMethod method, bool isExport)
+            {
+                try { plan.Imports.FinalizeMethod(method, isExport); }
+                catch (StructuredMethodPipeline.TranslationFailure error)
+                {
+                    diagnostics.Add(new(DiagnosticIds.UnsupportedIL, DiagnosticSeverity.Error, error.Message));
+                }
             }
         }
     }

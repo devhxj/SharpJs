@@ -15,8 +15,12 @@ internal static partial class MethodDispatch
     /// 不能按名称重新绑定，否则子类的同名静态方法会覆盖继承的映射或默认接口实现。</remarks>
     internal static Method? ResolveStatic(AssemblySet set, TypeNameFormatter formatter, TypeInfo constrained, Method declaration)
     {
-        if (!IsStaticInterfaceMember(declaration) || constrained.Owner is not { } origin ||
-            !TypeFacts.TryResolve(set, origin, constrained, out var assembly, out var type)) return null;
+        if (!IsStaticInterfaceMember(declaration)) return null;
+        // MethodSpec 的 ELEMENT_TYPE_I4 等原语没有 TypeRef。只为签名原语查当前核心库定义，
+        // 随后仍须按闭合 InterfaceImpl 和 MethodImpl 验证槽，不能按名称选择数值方法。
+        if (!TypeFacts.TryResolve(set, constrained.Owner ?? set.Main, constrained, out var assembly, out var type) &&
+            !(TypeShapeInfo.PrimitiveCode(constrained) != default &&
+              FrameworkTypeInfo.TryFindCoreType(set, TypeFacts.RuntimeTypeTag(constrained), out assembly, out type))) return null;
         var constrainedOwner = new Owner(assembly, type, new(constrained.Args, declaration.Owner.Inst.MethodArgs));
         if (!Implements(set, formatter, constrainedOwner, declaration.Owner)) return null;
         foreach (var receiver in constrainedOwner.Hierarchy(set, formatter))

@@ -75,6 +75,7 @@ internal static partial class MethodStructurer
         if (function.Bindings != null && new EnumeratorRecovery(function).Run())
             variables.Recount();
         if (new StableAliases(function).Run()) variables.Recount();
+        if (new IntegerLocals(function).Run()) InlineComponents(_ => false);
         copies.Run();
         if (copies.HasComponents || copies.HasVectorView) variables.Recount();
         if (copies.HasComponents && new ComponentProjection(function).Run()) InlineComponents(_ => false);

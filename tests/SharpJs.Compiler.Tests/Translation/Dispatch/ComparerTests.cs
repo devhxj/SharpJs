@@ -8,6 +8,56 @@ namespace SharpJs.Compiler.Tests.Translation;
 /// <summary>核对真实 JS 的操作数、调用目标和依赖。普通输出和 Source Map 输出与语言差分共用输入。</summary>
 public sealed class ComparerTests : TranslationTest
 {
+    [Fact]
+    public async Task HostPropertiesCannotReplaceClosedComparerMetadata()
+    {
+        var result = Compile("""
+            using System;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("identity.mjs")]
+            public static class Comparers
+            {
+                public static Comparer<ulong> Order() => Comparer<ulong>.Default;
+                public static EqualityComparer<ulong> Equal() => EqualityComparer<ulong>.Default;
+                public static StringComparer Folded() => StringComparer.OrdinalIgnoreCase;
+                public static int Compare(IComparer<ulong> order) => order.Compare(ulong.MaxValue, 1UL);
+                public static bool Same(IEqualityComparer<ulong> equal, ulong x, ulong y) => equal.Equals(x, y);
+                public static Dictionary<string, int> Create() => new(Folded()) { ["abc"] = 7 };
+                public static int Read(Dictionary<string, int> map) =>
+                    ReferenceEquals(map.Comparer, Folded()) ? map["ABC"] : -1;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import * as p from "./identity.mjs";
+                import assert from "node:assert/strict";
+                function guard(value) {
+                    for (const name of ["$ordinal", "$norm", "$comparison", "$keyComparer", "$keyHash", "$keyEquals", "$keyPolicy"]) {
+                        assert.equal(Object.hasOwn(value, name), false);
+                        Object.defineProperty(value, name, { get() { throw new Error(name); } });
+                    }
+                    return value;
+                }
+                const order = Object.freeze(guard(p.Order()));
+                const equal = Object.freeze(guard(p.Equal()));
+                const folded = Object.freeze(guard(p.Folded()));
+                assert.equal(p.Order(), order);
+                assert.equal(p.Equal(), equal);
+                assert.notEqual(order, equal);
+                assert.equal(p.Folded(), folded);
+                assert.equal(p.Compare(order), 1);
+                const a = 1n << 63n;
+                assert.equal(p.Same(equal, a, a), true);
+                assert.equal(p.Same(equal, a, a + 1n), false);
+                assert.equal(p.Read(guard(p.Create())), 7);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

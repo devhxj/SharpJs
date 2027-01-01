@@ -13,8 +13,8 @@ internal readonly record struct JsCallSignature(ImmutableArray<JsParameterType> 
 {
     internal static JsCallSignature From(MethodSignature<TypeInfo> method, TypeNameFormatter formatter)
     {
-        // 组内优先让 JS 调用方直接传入基元。例如 double 和 decimal 同属 Number，
-        // 后者仍有十进制载体。优先级不参与相等性和散列，否则同组会多出分派分支。
+        // 组内优先让 JS 调用方直接传入基元。例如 long 和 Int128 同属 BigInt。
+        // 优先级不参与相等性和散列，否则同组会多出分派分支。
         var primitives = method.ParameterTypes.Count(type =>
             TypeShapeInfo.PrimitiveCode(NullableTypeInfo.TryGetUnderlying(type, out var value) ? value : type) != default);
         return new([.. method.ParameterTypes.Select(type => JsParameterType.From(type, formatter))], primitives);
@@ -38,7 +38,7 @@ internal readonly record struct JsParameterType(string? Family, string? Identity
         if (NullableTypeInfo.TryGetUnderlying(type, out var value))
             return From(value, formatter) with { Nullable = true };
         if (TypeShapeInfo.TryGetArray(type, out _, out _)) return new("Array");
-        // 文本枚举投影为 string，其他枚举按底层定宽整数归入 number。
+        // 文本枚举投影为 string，其他枚举按底层整数宽度归入 Number 或 BigInt。
         if (formatter.EnumStorage(type) is { } storage)
             type = EnumProjection.Read(type, formatter) == null ? storage : PrimitiveSignature.Decode(PrimitiveTypeCode.String);
         if (TypeShapeInfo.PrimitiveCode(type) != default &&

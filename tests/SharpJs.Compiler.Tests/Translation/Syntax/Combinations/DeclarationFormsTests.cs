@@ -11,7 +11,6 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { NegationOverflow } from "./bcl/SRModule.js";
 
         class Math {
           static Abs$816af3d95a8bf233(value) {
@@ -24,7 +23,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
             return value;
           }
           static ThrowNegateTwosCompOverflow() {
-            const value = NegationOverflow();
+            const value = "Negating the minimum value of a twos complement number is invalid.";
             throw CreateException(["System.OverflowException", "System.ArithmeticException", "System.SystemException", "System.Exception", "System.Object"], value ?? "Arithmetic operation resulted in an overflow.", null, null);
           }
         }
@@ -839,7 +838,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> 1n));
+          return x >> 1;
         }
 
         """u8,

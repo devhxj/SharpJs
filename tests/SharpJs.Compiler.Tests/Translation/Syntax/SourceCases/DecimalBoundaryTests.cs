@@ -39,32 +39,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = AddDecimal(value, _6784ce5c0d43280c());
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -111,32 +111,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = SubtractDecimal(value, _6784ce5c0d43280c());
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -183,32 +183,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
-            result = _73803c605efacb8d(value, DecimalConstant("2", 0));
+            result = _73803c605efacb8d(value, DecimalConstant(2, 0, 0, 0));
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -255,32 +255,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
-            result = _d8444f4532723413(value, DecimalConstant("3", 0));
+            result = _d8444f4532723413(value, DecimalConstant(3, 0, 0, 0));
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -327,32 +327,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
-            result = Remainder(value, DecimalConstant("3", 0));
+            result = Remainder(value, DecimalConstant(3, 0, 0, 0));
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -401,31 +401,31 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let value;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           try {
             value = _87bb8767b60b19b0(result);
             return IntegerText(CreateReference(() => value, $v => {
               value = $v | 0;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -472,32 +472,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = Ceiling(value);
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -544,32 +544,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = Floor(value);
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -616,32 +616,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = Round(value, 0, 0);
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -688,32 +688,32 @@ public sealed class DecimalBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = DecimalConstant("-79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, -2147483648);
               break;
             case -2:
-              result = DecimalConstant("-25", 1);
+              result = DecimalConstant(25, 0, 0, -2147418112);
               break;
             case -1:
-              result = DecimalConstant("-0", 1);
+              result = DecimalConstant(0, 0, 0, -2147418112);
               break;
             case 0:
               result = _d98990037e09c84c();
               break;
             case 1:
-              result = DecimalConstant("25", 1);
+              result = DecimalConstant(25, 0, 0, 65536);
               break;
             case 2:
-              result = DecimalConstant("79228162514264337593543950335", 0);
+              result = DecimalConstant(-1, -1, -1, 0);
               break;
             default:
-              result = DecimalConstant("1", 28);
+              result = DecimalConstant(1, 0, 0, 1835008);
           }
           const value = result;
           try {
             result = Round(value, 0, 1);
             return DecimalText(CreateReference(() => result, $v => {
               result = $v;
-            }), InvariantCulture());
+            }), InvariantCulture("System.Globalization.CultureInfo"));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";

@@ -15,7 +15,6 @@ call MaxValue()
 # @scenario extensions.decimalops.new-int | Construct from a negative int.
 call NewInt(-2147483648)
 # @scenario extensions.decimalops.new-long | Construct from a long outside the safe JS number range.
-# @number decimal:-9223372036854775807 | decimal:-9223372036854775808 | The constructor receives the rounded value -2^63.
 call NewLong(-9223372036854775807L)
 # @scenario extensions.decimalops.new-uint | Construct from uint.MaxValue.
 call NewUInt(4294967295U)

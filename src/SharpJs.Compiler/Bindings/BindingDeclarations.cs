@@ -11,7 +11,8 @@ internal enum ImportPayload
 {
     None, Sequence, ResultDefault, ElementDefault, ResultType, ArrayFactory, GenericVector, AsyncArrayFactory,
     ArrayElement, ProjectValue, FormatValue, ResultFactory, PrimitiveReceiver, ValueTaskSource, TaskContinuation,
-    ReferenceStorage, BinaryStorage, DeclaringStorage
+    ReferenceStorage, BinaryStorage, DeclaringStorage, GenericEnum, EntryAssembly, ReflectionTypes, ManifestResources, TaskResult,
+    SequenceConstructor
 }
 
 /// <summary>声明对应的参数布局。验证、可达性和优化共用相同的比较操作及尾部参数数量。</summary>
@@ -19,7 +20,9 @@ internal readonly record struct ImportArguments(ImportPayload Payload = default,
     ComparerUse Comparer = default)
 {
     internal bool RequiresComparison => Comparison != ComparisonUse.None;
-    internal bool RequiresEquality => Comparison is not (ComparisonUse.None or ComparisonUse.Hash);
+    internal bool RequiresOrdering => Comparison == ComparisonUse.Ordering;
+    internal bool RequiresEquality => Comparison is ComparisonUse.Equality or ComparisonUse.Key or
+        ComparisonUse.ArrayEquality or ComparisonUse.ArrayKey;
     internal bool RequiresHash => Comparison is ComparisonUse.Hash or ComparisonUse.Key or ComparisonUse.ArrayKey;
     internal bool RequiresKey => RequiresEquality && RequiresHash;
     internal bool MayUseArrayEquality => Comparison is ComparisonUse.ArrayKey or ComparisonUse.ArrayEquality;
@@ -41,17 +44,19 @@ internal readonly record struct ImportArguments(ImportPayload Payload = default,
     };
 
     /// <summary>普通哈希没有单独的用户比较器；工厂保存的比较器需要同时支持相等与散列。</summary>
-    internal int ComparerSlotCount => Comparer == ComparerUse.None ? 0 : RequiresEquality && !RequiresHash ? 1 : 2;
+    internal int ComparerSlotCount => Comparer == ComparerUse.None ? 0 : RequiresOrdering || RequiresEquality && !RequiresHash ? 1 : 2;
     internal int ComparerArgumentCount => ComparerSlotCount + (Comparer == ComparerUse.WithDefault ? 1 : 0);
 }
 
-/// <summary>生成器从开放签名记录比较类型所在的形参和泛型实参。直接形参的类型实参索引为 -1。</summary>
+/// <summary>生成器从开放签名记录比较类型所在的形参和泛型实参。接收者的形参位置为 -1。</summary>
 internal readonly record struct ComparisonArgument(int Parameter, int Argument)
 {
-    internal TypeInfo Resolve(System.Collections.Immutable.ImmutableArray<TypeInfo> parameters)
+    internal const int Direct = -1;
+
+    internal TypeInfo Resolve(System.Collections.Immutable.ImmutableArray<TypeInfo> parameters, TypeInfo? receiver)
     {
-        var type = parameters[Parameter];
-        return Argument < 0 ? type : type.Args[Argument];
+        var type = Parameter < 0 ? receiver! : parameters[Parameter];
+        return Argument == Direct ? type : type.Args[Argument];
     }
 }
 
@@ -95,7 +100,7 @@ internal sealed class BindingDeclarations
     /// <summary>无成员签名的原生表达式与导入实现互斥，实参数由 extern 方法签名给出。</summary>
     public Dictionary<RuntimeOp, (string Source, int Arity)> InlineOperations { get; } = [];
 
-    /// <summary>从 GetEnumerator 的返回类型推导验证器需要识别的游标协议拥有者。</summary>
+    /// <summary>从已绑定的 GetEnumerator 返回类型导出游标声明身份，保留嵌套类型和泛型元数。</summary>
     internal IEnumerable<string> CollectionCursors()
     {
         foreach (var member in Members)
@@ -103,7 +108,7 @@ internal sealed class BindingDeclarations
             if (member.Operation is not (RuntimeOp.CollectionGetEnumerator or RuntimeOp.BufferGetEnumerator)) continue;
             if (!SignatureTemplate.TryParse(member.Signature, true, out var method))
                 throw new InvalidDataException(member.Signature);
-            yield return method.ReturnType.Base;
+            yield return method.ReturnType.DefinitionName;
         }
     }
 

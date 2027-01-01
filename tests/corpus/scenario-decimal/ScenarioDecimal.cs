@@ -24,6 +24,7 @@ public static class DecimalScenarios
     public static int ToInt(decimal a) => (int)a;
     public static int ToIntChecked(decimal a) => checked((int)a);
     public static long ToLong(decimal a) => (long)a;
+    public static ulong ToUnsignedLong(decimal a) => (ulong)a;
     public static double ToDouble(decimal a) => (double)a;
 
     public static int Compare(decimal a, decimal b)

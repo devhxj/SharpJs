@@ -8,7 +8,8 @@
 
 - **构建环境**。使用 [.NET 11 SDK](global.json)。项目通过 `SharpJs.Sdk` 构建，应用代码引用 `SharpJs.Web`。两个包的版本均为 `0.1.0`，接入方式见 [SDK 指南](docs/SDK.md)。
 - **对象传参**。要传给 JavaScript 普通对象，请标记 `[Shape]` 或实现 `IShapeObject`。普通 `record` 保留 C# 的相等性和复制规则。
-- **大整数**。`long`、`ulong`、原生整数和 128 位整数统一使用 JS `number`。需要保留全部整数位时，请在 C# 端使用 `BigInteger` 或 `SharpJs.Web.BigInt`，在 JS 端使用 `bigint`。
+- `long`、`ulong`、`Int128` 和 `UInt128` 的运算与 JS 导出改用 `bigint`。请同步更新调用方，64 位整数数组按符号使用 `BigInt64Array` 或 `BigUint64Array`。`nint` 和 `nuint` 仍使用 `number`。
+- `decimal` 现在接收 `decimal.GetBits` 顺序的四个有符号 32 位字，返回冻结的 `Array` 子类。使用方式见 [SDK 指南](docs/SDK.md#模块布局和调用)。
 - **导出名**。同名声明会得到稳定的唯一名称。请按新生成的 `.d.ts` 检查导入名和重载签名。原先用于报告重名的 `SJS0008` 已停用。
 
 ### 新增

@@ -6,6 +6,9 @@ namespace SharpJs.BCL;
 internal sealed class CollectionState : IShapeObject
 {
     public string? Kind { get; set; }
+    /// <summary>冻结后保存构造时的闭合键类型，普通可变集合为 null。备用键查找沿用原索引的类型。</summary>
+    public string? FrozenKeyType { get; set; }
+    public bool Concurrent { get; set; }
     public int Version { get; set; }
     public int Capacity { get; set; }
     public object? Source { get; set; }
@@ -18,6 +21,13 @@ internal static partial class CollectionModule
     private const string StackKind = "stack", QueueKind = "queue";
 
     internal static bool IsBuffer(object? value) => State(value)?.Buffer != null;
+
+    /// <summary>并发容器允许在枚举期间写入。字典实时读取键槽，袋在打开游标时复制当前元素。</summary>
+    internal static object Concurrent(object instance)
+    {
+        State(instance)!.Concurrent = true;
+        return instance;
+    }
 
     /// <summary>栈和队列没有数组的类型或索引协议。只给实例安装原生迭代入口，内部数组按插入顺序存储。</summary>
     internal static unsafe object CreateBuffer(bool stack, string types, object? box)
@@ -45,7 +55,15 @@ internal static partial class CollectionModule
     {
         var cursor = JsRuntime.NewObject();
         CaptureVersion(cursor, instance);
-        State(cursor)!.Source = instance;
+        var state = State(cursor)!;
+        state.Source = instance;
+        if (State(instance)!.Concurrent)
+        {
+            // 单个执行环境中的袋从本地队尾取元素。枚举顺序和 TryTake 一致，
+            // 但释放或替换源元素不能改变已经取得的枚举快照。
+            var items = BufferItems(instance);
+            state.Buffer = items.Slice(0, items.Length);
+        }
         JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(JsRuntime.Function(&AdvanceBufferCursor), cursor));
         return cursor;
     }
@@ -58,7 +76,7 @@ internal static partial class CollectionModule
         var instance = state.Source;
         CheckVersion(cursor, instance);
         var source = State(instance)!;
-        var items = source.Buffer!;
+        var items = state.Buffer ?? source.Buffer!;
         var index = state.Position;
         if (index >= items.Length) return EnumerableModule.CursorResult(true, JsRuntime.Undefined());
         state.Position = index + 1;

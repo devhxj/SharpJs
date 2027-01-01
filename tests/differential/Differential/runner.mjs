@@ -10,7 +10,8 @@ function argument({ tag, value }) {
   if (value === null) return null;
   switch (tag) {
     case "float32": return Math.fround(Number(value));
-    case "decimal": return { v: BigInt(value.v), s: value.s, negativeZero: value.negativeZero };
+    case "int64": case "uint64": case "int128": case "uint128": return BigInt(value);
+    case "decimal": return value;
     case "string": case "char": case "bool": return value;
     default: return Number(value);
   }
@@ -28,22 +29,22 @@ function fmt({ tag, prefix }, value) {
     return tag + ":" + (Object.is(value, -0) ? "-0" : String(value));
   }
   if (value === null) return "null";
-  if (tag === "int64" || tag === "uint64") {
+  if (tag === "int64" || tag === "uint64" || tag === "int128" || tag === "uint128") {
+    if (typeof value !== "bigint") throw new TypeError(prefix + "expected bigint, got " + typeof value);
+    return tag + ":" + value;
+  }
+  if (tag === "nint" || tag === "nuint") {
     if (typeof value !== "number" || !Number.isInteger(value))
       throw new TypeError(prefix + "expected integer number, got " + typeof value);
     return tag + ":" + String(value);
   }
   if (tag === "char") return "char:" + JSON.stringify(value);
   if (tag === "decimal") {
-    if (value && typeof value === "object" && typeof value.v === "bigint" && typeof value.s === "number") {
-      const neg = value.v < 0n;
-      const digits = (neg ? -value.v : value.v).toString();
-      if (value.s === 0) return "decimal:" + (neg ? "-" : "") + digits;
-      if (digits.length <= value.s) return "decimal:" + (neg ? "-" : "") + "0." + "0".repeat(value.s - digits.length) + digits;
-      const split = digits.length - value.s;
-      return "decimal:" + (neg ? "-" : "") + digits.slice(0, split) + "." + digits.slice(split);
-    }
-    return "decimal:" + value.toString();
+    if (!Array.isArray(value) || !Object.isFrozen(value) || value.length !== 4 ||
+        typeof value.equals !== "function" || !value.every(x => (x | 0) === x))
+      throw new TypeError(prefix + "expected an immutable Decimal containing four int32 words");
+    // Compare the public layout directly, including the scale and the sign of zero.
+    return "decimal:" + value.join(",");
   }
   if (tag === "string") return "string:" + JSON.stringify(value);
   return tag + ":" + String(value);

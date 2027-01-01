@@ -170,7 +170,7 @@ export function CapturedExpression(n) {
   return 100 * value2 + value(-1) | 0;
 }
 function CheckedAdd(left, right) {
-  return ConvertChecked(AddCheckedUInt32(left, right) >>> 0, 0, 255, false, false);
+  return ConvertChecked(AddCheckedUInt32(left, right) >>> 0, 0, 255);
 }
 export function Dispatch(derived) {
   const value = (derived ? new Derived : Base.$new()).Get();

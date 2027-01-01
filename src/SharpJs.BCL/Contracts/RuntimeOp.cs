@@ -93,6 +93,9 @@ internal enum RuntimeOp
     ConvFloatU8 = 621,
     ConvFloatI4 = 622,
     ConvOvf = 623,
+    ConvOvfWide = 624,
+    ConvOvfFloatWide = 625,
+    ConvI8Float32 = 626,
 
     Box = 700,
     UnboxAny = 701,
@@ -169,6 +172,7 @@ internal enum RuntimeOp
     RectangularArray = 1010,
     RectangularGet = 1012,
     DecimalConstant = 1013,
+    DecimalInput = 1022,
     LiftedAnd = 1014,
     LiftedOr = 1015,
     RectangularSet = 1016,
@@ -192,6 +196,8 @@ internal enum RuntimeOp
     QueryProjection = 1107,
     // Stack<T> 和 Queue<T> 的具体枚举器总是捕获版本，空集合的接口枚举器则独立于集合。
     BufferGetEnumerator = 1108,
+    // default(集合的值类型枚举器) 没有关联集合，Current 携带元素默认值。
+    CollectionDefault = 1109,
 
     TupleCreate = 1300,
     TupleGet = 1301,
@@ -238,6 +244,9 @@ internal enum RuntimeOp
     MemoryRelease = 1622,
     MemoryReference = 1623,
     MemoryStructSpan = 1624,
+    MemoryStructLoad = 1625,
+    MemoryStructStore = 1626,
+    MemoryStructReference = 1627,
 
     DynamicRegisterType = 1700,
     DynamicBinary = 1701,
@@ -263,6 +272,8 @@ internal enum RuntimeOp
     RegisterType = 1830,
     InitializeSpan = 1831,
     MemberwiseClone = 1832,
+    /// <summary>由闭合实例字段图决定的 VM 查询。调用点直接产生布尔常量，无自举函数。</summary>
+    ContainsManagedReferences = 1833,
     /// <summary>线程调度由绑定声明识别。仅可达的调度入口需要发布模块布局和回调。</summary>
     DispatchWorker = 1900,
     RegisterWorkerModule = 1901,
@@ -285,7 +296,7 @@ internal enum DynamicStorage
 }
 
 /// <summary>GenericMathUnary 的整数实参协议。与自举运行时共用源文件，避免两端独立编号。</summary>
-internal enum NumericUnary { Negate = 1, Plus = 2, Increment = 3, Decrement = 4, Abs = 5, IsZero = 6, IsOne = 7 }
+internal enum NumericUnary { Negate = 1, Plus = 2, Increment = 3, Decrement = 4, Abs = 5, IsZero = 6, IsOne = 7, IsNegative = 8, IsNaN = 9 }
 
 /// <summary>GenericMathCompare 的整数实参协议，保留已发布的调用约定。</summary>
 internal enum NumericComparison { Equal = 6, NotEqual = 7, Less = 8, LessOrEqual = 9, Greater = 10, GreaterOrEqual = 11 }

@@ -45,11 +45,12 @@ internal sealed partial class LocalSpanAccess
                 while (copied && index < length && !AtOffset(position, pointer, index * storage.Width)) index++;
                 if (index >= length || !AtOffset(position, pointer, index * storage.Width)) return;
                 var written = PrimitiveStorage.FromTag(stored);
+                // stind.i8 不区分 long 和 ulong。相同宽度、相同整数载体的写入保留相同的位。
                 if (written != storage && !(written.Width == storage.Width &&
-                    written.TruncatesInt32 && storage.TruncatesInt32)) return;
-                // 宽整数经地址写入时还有按位截断。只有能精确扩展的 i4 输入可略过这一步。
+                    (written.TruncatesInt32 && storage.TruncatesInt32 || written.IsInt64 && storage.IsInt64))) return;
+                // 原生整数向量使用浮点存储，只有能精确扩展的 i4 输入才允许省掉地址写入。
                 if (storage.RequiresByteConversion && value is not Instruction
-                    { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I8 or IrConvKind.U8 } }) return;
+                    { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I or IrConvKind.U } }) return;
                 operands[index] = value;
             }
             if (!copied && index != length) return;

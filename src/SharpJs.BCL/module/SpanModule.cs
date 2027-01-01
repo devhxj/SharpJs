@@ -7,6 +7,17 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/SpanModule.js")]
 internal static partial class SpanModule
 {
+    // 只有字符串和数组带有内联元素。MemoryManager 即使公开 length 也必须走虚调用 GetSpan。
+    [Jazor(Op.Import, "bool System.Runtime.CompilerServices.RuntimeHelpers::ObjectHasComponentSize(object)",
+        DifferentialCase = "MemoryWindows.Alias")]
+    public static bool HasComponents(object? instance) =>
+        RuntimeModule.IsString(instance) || JsRuntime.IsArray(instance) || JsRuntime.IsBufferView(instance);
+
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.InteropServices.MemoryMarshal::GetArrayDataReference(T[])",
+        DifferentialCase = "MemoryWindows.Alias")]
+    public static object? ArrayData(object? array) =>
+        ArrayModule.ElementRef(RuntimeModule.EnsureNotNull(array), 0, false, false);
+
     [Jazor(Op.Import, RuntimeOp.InlineArrayCreate)]
     public static object? CreateInlineArray(int length, object? defaultValue, bool cloneElements)
     {

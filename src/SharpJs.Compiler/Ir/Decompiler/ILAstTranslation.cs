@@ -19,7 +19,7 @@ internal sealed partial class ILAstTranslation
     private readonly MethodStructurer.ExceptionPlan? plan;
     private readonly StructuredMethodIr target;
     private readonly BoundMethod projection;
-    private readonly Emit.TypeMemberNames? memberNames;
+    private readonly ILAstSession? session;
     private Dictionary<int, BoundOperation[]> Sites => projection.Sites;
     private readonly Dictionary<IL.ILVariable, ILVariable> variables = [];
     private readonly HashSet<int> locals = [];
@@ -32,9 +32,9 @@ internal sealed partial class ILAstTranslation
         throw new StructuredMethodPipeline.TranslationFailure($"{Method.DisplayName} 没有闭合的元数据上下文。");
 
     internal ILAstTranslation(ILAstMethodResult source, BoundMethod projection, BindingFacts bindings,
-        MethodStructurer.ExceptionPlan? plan, Emit.TypeMemberNames? memberNames = null, bool? managedAsync = null)
+        MethodStructurer.ExceptionPlan? plan, ILAstSession? session = null, bool? managedAsync = null)
     {
-        this.memberNames = memberNames;
+        this.session = session;
         this.plan = plan;
         this.source = source;
         this.projection = projection;
@@ -101,7 +101,7 @@ internal sealed partial class ILAstTranslation
             var operation = site.LastOrDefault();
             if (node is IL.CallIndirect && operation is not BoundRuntimeCall { Operation: RuntimeOp.MemoryCallIndirect }) continue;
             if (node is IL.BinaryNumericInstruction && operation is not (BoundBinary or BoundUnary)) continue;
-            if (node is IL.CallInstruction && operation is not BoundCopy && !IsCallTarget(operation)) continue;
+            if (node is IL.CallInstruction call && operation is not BoundCopy && !IsCallTarget(call, operation)) continue;
             if (found != null)
             {
                 if (node is IL.LdLen && site is [BoundConv conversion]) return [.. found, conversion];
@@ -113,8 +113,11 @@ internal sealed partial class ILAstTranslation
     }
 
     // BoundCopy 只能作为单参数 newobj 的展开结果，不能作为普通调用目标。
-    private static bool IsCallTarget(BoundOperation? op) => op is BoundCall or BoundRuntimeCall or BoundInvokeDelegate
-        or BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundBinary or BoundUnary or BoundConv;
+    // 已验证的闭合静态属性可以直接生成常量。带实参的调用不能靠常量消费参数或替代其副作用。
+    private static bool IsCallTarget(IL.CallInstruction call, BoundOperation? op) =>
+        op is BoundCall or BoundRuntimeCall or BoundInvokeDelegate
+            or BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundBinary or BoundUnary or BoundConv ||
+        op is BoundLoadConst && call is IL.Call { Arguments.Count: 0 };
 
     private bool NeedsStoreCopy(IL.StLoc store) =>
         Site(store).LastOrDefault() is BoundStoreLocal { NeedsClone: true } or BoundStoreArg { NeedsClone: true };
@@ -250,8 +253,22 @@ internal sealed partial class ILAstTranslation
         return new LdLoc(temp, value.Origin);
     }
 
-    private static Instruction Operation(BoundOperation op, SourcePosition? origin, params ILInstruction[] arguments) =>
-        new(op, op.Representation, arguments, origin);
+    private static Instruction Operation(BoundOperation op, SourcePosition? origin, params ILInstruction[] arguments)
+    {
+        // 复合赋值先固定接收者再分别构造读取和写入。偏移仅展开一次，不重复计算指针表达式。
+        if (op is BoundRuntimeCall { NativeFieldOffset: int offset } field)
+        {
+            if (offset != 0)
+            {
+                // 读取和写入可以共用同一组实参。不能把已加偏移的地址写回调用方。
+                arguments = [.. arguments];
+                arguments[0] = Operation(new BoundBinary(StackType.NativeInt, IrBinaryOp.Add, false), origin,
+                    arguments[0], Constant(offset, StackType.NativeInt, origin));
+            }
+            op = field with { NativeFieldOffset = null };
+        }
+        return new(op, op.Representation, arguments, origin);
+    }
 
     private static ILInstruction Constant(object? value, StackType type, SourcePosition? origin) =>
         Operation(new BoundLoadConst(type, value), origin);

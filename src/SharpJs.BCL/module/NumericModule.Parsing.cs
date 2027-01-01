@@ -1,13 +1,14 @@
 using System.Globalization;
 using SharpJs.BCL.Contracts;
+using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
 internal static partial class NumericModule
 {
     // Number("")、Number("0x10") 和 parseFloat("1px") 均能产生数字。先按 NumberStyles
-    // 验证整个输入，再让宿主把合法的十进制文本转换为目标 number。
-    private enum ParseTarget { Int32, UInt32, Int64, Single, Double }
+    // 验证整个输入，宽整数直接累积为 bigint，避免在检查范围之前就丢掉低位。
+    private enum ParseTarget { Int32, UInt32, Int64, UInt64, Single, Double }
 
     [Jazor(Op.Import, "bool System.Int32::TryParse(string, int32&)", DifferentialCase = "language:bcl/IntParse.cs")]
     public static bool ParseInt32(string? text, object result) =>
@@ -22,6 +23,17 @@ internal static partial class NumericModule
         DifferentialCase = "NumericText.Signed")]
     public static bool ParseInt64(string? text, NumberStyles style, object? provider, object result) =>
         StoreNumber(text, style, provider, result, ParseTarget.Int64);
+
+    [Jazor(Op.Import, "bool System.UInt64::TryParse(string, System.Globalization.NumberStyles, System.IFormatProvider, uint64&)",
+        DifferentialCase = "NumericText.Wide")]
+    public static bool ParseUInt64(string? text, NumberStyles style, object? provider, object result) =>
+        StoreNumber(text, style, provider, result, ParseTarget.UInt64);
+
+    [Jazor(Op.Import, "bool System.Int64::TryParse(string, int64&)", DifferentialCase = "NumericText.Wide")]
+    public static bool TryInt64(string? text, object result) => ParseInt64(text, NumberStyles.Integer, null, result);
+
+    [Jazor(Op.Import, "bool System.UInt64::TryParse(string, uint64&)", DifferentialCase = "NumericText.Wide")]
+    public static bool TryUInt64(string? text, object result) => ParseUInt64(text, NumberStyles.Integer, null, result);
 
     [Jazor(Op.Import, "bool System.UInt32::TryParse(System.ReadOnlySpan<char>, System.Globalization.NumberStyles, System.IFormatProvider, uint32&)",
         DifferentialCase = "NumericText.Unsigned")]
@@ -42,22 +54,26 @@ internal static partial class NumericModule
         DifferentialCase = "NumericText.Parse")]
     public static double ParseDouble(object span, NumberStyles style, object? provider)
     {
-        if (!ReadNumber(SpanModule.SpanToString(span), style, provider, ParseTarget.Double, out var value))
+        if (!ReadNumber(SpanModule.SpanToString(span), style, provider, ParseTarget.Double, out var value, out _))
             throw new FormatException();
         return value;
     }
 
     private static bool StoreNumber(string? text, NumberStyles style, object? provider, object result, ParseTarget target)
     {
-        bool valid = ReadNumber(text, style, provider, target, out var value);
+        bool valid = ReadNumber(text, style, provider, target, out var value, out var wide);
         // 显式写零，包括失败前已经写过的 out 变量。无效样式在写入前抛出。
-        JsRuntime.SetRef(result, !valid ? 0 : target == ParseTarget.Single ? (float)value : value);
+        if (IsWideTarget(target)) JsRuntime.SetRef(result, valid ? wide : BigInt.Zero);
+        else JsRuntime.SetRef(result, !valid ? 0 : target == ParseTarget.Single ? (float)value : value);
         return valid;
     }
 
-    private static bool ReadNumber(string? text, NumberStyles style, object? provider, ParseTarget target, out double value)
+    private static bool IsWideTarget(ParseTarget target) => target == ParseTarget.Int64 || target == ParseTarget.UInt64;
+
+    private static bool ReadNumber(string? text, NumberStyles style, object? provider, ParseTarget target, out double value, out BigInt wide)
     {
         value = 0;
+        wide = BigInt.Zero;
         bool floating = target == ParseTarget.Double || target == ParseTarget.Single;
         bool hex = (style & NumberStyles.AllowHexSpecifier) != 0;
         bool binary = (style & NumberStyles.AllowBinarySpecifier) != 0;
@@ -77,8 +93,8 @@ internal static partial class NumericModule
         if ((style & NumberStyles.AllowTrailingWhite) != 0)
             while (end > start && IsNumberSpace(JsRuntime.CharCodeAt(text, end - 1))) end--;
         if (start == end) return false;
-        if (hex || binary) return ReadRadix(text, start, end, hex ? 16 : 2, target, out value);
-        if (ReadDecimal(text, start, end, style, target, out value)) return true;
+        if (hex || binary) return ReadRadix(text, start, end, hex ? 16 : 2, target, out value, out wide);
+        if (ReadDecimal(text, start, end, style, target, out value, out wide)) return true;
         if (!floating) return false;
 
         // 浮点特殊符号有独立的、不区分大小写的匹配规则，不允许 JS 的十六进制前缀。
@@ -91,12 +107,13 @@ internal static partial class NumericModule
     }
 
     // 数字语法只允许 ASCII 的空格及 U+0009 到 U+000D。String.Trim 接受更多 Unicode 空白。
-    private static bool IsNumberSpace(int code) => code == ' ' || code >= 9 && code <= 13;
+    internal static bool IsNumberSpace(int code) => code == ' ' || code >= 9 && code <= 13;
 
-    private static bool ReadRadix(string text, int start, int end, int radix, ParseTarget target, out double value)
+    private static bool ReadRadix(string text, int start, int end, int radix, ParseTarget target, out double value, out BigInt wide)
     {
         value = 0;
-        int bits = target == ParseTarget.Int64 ? 64 : 32;
+        wide = BigInt.Zero;
+        int bits = IsWideTarget(target) ? 64 : 32;
         int remaining = bits;
         for (int i = start; i < end; i++)
         {
@@ -107,16 +124,19 @@ internal static partial class NumericModule
             if (digit == 0 && remaining == bits) continue;
             remaining -= radix == 16 ? 4 : 1;
             if (remaining < 0) return false;
-            value = value * radix + digit;
+            if (bits == 64) wide = wide * BigInt.From(radix) + BigInt.From(digit);
+            else value = value * radix + digit;
         }
         // 十六进制、二进制的最高位是有符号目标的符号位。uint 也按 CIL 的 i4 位模式交付。
-        value = bits == 64 ? Signed(value) : (int)(uint)value;
+        if (bits == 64) wide = BigInt.AsIntN(64, wide);
+        else value = (int)(uint)value;
         return true;
     }
 
-    private static bool ReadDecimal(string text, int start, int end, NumberStyles style, ParseTarget target, out double value)
+    private static bool ReadDecimal(string text, int start, int end, NumberStyles style, ParseTarget target, out double value, out BigInt wide)
     {
         value = 0;
+        wide = BigInt.Zero;
         int first = JsRuntime.CharCodeAt(text, start);
         int last = JsRuntime.CharCodeAt(text, end - 1);
         bool negative = false;
@@ -138,10 +158,31 @@ internal static partial class NumericModule
         }
         int i = start;
         bool digits = false, point = false, groups = false;
+        int decimalPlaces = 0, trailingZeros = 0, exponent = 0;
+        bool isWide = IsWideTarget(target);
         for (; i < end; i++)
         {
             int code = JsRuntime.CharCodeAt(text, i);
-            if (code >= '0' && code <= '9') digits = true;
+            if (code >= '0' && code <= '9')
+            {
+                digits = true;
+                if (!isWide) continue;
+                // 暂存尾零个数，等读到指数后再决定是否需要它们。避免为大量 0 分配任意精度中间数。
+                if (point) decimalPlaces++;
+                if (code == '0')
+                {
+                    if (wide != BigInt.Zero) trailingZeros++;
+                    continue;
+                }
+                if (trailingZeros > 19) return false;
+                while (trailingZeros > 0)
+                {
+                    wide *= BigInt.From(10);
+                    trailingZeros--;
+                }
+                wide = wide * BigInt.From(10) + BigInt.From(code - '0');
+                if (wide > BigInt.UInt64Max) return false;
+            }
             else if (code == '.' && !point && (style & NumberStyles.AllowDecimalPoint) != 0) point = true;
             else if (code == ',' && !point && digits && (style & NumberStyles.AllowThousands) != 0) groups = true;
             else break;
@@ -151,13 +192,29 @@ internal static partial class NumericModule
         {
             int marker = JsRuntime.CharCodeAt(text, i++);
             if ((marker != 'e' && marker != 'E') || (style & NumberStyles.AllowExponent) == 0) return false;
+            bool negativeExponent = i < end && JsRuntime.CharCodeAt(text, i) == '-';
             if (i < end && (JsRuntime.CharCodeAt(text, i) == '-' || JsRuntime.CharCodeAt(text, i) == '+')) i++;
             if (i >= end) return false;
             for (; i < end; i++)
             {
                 int code = JsRuntime.CharCodeAt(text, i);
                 if (code < '0' || code > '9') return false;
+                if (exponent < 100_000_000) exponent = exponent * 10 + code - '0';
             }
+            if (negativeExponent) exponent = -exponent;
+        }
+        if (isWide)
+        {
+            if (target == ParseTarget.UInt64 && negative && (point || wide != BigInt.Zero)) return false;
+            if (wide == BigInt.Zero) return true;
+            int shift = trailingZeros - decimalPlaces + exponent;
+            if (shift < 0 || shift > 19) return false;
+            if (shift > 0) wide *= BigInt.Pow(BigInt.From(10), BigInt.From(shift));
+            if (negative) wide = -wide;
+            if (target == ParseTarget.Int64) return wide >= BigInt.Int64Min && wide <= BigInt.Int64Max;
+            if (wide > BigInt.UInt64Max) return false;
+            wide = BigInt.AsIntN(64, wide);
+            return true;
         }
         var number = JsRuntime.SliceText(text, start, end - start);
         if (groups) number = JsRuntime.ReplaceAll(number, ",", "");
@@ -165,7 +222,6 @@ internal static partial class NumericModule
         if (negative) value = -value;
         if (target == ParseTarget.Double || target == ParseTarget.Single) return true;
         if (!JsRuntime.IsInteger(value)) return false;
-        if (target == ParseTarget.Int64) return value >= long.MinValue && value <= long.MaxValue;
         if (target == ParseTarget.Int32) return value >= int.MinValue && value <= int.MaxValue;
         if (value < 0 || value > uint.MaxValue || negative && point) return false;
         value = (int)(uint)value;

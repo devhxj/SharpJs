@@ -33,7 +33,7 @@ public sealed class SyntheticValueTests
     [Theory]
     [InlineData("Integer", StackType.Int32, 0)]
     [InlineData("Long", StackType.Int64, 0L)]
-    [InlineData("Native", StackType.NativeInt, 0L)]
+    [InlineData("Native", StackType.NativeInt, 0)]
     [InlineData("Single", StackType.Float64, 0d)]
     [InlineData("Double", StackType.Float64, 0d)]
     [InlineData("Reference", StackType.Object, null)]
@@ -56,7 +56,7 @@ public sealed class SyntheticValueTests
         Return(tree).Value = new IL.DefaultValue(tree.Function!.ReturnType);
         var value = Assert.IsType<Instruction>(Result(tree, bound));
         Assert.Equal(RuntimeOp.DecimalConstant, value.Operation.RuntimeOperation);
-        Assert.Equal(["0", 0], value.Children.Select(child =>
+        Assert.Equal([0, 0, 0, 0], value.Children.Select(child =>
             Assert.IsType<BoundLoadConst>(Assert.IsType<Instruction>(child).Operation).Value));
         (tree, bound) = fixture.Read("Struct");
         Return(tree).Value = new IL.DefaultValue(tree.Function!.ReturnType);

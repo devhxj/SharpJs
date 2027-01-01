@@ -13,14 +13,18 @@ internal static class ReadOnlyDictionaryT2Module
 {
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::.ctor(System.Collections.Generic.IDictionary<K, V>)",
         Note = "Live read-only view over a Dictionary<K, V> carrier.",
-        Context = ImportContext.Sequence, DifferentialCase = "Interfaces.ReadOnlyDictionaryType")]
-    public static object? Create(object? dictionary, string types, object? box)
+        Context = ImportContext.SequenceConstructor, DifferentialCase = "Interfaces.ReadOnlyDictionaryType")]
+    public static object? Create(object? dictionary, string types, object? box, object? instance)
     {
         if (dictionary is null) throw new ArgumentNullException("dictionary");
         if (!CollectionModule.IsDictionaryCarrier(dictionary))
             throw new NotSupportedException("ReadOnlyDictionary<K, V> requires a Dictionary<K, V> carrier.");
-        return CollectionModule.CreateDictionaryView(dictionary, types, box);
+        return CollectionModule.CreateDictionaryView(dictionary, types, box, instance);
     }
+
+    [Jazor(Op.Import, "instance System.Collections.Generic.IDictionary<K, V> System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::get_Dictionary()",
+        DifferentialCase = "DerivedViews.Map")]
+    public static object? Dictionary(object self) => CollectionModule.ViewSource(self);
 
     [Jazor(Op.Import, "instance int32 System.Collections.ObjectModel.ReadOnlyDictionary<K, V>::get_Count()",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryMembers")]

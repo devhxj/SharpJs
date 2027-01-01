@@ -169,8 +169,13 @@ internal static partial class ReachabilityAnalyzer
             MarkField(assembly, handle, context, module);
         }
 
+        // 类型令牌可包含没有 TypeDef 的数组、指针和基元。只收集身份，不能使其方法或资源提前可达。
+        private readonly HashSet<TypeInfo> _reflectionTypes = [];
+
         private void FollowType(MethodItem item, TypeInfo type, ILOpCode opcode)
         {
+            if (opcode is ILOpCode.Ldtoken or ILOpCode.Mkrefany or ILOpCode.Box) _reflectionTypes.Add(type);
+            if (opcode == ILOpCode.Newarr) _reflectionTypes.Add(_formatter.GetSZArrayType(type));
             if (opcode is ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Unbox_any)
             {
                 _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);

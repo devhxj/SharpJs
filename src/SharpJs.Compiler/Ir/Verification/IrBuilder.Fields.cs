@@ -44,8 +44,23 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.UnmappedApi,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
         if (op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda)
+        {
+            // 原生指针不携带 JS 实例。用字段定义句柄选择闭合布局中的字节位置，
+            // 包括显式 Pack、重叠字段和位于非零偏移的嵌套结构体。
+            if (ctx.Stack[^(op == ILOpCode.Stfld ? 2 : 1)].Type == StackType.NativeInt)
+            {
+                int? offset = null;
+                if (MemoryLayout.Resolve(ctx.Set, ctx.OwnerAssembly, site.Parent, ctx.Formatter,
+                        fieldAt: (image, handle, _, start) =>
+                        {
+                            if (image == fieldAsm && handle == fieldHandle) offset = start;
+                        }) == null || offset == null)
+                    return ctx.Error(DiagnosticIds.UnsupportedIL, $"无法确定字段 {site.Parent.Display}::{fieldName} 的原生偏移。");
+                return NativeFieldAccess(ref ctx, op, fieldType, offset.Value);
+            }
             return LowerInstanceField(ref ctx, insn,
                 ctx.Session.MemberNames.Field(fieldAsm, fieldHandle, declaringTypeArgs), fieldType);
+        }
         if (op == ILOpCode.Ldsflda)
             return LowerStaticFieldAddress(ref ctx, fieldAsm, fieldHandle, fieldType, declaringType, declaringTypeArgs);
 

@@ -24,12 +24,8 @@ internal static class BigIntegerModule
     [Jazor(Op.Inline, Binary + "Implicit(uint32)", "BigInt(__arg1 >>> 0)", DifferentialCase = Probe)]
     private static void Constants() { }
 
-    [Jazor(Op.Import, Binary + "Implicit(int64)", DifferentialCase = Probe)]
-    public static BigInt FromSigned(double value) => NumericModule.SignedBits(value);
-
-    [Jazor(Op.Import, Binary + "Implicit(uint64)", DifferentialCase = Probe)]
-    public static BigInt FromUnsigned(double value) => NumericModule.UnsignedBits(value);
-
+    [Jazor(Op.Inline, Binary + "Implicit(int64)", "__arg1", DifferentialCase = Probe)]
+    [Jazor(Op.Inline, Binary + "Implicit(uint64)", "BigInt.asUintN(64, __arg1)", DifferentialCase = Probe)]
     [Jazor(Op.Inline, Binary + "Addition" + Pair, "__arg1 + __arg2", DifferentialCase = Probe)]
     [Jazor(Op.Inline, Binary + "Subtraction" + Pair, "__arg1 - __arg2", DifferentialCase = Probe)]
     [Jazor(Op.Inline, Binary + "Multiply" + Pair, "__arg1 * __arg2", DifferentialCase = Probe)]

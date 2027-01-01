@@ -35,6 +35,16 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
     /// <summary>操作数已经过验证和裁剪。比较器的接收者、标签在这里不再占用占位符。</summary>
     private static class Expressions
     {
+        // 窄整数返回有符号差值，两个 i4 相减的结果在 number 中仍然精确。
+        // bigint 避免经 number 中转。无符号数只在比较次序时恢复原始位模式。
+        internal static readonly InlineTemplate Difference = InlineTemplate.Required("__arg1 - __arg2", 2);
+        internal static readonly InlineTemplate SignedOrder = InlineTemplate.Required("Math.sign(__arg1 - __arg2)", 2);
+        internal static readonly InlineTemplate UnsignedOrder = InlineTemplate.Required("Math.sign((__arg1 >>> 0) - (__arg2 >>> 0))", 2);
+        internal static readonly InlineTemplate BigIntOrder =
+            InlineTemplate.Required("__arg1 === __arg2 ? 0 : __arg1 < __arg2 ? -1 : 1", 2);
+        internal static readonly InlineTemplate UnsignedWideOrder =
+            InlineTemplate.Required("__arg1 === __arg2 ? 0 : BigInt.asUintN(64, __arg1) < BigInt.asUintN(64, __arg2) ? -1 : 1", 2);
+
         internal static readonly IReadOnlyDictionary<ScalarRewrite, InlineTemplate> ByOperation =
             new Dictionary<ScalarRewrite, InlineTemplate>
             {
@@ -80,7 +90,7 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                         return;
                     }
                     if (bound.Binding.ExtraArguments is { Payload: ImportPayload.None,
-                        Comparison: ComparisonUse.Hash or ComparisonUse.Equality, Comparer: ComparerUse.None })
+                        Comparison: ComparisonUse.Hash or ComparisonUse.Equality or ComparisonUse.Ordering, Comparer: ComparerUse.None })
                     {
                         TryScalarComparison(node, bound);
                         return;
@@ -166,35 +176,57 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
         /// <summary>只消去在同一表达式内创建并立即消费的默认比较器。读取实例身份仍走原工厂。</summary>
         private void TryScalarComparison(Instruction node, IrBoundCallTarget target)
         {
+            var protocol = target.Binding.ExtraArguments;
+            var ordering = protocol.RequiresOrdering;
+            var hash = protocol.RequiresHash;
+            var tagIndex = hash ? 2 : 3;
             if (node.ResultType != StackType.Int32 || target.Binding.SelfHosted?.IsBuiltIn != true ||
+                node.Children.Length != tagIndex + (ordering ? 2 : 1) ||
+                ordering && node.Children[^1] is not Instruction { Operation: BoundLoadConst { Value: null } } ||
                 node.Children is not [Instruction
                 {
                     Operation: BoundCall { DispatchSlot: null, SlotArity: 0, SpreadLast: false, CloneReturn: false,
                         Target: IrBoundCallTarget { Binding: { ExtraArguments.Payload: ImportPayload.ResultType,
-                            SelfHosted.IsBuiltIn: true }, DefaultComparison: var code } factory },
+                            SelfHosted.IsBuiltIn: true }, DefaultComparison: { } element } factory },
                     Children: [Instruction { Operation: BoundLoadConst { Value: string } },
                         Instruction { Operation: BoundLoadConst { Value: string payload } }]
-                }, .., Instruction { Operation: BoundLoadConst { Value: string tag } }] || tag != payload)
+                }, ..] ||
+                node.Children[tagIndex] is not Instruction { Operation: BoundLoadConst { Value: string tag } } || tag != payload)
                 return;
 
             // 默认实例的内置工厂只有缓存填充，没有可观察的初始化。其余工厂或用户接收者均不得消去。
             // 排除项也约束被折叠的工厂。布尔值可能是 i4，浮点 NaN 自反，字符散列包含两个半字。
-            bool hash = target.Binding.ExtraArguments.RequiresHash;
+            var code = TypeShapeInfo.PrimitiveCode(element);
             StackType? storage = code switch
             {
                 PrimitiveTypeCode.SByte or PrimitiveTypeCode.Byte or PrimitiveTypeCode.Int16 or
                     PrimitiveTypeCode.UInt16 or PrimitiveTypeCode.Int32 or PrimitiveTypeCode.UInt32 => StackType.Int32,
                 PrimitiveTypeCode.Char when !hash => StackType.Int32,
                 PrimitiveTypeCode.Int64 or PrimitiveTypeCode.UInt64 when !hash => StackType.Int64,
-                PrimitiveTypeCode.String when !hash => StackType.Object,
+                PrimitiveTypeCode.String when !hash && !ordering => StackType.Object,
+                0 when !hash && function.Bindings?.Assemblies is { } set &&
+                    BindingTable.Carrier(set, element) == ValueCarrier.BigInt => StackType.Object,
                 _ => null
             };
-            var operation = hash ? ScalarRewrite.HashInt32 : ScalarRewrite.Equal;
-            if (storage == null || node.Children.Length != (hash ? 3 : 4) ||
-                node.Children[1].ResultType != storage || !hash && node.Children[2].ResultType != storage ||
+            var operation = ordering ? ScalarRewrite.IntegerOrder : hash ? ScalarRewrite.HashInt32 : ScalarRewrite.Equal;
+            if (storage == null || node.Children[1].ResultType != storage || !hash && node.Children[2].ResultType != storage ||
                 !index.CanElideFactory(factory) ||
                 !index.Permits(target.DeclaringScope, target.Signature, operation, target.Binding)) return;
-            node.InlineCall(Expressions.ByOperation[operation], 1..^1);
+            InlineTemplate expression;
+            if (!ordering) expression = Expressions.ByOperation[operation];
+            else if (storage == StackType.Int32)
+            {
+                var layout = PrimitiveStorage.FromCode(code);
+                expression = layout.IsNarrowInteger ? Expressions.Difference :
+                    layout.IsUInt32 ? Expressions.UnsignedOrder : Expressions.SignedOrder;
+            }
+            else
+            {
+                // 条件表达式的两个分支会再次读取操作数，字段、地址和有副作用的实参保留原调用。
+                if (!ILInlining.IsStableOperand(node.Children[1]) || !ILInlining.IsStableOperand(node.Children[2])) return;
+                expression = code == PrimitiveTypeCode.UInt64 ? Expressions.UnsignedWideOrder : Expressions.BigIntOrder;
+            }
+            node.InlineCall(expression, 1..tagIndex);
             function.Rewrites++;
             function.Decisions.Add($"ILAst whitelist: {target.Signature}");
         }

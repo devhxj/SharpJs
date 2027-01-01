@@ -8,15 +8,33 @@ internal static partial class MethodDispatch
 {
     /// <summary>只有直接读取 Default 才证明该实例一定是内建工厂的结果。集合属性仍可能返回用户比较器。</summary>
     internal static TypeInfo? DefaultComparerElement(AssemblySet set, LoadedAssembly from, TypeInfo owner,
-        string name, MethodSignature<TypeInfo> signature) =>
+        string name, MethodSignature<TypeInfo> signature, string? factory) =>
+        (factory == typeof(EqualityComparer<>).FullName || factory == typeof(Comparer<>).FullName) &&
         name == "get_" + nameof(EqualityComparer<int>.Default) && !signature.Header.IsInstance &&
         signature.GenericParameterCount == 0 && signature.ParameterTypes.IsEmpty &&
         signature.ReturnType.Args is [var element] &&
-        FrameworkTypeInfo.IsCoreIdentity(set, from, owner, typeof(EqualityComparer<>).FullName!) &&
+        FrameworkTypeInfo.IsCoreIdentity(set, from, owner, factory!) &&
         FrameworkTypeInfo.SameType(set, from, owner, signature.ReturnType) ? element : null;
 
     /// <summary>存储显式比较器的导入与普通接口调用共用的闭合槽。实现位置可以由不同类提供。</summary>
     internal readonly record struct ComparerSlots(Method Equality, Method Hash);
+
+    /// <summary>排序中显式比较器以原始 T 为参数。默认比较跳过 null 后按可空值的载荷选择 CompareTo。</summary>
+    /// <remarks>闭包和调用验证共同解析接口。只读取已绑定的接口槽，不能让用户类型上碰巧同名的
+    /// Compare 或 CompareTo 方法接管调用。数值枚举依底层存储确定比较时的符号。</remarks>
+    internal static (string Tag, Method? Comparable, Method? Comparer) ResolveOrdering(AssemblySet set,
+        TypeNameFormatter formatter, LoadedAssembly from, TypeInfo element, TypeInfo? comparer)
+    {
+        Method? compare = null, compareTo = null;
+        if (comparer != null && TypeFacts.TryResolve(set, from, comparer, out var assembly, out var type))
+            compare = ImplicitCallback(set, formatter, new(assembly, type, new(comparer.Args, [])),
+                typeof(IComparer<>), nameof(IComparer<int>.Compare), element, virtualDispatch: true);
+        if (NullableTypeInfo.TryGetUnderlying(set, element, out var payload)) element = payload;
+        if (TypeFacts.TryResolve(set, from, element, out var image, out var definition) && !FrameworkAssembly.IsFramework(image))
+            compareTo = ImplicitCallback(set, formatter, new(image, definition, new(element.Args, [])),
+                typeof(IComparable<>), nameof(IComparable<int>.CompareTo), element, virtualDispatch: true);
+        return (TypeFacts.RuntimeTypeTag(formatter.EnumStorage(element) ?? element), compareTo, compare);
+    }
 
     /// <summary>非泛型入口以 object 接收实参。实际应调用的比较和散列由工厂闭合实参确定。</summary>
     internal static RuntimeOp? ObjectComparerOperation(AssemblySet set, LoadedAssembly from, TypeInfo owner,

@@ -102,9 +102,9 @@ export function Box(n) {
 }
 export function CaptureLong(value) {
   function Shift(amount) {
-    return value + amount;
+    return BigInt.asIntN(64, value + amount);
   }
-  return Shift(3) + Shift(9);
+  return BigInt.asIntN(64, Shift(3n) + Shift(9n));
 }
 export function CaptureMixed(factor, delta) {
   delta |= 0;

@@ -186,7 +186,7 @@ internal static partial class SharpJsLeg
         for (var i = 0; i < lines.Length; i++)
         {
             var tag = bindings[i].ReturnTag;
-            if (tag is not ("float32" or "float64" or "int64" or "uint64")) continue;
+            if (tag is not ("float32" or "float64" or "nint" or "nuint")) continue;
             var prefix = file.Steps[i].Prefix(i) + tag + ":";
             // 异常和类型错误保留原始记录。JS Number 的最短十进制表示可以精确往返到 double。
             // 即使声明为 Single 也不能再舍入，否则会掩盖漏掉的 fround。
@@ -210,22 +210,10 @@ internal static partial class SharpJsLeg
         {
             "string" or "char" => CaseFile.UnescapeLiteral(literal[1..^1]),
             "bool" => bool.Parse(literal),
-            "int64" or "uint64" => literal.TrimEnd('L', 'l', 'U', 'u'),
             "float32" or "float64" => literal.TrimEnd('f', 'F', 'd', 'D'),
-            "decimal" => DecimalParts(literal),
+            "decimal" => decimal.GetBits(decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture)),
             _ => literal.TrimEnd('L', 'l', 'U', 'u'),
         };
-    }
-
-    private static object DecimalParts(string literal)
-    {
-        var value = decimal.Parse(literal.TrimEnd('m', 'M'), NumberStyles.Number, CultureInfo.InvariantCulture);
-        var bits = decimal.GetBits(value);
-        var mag = ((System.Numerics.BigInteger)(uint)bits[2] << 64) | ((System.Numerics.BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
-        var isNeg = (bits[3] & unchecked((int)0x80000000)) != 0;
-        var scale = (bits[3] >> 16) & 0xFF;
-        var signed = isNeg ? -mag : mag;
-        return new { v = signed.ToString(CultureInfo.InvariantCulture), s = scale, negativeZero = isNeg && mag.IsZero };
     }
 
     private static bool IsRelative(string specifier) =>

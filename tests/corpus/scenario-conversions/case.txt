@@ -389,7 +389,6 @@ call Checked_ulong_nint(4294967295)
 # @scenario conversions.checked_ulong_nint.4294967296 | Checked ulong to nint for 4294967296 produces 4294967296.
 call Checked_ulong_nint(4294967296)
 # @scenario conversions.checked_ulong_nint.9223372036854775807 | Checked ulong to nint for 9223372036854775807 produces 9223372036854775807.
-# @number int64:9.223372036854776E+18 | ex:System.OverflowException | The unsigned input rounds up to 2^63 and cannot convert to signed.
 call Checked_ulong_nint(9223372036854775807)
 # @scenario conversions.checked_ulong_nint.9223372036854775808 | Checked ulong to nint for 9223372036854775808 throws OverflowException.
 call Checked_ulong_nint(9223372036854775808)

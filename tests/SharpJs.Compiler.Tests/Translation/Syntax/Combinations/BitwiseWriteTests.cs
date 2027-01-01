@@ -123,7 +123,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = x >>> 1 | 0;
+          const value = x >>> 1;
           return value * 101 + value * 7 + x | 0;
         }
 
@@ -284,7 +284,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           a = x;
-          const value = a >>> 1 | 0;
+          const value = a >>> 1;
           a = value;
           return value * 101 + a * 7 + x | 0;
         }
@@ -422,7 +422,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1 | 0;
+          const value = array[0] >>> 1;
           array[0] = value;
           return value * 101 + array[0] * 7 + 17 + x | 0;
         }
@@ -626,7 +626,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
           const reference = RectangularAddress(array, [0, 0]);
-          const value = reference.get() >>> 1 | 0;
+          const value = reference.get() >>> 1;
           reference.set(value);
           return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
@@ -764,7 +764,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1 | 0;
+          const value = array[0] >>> 1;
           array[0] = value;
           return value * 101 + array[0] * 7 + 17 + x | 0;
         }
@@ -920,7 +920,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
           const reference = TupleAddress(value, 1, 0);
-          const value2 = reference.get() >>> 1 | 0;
+          const value2 = reference.get() >>> 1;
           reference.set(value2);
           return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
@@ -1082,7 +1082,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Int32Array.of(x, 2);
-          const value = array[0] >>> 1 | 0;
+          const value = array[0] >>> 1;
           array[0] = value;
           return value * 101 + array[0] * 7 + 17 + x | 0;
         }
@@ -1298,7 +1298,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const value = c.N >>> 1 | 0;
+          const value = c.N >>> 1;
           c.N = value;
           return value * 101 + c.N * 7 + x | 0;
         }
@@ -1610,7 +1610,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           c.N = x;
           SetArrayElement(array, 0, c, true);
           const value = GetArrayElement(array, 0, false);
-          const value2 = value.N >>> 1 | 0;
+          const value2 = value.N >>> 1;
           value.N = value2;
           return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
@@ -1862,7 +1862,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.set_N(x);
-          const value = c.get_N() >>> 1 | 0;
+          const value = c.get_N() >>> 1;
           c.set_N(value);
           return value * 101 + c.get_N() * 7 + x | 0;
         }
@@ -2120,7 +2120,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const value = c.get_V() >>> 1 | 0;
+          const value = c.get_V() >>> 1;
           c.set_V(value);
           return value * 101 + c.N * 7 + x | 0;
         }
@@ -2378,7 +2378,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const value = c.get_Item(0) >>> 1 | 0;
+          const value = c.get_Item(0) >>> 1;
           c.set_Item(0, value);
           return value * 101 + c.N * 7 + 17 + x | 0;
         }
@@ -2564,7 +2564,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
           Add(value2, x);
           Add(value2, 2);
-          const value = GetItem(value2, 0) >>> 1 | 0;
+          const value = GetItem(value2, 0) >>> 1;
           SetItem(value2, 0, value);
           return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
@@ -2738,7 +2738,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
           SetItem(value2, 0, x, "System.Int32");
-          const value = GetItem(value2, 0, "System.Int32") >>> 1 | 0;
+          const value = GetItem(value2, 0, "System.Int32") >>> 1;
           SetItem(value2, 0, value, "System.Int32");
           return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
@@ -2924,7 +2924,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           x |= 0;
           const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
-          const value = reference.get() >>> 1 | 0;
+          const value = reference.get() >>> 1;
           reference.set(value);
           return value * 101 + array[0] * 7 + 17 + x | 0;
         }
@@ -3122,7 +3122,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value4 = result.get() >>> 1 | 0;
+          const value4 = result.get() >>> 1;
           result.set(value4);
           return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }

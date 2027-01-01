@@ -8,6 +8,121 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ScalarBoundaryTests : TranslationTest
 {
     [Fact]
+    public async Task Int32CopiesAreNumbersAndOnlyTheVectorSharesStorage()
+    {
+        var result = Compile("""
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                public static int Next(int value) => unchecked(value + 1);
+                public static int[] Wrap(int value) => [value];
+                public static int Prefix(int[] cells) => unchecked(++cells[0]);
+                public static int Postfix(int[] cells) => unchecked(cells[0]++);
+                public static int Checked(int[] cells) => checked(++cells[0]);
+                public static int Increment(int[] cells)
+                {
+                    int saved = cells[0];
+                    ref int first = ref cells[0];
+                    first = unchecked(first + 1);
+                    return saved;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
+        Assert.Contains("Next(value: number): number;", dts);
+        Assert.Contains("Wrap(value: number): Int32Array;", dts);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Next, Wrap, Prefix, Postfix, Checked, Increment } from "./probe.js";
+                const max = 2147483647;
+                const cells = Wrap(max);
+                assert.ok(cells instanceof Int32Array);
+                const before = Increment(cells);
+                assert.equal(typeof before, "number");
+                assert.equal(before, max);
+                assert.equal(cells[0], -2147483648);
+                assert.equal(Next(before), cells[0]);
+                assert.equal(Next(cells[0]), -2147483647);
+                assert.equal(cells[0], -2147483648);
+
+                // TypedArray 的子类可以作为共享的 int[] 槽。valueOf 只参与 JS 的数值转换，
+                // 不能改变 + 的结果类型，也不能把对象赋值变成 C# 的值复制。
+                class Cell extends Int32Array {
+                    constructor(value) { super([value]); }
+                    valueOf() { return this[0]; }
+                }
+                const cell = new Cell(max);
+                const alias = cell;
+                assert.equal(cell + 1, 2147483648);
+                assert.notEqual(cell, new Cell(max));
+                assert.equal(Increment(cell), max);
+                assert.equal(alias[0], -2147483648);
+                // JS 前缀表达式先产生未截断的 number，视图仅截断写入的副本。
+                // C# 前缀返回的是已经回绕的 int，checked 失败时不能改写原槽。
+                cell[0] = max;
+                assert.equal(++cell[0], 2147483648);
+                assert.equal(alias[0], -2147483648);
+                cell[0] = max;
+                assert.throws(() => Checked(cell), { name: "System.OverflowException" });
+                assert.equal(alias[0], max);
+                assert.equal(Prefix(cell), -2147483648);
+                assert.equal(alias[0], -2147483648);
+                cell[0] = max;
+                assert.equal(Postfix(cell), max);
+                assert.equal(alias[0], -2147483648);
+                // 同宽的无符号视图不满足 int[] 的入站约定，即使外部重写了显示名称。
+                class UnsignedCell extends Uint32Array {
+                    get [Symbol.toStringTag]() { return "Int32Array"; }
+                }
+                const unsigned = new UnsignedCell([max]);
+                assert.throws(() => Increment(unsigned), { name: "System.InvalidCastException" });
+                assert.equal(unsigned[0], max);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task BigIntInstanceComparisonReadsAnAliasedReceiverAfterTheArgument()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                private static Int128 Increment(ref Int128 value) => ++value;
+                public static bool Same(Int128 left, Int128 right) => left.Equals(right);
+                public static bool Written(Int128 x) => x.Equals(Increment(ref x));
+                public static bool WasDifferent(Int128 x) => x.Equals(x++);
+                public static bool Unsigned(UInt128 x, UInt128 y) => x.Equals(y);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var script = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        Assert.Contains("return left === right;", script);
+        Assert.Contains("return x === y;", script);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                for (const x of [0n, 1n << 53n, (1n << 127n) - 1n]) {
+                    assert.equal(p.Same(x, x + 1n), false);
+                    assert.equal(p.Unsigned(x, x + 1n), false);
+                    assert.equal(p.Written(x), true);
+                    assert.equal(p.WasDifferent(x), false);
+                }
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task NumericTextRejectsUnknownProvidersInsteadOfIgnoringThem()
     {
         var result = Compile("""
@@ -123,12 +238,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
                 assert.deepEqual(p.Bits(), new Int32Array([-1, 123, -56, 0x80150000]));
                 assert.deepEqual(p.Signs(0, 0, false, true, 0, 1), new Int32Array([0x80010000, 65536, 0x80010000]));
                 assert.deepEqual(p.Signs(10, 1, false, true, 1, 0), new Int32Array([0x80010000, 65536, 0x80010000]));
-                // 两次读取 Ticks 时分别投影到 number，然后相减。
-                const delta = ticks => Number(1000000000000000000n + ticks) - 1e18;
-                assert.equal(p.Delta(1.2), delta(1036799999999n));
-                assert.equal(p.Delta(-1.2), delta(-1036799999999n));
-                assert.equal(p.Delta(999999.9999999999), delta(863999999999999899n));
-                assert.equal(p.Delta(NaN), 0);
+                assert.equal(p.Delta(1.2), 1036799999999n);
+                assert.equal(p.Delta(-1.2), -1036799999999n);
+                assert.equal(p.Delta(999999.9999999999), 863999999999999899n);
+                assert.equal(p.Delta(NaN), 0n);
                 assert.throws(() => p.Delta(-Infinity), /range/i);
                 """);
         }
@@ -180,10 +293,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
                 assert.deepEqual([p.ByteTrunc(), p.ByteNegative(), p.SbyteTrunc()], [255, 0, 127]);
                 assert.equal(p.Sign(), -Infinity);
                 assert.equal(p.Positive(), Infinity);
-                assert.equal(p.High(), Math.fround(2 ** 63 + 2 ** 39 + 1));
+                assert.equal(p.High(), 2 ** 63 + 2 ** 40);
                 assert.equal(p.HighGeneric(), p.High());
-                assert.equal(p.Low(), Math.fround(2 ** 55 + 2 ** 31 + 1));
-                // 用精确整数构造中点两侧的样本，输入 number 后两个转换遵循相同的舍入规则。
+                assert.equal(p.Low(), 2 ** 55 + 2 ** 32);
+                // 直接舍入按中点两侧和偶数尾数判定。显式经过 double 时，中点两侧的低位可能先丢失。
                 for (let bit = 53n; bit <= 63n; bit++) {
                   const base = 1n << bit;
                   const step = 1n << (bit - 23n);
@@ -191,9 +304,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
                     const a = base + step * n;
                     const mid = a + step / 2n;
                     for (const d of [-1n, 0n, 1n]) {
-                      const sample = Number(mid + d);
-                      assert.equal(p.AsSingle(sample), Math.fround(sample));
-                      assert.equal(p.AsDoubleFirst(sample), Math.fround(sample));
+                      const sample = mid + d;
+                      const up = d > 0n || (d === 0n && (n & 1n) === 1n);
+                      assert.equal(p.AsSingle(sample), Number(up ? a + step : a));
+                      assert.equal(p.AsDoubleFirst(sample), Math.fround(Number(sample)));
                     }
                   }
                 }
@@ -317,10 +431,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
                     assert.equal(p.Box(n), true);
                 }
                 assert.equal(p.BothMissing(), true);
-                assert.deepEqual(p.Scalars(), [true, "X", 4294967295, 2 ** 64]);
+                assert.deepEqual(p.Scalars(), [true, "X", 4294967295, 18446744073709551615n]);
                 const nested = p.Nested().Data;
                 assert.equal(nested[0], nested[1]);
-                assert.deepEqual(nested[0], [1, true, "X", 4294967295, 2 ** 64]);
+                assert.deepEqual(nested[0], [1, true, "X", 4294967295, 18446744073709551615n]);
                 const cycle = p.Cycle();
                 assert.equal(cycle[0], "Y");
                 assert.equal(cycle[1], cycle);
@@ -393,10 +507,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
             Assert.Empty(Calls(methods["SpanLookup"], "GetSpanItemReference"));
             Assert.Empty(Calls(methods["Wide"], "GetSpanItemReference"));
             Assert.Contains(Nodes(methods["SpanLookup"]), n => n is Identifier { Name: "Uint32Array" });
-            Assert.Contains(Nodes(methods["Wide"]), n => n is Identifier { Name: "Float64Array" });
+            Assert.Contains(Nodes(methods["Wide"]), n => n is Identifier { Name: "BigUint64Array" });
             Assert.Equal(2, Calls(methods["Rectangular"], "RectangularGet").Count());
             Assert.Contains(Nodes(methods["NarrowEnum"]), n => n is Identifier { Name: "Uint32Array" });
-            Assert.Contains(Nodes(methods["WideEnum"]), n => n is Identifier { Name: "Float64Array" });
+            Assert.Contains(Nodes(methods["WideEnum"]), n => n is Identifier { Name: "BigUint64Array" });
             foreach (var (method, operation, accessor) in new[] { ("Load", "MemoryLoad", "get"), ("Write", "MemoryStore", "set") })
             {
                 var instances = methods.Where(p => p.Key == method || p.Key.StartsWith(method + "$", StringComparison.Ordinal)).ToArray();
@@ -472,15 +586,15 @@ public sealed class ScalarBoundaryTests : TranslationTest
         var dts = Assert.Single(result.Files, f => f.RelativePath == "values.d.ts").Content;
         Assert.Contains("export const Initial: string;", dts);
         Assert.Contains("export const Mask: number;", dts);
-        Assert.Contains("export const Full: number;", dts);
+        Assert.Contains("export const Full: bigint;", dts);
         Assert.Contains("export let Letter: string | null;", dts);
         Assert.Contains("export let ShadeValue: \"blue\" | \"red\" | null;", dts);
         Assert.Contains("export let ToneValue: \"low\" | \"high\" | null;", dts);
         var methods = Functions(Parse(result, "probe.js"));
         Assert.Equal(6, Calls(methods["Mutate"], "CreateReference").Count());
-        Assert.Empty(MemberCalls(methods["Mutate"], "asIntN"));
+        Assert.Single(MemberCalls(methods["Mutate"], "asIntN"));
         Assert.NotEmpty(MemberCalls(methods["Imported"], "charCodeAt"));
-        Assert.Empty(MemberCalls(methods["Log"], "asUintN"));
+        Assert.Single(MemberCalls(methods["Log"], "asUintN"));
         var create = Assert.Single(Calls(methods["DelegateColor"], "CreateDelegate"));
         Assert.Equal("Blue", Assert.IsType<Identifier>(create.Arguments[1]).Name);
         await Execute(result, """
@@ -491,7 +605,7 @@ public sealed class ScalarBoundaryTests : TranslationTest
             assert.equal(p.Imported(), true);
             assert.equal(p.DelegateColor(), true);
             for (const actual of [[v.Initial, v.Mask, v.Full], [v.First, v.Small, v.Big]])
-                assert.deepEqual(actual, ["A", 4294967295, 2 ** 64]);
+                assert.deepEqual(actual, ["A", 4294967295, 18446744073709551615n]);
             assert.deepEqual([p.Color(0), p.Color(1), p.Depth(0), p.Depth(1)], ["blue", "red", "low", "high"]);
             const logs = [], log = console.log;
             try {
@@ -502,11 +616,11 @@ public sealed class ScalarBoundaryTests : TranslationTest
                 console.log = log;
             }
             assert.deepEqual(logs, [
-                [4294967295, 2 ** 64, "A", true, 2],
-                [4294967295, 2 ** 64, "B", false, 33]
+                [4294967295, 18446744073709551615n, "A", true, 2],
+                [4294967295, 18446744073709551615n, "B", false, 33]
             ]);
             assert.equal(p.Mutate(), "B");
-            assert.deepEqual([v.First, v.Small, v.Big], ["B", 2147483648, 2 ** 63]);
+            assert.deepEqual([v.First, v.Small, v.Big], ["B", 2147483648, 1n << 63n]);
             assert.deepEqual([v.Letter, v.ShadeValue, v.ToneValue], [null, "red", "high"]);
             """);
     }
@@ -556,7 +670,7 @@ public sealed class ScalarBoundaryTests : TranslationTest
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("export function Maybe(next: ((arg: string | null) => string | null)): string | null;", dts);
         Assert.Contains("export function Flip(): ((arg: \"yes\" | \"no\") => \"yes\" | \"no\");", dts);
-        Assert.Contains("export function Visit(sink: ((arg1: boolean, arg2: number, arg3: number, arg4: string) => void)): void;", dts);
+        Assert.Contains("export function Visit(sink: ((arg1: boolean, arg2: number, arg3: bigint, arg4: string) => void)): void;", dts);
         var methods = Functions(Parse(result, "probe.js"));
         var entry = Assert.Single(Calls(methods["Entry"], "CreateDelegate"));
         Assert.Equal("Next", Assert.IsType<Identifier>(entry.Arguments[1]).Name);
@@ -569,8 +683,8 @@ public sealed class ScalarBoundaryTests : TranslationTest
             assert.equal(api.ClosedStatic()("A"), "C");
             assert.equal(api.AddOne()(4294967295), 0);
             assert.equal(api.AddOne()(2147483647), 2147483648);
-            assert.equal(api.Scale()(123456789), 246913578);
-            assert.equal(api.Scale()(2 ** 63), 0);
+            assert.equal(api.Scale()(123456789n), 246913578n);
+            assert.equal(api.Scale()(1n << 63n), 0n);
             assert.equal(api.Flip()("yes"), "no");
             assert.equal(api.Flip()("no"), "yes");
             assert.equal(api.Entry()("D"), "E");
@@ -580,7 +694,7 @@ public sealed class ScalarBoundaryTests : TranslationTest
             assert.equal(api.Pick(c => c === "yes" ? "no" : "yes"), "no");
             let values;
             api.Visit((...items) => values = items);
-            assert.deepEqual(values, [true, 4294967295, 2 ** 64, "P"]);
+            assert.deepEqual(values, [true, 4294967295, 18446744073709551615n, "P"]);
             assert.equal(api.Test(b => b === true), true);
             assert.equal(api.Identity(), true);
             """);
@@ -670,10 +784,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
-        Assert.Contains("export let Far: number;", dts);
-        Assert.Contains("export let Low: number;", dts);
-        Assert.Contains("Echo(x: number): number;", dts);
-        Assert.Contains("Maybe(x: number | null): number | null;", dts);
+        Assert.Contains("export let Far: bigint;", dts);
+        Assert.Contains("export let Low: bigint;", dts);
+        Assert.Contains("Echo(x: bigint): bigint;", dts);
+        Assert.Contains("Maybe(x: bigint | null): bigint | null;", dts);
         Assert.Contains("Name(x: number): number;", dts);
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -681,8 +795,8 @@ public sealed class ScalarBoundaryTests : TranslationTest
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import * as p from "./probe.js";
-                assert.equal(p.Far, 2 ** 64);
-                assert.equal(p.Low, -(2 ** 63));
+                assert.equal(p.Far, 18446744073709551615n);
+                assert.equal(p.Low, -(1n << 63n));
                 assert.equal(p.Echo(p.Far), p.Far);
                 assert.equal(p.Maybe(p.Low), p.Low);
                 assert.equal(p.Maybe(null), null);

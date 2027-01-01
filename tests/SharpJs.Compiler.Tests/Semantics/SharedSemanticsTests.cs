@@ -98,7 +98,9 @@ public sealed class SharedSemanticsTests : TranslationTest
     [InlineData("bool", "System.Boolean", 1, "u1", null, "Array<boolean>")]
     [InlineData("char", "System.Char", 2, "u2", "Uint16Array", "Uint16Array")]
     [InlineData("uint32", "System.UInt32", 4, "i4", "Uint32Array", "Uint32Array")]
-    [InlineData("native int", "System.IntPtr", 8, "i64", "Float64Array", "Float64Array")]
+    [InlineData("int64", "System.Int64", 8, "i64", "BigInt64Array", "BigInt64Array")]
+    [InlineData("uint64", "System.UInt64", 8, "i64", "BigUint64Array", "BigUint64Array")]
+    [InlineData("native int", "System.IntPtr", 8, "native", "Float64Array", "Float64Array")]
     [InlineData("float32", "System.Single", 4, "f32", "Float32Array", "Float32Array")]
     [InlineData("string", "System.String", 0, "ref", null, "Array<string>")]
     public void ArrayLayoutAndDeclarationAgree(string keyword, string tag, int width, string coercion,
