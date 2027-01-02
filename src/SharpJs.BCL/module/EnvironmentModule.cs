@@ -64,12 +64,23 @@ internal static class EnvironmentModule
         return "";
     }
 
-    // Stopwatch 的换算与其余实现继续采用输入 CoreLib 的 Frequency。performance.now() 的单位固定为毫秒。
+    // Windows CoreLib 在 Stopwatch..cctor() 中调用 QueryPerformanceFrequency；
+    // 浏览器目标固定采用纳秒频率（与 Unix CoreLib 一致），Stopwatch 的其余换算逻辑继续采用托管 IL。
+    [Jazor(Op.Inline, "int64 System.Diagnostics.Stopwatch::GetFrequency()", "1000000000n",
+        TargetAssembly = "System.Private.CoreLib", DifferentialCase = "ExecutionEnvironment.Clock")]
+    public static extern long Frequency();
+
+    // performance.now() 的单位固定为毫秒，按当前 Stopwatch.Frequency 换算为单调计数值。
     [Snippet("performance.now()")]
     private static extern double Milliseconds();
 
     [Jazor(Op.Import, "int64 System.Diagnostics.Stopwatch::GetTimestamp()", DifferentialCase = "ExecutionEnvironment.Clock")]
     public static long Timestamp() => (long)(Milliseconds() * (Stopwatch.Frequency / 1000.0));
+
+    /// <summary>浏览器目标统一使用 POSIX 换行符，避免构建机为 Windows 时向产物泄露 \r\n。</summary>
+    [Jazor(Op.Inline, "string System.Environment::get_NewLine()", "\"\\n\"",
+        DifferentialCase = "TextEditing.Interpolation")]
+    public static extern string NewLine();
 
     [Jazor(Op.Inline, "int64 System.Environment::get_TickCount64()", "BigInt(Math.trunc(performance.now()))",
         DifferentialCase = "ExecutionEnvironment.Clock")]

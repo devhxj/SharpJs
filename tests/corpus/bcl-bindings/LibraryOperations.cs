@@ -174,7 +174,10 @@ public static class ExceptionValues
     public static string Disposed(string? name)
     {
         try { throw new ObjectDisposedException(name); }
-        catch (InvalidOperationException error) { return ((ObjectDisposedException)error).ObjectName + "/" + error.Message; }
+        catch (InvalidOperationException error)
+        {
+            return ((ObjectDisposedException)error).ObjectName + "/" + error.Message.Replace(Environment.NewLine, "\n");
+        }
     }
 
     public static string Unmatched(string? input)
@@ -184,7 +187,7 @@ public static class ExceptionValues
         catch (SwitchExpressionException error)
         {
             if (!ReferenceEquals(value, error.UnmatchedValue)) return "wrong identity";
-            return ((Exception)error).Message;
+            return ((Exception)error).Message.Replace(Environment.NewLine, "\n");
         }
     }
 }

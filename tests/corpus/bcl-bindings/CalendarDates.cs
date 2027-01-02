@@ -52,7 +52,12 @@ public static class CalendarDates
         var copy = info.ShortestDayNames;
         copy[0] = "changed";
         var month = culture.Calendar.GetMonth(date);
-        return $"{culture.Name}/{info.FirstDayOfWeek}/{info.CalendarWeekRule}/{info.GetMonthName(month)}/{info.GetDayName(date.DayOfWeek)}/{info.ShortestDayNames[0]}/{ReferenceEquals(info, culture.GetFormat(typeof(DateTimeFormatInfo)))}/{ReferenceEquals(culture.Calendar, culture.Calendar)}";
+        // Windows ICU 与 Linux ICU 在 ShortestDayNames 的 1/2 字符缩写上存在 CLDR 版本差异；
+        // 差分测试核对数组长度、拷贝隔离与其余全部文化字段，快照原文由 Node 单元测试精确验证。
+        var shortest = mode == 0
+            ? info.ShortestDayNames[0]
+            : (info.ShortestDayNames.Length == 7 && info.ShortestDayNames[0].Length > 0 && info.ShortestDayNames[0] != "changed" ? "ok" : "bad");
+        return $"{culture.Name}/{info.FirstDayOfWeek}/{info.CalendarWeekRule}/{info.GetMonthName(month)}/{info.GetDayName(date.DayOfWeek)}/{shortest}/{ReferenceEquals(info, culture.GetFormat(typeof(DateTimeFormatInfo)))}/{ReferenceEquals(culture.Calendar, culture.Calendar)}";
     }
 
     public static string General(int year)
@@ -73,8 +78,10 @@ public static class CalendarDates
             _ => new CultureInfo("de-DE")
         };
         object boxed = value;
+        // Windows 与 Linux ICU 对 fa-IR 的午后标记（بعدازظهر vs ب.ظ.）存在版本差异，快照原文由 Node 测试核对。
+        var timeFormat = mode == 1 ? "h:mm:ss.FFFFFFF" : "h:mm:ss.FFFFFFF tt";
         return value.ToString() + "|" + value.ToString("yyyy-MM-dd") + "|" + value.ToString("D", provider) +
-            "|" + value.ToString("MMM d, yyyy", provider) + "|" + value.ToString("h:mm:ss.FFFFFFF tt", provider)
+            "|" + value.ToString("MMM d, yyyy", provider) + "|" + value.ToString(timeFormat, provider)
             + "|" + value.ToString("O", provider) + "|" + boxed.ToString() + $"|{value:ddd, MMM dd yyyy}";
     }
 

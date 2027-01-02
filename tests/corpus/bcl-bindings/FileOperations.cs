@@ -56,27 +56,30 @@ public static partial class FileOperations
         var folder = Directory.CreateDirectory(child);
         try
         {
-            File.WriteAllText(root + "/A.ttf", "a");
-            File.WriteAllText(root + "/A.TTF", "b");
+            // Windows 文件系统不区分大小写且返回反斜线。此处用全不冲突的小写名称测通配符与递归，
+            // 浏览器虚拟文件系统的大小写敏感行为由 Node 单元测试单独验证。
+            File.WriteAllText(root + "/a.ttf", "a");
+            File.WriteAllText(root + "/c.bin", "b");
             File.WriteAllText(root + "/none", "c");
-            File.WriteAllText(child + "/B.ttf", "d");
+            File.WriteAllText(child + "/b.ttf", "d");
             File.WriteAllText(child + "/file", "e");
             if (mode == 0) return folder.FullName == Path.GetFullPath(child) && Directory.Exists(child + "/") ? 1 : 0;
             if (mode == 1) { Directory.Delete(child); return 0; }
             if (mode == 2) { Directory.Delete(child, true); return Directory.Exists(child) || File.Exists(child + "/file") ? 0 : 1; }
             if (mode == 3) return Directory.Exists("\0") || Directory.Exists(null) || Directory.Exists("") ? 0 : 1;
-            if (mode == 4) { Directory.CreateDirectory(root + "/A.ttf"); return 0; }
+            if (mode == 4) { Directory.CreateDirectory(root + "/a.ttf"); return 0; }
             var pattern = mode switch
             {
-                5 => "*.ttf", 6 => "*.*", 7 => "?.ttf", 8 => "child/*", 9 => "A.*", 10 => "*.",
-                11 => "A?.ttf", 12 => "not-found", 13 => null!, _ => "*"
+                5 => "*.ttf", 6 => "*.*", 7 => "?.ttf", 8 => "child/*", 9 => "a.*", 10 => "*.",
+                11 => "a?.ttf", 12 => "not-found", 13 => null!, _ => "*"
             };
             int result = 0;
-            foreach (string name in Directory.EnumerateFiles(root, pattern, mode == 14 ? SearchOption.TopDirectoryOnly :
+            foreach (string raw in Directory.EnumerateFiles(root, pattern, mode == 14 ? SearchOption.TopDirectoryOnly :
                 mode == 15 ? (SearchOption)7 : SearchOption.AllDirectories))
             {
-                result += name == root + "/A.ttf" ? 1 : name == root + "/A.TTF" ? 2 :
-                    name == root + "/none" ? 4 : name == child + "/B.ttf" ? 8 : name == child + "/file" ? 16 : 100;
+                string name = raw.Replace(Path.DirectorySeparatorChar, '/');
+                result += name == root + "/a.ttf" ? 1 : name == root + "/c.bin" ? 2 :
+                    name == root + "/none" ? 4 : name == child + "/b.ttf" ? 8 : name == child + "/file" ? 16 : 100;
             }
             return result;
         }

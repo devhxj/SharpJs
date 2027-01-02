@@ -4,14 +4,88 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>浏览器文件路径遵循 POSIX 分隔符规则。路径运算不解析 URL，也不访问宿主的工作目录。</summary>
+/// <remarks>在平台无关的 System.IO.Path 公共入口接管核心运算，避免 Windows 与 Unix CoreLib
+/// 在盘符根、反斜线、PathHelper.Normalize 与 Interop/Sys::GetCwd 上的实现分叉泄露到编译产物。</remarks>
 [Chunk("bcl/PathModule.js")]
 internal static class PathModule
 {
     private const string Probe = "ApplicationState.Paths";
 
-    [Jazor(Op.Inline, "string Interop/Sys::GetCwd()", "\"/\"",
-        TargetAssembly = "System.Private.CoreLib", DifferentialCase = Probe)]
-    public static extern string GetCurrentDirectory();
+    [Jazor(Op.Inline, "ldsfld char System.IO.Path::DirectorySeparatorChar", "47", DifferentialCase = Probe)]
+    public static extern char DirectorySeparatorChar();
+
+    [Jazor(Op.Inline, "ldsflda char System.IO.Path::DirectorySeparatorChar", "({ get() { return 47; } })", DifferentialCase = Probe)]
+    public static extern ref readonly char DirectorySeparatorCharAddress();
+
+    [Jazor(Op.Import, "bool System.IO.Path::EndsInDirectorySeparator(string)", DifferentialCase = Probe)]
+    public static bool EndsInDirectorySeparator(string? path) =>
+        path != null && path.Length > 0 && JsRuntime.CharCodeAt(path, path.Length - 1) == '/';
+
+    [Jazor(Op.Import, "bool System.IO.Path::EndsInDirectorySeparator(System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static bool EndsInDirectorySeparatorSpan(object? path) =>
+        EndsInDirectorySeparator(SpanModule.SpanToString(path));
+
+    [Jazor(Op.Import, "string System.IO.Path::GetPathRoot(string)", DifferentialCase = Probe)]
+    public static string? GetPathRoot(string? path) =>
+        path == null ? null : IsPathRooted(path) ? "/" : "";
+
+    [Jazor(Op.Import, "bool System.IO.Path::IsPathRooted(string)", DifferentialCase = Probe)]
+    public static bool IsPathRooted(string? path) =>
+        path != null && path.Length > 0 && JsRuntime.CharCodeAt(path, 0) == '/';
+
+    [Jazor(Op.Import, "bool System.IO.Path::IsPathRooted(System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static bool IsPathRootedSpan(object? path) => IsPathRooted(SpanModule.SpanToString(path));
+
+    [Jazor(Op.Import, "bool System.IO.Path::IsPathFullyQualified(string)", DifferentialCase = Probe)]
+    public static bool IsPathFullyQualified(string path)
+    {
+        if (path == null) throw new ArgumentNullException("path");
+        return IsPathRooted(path);
+    }
+
+    [Jazor(Op.Import, "bool System.IO.Path::IsPathFullyQualified(System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static bool IsPathFullyQualifiedSpan(object? path) => IsPathRootedSpan(path);
+
+    // 即使后面出现绝对路径，也必须先按参数顺序检查前面的 null。
+    [Jazor(Op.Import, "string System.IO.Path::Combine(string, string)", DifferentialCase = Probe)]
+    public static string CombineTwo(string path1, string path2)
+    {
+        if (path1 == null) throw new ArgumentNullException("path1");
+        if (path2 == null) throw new ArgumentNullException("path2");
+        return CombinePair(path1, path2);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::Combine(string, string, string)", DifferentialCase = Probe)]
+    public static string CombineThree(string path1, string path2, string path3)
+    {
+        if (path1 == null) throw new ArgumentNullException("path1");
+        if (path2 == null) throw new ArgumentNullException("path2");
+        if (path3 == null) throw new ArgumentNullException("path3");
+        return CombinePair(CombinePair(path1, path2), path3);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::Combine(string, string, string, string)", DifferentialCase = Probe)]
+    public static string CombineFour(string path1, string path2, string path3, string path4)
+    {
+        if (path1 == null) throw new ArgumentNullException("path1");
+        if (path2 == null) throw new ArgumentNullException("path2");
+        if (path3 == null) throw new ArgumentNullException("path3");
+        if (path4 == null) throw new ArgumentNullException("path4");
+        return CombinePair(CombinePair(CombinePair(path1, path2), path3), path4);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::Combine(string[])", DifferentialCase = Probe)]
+    public static string CombineArray(string[] paths)
+    {
+        if (paths == null) throw new ArgumentNullException("paths");
+        var result = "";
+        for (int i = 0; i < paths.Length; i++)
+        {
+            var item = paths[i] ?? throw new ArgumentNullException("paths");
+            result = CombinePair(result, item);
+        }
+        return result;
+    }
 
     // CoreLib 的变参实现使用栈上 ValueStringBuilder。即使后面出现绝对路径，也必须检查之前的 null。
     [Jazor(Op.Import, "string System.IO.Path::Combine(System.ReadOnlySpan<string>)", DifferentialCase = Probe)]
@@ -25,27 +99,89 @@ internal static class PathModule
         for (int i = 0; i < count; i++)
         {
             var item = JsRuntime.GetStringAt(source, start + i) ?? throw new ArgumentNullException("paths");
-            if (item.Length == 0) continue;
-            result = result.Length == 0 || JsRuntime.StartsWith(item, "/") ? item : Join(result, item);
+            result = CombinePair(result, item);
         }
         return result;
     }
 
-    // 四段 JoinInternal 在 CoreLib 中用原生指针把 span 传入 string.Create。
-    // Join 保留两段各自的斜线，只有 Combine 才会因新根丢弃前缀。
-    [Jazor(Op.Import, "string System.IO.Path::JoinInternal(System.ReadOnlySpan<char>, System.ReadOnlySpan<char>, System.ReadOnlySpan<char>, System.ReadOnlySpan<char>)",
-        TargetAssembly = "System.Private.CoreLib", DifferentialCase = Probe)]
-    public static string JoinFour(object? a, object? b, object? c, object? d) =>
-        Join(Join(SpanModule.SpanToString(a), SpanModule.SpanToString(b)),
-            Join(SpanModule.SpanToString(c), SpanModule.SpanToString(d)));
+    // Join 保留两段各自的斜线且忽略空/null 段，只有 Combine 才会因新根丢弃前缀。
+    [Jazor(Op.Import, "string System.IO.Path::Join(string, string)", DifferentialCase = Probe)]
+    public static string JoinTwo(string? path1, string? path2) => Join(path1 ?? "", path2 ?? "");
 
-    private static string Join(string left, string right) =>
-        JsRuntime.EndsWith(left, "/") || JsRuntime.StartsWith(right, "/") ? left + right : left + "/" + right;
+    [Jazor(Op.Import, "string System.IO.Path::Join(string, string, string)", DifferentialCase = Probe)]
+    public static string JoinThree(string? path1, string? path2, string? path3) =>
+        Join(Join(path1 ?? "", path2 ?? ""), path3 ?? "");
+
+    [Jazor(Op.Import, "string System.IO.Path::Join(string, string, string, string)", DifferentialCase = Probe)]
+    public static string JoinFourStrings(string? path1, string? path2, string? path3, string? path4) =>
+        Join(Join(Join(path1 ?? "", path2 ?? ""), path3 ?? ""), path4 ?? "");
+
+    [Jazor(Op.Import, "string System.IO.Path::Join(System.ReadOnlySpan<char>, System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static string JoinTwoSpans(object? path1, object? path2) =>
+        Join(SpanModule.SpanToString(path1), SpanModule.SpanToString(path2));
+
+    [Jazor(Op.Import, "string System.IO.Path::Join(System.ReadOnlySpan<char>, System.ReadOnlySpan<char>, System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static string JoinThreeSpans(object? path1, object? path2, object? path3) =>
+        Join(Join(SpanModule.SpanToString(path1), SpanModule.SpanToString(path2)), SpanModule.SpanToString(path3));
+
+    [Jazor(Op.Import, "string System.IO.Path::Join(System.ReadOnlySpan<char>, System.ReadOnlySpan<char>, System.ReadOnlySpan<char>, System.ReadOnlySpan<char>)", DifferentialCase = Probe)]
+    public static string JoinFour(object? path1, object? path2, object? path3, object? path4) =>
+        Join(Join(Join(SpanModule.SpanToString(path1), SpanModule.SpanToString(path2)),
+            SpanModule.SpanToString(path3)), SpanModule.SpanToString(path4));
+
+    [Jazor(Op.Import, "string System.IO.Path::GetFullPath(string)", DifferentialCase = Probe)]
+    public static string GetFullPath(string path)
+    {
+        if (path == null) throw new ArgumentNullException("path");
+        if (path.Length == 0) throw new ArgumentException(FrameworkResources.Argument_EmptyString, "path");
+        if (JsRuntime.Includes(path, "\0")) throw new ArgumentException(FrameworkResources.Argument_NullCharInPath, "path");
+        return Normalize(IsPathRooted(path) ? path : Join("/", path), 1);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::GetFullPath(string, string)", DifferentialCase = Probe)]
+    public static string GetFullPathWithBase(string path, string basePath)
+    {
+        if (path == null) throw new ArgumentNullException("path");
+        if (basePath == null) throw new ArgumentNullException("basePath");
+        if (!IsPathRooted(basePath)) throw new ArgumentException(FrameworkResources.Arg_BasePathNotFullyQualified, "basePath");
+        if (JsRuntime.Includes(basePath, "\0") || JsRuntime.Includes(path, "\0"))
+            throw new ArgumentException(FrameworkResources.Argument_NullCharInPath);
+        return Normalize(IsPathRooted(path) ? path : Join(basePath, path), 1);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::GetFileName(string)", DifferentialCase = Probe)]
+    public static string? GetFileName(string? path)
+    {
+        if (path == null) return null;
+        int separator = JsRuntime.LastIndexOf(path, "/");
+        return separator < 0 ? path : JsRuntime.SliceText(path, separator + 1, path.Length - separator - 1);
+    }
+
+    [Jazor(Op.Import, "string System.IO.Path::GetFileNameWithoutExtension(string)", DifferentialCase = Probe)]
+    public static string? GetFileNameWithoutExtension(string? path)
+    {
+        if (path == null) return null;
+        string name = GetFileName(path)!;
+        int dot = JsRuntime.LastIndexOf(name, ".");
+        return dot < 0 ? name : JsRuntime.SliceText(name, 0, dot);
+    }
+
+    private static string CombinePair(string left, string right)
+    {
+        if (right.Length == 0) return left;
+        if (left.Length == 0 || JsRuntime.StartsWith(right, "/")) return right;
+        return Join(left, right);
+    }
+
+    private static string Join(string left, string right)
+    {
+        if (left.Length == 0) return right;
+        if (right.Length == 0) return left;
+        return JsRuntime.EndsWith(left, "/") || JsRuntime.StartsWith(right, "/") ? left + right : left + "/" + right;
+    }
 
     /// <summary>调用方已检查根和空字符。仅消除完整的点段，保留末尾显式分隔符，禁止越过根目录。</summary>
-    [Jazor(Op.Import, "string System.IO.PathInternal::RemoveRelativeSegments(string, int32)",
-        TargetAssembly = "System.Private.CoreLib", DifferentialCase = Probe)]
-    public static string Normalize(string path, int rootLength)
+    private static string Normalize(string path, int rootLength)
     {
         var parts = new Array<string>();
         int start = rootLength;

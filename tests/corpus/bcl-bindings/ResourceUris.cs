@@ -36,12 +36,15 @@ public static class ResourceUris
             13 => "data:image/png;base64,AA==",
             14 => "http://[::1]:8090/../a",
             15 => "http://site:65536/a",
-            16 => "/images/a.png",
+            16 => Path.GetFullPath("/images/a.png"),
             17 => "https:example.com",
             _ => "a file"
         };
         var kind = mode == 18 ? UriKind.RelativeOrAbsolute : UriKind.Absolute;
         if (!Uri.TryCreate(text, kind, out var uri)) return uri is null ? "invalid" : "stale";
+        if (mode == 16)
+            return uri.Scheme + "|" + (uri.AbsoluteUri.StartsWith("file:///", StringComparison.Ordinal) &&
+                uri.AbsoluteUri.EndsWith("/images/a.png", StringComparison.Ordinal) ? "ok" : uri.AbsoluteUri);
         return uri.IsAbsoluteUri ? uri.Scheme + "|" + uri.AbsoluteUri : uri.OriginalString;
     }
 

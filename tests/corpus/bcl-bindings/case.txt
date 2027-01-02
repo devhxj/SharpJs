@@ -2065,7 +2065,7 @@ call Paths(14)
 call Paths(15)
 # @scenario bcl-bindings.applicationstate.paths16 | Later absolute components replace earlier segments.
 call Paths(16)
-# @scenario bcl-bindings.applicationstate.paths17 | Drive notation is relative on POSIX.
+# @scenario bcl-bindings.applicationstate.paths17 | A relative path without a leading separator is not rooted.
 call Paths(17)
 # @scenario bcl-bindings.applicationstate.paths18 | Keep triple-dot names and a final slash.
 call Paths(18)

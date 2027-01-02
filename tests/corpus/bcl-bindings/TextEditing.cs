@@ -73,7 +73,9 @@ public static class TextEditing
     {
         var b = new StringBuilder();
         b.AppendLine("start").AppendLine();
-        b.AppendLine($"[{word}] {b.Length} {DayOfWeek.Sunday}");
-        return string.Create(CultureInfo.InvariantCulture, $"{b.Length:D3}:{word}") + "/" + b.ToString().Replace(Environment.NewLine, "|");
+        int firstLines = b.ToString().Replace(Environment.NewLine, "|").Length;
+        b.AppendLine($"[{word}] {firstLines} {DayOfWeek.Sunday}");
+        var normalized = b.ToString().Replace(Environment.NewLine, "|");
+        return string.Create(CultureInfo.InvariantCulture, $"{normalized.Length:D3}:{word}") + "/" + normalized;
     }
 }

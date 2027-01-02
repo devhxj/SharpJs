@@ -243,9 +243,10 @@ internal static partial class MemoryModule
         return JsRuntime.RawNumber(RegisterBytes(new Uint8Array(data)));
     }
 
-    /// <summary>仅替换 CoreLib 取种子的本机调用，保留 Random 的托管状态、采样和上下界检查。</summary>
-    /// <remarks>宿主只接收已验证字节区间的小视图，单次 getRandomValues 最多写 65536 字节。</remarks>
-    [Jazor(Op.Import, "void Interop/Sys::GetNonCryptographicallySecureRandomBytes(uint8*, int32)",
+    /// <summary>仅替换 CoreLib 取种子的跨平台内部入口，保留 Random 的托管状态、采样和上下界检查。</summary>
+    /// <remarks>Windows 经 BCryptGenRandom、Unix 经 Interop/Sys 实现，均汇聚于 Interop::GetRandomBytes。
+    /// 宿主只接收已验证字节区间的小视图，单次 getRandomValues 最多写 65536 字节。</remarks>
+    [Jazor(Op.Import, "void Interop::GetRandomBytes(uint8*, int32)",
         TargetAssembly = "System.Private.CoreLib", DifferentialCase = "NumericText.RandomRange")]
     public static void FillRandomBytes(object destination, int length)
     {

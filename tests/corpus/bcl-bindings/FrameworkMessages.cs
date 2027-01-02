@@ -26,13 +26,13 @@ public static class FrameworkMessages
                 case 8: ArgumentOutOfRangeException.ThrowIfNegative(-7, "count"); break;
                 case 9: ArgumentOutOfRangeException.ThrowIfGreaterThan(17L, 11L, "limit"); break;
                 case 10: ArgumentOutOfRangeException.ThrowIfNegative(0L, "count"); break;
-                case 11: return new ObjectDisposedException("resource", "gone").Message;
+                case 11: return new ObjectDisposedException("resource", "gone").Message.Replace(Environment.NewLine, "\n");
                 case 12: return new ObjectDisposedException(null, (string?)null).Message;
                 case 13:
                     var value = new Value();
                     var error = new ArgumentOutOfRangeException("p", value, "bad");
                     value.Text = "after";
-                    return ReferenceEquals(value, error.ActualValue) + "/" + error.Message;
+                    return ReferenceEquals(value, error.ActualValue) + "/" + error.Message.Replace(Environment.NewLine, "\n");
                 case 14: return new ArgumentOutOfRangeException(null, null, null).Message;
                 case 15: return Math.Round(1.5, (MidpointRounding)27).ToString();
                 case 16: return char.ConvertFromUtf32(0x1f603);
@@ -41,7 +41,7 @@ public static class FrameworkMessages
             }
             return "ok";
         }
-        catch (Exception error) { return error.Message; }
+        catch (Exception error) { return error.Message.Replace(Environment.NewLine, "\n"); }
     }
 
     public static string Group(int mode)
@@ -59,7 +59,7 @@ public static class FrameworkMessages
         var group = mode == 5 ? new AggregateException(reasons) : new AggregateException(mode == 0 ? null : "outer", reasons);
         if (reasons.Length != 0) reasons[0] = new Exception("replaced");
         actual.Text = "changed";
-        return group.Message + "/" + group.InnerExceptions.Count + "/" +
+        return group.Message.Replace(Environment.NewLine, "\n") + "/" + group.InnerExceptions.Count + "/" +
             ReferenceEquals(group.InnerException, first) + "/" +
             ReferenceEquals(group.InnerExceptions, group.InnerExceptions);
     }

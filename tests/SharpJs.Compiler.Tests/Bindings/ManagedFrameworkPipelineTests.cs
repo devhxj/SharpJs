@@ -1419,4 +1419,94 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         }
         finally { directory.Delete(recursive: true); }
     }
+
+    [Fact]
+    public async Task CrossPlatformCoreLibBoundariesPreservePosixAndBrowserSemantics()
+    {
+        var result = Compile("""
+            using System;
+            using System.Diagnostics;
+            using System.Globalization;
+            using System.IO;
+            using System.IO.MemoryMappedFiles;
+            using SharpJs.Web;
+
+            [Chunk("portable.mjs")]
+            public static class PortableRuntime
+            {
+                public static bool RandomSeedAndClock()
+                {
+                    var local = new Random();
+                    int a = local.Next(100);
+                    int b = Random.Shared.Next(100);
+                    long start = Stopwatch.GetTimestamp();
+                    long end = Stopwatch.GetTimestamp();
+                    return a >= 0 && a < 100 && b >= 0 && b < 100 &&
+                        Stopwatch.Frequency == 1_000_000_000L && end >= start &&
+                        Stopwatch.GetElapsedTime(start, start + Stopwatch.Frequency).Ticks == TimeSpan.TicksPerSecond;
+                }
+
+                public static string PosixPaths() => string.Join("|", new[]
+                {
+                    AppContext.BaseDirectory,
+                    Path.DirectorySeparatorChar.ToString(),
+                    Path.Combine("one", "two", "three", "four"),
+                    Path.Join("one/", "/two", "three", "four"),
+                    Path.GetFullPath("/a/b/../c//./d/"),
+                    Path.GetFullPath("/x/../../.."),
+                    Path.GetFullPath("b/../c", "/a/"),
+                    Path.GetFullPath("./data/../test"),
+                    Path.IsPathRooted(@"C:\a").ToString(),
+                    Uri.TryCreate("/images/a.png", UriKind.Absolute, out var uri) ? uri.Scheme + ":" + uri.AbsoluteUri : "invalid"
+                });
+
+                public static string CaseSensitiveDirectoryAndMappedView()
+                {
+                    Directory.CreateDirectory("/case-check");
+                    File.WriteAllText("/case-check/A.ttf", "lower");
+                    File.WriteAllText("/case-check/A.TTF", "upper");
+                    int lowerMatches = 0;
+                    foreach (var name in Directory.EnumerateFiles("/case-check", "*.ttf", SearchOption.TopDirectoryOnly))
+                        if (name == "/case-check/A.ttf") lowerMatches++;
+                    File.WriteAllBytes("/case-check/map.bin", new byte[8200]);
+                    using var stream = new FileStream("/case-check/map.bin", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var map = MemoryMappedFile.CreateFromFile(stream, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true);
+                    using var tail = map.CreateViewAccessor(4099, 0, MemoryMappedFileAccess.Read);
+                    string pastEnd = "none";
+                    try { using var bad = map.CreateViewAccessor(9900, 7, MemoryMappedFileAccess.Read); }
+                    catch (ArgumentOutOfRangeException) { pastEnd = "range"; }
+                    return $"{lowerMatches}/{File.ReadAllText("/case-check/A.ttf")}/{File.ReadAllText("/case-check/A.TTF")}/{tail.Capacity}/{pastEnd}";
+                }
+
+                public static string CultureSnapshots()
+                {
+                    var fa = new CultureInfo("fa-IR");
+                    var zh = new CultureInfo("zh-CN");
+                    var en = new CultureInfo("en-US");
+                    var sample = new DateTime(2025, 6, 12, 13, 2, 5);
+                    var disposed = new ObjectDisposedException("stream").Message;
+                    var unmatched = new System.Runtime.CompilerServices.SwitchExpressionException((object)"missing").Message;
+                    return $"{fa.DateTimeFormat.ShortestDayNames[0]}|{zh.DateTimeFormat.ShortestDayNames[0]}|{en.DateTimeFormat.ShortestDayNames[0]}|{sample.ToString("tt", fa)}|{Environment.NewLine == "\n"}|{disposed.Contains("\nObject name: 'stream'.")}|{unmatched.Contains("\nUnmatched value was missing.")}";
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./portable.mjs";
+                assert.equal(p.RandomSeedAndClock(), true);
+                assert.equal(
+                  p.PosixPaths(),
+                  "/|/|one/two/three/four|one//two/three/four|/a/c/d/|/|/a/c|/test|False|file:file:///images/a.png"
+                );
+                assert.equal(p.CaseSensitiveDirectoryAndMappedView(), "1/lower/upper/4101/range");
+                assert.equal(p.CultureSnapshots(), "۱ش|周日|Su|ب.ظ.|True|True|True");
+                """);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
 }

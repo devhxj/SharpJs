@@ -68,7 +68,7 @@ public static class ApplicationState
                 var obj = new Item();
                 AppContext.SetData("__proto__", obj);
                 return ReferenceEquals(obj, AppContext.GetData("__proto__")) ? "ok" : "lost";
-            case 13: return Path.IsPathRooted(AppContext.BaseDirectory) && AppContext.BaseDirectory.EndsWith('/') ? "ok" : "bad";
+            case 13: return Path.IsPathRooted(AppContext.BaseDirectory) && Path.EndsInDirectorySeparator(AppContext.BaseDirectory) ? "ok" : "bad";
             case 14:
                 const string root = "APP_CONTEXT_BASE_DIRECTORY";
                 var previous = AppContext.GetData(root);
@@ -79,29 +79,38 @@ public static class ApplicationState
         return AppContext.TryGetSwitch(key, out bool enabled) + "/" + enabled;
     }
 
+    private static string Posix(string path) => path.Replace(Path.DirectorySeparatorChar, '/');
+
+    private static string FullPosix(string path)
+    {
+        string full = Path.GetFullPath(path);
+        string root = Path.GetPathRoot(full) ?? "";
+        return "/" + Posix(full[root.Length..]);
+    }
+
     public static string? Paths(int mode)
     {
         string[] paths = mode == 0 ? ["one", null!, "/root", "tail"] : ["a", "", "/root/", "dir", "", "end/"];
         return mode switch
         {
-            0 or 1 => Path.Combine(paths),
-            2 => Path.Combine(paths.AsSpan(1, 3)),
-            3 => Path.Combine("one", "two", "three", "four"),
-            4 => Path.Join("one/", "/two", "three", "four"),
-            5 => Path.GetFullPath("/a/b/../c//./d/"),
-            6 => Path.GetFullPath("/x/../../.."),
-            7 => Path.GetFullPath("/z/..x/../."),
-            8 => Path.GetFullPath("b/../c", "/a/"),
+            0 or 1 => Posix(Path.Combine(paths)),
+            2 => Posix(Path.Combine(paths.AsSpan(1, 3))),
+            3 => Posix(Path.Combine("one", "two", "three", "four")),
+            4 => Posix(Path.Join("one/", "/two", "three", "four")),
+            5 => FullPosix("/a/b/../c//./d/"),
+            6 => FullPosix("/x/../../.."),
+            7 => FullPosix("/z/..x/../."),
+            8 => FullPosix(Path.GetFullPath("b/../c", Path.GetFullPath("/a/"))),
             9 => Path.GetFullPath("/a\0b"),
             10 => Path.GetFullPath("a", "b"),
-            11 => Path.GetFullPath("./data/../test").EndsWith("/test") ? "ok" : "bad",
+            11 => Posix(Path.GetFullPath("./data/../test")).EndsWith("/test") ? "ok" : "bad",
             12 => Path.GetFileNameWithoutExtension("/a/b.tar.gz"),
             13 => Path.GetFileName("/a/b/"),
             14 => Path.GetFileNameWithoutExtension(null),
             15 => Path.GetFileNameWithoutExtension("/.hidden"),
-            16 => Path.Combine("p/", "q", "/reset"),
-            17 => Path.IsPathRooted(@"C:\a") ? "drive" : "relative",
-            18 => Path.GetFullPath("/a/./..//b/.../"),
+            16 => Posix(Path.Combine("p/", "q", "/reset")),
+            17 => Path.IsPathRooted("relative/a") ? "rooted" : "relative",
+            18 => FullPosix("/a/./..//b/.../"),
             _ => Path.Combine(Array.Empty<string>())
         };
     }

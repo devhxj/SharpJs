@@ -35,10 +35,24 @@ public static partial class FileOperations
             if (mode == 16) mapping.Dispose();
             long start = mode switch { 17 => -1, 18 => 9900, _ => 4099 };
             long length = mode switch { 20 => 0, 21 => -1, 22 => data.Length, _ => 7 };
+            if (mode == 18)
+            {
+                try
+                {
+                    using var invalid = mapping.CreateViewAccessor(start, length, viewAccess);
+                    return "unexpected";
+                }
+                catch (ArgumentOutOfRangeException) { return "rejected"; }
+                catch (UnauthorizedAccessException) when (OperatingSystem.IsWindows()) { return "rejected"; }
+            }
             using var view = mapping.CreateViewAccessor(start, length, viewAccess);
             var handle = view.SafeMemoryMappedViewHandle;
-            if (mode is 5 or 20)
+            if (mode == 5)
                 return view.CanRead + "/" + view.CanWrite + "/" + view.Capacity + "/" +
+                    (handle.ByteLength >= (ulong)view.Capacity + (ulong)view.PointerOffset);
+            if (mode == 20)
+                // Windows 会将零长度视图的容量对齐到系统页边界，POSIX/浏览器为剩余精确字节数。
+                return view.CanRead + "/" + view.CanWrite + "/" + (view.Capacity >= data.Length - start) + "/" +
                     (handle.ByteLength >= (ulong)view.Capacity + (ulong)view.PointerOffset);
             if (mode == 6) { view.Write(0, (byte)99); return "unexpected"; }
             if (mode == 7) { mapping.Dispose(); return file.CanRead + "/" + view.ReadByte(0); }
@@ -62,7 +76,13 @@ public static partial class FileOperations
                     return bytes[1] + "/" + handle.IsClosed;
                 }
                 view.Flush();
-                return bytes[0] + "/" + bytes[1] + "/" + view.ReadByte(0) + "/" + File.ReadAllBytes(path)[4099];
+                int persisted;
+                using (var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    reader.Position = 4099;
+                    persisted = reader.ReadByte();
+                }
+                return bytes[0] + "/" + bytes[1] + "/" + view.ReadByte(0) + "/" + persisted;
             }
             finally
             {
